@@ -1269,7 +1269,7 @@ export function TransactionsModule({
       {!isIntakeMode && (
         <>
           {/* Space DS Executive KPI Stat Cards */}
-          <div className="space-crm-stats-grid" style={{ marginBottom: "20px" }}>
+          <div className="space-crm-stats-grid" style={{ marginBottom: "16px" }}>
             <SpaceStatCard
               label={isEn ? "Total export pipeline" : "Total pipeline ekspor"}
               value={`$${allTransactions.reduce((acc, t) => acc + (t.quantity * 2800 || 45000), 184500).toLocaleString("en-US")}`}
@@ -1304,7 +1304,7 @@ export function TransactionsModule({
           </div>
 
           {/* Space DS Subnavigation Tabs */}
-          <div style={{ marginBottom: "20px" }}>
+          <div style={{ marginBottom: "16px" }}>
             <SpaceTabs
               variant="pills"
               activeTab={activeTab}
@@ -2102,19 +2102,54 @@ export function TransactionsModule({
           )}
 {/* TAB KONTEN 2: ALUR OPERASIONAL TRANSAKSI AKTIF */}
           {activeTab === "workflow" && (
-            <div className="module-stack">
+            <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
               {/* Kartu Ringkasan Hero Pesanan Aktif */}
-              <div className="active-order-summary-card">
+              <div className="active-order-summary-card" style={{ margin: 0 }}>
                 <div className="active-order-summary-main">
-                  <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
-                    <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
-                      <span className="active-order-ref-pill">
+                  <div style={{ display: "flex", flexDirection: "column", gap: "5px" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap" }}>
+                      <span
+                        style={{
+                          fontSize: 12,
+                          fontWeight: 600,
+                          color: "#0F172A",
+                          background: "#F1F5F9",
+                          border: "1px solid #E2E8F0",
+                          padding: "2px 8px",
+                          borderRadius: 4,
+                          letterSpacing: "-0.01em",
+                        }}
+                      >
                         {displayReference || shipment.poNumber || (isEn ? "Active Order" : "Pesanan Aktif")}
                       </span>
-                      <span className="tab-badge">{shipment.incoterm || "FOB"}</span>
-                      <StatusPill tone={statusTone(shipment.shipmentStatus)}>
+                      <span
+                        style={{
+                          fontSize: 11,
+                          fontWeight: 600,
+                          color: "#475569",
+                          background: "#F8FAFC",
+                          border: "1px solid #E2E8F0",
+                          padding: "2px 6px",
+                          borderRadius: 4,
+                        }}
+                      >
+                        {shipment.incoterm || "FOB"}
+                      </span>
+                      <SpaceBadge
+                        tone={
+                          statusTone(shipment.shipmentStatus) === "green"
+                            ? "success"
+                            : statusTone(shipment.shipmentStatus) === "amber"
+                            ? "warning"
+                            : statusTone(shipment.shipmentStatus) === "blue"
+                            ? "primary"
+                            : "neutral"
+                        }
+                        showDot
+                        size="sm"
+                      >
                         {shipment.shipmentStatus}
-                      </StatusPill>
+                      </SpaceBadge>
                     </div>
                     <span className="active-order-buyer-name">
                       {shipment.buyer || (isEn ? "Buyer Not Assigned" : "Buyer Belum Ditentukan")}
@@ -2130,36 +2165,60 @@ export function TransactionsModule({
                     <span className="active-order-stat-label">{isEn ? "Export Workflow Progress" : "Progress Alur Ekspor"}</span>
                     <span
                       className="active-order-stat-val"
-                      style={{ color: percentCompleted === 100 ? "var(--mint)" : "var(--brand-primary)" }}
+                      style={{ color: percentCompleted === 100 ? "#10B981" : "#0F172A", fontVariantNumeric: "tabular-nums" }}
                     >
                       {completedCount}/{totalCount} {isEn ? "Stages" : "Tahap"} ({percentCompleted}%)
                     </span>
                   </div>
                   <button
                     type="button"
-                    className="ghost-button"
-                    style={{ fontSize: "12px", padding: "6px 12px" }}
+                    style={{
+                      height: 32,
+                      padding: "0 12px",
+                      borderRadius: 6,
+                      fontSize: 12,
+                      fontWeight: 500,
+                      color: "#1E293B",
+                      background: "#FFFFFF",
+                      border: "1px solid #CBD5E1",
+                      cursor: "pointer",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 6,
+                    }}
                     onClick={() => setIsEditingActiveOrder(!isEditingActiveOrder)}
                     title={isEn ? "Toggle form to edit active order parameters" : "Buka atau tutup form untuk mengubah parameter order aktif"}
                   >
-                    <Pencil size={13} /> {isEditingActiveOrder ? (isEn ? "Close Parameter Edit" : "Tutup Edit Parameter") : (isEn ? "Edit PO Parameters" : "Ubah Parameter PO")}
+                    <Pencil size={12} /> {isEditingActiveOrder ? (isEn ? "Close Parameter Edit" : "Tutup Edit Parameter") : (isEn ? "Edit PO Parameters" : "Ubah Parameter PO")}
                   </button>
                   <button
                     type="button"
-                    className="save-button"
-                    style={{ fontSize: "12px", padding: "6px 12px" }}
+                    style={{
+                      height: 32,
+                      padding: "0 14px",
+                      borderRadius: 6,
+                      fontSize: 12,
+                      fontWeight: 600,
+                      color: "#FFFFFF",
+                      background: "#0F172A",
+                      border: "1px solid #0F172A",
+                      cursor: "pointer",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 6,
+                    }}
                     onClick={() => void handleSaveShipmentWithLocal()}
                     disabled={saveState === "saving"}
                     title={isEn ? "Save changes to cloud" : "Simpan perubahan transaksi ini ke cloud"}
                   >
-                    <Save size={13} /> {saveState === "saving" ? (isEn ? "Saving..." : "Menyimpan...") : (isEn ? "Save" : "Simpan")}
+                    <Save size={12} /> {saveState === "saving" ? (isEn ? "Saving..." : "Menyimpan...") : (isEn ? "Save" : "Simpan")}
                   </button>
                 </div>
               </div>
 
               {/* Form Parameter yang Bisa Di-Expand/Collapse Jika Perlu Diedit */}
               {isEditingActiveOrder && (
-                <section className="panel panel-padding active-order-card" style={{ marginBottom: "14px" }}>
+                <section className="panel panel-padding active-order-card" style={{ margin: 0, padding: "16px 20px" }}>
                   <div className="panel-head">
                     <div>
                       <span className="eyebrow">{isEn ? "ACTIVE PO PARAMETERS" : "PARAMETER PO AKTIF"}</span>
@@ -2255,7 +2314,7 @@ export function TransactionsModule({
               )}
 
               {/* Rel Navigasi Antar Modul Terintegrasi */}
-              <div className="connection-rail" style={{ marginBottom: "14px" }}>
+              <div className="connection-rail" style={{ margin: 0 }}>
                 <div className="rail-chips">
                   <button type="button" className="rail-chip" onClick={() => navigate("pricing")}>
                     <Calculator size={13} />
@@ -2274,15 +2333,22 @@ export function TransactionsModule({
                     <span>Risk Center</span>
                   </button>
                 </div>
-                <span className="rail-status">{isEn ? "Auto sync" : "Sinkron otomatis"}</span>
+                <span className="rail-status">
+                  <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#10B981", display: "inline-block" }} />
+                  {isEn ? "Auto sync" : "Sinkron otomatis"}
+                </span>
               </div>
 
               {/* ALUR OPERASIONAL EKSPOR TERINTEGRASI (8 TAHAP) */}
-              <section className="panel panel-padding clean-workflow-card">
+              <section className="clean-workflow-card" style={{ margin: 0 }}>
                 <div className="clean-workflow-head">
                   <div>
-                    <span className="eyebrow">{isEn ? "EXPORT OPERATIONAL WORKFLOW" : "ALUR OPERASIONAL EKSPOR"}</span>
-                    <h3>{isEn ? `Transaction Workflow (${workflow.incoterm})` : `Alur Transaksi (${workflow.incoterm})`}</h3>
+                    <span style={{ fontSize: "11px", fontWeight: 600, color: "#64748B", textTransform: "none", letterSpacing: "0.02em" }}>
+                      {isEn ? "Export Operational Workflow" : "Alur operasional ekspor"}
+                    </span>
+                    <h3 style={{ fontSize: "16px", fontWeight: 600, color: "#0F172A", margin: "2px 0 0 0" }}>
+                      {isEn ? `Transaction Workflow (${workflow.incoterm})` : `Alur Transaksi (${workflow.incoterm})`}
+                    </h3>
                   </div>
                   <div className="clean-workflow-progress">
                     <span className="clean-workflow-count">
@@ -2386,7 +2452,7 @@ export function TransactionsModule({
 
               {/* Dokumen & Sertifikat Kepatuhan Ekspor Hasil Scan AI */}
               {hasScannedPo && (
-                <div className="trans-compliance-box" style={{ marginTop: "14px" }}>
+                <div className="trans-compliance-box" style={{ margin: 0 }}>
                   <div className="trans-compliance-head">
                     <div className="trans-compliance-title">
                       <FileText size={14} className="text-slate-600" />

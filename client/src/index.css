@@ -1345,9 +1345,12 @@ textarea:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
+  margin-top: 0;
+  margin-bottom: 16px;
+  padding: 8px 14px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
   flex-wrap: wrap;
 }
 
@@ -1360,22 +1363,23 @@ textarea:focus-visible {
 
 .rail-chip {
   border: 1px solid #cbd5e1;
-  background: #f8fafc;
-  color: var(--ink-secondary);
+  background: #ffffff;
+  color: #334155;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   padding: 4px 10px;
   border-radius: 6px;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
+  cursor: pointer;
   transition: all 0.15s ease;
 }
 
 .rail-chip:hover {
-  background: #eff6ff;
-  border-color: #93c5fd;
-  color: #1d4ed8;
+  background: #f1f5f9;
+  border-color: #94a3b8;
+  color: #0f172a;
 }
 
 .connection-rail .rail-status {
@@ -4107,12 +4111,12 @@ textarea:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 14px 18px;
+  padding: 16px 20px;
   background: #ffffff;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-  margin-bottom: 14px;
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+  margin-bottom: 16px;
   flex-wrap: wrap;
 }
 
@@ -4124,12 +4128,14 @@ textarea:focus-visible {
 }
 
 .active-order-ref-pill {
-  font-size: 13.5px;
-  font-weight: 700;
-  background: var(--navy-soft);
-  color: var(--brand-primary);
-  padding: 4px 10px;
-  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  background: #F1F5F9;
+  color: #0F172A;
+  border: 1px solid #E2E8F0;
+  padding: 2px 8px;
+  border-radius: 4px;
+  line-height: 1.3;
 }
 
 .active-order-buyer-info {
@@ -4138,20 +4144,21 @@ textarea:focus-visible {
 }
 
 .active-order-buyer-name {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
-  color: var(--ink);
+  color: #0F172A;
+  line-height: 1.3;
 }
 
 .active-order-buyer-meta {
   font-size: 12px;
-  color: var(--muted);
+  color: #64748B;
 }
 
 .active-order-summary-stats {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
 }
 
 .active-order-stat-item {
@@ -15476,7 +15483,13 @@ textarea:focus-visible {
 .clean-workflow-card {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+  margin-bottom: 16px;
 }
 
 .clean-workflow-head {
@@ -15495,19 +15508,20 @@ textarea:focus-visible {
 }
 
 .clean-workflow-count {
-  font-size: 12px;
+  font-size: 11.5px;
   color: #64748b;
   font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 
 .clean-workflow-count b {
-  color: #0f2942;
-  font-weight: 700;
+  color: #0f172a;
+  font-weight: 600;
 }
 
 .clean-workflow-track {
   width: 140px;
-  height: 5px;
+  height: 4px;
   background: #e2e8f0;
   border-radius: 999px;
   overflow: hidden;
@@ -20594,31 +20608,22 @@ table.unlk-items-table th.active-cell {
   }
 }
 .space-crm-stat-card {
-  background: var(--space-white);
-  border: 1px solid var(--space-gray-200);
-  border-radius: var(--space-radius-lg);
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
   padding: 16px 18px;
   display: flex;
   flex-direction: column;
   gap: 4px;
-  box-shadow: var(--space-shadow-xs);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.02);
   position: relative;
   overflow: hidden;
   min-width: 0;
   box-sizing: border-box;
 }
 .space-crm-stat-card::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  bottom: 0;
-  width: 4px;
-  background: var(--space-navy-800);
+  display: none !important;
 }
-.space-crm-stat-card.gold::before { background: var(--space-gold-500); }
-.space-crm-stat-card.mint::before { background: var(--space-mint-500); }
-.space-crm-stat-card.purple::before { background: var(--space-purple-500); }
 
 .space-crm-stat-label {
   font-size: 12px;
@@ -22012,14 +22017,16 @@ table.unlk-items-table th.active-cell {
 /* Modern Pill Tabs */
 .space-tab-pill,
 .tab-btn {
-  border-radius: 999px !important;
+  border-radius: 6px !important;
   font-weight: 500 !important;
+  font-size: 12px !important;
+  padding: 6px 12px !important;
   transition: all 0.15s ease !important;
 }
 
 .space-tab-pill.active,
 .tab-btn.active {
-  background: #0066FF !important;
+  background: #0F172A !important;
   color: #FFFFFF !important;
   font-weight: 600 !important;
 }
