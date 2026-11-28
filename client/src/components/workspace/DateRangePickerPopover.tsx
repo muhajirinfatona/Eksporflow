@@ -11,13 +11,15 @@ export interface DateRange {
 interface DateRangePickerPopoverProps {
   selectedRange: DateRange;
   onSelectRange: (range: DateRange) => void;
-  locale?: "ID" | "EN" | "AR";
+  locale?: "ID" | "EN";
+  align?: "left" | "right";
 }
 
 export function DateRangePickerPopover({
   selectedRange,
   onSelectRange,
   locale = "ID",
+  align = "left",
 }: DateRangePickerPopoverProps) {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -60,14 +62,10 @@ export function DateRangePickerPopover({
 
   const monthNames = locale === "ID"
     ? ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"]
-    : locale === "AR"
-    ? ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"]
     : ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
   const dayHeaders = locale === "ID"
     ? ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"]
-    : locale === "AR"
-    ? ["أحد", "إثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت"]
     : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
   const currentYear = viewMonth.getFullYear();
@@ -102,14 +100,14 @@ export function DateRangePickerPopover({
 
   const getPresetLabel = (key: string) => {
     const dict: Record<string, Record<string, string>> = {
-      today: { ID: "Hari Ini", EN: "Today", AR: "اليوم" },
-      yesterday: { ID: "Kemarin", EN: "Yesterday", AR: "أمس" },
-      last_7: { ID: "7 Hari Terakhir", EN: "Last 7 Days", AR: "آخر 7 أيام" },
-      last_14: { ID: "14 Hari Terakhir", EN: "Last 14 Days", AR: "آخر 14 يوماً" },
-      last_30: { ID: "30 Hari Terakhir", EN: "Last 30 Days", AR: "آخر 30 يوماً" },
-      this_month: { ID: "Bulan Ini", EN: "This Month", AR: "هذا الشهر" },
-      last_month: { ID: "Bulan Lalu", EN: "Last Month", AR: "الشهر الماضي" },
-      max: { ID: "Sepanjang Waktu", EN: "Max Range", AR: "أقصى فترة" },
+      today: { ID: "Hari Ini", EN: "Today" },
+      yesterday: { ID: "Kemarin", EN: "Yesterday" },
+      last_7: { ID: "7 Hari Terakhir", EN: "Last 7 Days" },
+      last_14: { ID: "14 Hari Terakhir", EN: "Last 14 Days" },
+      last_30: { ID: "30 Hari Terakhir", EN: "Last 30 Days" },
+      this_month: { ID: "Bulan Ini", EN: "This Month" },
+      last_month: { ID: "Bulan Lalu", EN: "Last Month" },
+      max: { ID: "Sepanjang Waktu", EN: "Max Range" },
     };
     return dict[key]?.[locale] || dict[key]?.ID || key;
   };
@@ -201,7 +199,7 @@ export function DateRangePickerPopover({
   };
 
   const formatDateDisplay = (date: Date) => {
-    return new Intl.DateTimeFormat(locale === "ID" ? "id-ID" : locale === "AR" ? "ar-SA" : "en-US", {
+    return new Intl.DateTimeFormat(locale === "ID" ? "id-ID" : "en-US", {
       day: "numeric",
       month: "short",
       year: "numeric",
@@ -219,29 +217,38 @@ export function DateRangePickerPopover({
         type="button"
         className="space-btn-secondary"
         onClick={() => setIsOpen((prev) => !prev)}
-        title="Pilih Rentang Waktu Transaksi (Gaya Meta Ads)"
+        title={locale === "EN" ? "Select Transaction Date Range" : "Pilih Rentang Waktu Transaksi"}
         style={{
           display: "inline-flex",
           alignItems: "center",
-          gap: 7,
+          gap: 8,
           background: "#FFFFFF",
           border: "1px solid #CBD5E1",
           borderRadius: 8,
-          padding: "7px 13px",
-          fontSize: 12.5,
+          padding: "8px 15px",
+          fontSize: 13,
           fontWeight: 500,
           color: "#0F172A",
           cursor: "pointer",
           whiteSpace: "nowrap",
+          boxShadow: isOpen ? "0 0 0 3px rgba(37, 99, 235, 0.12)" : "0 1px 2px rgba(15, 23, 42, 0.04)",
+          transition: "all 0.15s ease",
         }}
       >
-        <Calendar size={13} style={{ color: "#2563EB" }} />
+        <Calendar size={14} style={{ color: "#2563EB" }} />
         <span>
           {selectedRange.presetKey !== "custom"
             ? `${getPresetLabel(selectedRange.presetKey)}: ${formatDateDisplay(selectedRange.startDate)} - ${formatDateDisplay(selectedRange.endDate)}`
             : `${formatDateDisplay(selectedRange.startDate)} - ${formatDateDisplay(selectedRange.endDate)}`}
         </span>
-        <ChevronDown size={11} style={{ color: "#64748B" }} />
+        <ChevronDown
+          size={12}
+          style={{
+            color: "#64748B",
+            transform: isOpen ? "rotate(180deg)" : "none",
+            transition: "transform 0.15s ease",
+          }}
+        />
       </button>
 
       {/* Popover Dropdown (Meta Ads Manager Style) */}
@@ -251,14 +258,14 @@ export function DateRangePickerPopover({
           style={{
             position: "absolute",
             top: "calc(100% + 8px)",
-            right: 0,
+            ...(align === "right" ? { right: 0 } : { left: 0 }),
             width: 520,
             maxWidth: "92vw",
             background: "#FFFFFF",
             border: "1px solid #CBD5E1",
             borderRadius: 12,
             boxShadow: "0 15px 35px -5px rgba(0, 0, 0, 0.15), 0 5px 15px rgba(0, 0, 0, 0.07)",
-            zIndex: 200,
+            zIndex: 500,
             display: "flex",
             flexDirection: "column",
             overflow: "hidden",
@@ -288,7 +295,7 @@ export function DateRangePickerPopover({
                   letterSpacing: "0.05em",
                 }}
               >
-                {locale === "AR" ? "الفترة الزمنية" : locale === "EN" ? "Date Range" : "Rentang Waktu"}
+                {locale === "EN" ? "Date Range" : "Rentang Waktu"}
               </span>
               {presets.map((p) => {
                 const isActive = tempPreset === p.key;
@@ -472,12 +479,12 @@ export function DateRangePickerPopover({
             }}
           >
             <div style={{ fontSize: 12, color: "#475569" }}>
-              <span style={{ color: "#64748B" }}>{locale === "AR" ? "المحدد: " : locale === "EN" ? "Selected: " : "Terpilih: "}</span>
+              <span style={{ color: "#64748B" }}>{locale === "EN" ? "Selected: " : "Terpilih: "}</span>
               <strong style={{ color: "#0F172A" }}>
                 {formatDateDisplay(tempStart)} - {formatDateDisplay(tempEnd)}
               </strong>
               <span style={{ color: "#2563EB", marginLeft: 6, fontWeight: 500 }}>
-                ({rangeDaysCount} {locale === "AR" ? "أيام" : locale === "EN" ? "days" : "hari"})
+                ({rangeDaysCount} {locale === "EN" ? "days" : "hari"})
               </span>
             </div>
 
@@ -488,7 +495,7 @@ export function DateRangePickerPopover({
                 onClick={() => setIsOpen(false)}
                 style={{ padding: "5px 12px", fontSize: 12 }}
               >
-                {locale === "AR" ? "إلغاء" : locale === "EN" ? "Cancel" : "Batal"}
+                {locale === "EN" ? "Cancel" : "Batal"}
               </button>
               <button
                 type="button"
@@ -496,7 +503,7 @@ export function DateRangePickerPopover({
                 onClick={handleApply}
                 style={{ padding: "5px 14px", fontSize: 12 }}
               >
-                {locale === "AR" ? "تطبيق" : locale === "EN" ? "Apply" : "Terapkan"}
+                {locale === "EN" ? "Apply" : "Terapkan"}
               </button>
             </div>
           </div>
