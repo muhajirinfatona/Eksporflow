@@ -732,8 +732,8 @@ export function ExportComparisonAnalytics({ isEn = false }: { isEn?: boolean }) 
                 style={{
                   fontSize: "11px",
                   fontWeight: 700,
-                  color: "#1D4ED8",
-                  background: "#DBEAFE",
+                  color: Number(attainmentPercent) >= 100 ? "#15803D" : "#1D4ED8",
+                  background: Number(attainmentPercent) >= 100 ? "#DCFCE7" : "#DBEAFE",
                   padding: "1px 6px",
                   borderRadius: 4,
                 }}
@@ -741,19 +741,12 @@ export function ExportComparisonAnalytics({ isEn = false }: { isEn?: boolean }) 
                 {attainmentPercent}%
               </span>
             </div>
-            <div style={{ fontSize: "21px", fontWeight: 800, color: "#1E293B", letterSpacing: "-0.02em" }}>
+            <div style={{ fontSize: "21px", fontWeight: 800, color: "#0F172A", letterSpacing: "-0.02em" }}>
               {formatFullUsd(totalTarget)}
             </div>
-            <div style={{ width: "100%", height: 5, background: "#E2E8F0", borderRadius: 99, marginTop: 6, overflow: "hidden" }}>
-              <div
-                style={{
-                  width: `${Math.min(100, Number(attainmentPercent))}%`,
-                  height: "100%",
-                  background: Number(attainmentPercent) >= 100 ? "#10B981" : "#2563EB",
-                  borderRadius: 99,
-                }}
-              />
-            </div>
+            <small style={{ color: "#64748B", fontSize: "11px" }}>
+              {isEn ? `Realized: ${formatCompactUsd(totalRealization)} USD` : `Realisasi: ${formatCompactUsd(totalRealization)} USD`}
+            </small>
           </div>
 
           {/* KPI 3: Pertumbuhan YoY */}
@@ -1031,13 +1024,13 @@ export function ExportComparisonAnalytics({ isEn = false }: { isEn?: boolean }) 
 
               <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: "12.5px" }}>
                 <span>
-                  <strong style={{ color: "#2563EB" }}>Realisasi:</strong> {formatFullUsd(activePoint.realization)} USD
+                  <strong style={{ color: "#2563EB" }}>{isEn ? "Realization:" : "Realisasi:"}</strong> {formatFullUsd(activePoint.realization)} USD
                 </span>
                 <span>
-                  <strong style={{ color: "#059669" }}>Target:</strong> {formatFullUsd(activePoint.target)} USD
+                  <strong style={{ color: "#059669" }}>{isEn ? "Target:" : "Target:"}</strong> {formatFullUsd(activePoint.target)} USD
                 </span>
                 <span>
-                  <strong style={{ color: "#64748B" }}>Tahun Lalu:</strong> {formatFullUsd(activePoint.previousYear)} USD
+                  <strong style={{ color: "#64748B" }}>{isEn ? "Previous Year:" : "Tahun Lalu:"}</strong> {formatFullUsd(activePoint.previousYear)} USD
                 </span>
                 <span
                   style={{
@@ -1049,7 +1042,9 @@ export function ExportComparisonAnalytics({ isEn = false }: { isEn?: boolean }) 
                     color: activePoint.realization >= activePoint.target ? "#15803D" : "#B45309",
                   }}
                 >
-                  {activePoint.realization >= activePoint.target ? "✓ Melampaui Target" : "Under Target"}
+                  {activePoint.realization >= activePoint.target
+                    ? isEn ? "✓ Outperforms Target" : "✓ Melampaui Target"
+                    : isEn ? "Under Target" : "Di Bawah Target"}
                 </span>
               </div>
             </div>

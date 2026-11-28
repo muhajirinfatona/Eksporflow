@@ -1316,7 +1316,7 @@ export function TransactionsModule({
                 { id: "list", label: isEn ? "Orders Table (CRM)" : "Tabel Pesanan (CRM)", icon: <Layers size={14} />, count: allTransactions.length },
                 { id: "kanban", label: isEn ? "Kanban Pipeline Board" : "Papan Kanban Pipeline", icon: <LayoutGrid size={14} />, count: kanbanStages.reduce((acc, s) => acc + s.items.length, 0) },
                 { id: "calendar", label: isEn ? "Export Calendar" : "Kalender Ekspor", icon: <Calendar size={14} />, count: 6 },
-                { id: "analytics", label: "Comparison Chart", icon: <BarChart3 size={14} /> },
+                { id: "analytics", label: isEn ? "Comparison Chart" : "Grafik Perbandingan", icon: <BarChart3 size={14} /> },
                 { id: "workflow", label: isEn ? `Workflow: ${displayReference || shipment.buyer || "Active Order"}` : `Alur: ${displayReference || shipment.buyer || "Pesanan Aktif"}`, icon: <Activity size={14} /> },
               ]}
             />
