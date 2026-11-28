@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import {
   BarChart3,
   Calendar,
@@ -10,6 +10,8 @@ import {
   Info,
   DollarSign,
   ChevronRight,
+  ChevronDown,
+  Check,
   Layers,
   Sparkles,
 } from "lucide-react";
@@ -297,9 +299,89 @@ function formatFullUsd(num: number): string {
   return `$${num.toLocaleString("en-US")}`;
 }
 
+const TIMEFRAME_OPTIONS: {
+  id: ComparisonTimeframe;
+  label: string;
+  labelEn: string;
+  periodDesc: string;
+  periodDescEn: string;
+  badge: string;
+  badgeEn: string;
+}[] = [
+  {
+    id: "weekly",
+    label: "Per Minggu (Weekly)",
+    labelEn: "Weekly",
+    periodDesc: "Siklus 4 Minggu (November 2026)",
+    periodDescEn: "4-Week Cycle (Nov 2026)",
+    badge: "Minggu 1 – 4",
+    badgeEn: "Weeks 1 – 4",
+  },
+  {
+    id: "monthly",
+    label: "Per Bulan (Monthly)",
+    labelEn: "Monthly",
+    periodDesc: "Semester II (Mei – Oktober 2026)",
+    periodDescEn: "Semester II (May – Oct 2026)",
+    badge: "6 Bulan",
+    badgeEn: "6 Months",
+  },
+  {
+    id: "quarterly",
+    label: "Per 3 Bulan (Kuartal / Q1–Q4)",
+    labelEn: "Quarterly (3 Months)",
+    periodDesc: "Tahun 2026 (Triwulan Q1 – Q4)",
+    periodDescEn: "Year 2026 (Quarters Q1 – Q4)",
+    badge: "4 Kuartal",
+    badgeEn: "4 Quarters",
+  },
+  {
+    id: "semester",
+    label: "Per Semester (6 Bulan)",
+    labelEn: "Semi-Annual (6 Months)",
+    periodDesc: "Semester I vs Semester II 2026",
+    periodDescEn: "Semester I vs Semester II 2026",
+    badge: "2 Semester",
+    badgeEn: "2 Semesters",
+  },
+  {
+    id: "yearly",
+    label: "Per Tahun (Tahunan / Multi-Year)",
+    labelEn: "Yearly (Multi-Year)",
+    periodDesc: "Tren Historis & Rencana (2023 – 2027)",
+    periodDescEn: "Historical Trend & Plan (2023 – 2027)",
+    badge: "5 Tahun",
+    badgeEn: "5 Years",
+  },
+];
+
 export function ExportComparisonAnalytics({ isEn = false }: { isEn?: boolean }) {
   const [activeTimeframe, setActiveTimeframe] = useState<ComparisonTimeframe>("monthly");
   const [hoveredPointId, setHoveredPointId] = useState<string | null>(null);
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  // Click outside and Esc key listener to close dropdown
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsDropdownOpen(false);
+      }
+    }
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setIsDropdownOpen(false);
+      }
+    }
+    if (isDropdownOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+      document.addEventListener("keydown", handleKeyDown);
+    }
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isDropdownOpen]);
 
   const currentConfig = COMPARISON_DATASETS[activeTimeframe];
 
@@ -353,48 +435,256 @@ export function ExportComparisonAnalytics({ isEn = false }: { isEn?: boolean }) 
           boxShadow: "0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03)",
         }}
       >
-        {/* HEADER SECTION DENGAN TAB WAKTU */}
-        <div style={{ display: "flex", flexDirection: "column", gap: 14, borderBottom: "1px solid #F1F5F9", paddingBottom: 18 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: 12 }}>
-            <div>
-              <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
-                <div
+        {/* HEADER SECTION DENGAN DROPDOWN WAKTU */}
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: 14, borderBottom: "1px solid #F1F5F9", paddingBottom: 16 }}>
+          <div style={{ flex: "1 1 380px", minWidth: 260 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
+              <div
+                style={{
+                  width: 32,
+                  height: 32,
+                  borderRadius: 8,
+                  background: "#EFF6FF",
+                  border: "1px solid #DBEAFE",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  color: "#2563EB",
+                  flexShrink: 0,
+                }}
+              >
+                <BarChart3 size={18} />
+              </div>
+              <h3 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: "#0F172A", letterSpacing: "-0.01em" }}>
+                {isEn ? currentConfig.titleEn : currentConfig.title}
+              </h3>
+            </div>
+            <p style={{ margin: 0, color: "#64748B", fontSize: "13px", lineHeight: 1.4, paddingLeft: 40 }}>
+              {isEn ? currentConfig.subtitleEn : currentConfig.subtitle}
+            </p>
+          </div>
+
+          <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", flexShrink: 0 }}>
+            {/* DROPDOWN FILTER PERIODE (PERSIS SEPERTI PILIH TANGGAL) */}
+            <div ref={dropdownRef} style={{ position: "relative" }}>
+              <button
+                type="button"
+                onClick={() => setIsDropdownOpen((prev) => !prev)}
+                aria-expanded={isDropdownOpen}
+                aria-haspopup="listbox"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 8,
+                  background: isDropdownOpen ? "#F8FAFC" : "#FFFFFF",
+                  border: isDropdownOpen ? "1.5px solid #2563EB" : "1px solid #CBD5E1",
+                  borderRadius: 8,
+                  padding: "7px 13px",
+                  fontSize: "12.5px",
+                  fontWeight: 500,
+                  color: "#0F172A",
+                  cursor: "pointer",
+                  whiteSpace: "nowrap",
+                  boxShadow: isDropdownOpen
+                    ? "0 0 0 3px rgba(37, 99, 235, 0.12)"
+                    : "0 1px 2px rgba(15, 23, 42, 0.04)",
+                  transition: "all 0.15s ease",
+                }}
+                title={
+                  isEn
+                    ? "Select comparison timeframe (weekly, monthly, quarterly, semester, yearly)"
+                    : "Pilih rentang waktu perbandingan (mingguan, bulanan, kuartal, semester, tahunan)"
+                }
+              >
+                <Calendar size={14} style={{ color: "#2563EB" }} />
+                <span>
+                  <span style={{ fontWeight: 600, color: "#64748B", marginRight: 5 }}>
+                    {isEn ? "Period:" : "Periode:"}
+                  </span>
+                  <strong style={{ fontWeight: 600, color: "#0F172A" }}>
+                    {isEn ? currentConfig.tabLabelEn : currentConfig.tabLabel}
+                  </strong>
+                </span>
+                <ChevronDown
+                  size={12}
                   style={{
-                    width: 32,
-                    height: 32,
-                    borderRadius: 8,
-                    background: "#EFF6FF",
-                    border: "1px solid #DBEAFE",
+                    color: "#64748B",
+                    transform: isDropdownOpen ? "rotate(180deg)" : "none",
+                    transition: "transform 0.15s ease",
+                  }}
+                />
+              </button>
+
+              {/* Popover Menu Dropdown */}
+              {isDropdownOpen && (
+                <div
+                  role="listbox"
+                  style={{
+                    position: "absolute",
+                    top: "calc(100% + 6px)",
+                    left: 0,
+                    width: 320,
+                    maxWidth: "92vw",
+                    background: "#FFFFFF",
+                    border: "1px solid #CBD5E1",
+                    borderRadius: 10,
+                    boxShadow:
+                      "0 12px 28px -4px rgba(15, 23, 42, 0.14), 0 4px 10px rgba(15, 23, 42, 0.06)",
+                    zIndex: 100,
                     display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    color: "#2563EB",
+                    flexDirection: "column",
+                    overflow: "hidden",
                   }}
                 >
-                  <BarChart3 size={18} />
-                </div>
-                <h3 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: "#0F172A", letterSpacing: "-0.01em" }}>
-                  {isEn ? currentConfig.titleEn : currentConfig.title}
-                </h3>
-              </div>
-              <p style={{ margin: 0, color: "#64748B", fontSize: "13px", lineHeight: 1.4 }}>
-                {isEn ? currentConfig.subtitleEn : currentConfig.subtitle}
-              </p>
-            </div>
+                    {/* Header Label Popover */}
+                    <div
+                      style={{
+                        padding: "10px 14px 6px",
+                        borderBottom: "1px solid #F1F5F9",
+                        background: "#F8FAFC",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                      }}
+                    >
+                      <span
+                        style={{
+                          fontSize: "10.5px",
+                          fontWeight: 700,
+                          color: "#64748B",
+                          textTransform: "uppercase",
+                          letterSpacing: "0.06em",
+                        }}
+                      >
+                        {isEn ? "Comparison Timeframe" : "Rentang Waktu Perbandingan"}
+                      </span>
+                      <span style={{ fontSize: "10px", color: "#94A3B8" }}>
+                        5 {isEn ? "Presets" : "Pilihan"}
+                      </span>
+                    </div>
 
-            <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                    {/* Options List */}
+                    <div style={{ padding: "6px", display: "flex", flexDirection: "column", gap: 3 }}>
+                      {TIMEFRAME_OPTIONS.map((opt) => {
+                        const isActive = activeTimeframe === opt.id;
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            role="option"
+                            aria-selected={isActive}
+                            onClick={() => {
+                              setActiveTimeframe(opt.id);
+                              setHoveredPointId(null);
+                              setIsDropdownOpen(false);
+                            }}
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "space-between",
+                              padding: "8px 10px",
+                              borderRadius: 7,
+                              border: isActive ? "1px solid #BFDBFE" : "1px solid transparent",
+                              background: isActive ? "#EFF6FF" : "transparent",
+                              cursor: "pointer",
+                              textAlign: "left",
+                              transition: "all 0.12s ease",
+                            }}
+                            onMouseEnter={(e) => {
+                              if (!isActive) e.currentTarget.style.background = "#F8FAFC";
+                            }}
+                            onMouseLeave={(e) => {
+                              if (!isActive) e.currentTarget.style.background = "transparent";
+                            }}
+                          >
+                            <div style={{ display: "flex", alignItems: "flex-start", gap: 9 }}>
+                              <Calendar
+                                size={14}
+                                style={{
+                                  color: isActive ? "#2563EB" : "#94A3B8",
+                                  marginTop: 2,
+                                  flexShrink: 0,
+                                }}
+                              />
+                              <div>
+                                <div
+                                  style={{
+                                    fontSize: "12.5px",
+                                    fontWeight: isActive ? 700 : 500,
+                                    color: isActive ? "#1D4ED8" : "#1E293B",
+                                    lineHeight: 1.3,
+                                  }}
+                                >
+                                  {isEn ? opt.labelEn : opt.label}
+                                </div>
+                                <div style={{ fontSize: "11px", color: "#64748B", marginTop: 2 }}>
+                                  {isEn ? opt.periodDescEn : opt.periodDesc}
+                                </div>
+                              </div>
+                            </div>
+
+                            <div style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
+                              <span
+                                style={{
+                                  fontSize: "10.5px",
+                                  fontWeight: 600,
+                                  padding: "2px 7px",
+                                  borderRadius: 99,
+                                  background: isActive ? "#DBEAFE" : "#F1F5F9",
+                                  color: isActive ? "#1E40AF" : "#64748B",
+                                }}
+                              >
+                                {isEn ? opt.badgeEn : opt.badge}
+                              </span>
+                              {isActive ? (
+                                <Check size={14} style={{ color: "#2563EB", strokeWidth: 2.5 }} />
+                              ) : (
+                                <span style={{ width: 14 }} />
+                              )}
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* Helper Footer Popover */}
+                    <div
+                      style={{
+                        padding: "7px 12px",
+                        background: "#F8FAFC",
+                        borderTop: "1px solid #F1F5F9",
+                        fontSize: "11px",
+                        color: "#64748B",
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 5,
+                      }}
+                    >
+                      <Info size={11} style={{ color: "#94A3B8" }} />
+                      <span>
+                        {isEn
+                          ? "Updates chart, metrics & insights instantly"
+                          : "Memperbarui grafik, metrik & analisa seketika"}
+                      </span>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Status Badge */}
               <span
                 style={{
                   display: "inline-flex",
                   alignItems: "center",
                   gap: 5,
-                  padding: "4px 10px",
-                  borderRadius: 999,
+                  padding: "6px 12px",
+                  borderRadius: 8,
                   background: "#F0FDF4",
                   border: "1px solid #DCFCE7",
                   color: "#15803D",
                   fontSize: "12px",
                   fontWeight: 600,
+                  whiteSpace: "nowrap",
                 }}
               >
                 <CheckCircle2 size={13} />
@@ -402,56 +692,6 @@ export function ExportComparisonAnalytics({ isEn = false }: { isEn?: boolean }) 
               </span>
             </div>
           </div>
-
-          {/* 5 PILIHAN PERIODE (PER MINGGU, PER BULAN, PER 3 BULAN, PER SEMESTER, PER TAHUN) */}
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 6,
-              background: "#F8FAFC",
-              padding: "4px",
-              borderRadius: 10,
-              border: "1px solid #E2E8F0",
-              overflowX: "auto",
-              scrollbarWidth: "none",
-            }}
-          >
-            {(["weekly", "monthly", "quarterly", "semester", "yearly"] as ComparisonTimeframe[]).map((tf) => {
-              const cfg = COMPARISON_DATASETS[tf];
-              const isActive = activeTimeframe === tf;
-              return (
-                <button
-                  key={tf}
-                  type="button"
-                  onClick={() => {
-                    setActiveTimeframe(tf);
-                    setHoveredPointId(null);
-                  }}
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 6,
-                    padding: "7px 14px",
-                    borderRadius: 7,
-                    fontSize: "12.5px",
-                    fontWeight: isActive ? 700 : 500,
-                    color: isActive ? "#FFFFFF" : "#475569",
-                    background: isActive ? "#043873" : "transparent",
-                    border: "none",
-                    cursor: "pointer",
-                    whiteSpace: "nowrap",
-                    transition: "all 0.15s ease",
-                    boxShadow: isActive ? "0 2px 6px rgba(4, 56, 115, 0.2)" : "none",
-                  }}
-                >
-                  <Calendar size={13} opacity={isActive ? 1 : 0.65} />
-                  <span>{isEn ? cfg.tabLabelEn : cfg.tabLabel}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
 
         {/* 4 KARTU METRIK EKSEKUTIF (TOP KPI HIGHLIGHTS) */}
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 12, marginTop: 4 }}>
