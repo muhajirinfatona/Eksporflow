@@ -479,8 +479,8 @@ export function ExportComparisonAnalytics({ isEn = false }: { isEn?: boolean }) 
                   background: isDropdownOpen ? "#F8FAFC" : "#FFFFFF",
                   border: isDropdownOpen ? "1.5px solid #2563EB" : "1px solid #CBD5E1",
                   borderRadius: 8,
-                  padding: "7px 13px",
-                  fontSize: "12.5px",
+                  padding: "8px 16px",
+                  fontSize: "13.5px",
                   fontWeight: 500,
                   color: "#0F172A",
                   cursor: "pointer",
@@ -496,7 +496,7 @@ export function ExportComparisonAnalytics({ isEn = false }: { isEn?: boolean }) 
                     : "Pilih rentang waktu perbandingan (mingguan, bulanan, kuartal, semester, tahunan)"
                 }
               >
-                <Calendar size={14} style={{ color: "#2563EB" }} />
+                <Calendar size={15} style={{ color: "#2563EB" }} />
                 <span>
                   <span style={{ fontWeight: 600, color: "#64748B", marginRight: 5 }}>
                     {isEn ? "Period:" : "Periode:"}
@@ -506,7 +506,7 @@ export function ExportComparisonAnalytics({ isEn = false }: { isEn?: boolean }) 
                   </strong>
                 </span>
                 <ChevronDown
-                  size={12}
+                  size={13}
                   style={{
                     color: "#64748B",
                     transform: isDropdownOpen ? "rotate(180deg)" : "none",
@@ -609,7 +609,7 @@ export function ExportComparisonAnalytics({ isEn = false }: { isEn?: boolean }) 
                               <div>
                                 <div
                                   style={{
-                                    fontSize: "12.5px",
+                                    fontSize: "13.5px",
                                     fontWeight: isActive ? 700 : 500,
                                     color: isActive ? "#1D4ED8" : "#1E293B",
                                     lineHeight: 1.3,
@@ -617,7 +617,7 @@ export function ExportComparisonAnalytics({ isEn = false }: { isEn?: boolean }) 
                                 >
                                   {isEn ? opt.labelEn : opt.label}
                                 </div>
-                                <div style={{ fontSize: "11px", color: "#64748B", marginTop: 2 }}>
+                                <div style={{ fontSize: "12px", color: "#64748B", marginTop: 2 }}>
                                   {isEn ? opt.periodDescEn : opt.periodDesc}
                                 </div>
                               </div>
@@ -626,9 +626,9 @@ export function ExportComparisonAnalytics({ isEn = false }: { isEn?: boolean }) 
                             <div style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
                               <span
                                 style={{
-                                  fontSize: "10.5px",
+                                  fontSize: "11.5px",
                                   fontWeight: 600,
-                                  padding: "2px 7px",
+                                  padding: "2px 8px",
                                   borderRadius: 99,
                                   background: isActive ? "#DBEAFE" : "#F1F5F9",
                                   color: isActive ? "#1E40AF" : "#64748B",
@@ -694,114 +694,114 @@ export function ExportComparisonAnalytics({ isEn = false }: { isEn?: boolean }) 
           </div>
 
         {/* 4 KARTU METRIK EKSEKUTIF (TOP KPI HIGHLIGHTS) */}
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 12, marginTop: 4 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))", gap: 14, marginTop: 6 }}>
           {/* KPI 1: Total Realisasi */}
-          <div style={{ background: "#F8FAFC", border: "1px solid #E2E8F0", borderRadius: 10, padding: "14px 16px" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}>
-              <span style={{ fontSize: "12px", color: "#64748B", fontWeight: 600 }}>
+          <div style={{ background: "#F8FAFC", border: "1px solid #E2E8F0", borderRadius: 10, padding: "18px 20px" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
+              <span style={{ fontSize: "13px", color: "#64748B", fontWeight: 600 }}>
                 {isEn ? "Total Export Realization" : "Total Realisasi Ekspor"}
               </span>
               <span
                 style={{
-                  fontSize: "11px",
+                  fontSize: "12px",
                   fontWeight: 700,
                   color: varianceUsd >= 0 ? "#15803D" : "#B91C1C",
                   background: varianceUsd >= 0 ? "#DCFCE7" : "#FEE2E2",
-                  padding: "1px 6px",
-                  borderRadius: 4,
+                  padding: "2px 8px",
+                  borderRadius: 5,
                 }}
               >
                 {varianceUsd >= 0 ? `+${formatCompactUsd(varianceUsd)}` : formatCompactUsd(varianceUsd)}
               </span>
             </div>
-            <div style={{ fontSize: "21px", fontWeight: 800, color: "#0F172A", letterSpacing: "-0.02em" }}>
+            <div style={{ fontSize: "26px", fontWeight: 800, color: "#0F172A", letterSpacing: "-0.02em", marginTop: 4, marginBottom: 2 }}>
               {formatFullUsd(totalRealization)}
             </div>
-            <small style={{ color: "#64748B", fontSize: "11px" }}>
+            <small style={{ color: "#64748B", fontSize: "12.5px" }}>
               {isEn ? `vs Target ${formatCompactUsd(totalTarget)} USD` : `vs Target ${formatCompactUsd(totalTarget)} USD`}
             </small>
           </div>
 
           {/* KPI 2: Target Korporasi & Pencapaian */}
-          <div style={{ background: "#F8FAFC", border: "1px solid #E2E8F0", borderRadius: 10, padding: "14px 16px" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}>
-              <span style={{ fontSize: "12px", color: "#64748B", fontWeight: 600 }}>
+          <div style={{ background: "#F8FAFC", border: "1px solid #E2E8F0", borderRadius: 10, padding: "18px 20px" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
+              <span style={{ fontSize: "13px", color: "#64748B", fontWeight: 600 }}>
                 {isEn ? "Target Attainment" : "Ketercapaian Target"}
               </span>
               <span
                 style={{
-                  fontSize: "11px",
+                  fontSize: "12px",
                   fontWeight: 700,
                   color: Number(attainmentPercent) >= 100 ? "#15803D" : "#1D4ED8",
                   background: Number(attainmentPercent) >= 100 ? "#DCFCE7" : "#DBEAFE",
-                  padding: "1px 6px",
-                  borderRadius: 4,
+                  padding: "2px 8px",
+                  borderRadius: 5,
                 }}
               >
                 {attainmentPercent}%
               </span>
             </div>
-            <div style={{ fontSize: "21px", fontWeight: 800, color: "#0F172A", letterSpacing: "-0.02em" }}>
+            <div style={{ fontSize: "26px", fontWeight: 800, color: "#0F172A", letterSpacing: "-0.02em", marginTop: 4, marginBottom: 2 }}>
               {formatFullUsd(totalTarget)}
             </div>
-            <small style={{ color: "#64748B", fontSize: "11px" }}>
+            <small style={{ color: "#64748B", fontSize: "12.5px" }}>
               {isEn ? `Realized: ${formatCompactUsd(totalRealization)} USD` : `Realisasi: ${formatCompactUsd(totalRealization)} USD`}
             </small>
           </div>
 
           {/* KPI 3: Pertumbuhan YoY */}
-          <div style={{ background: "#F8FAFC", border: "1px solid #E2E8F0", borderRadius: 10, padding: "14px 16px" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}>
-              <span style={{ fontSize: "12px", color: "#64748B", fontWeight: 600 }}>
+          <div style={{ background: "#F8FAFC", border: "1px solid #E2E8F0", borderRadius: 10, padding: "18px 20px" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
+              <span style={{ fontSize: "13px", color: "#64748B", fontWeight: 600 }}>
                 {isEn ? "YoY Period Growth" : "Pertumbuhan Periode YoY"}
               </span>
               <span
                 style={{
-                  fontSize: "11px",
+                  fontSize: "12px",
                   fontWeight: 700,
                   color: "#15803D",
                   background: "#DCFCE7",
-                  padding: "1px 6px",
-                  borderRadius: 4,
+                  padding: "2px 8px",
+                  borderRadius: 5,
                   display: "inline-flex",
                   alignItems: "center",
-                  gap: 2,
+                  gap: 3,
                 }}
               >
-                <TrendingUp size={11} /> +{yoyPercent}%
+                <TrendingUp size={12} /> +{yoyPercent}%
               </span>
             </div>
-            <div style={{ fontSize: "21px", fontWeight: 800, color: "#0F172A", letterSpacing: "-0.02em" }}>
+            <div style={{ fontSize: "26px", fontWeight: 800, color: "#0F172A", letterSpacing: "-0.02em", marginTop: 4, marginBottom: 2 }}>
               +{formatCompactUsd(totalRealization - totalPreviousYear)}
             </div>
-            <small style={{ color: "#64748B", fontSize: "11px" }}>
+            <small style={{ color: "#64748B", fontSize: "12.5px" }}>
               {isEn ? `Baseline 2025: ${formatCompactUsd(totalPreviousYear)} USD` : `Baseline 2025: ${formatCompactUsd(totalPreviousYear)} USD`}
             </small>
           </div>
 
           {/* KPI 4: Komoditas Terbesar */}
-          <div style={{ background: "#F8FAFC", border: "1px solid #E2E8F0", borderRadius: 10, padding: "14px 16px" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}>
-              <span style={{ fontSize: "12px", color: "#64748B", fontWeight: 600 }}>
+          <div style={{ background: "#F8FAFC", border: "1px solid #E2E8F0", borderRadius: 10, padding: "18px 20px" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
+              <span style={{ fontSize: "13px", color: "#64748B", fontWeight: 600 }}>
                 {isEn ? "Top Export Commodity" : "Komoditas Terbesar"}
               </span>
               <span
                 style={{
-                  fontSize: "11px",
+                  fontSize: "12px",
                   fontWeight: 700,
                   color: "#6D28D9",
                   background: "#EDE9FE",
-                  padding: "1px 6px",
-                  borderRadius: 4,
+                  padding: "2px 8px",
+                  borderRadius: 5,
                 }}
               >
                 {currentConfig.commodityBreakdown[0]?.sharePercent}% Share
               </span>
             </div>
-            <div style={{ fontSize: "15px", fontWeight: 700, color: "#0F172A", marginTop: 2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+            <div style={{ fontSize: "17px", fontWeight: 700, color: "#0F172A", marginTop: 6, marginBottom: 4, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
               {isEn ? currentConfig.commodityBreakdown[0]?.nameEn : currentConfig.commodityBreakdown[0]?.name}
             </div>
-            <small style={{ color: "#64748B", fontSize: "11px" }}>
+            <small style={{ color: "#64748B", fontSize: "12.5px" }}>
               {formatFullUsd(currentConfig.commodityBreakdown[0]?.amountUsd || 0)} USD
             </small>
           </div>
@@ -1052,33 +1052,33 @@ export function ExportComparisonAnalytics({ isEn = false }: { isEn?: boolean }) 
         </div>
 
         {/* DISTRIBUSI KOMODITAS TERKAIT PERIODE (COMMODITY BREAKDOWN) */}
-        <div style={{ marginTop: 6 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 10 }}>
-            <Package size={15} color="#2563EB" />
-            <span style={{ fontSize: "13px", fontWeight: 700, color: "#1E293B" }}>
+        <div style={{ marginTop: 8 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
+            <Package size={16} color="#2563EB" />
+            <span style={{ fontSize: "13.5px", fontWeight: 700, color: "#1E293B" }}>
               {isEn ? "Commodity Revenue Contribution in Selected Period" : "Kontribusi Komoditas Ekspor pada Periode Ini"}
             </span>
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 12 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))", gap: 14 }}>
             {currentConfig.commodityBreakdown.map((item, idx) => (
               <div
                 key={idx}
                 style={{
                   background: "#F8FAFC",
-                  padding: "12px 14px",
-                  borderRadius: 8,
+                  padding: "14px 16px",
+                  borderRadius: 10,
                   border: "1px solid #E2E8F0",
                   display: "flex",
                   flexDirection: "column",
-                  gap: 6,
+                  gap: 8,
                 }}
               >
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "12.5px" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "13.5px" }}>
                   <span style={{ fontWeight: 600, color: "#0F172A", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                     {isEn ? item.nameEn : item.name}
                   </span>
-                  <span style={{ fontWeight: 700, color: "#2563EB" }}>
+                  <span style={{ fontWeight: 700, color: "#0F172A" }}>
                     {item.sharePercent}%
                   </span>
                 </div>
@@ -1088,13 +1088,13 @@ export function ExportComparisonAnalytics({ isEn = false }: { isEn?: boolean }) 
                       width: `${item.sharePercent}%`,
                       height: "100%",
                       borderRadius: 99,
-                      background: item.tone === "success" ? "#10B981" : item.tone === "warning" ? "#F59E0B" : "#2563EB",
+                      background: "#2563EB",
                     }}
                   />
                 </div>
-                <div style={{ display: "flex", justifyContent: "space-between", fontSize: "11px", color: "#64748B" }}>
-                  <span>{formatFullUsd(item.amountUsd)} USD</span>
-                  <span>Port of Discharge</span>
+                <div style={{ display: "flex", justifyContent: "space-between", fontSize: "12px", color: "#64748B" }}>
+                  <span style={{ fontWeight: 500 }}>{formatFullUsd(item.amountUsd)} USD</span>
+                  <span>{item.sharePercent}% {isEn ? "share" : "kontribusi"}</span>
                 </div>
               </div>
             ))}
@@ -1104,11 +1104,11 @@ export function ExportComparisonAnalytics({ isEn = false }: { isEn?: boolean }) 
         {/* KESIMPULAN & ANALISIS EKSEKUTIF BERDASARKAN PERIODE PILIHAN */}
         <div
           style={{
-            marginTop: 8,
+            marginTop: 10,
             background: "#F8FAFC",
             border: "1px solid #E2E8F0",
             borderRadius: 12,
-            padding: "18px 20px",
+            padding: "20px 22px",
             display: "flex",
             flexDirection: "column",
             gap: 14,
@@ -1117,7 +1117,7 @@ export function ExportComparisonAnalytics({ isEn = false }: { isEn?: boolean }) 
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
               <TrendingUp size={18} color="#2563EB" />
-              <h4 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: "#0F172A" }}>
+              <h4 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: "#0F172A" }}>
                 {isEn ? "Executive Insights & Operational Recommendations" : "Kesimpulan & Analisis Kinerja Realisasi Ekspor"}
               </h4>
             </div>
@@ -1126,36 +1126,36 @@ export function ExportComparisonAnalytics({ isEn = false }: { isEn?: boolean }) 
             </SpaceBadge>
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 12 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 14 }}>
             {/* Insight 1: Ketercapaian Target */}
-            <div style={{ background: "#FFFFFF", padding: "14px 16px", borderRadius: 8, border: "1px solid #E2E8F0" }}>
-              <span style={{ fontSize: "12.5px", fontWeight: 700, color: "#059669", display: "flex", alignItems: "center", gap: 6 }}>
-                <CheckCircle2 size={15} />
+            <div style={{ background: "#FFFFFF", padding: "16px 18px", borderRadius: 10, border: "1px solid #E2E8F0" }}>
+              <span style={{ fontSize: "13.5px", fontWeight: 700, color: "#059669", display: "flex", alignItems: "center", gap: 6 }}>
+                <CheckCircle2 size={16} />
                 {isEn ? currentConfig.insights.target.titleEn : currentConfig.insights.target.title}
               </span>
-              <p style={{ margin: "6px 0 0 0", fontSize: "12px", color: "#475569", lineHeight: 1.5 }}>
+              <p style={{ margin: "8px 0 0 0", fontSize: "13px", color: "#334155", lineHeight: 1.55 }}>
                 {isEn ? currentConfig.insights.target.descEn : currentConfig.insights.target.desc}
               </p>
             </div>
 
             {/* Insight 2: Pertumbuhan YoY */}
-            <div style={{ background: "#FFFFFF", padding: "14px 16px", borderRadius: 8, border: "1px solid #E2E8F0" }}>
-              <span style={{ fontSize: "12.5px", fontWeight: 700, color: "#2563EB", display: "flex", alignItems: "center", gap: 6 }}>
-                <TrendingUp size={15} />
+            <div style={{ background: "#FFFFFF", padding: "16px 18px", borderRadius: 10, border: "1px solid #E2E8F0" }}>
+              <span style={{ fontSize: "13.5px", fontWeight: 700, color: "#2563EB", display: "flex", alignItems: "center", gap: 6 }}>
+                <TrendingUp size={16} />
                 {isEn ? currentConfig.insights.growth.titleEn : currentConfig.insights.growth.title}
               </span>
-              <p style={{ margin: "6px 0 0 0", fontSize: "12px", color: "#475569", lineHeight: 1.5 }}>
+              <p style={{ margin: "8px 0 0 0", fontSize: "13px", color: "#334155", lineHeight: 1.55 }}>
                 {isEn ? currentConfig.insights.growth.descEn : currentConfig.insights.growth.desc}
               </p>
             </div>
 
             {/* Insight 3: Rekomendasi Strategis */}
-            <div style={{ background: "#FFFFFF", padding: "14px 16px", borderRadius: 8, border: "1px solid #E2E8F0" }}>
-              <span style={{ fontSize: "12.5px", fontWeight: 700, color: "#0284C7", display: "flex", alignItems: "center", gap: 6 }}>
-                <Package size={15} />
+            <div style={{ background: "#FFFFFF", padding: "16px 18px", borderRadius: 10, border: "1px solid #E2E8F0" }}>
+              <span style={{ fontSize: "13.5px", fontWeight: 700, color: "#0284C7", display: "flex", alignItems: "center", gap: 6 }}>
+                <Package size={16} />
                 {isEn ? currentConfig.insights.strategy.titleEn : currentConfig.insights.strategy.title}
               </span>
-              <p style={{ margin: "6px 0 0 0", fontSize: "12px", color: "#475569", lineHeight: 1.5 }}>
+              <p style={{ margin: "8px 0 0 0", fontSize: "13px", color: "#334155", lineHeight: 1.55 }}>
                 {isEn ? currentConfig.insights.strategy.descEn : currentConfig.insights.strategy.desc}
               </p>
             </div>

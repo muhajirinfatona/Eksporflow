@@ -1491,20 +1491,20 @@ export function TransactionsModule({
               ) : (
                 <div className="space-card-table-container">
                   <div className="space-table-wrap">
-                    <table className="space-table" style={{ width: "100%", minWidth: 840, tableLayout: "fixed" }}>
+                    <table className="space-table" style={{ width: "100%", minWidth: 1000, tableLayout: "fixed" }}>
                       <colgroup>
-                        <col style={{ width: 36 }} />
-                        <col style={{ width: 155 }} />
-                        <col style={{ width: 150 }} />
-                        <col style={{ width: 150 }} />
+                        <col style={{ width: 40 }} />
+                        <col style={{ width: 170 }} />
+                        <col style={{ width: 190 }} />
+                        <col style={{ width: 190 }} />
+                        <col style={{ width: 130 }} />
+                        <col style={{ width: 130 }} />
                         <col style={{ width: 100 }} />
-                        <col style={{ width: 110 }} />
-                        <col style={{ width: 80 }} />
-                        <col style={{ width: 70 }} />
+                        <col style={{ width: 90 }} />
                       </colgroup>
                       <thead>
                         <tr>
-                          <th style={{ width: 36, textAlign: "center", padding: "10px 4px" }}>
+                          <th style={{ width: 40, textAlign: "center", padding: "12px 4px" }}>
                             <SpaceCheckbox
                               label=""
                               checked={selectedIds.length > 0 && selectedIds.length === filteredTransactions.length}
@@ -1513,13 +1513,13 @@ export function TransactionsModule({
                               }}
                             />
                           </th>
-                          <th style={{ padding: "10px 10px", whiteSpace: "nowrap" }}>{isEn ? "PO No. & Date" : "No. PO & Tanggal"}</th>
-                          <th style={{ padding: "10px 10px", whiteSpace: "nowrap" }}>{isEn ? "Buyer & Destination" : "Buyer & Destinasi"}</th>
-                          <th style={{ padding: "10px 10px", whiteSpace: "nowrap" }}>{isEn ? "Commodity & HS Code" : "Komoditas & HS Code"}</th>
-                          <th style={{ textAlign: "right", padding: "10px 10px", whiteSpace: "nowrap" }}>{isEn ? "Contract Value" : "Nilai Kontrak"}</th>
-                          <th style={{ padding: "10px 10px", whiteSpace: "nowrap" }}>{isEn ? "Workflow Progress" : "Progress Alur"}</th>
-                          <th style={{ padding: "10px 8px", whiteSpace: "nowrap" }}>Status</th>
-                          <th style={{ textAlign: "right", padding: "10px 8px", whiteSpace: "nowrap" }}>{isEn ? "Action" : "Aksi"}</th>
+                          <th style={{ padding: "12px 12px", whiteSpace: "nowrap" }}>{isEn ? "PO No. & Date" : "No. PO & Tanggal"}</th>
+                          <th style={{ padding: "12px 12px", whiteSpace: "nowrap" }}>{isEn ? "Buyer & Destination" : "Buyer & Destinasi"}</th>
+                          <th style={{ padding: "12px 12px", whiteSpace: "nowrap" }}>{isEn ? "Commodity & HS Code" : "Komoditas & HS Code"}</th>
+                          <th style={{ textAlign: "right", padding: "12px 12px", whiteSpace: "nowrap" }}>{isEn ? "Contract Value" : "Nilai Kontrak"}</th>
+                          <th style={{ padding: "12px 12px", whiteSpace: "nowrap" }}>{isEn ? "Workflow Progress" : "Progress Alur"}</th>
+                          <th style={{ padding: "12px 10px", whiteSpace: "nowrap" }}>Status</th>
+                          <th style={{ textAlign: "right", padding: "12px 10px", whiteSpace: "nowrap" }}>{isEn ? "Action" : "Aksi"}</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -1561,7 +1561,7 @@ export function TransactionsModule({
 
                           return (
                             <tr key={row.id} style={{ background: isCurrent ? "rgba(37, 99, 235, 0.03)" : undefined }}>
-                              <td style={{ textAlign: "center", padding: "10px 4px" }}>
+                              <td style={{ textAlign: "center", padding: "12px 4px" }}>
                                 <SpaceCheckbox
                                   label=""
                                   checked={isChecked}
@@ -1570,13 +1570,13 @@ export function TransactionsModule({
                                   }}
                                 />
                               </td>
-                              <td style={{ padding: "10px 10px" }}>
-                                <div style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
-                                  <strong style={{ color: "#0F172A", fontSize: 13, letterSpacing: "-0.01em", whiteSpace: "nowrap" }}>
+                              <td style={{ padding: "12px 12px" }}>
+                                <div style={{ display: "flex", flexDirection: "column", gap: 3, minWidth: 0 }}>
+                                  <strong style={{ color: "#0F172A", fontSize: 13.5, letterSpacing: "-0.01em", whiteSpace: "nowrap" }}>
                                     {row.reference || "(Tanpa nomor)"}
                                   </strong>
-                                  <div style={{ display: "flex", alignItems: "center", gap: 5, flexWrap: "nowrap" }}>
-                                    <span style={{ color: "#64748B", fontSize: "11px", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>
+                                  <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "nowrap" }}>
+                                    <span style={{ color: "#64748B", fontSize: "12px", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>
                                       {formatShortDate(row.updatedAt)}
                                     </span>
                                     {isCurrent && (
@@ -1585,33 +1585,33 @@ export function TransactionsModule({
                                           display: "inline-flex",
                                           alignItems: "center",
                                           gap: 3,
-                                          fontSize: "9.5px",
+                                          fontSize: "11px",
                                           fontWeight: 600,
                                           color: "#1D4ED8",
                                           background: "#EFF6FF",
                                           border: "1px solid #BFDBFE",
-                                          padding: "0 4px",
-                                          borderRadius: 3,
+                                          padding: "1px 6px",
+                                          borderRadius: 4,
                                           lineHeight: 1.25,
                                           whiteSpace: "nowrap",
                                           flexShrink: 0,
                                         }}
                                       >
-                                        <span style={{ width: 4, height: 4, borderRadius: "50%", background: "#2563EB" }} />
+                                        <span style={{ width: 5, height: 5, borderRadius: "50%", background: "#2563EB" }} />
                                         Aktif
                                       </span>
                                     )}
                                   </div>
                                 </div>
                               </td>
-                              <td style={{ padding: "10px 10px" }}>
-                                <div style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
+                              <td style={{ padding: "12px 12px" }}>
+                                <div style={{ display: "flex", flexDirection: "column", gap: 3, minWidth: 0 }}>
                                   <span
                                     title={row.buyer}
                                     style={{
                                       fontWeight: 600,
                                       color: "#0F172A",
-                                      fontSize: 13,
+                                      fontSize: 13.5,
                                       whiteSpace: "nowrap",
                                       overflow: "hidden",
                                       textOverflow: "ellipsis",
@@ -1623,7 +1623,7 @@ export function TransactionsModule({
                                     title={`${row.contactPerson ? `${row.contactPerson} · ` : ""}${row.buyerCountry}`}
                                     style={{
                                       color: "#64748B",
-                                      fontSize: "11.5px",
+                                      fontSize: "12px",
                                       whiteSpace: "nowrap",
                                       overflow: "hidden",
                                       textOverflow: "ellipsis",
@@ -1633,14 +1633,14 @@ export function TransactionsModule({
                                   </span>
                                 </div>
                               </td>
-                              <td style={{ padding: "10px 10px" }}>
-                                <div style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
+                              <td style={{ padding: "12px 12px" }}>
+                                <div style={{ display: "flex", flexDirection: "column", gap: 3, minWidth: 0 }}>
                                   <span
                                     title={row.product}
                                     style={{
                                       fontWeight: 600,
                                       color: "#1E293B",
-                                      fontSize: 13,
+                                      fontSize: 13.5,
                                       whiteSpace: "nowrap",
                                       overflow: "hidden",
                                       textOverflow: "ellipsis",
@@ -1648,48 +1648,48 @@ export function TransactionsModule({
                                   >
                                     {row.product}
                                   </span>
-                                  <div style={{ display: "flex", gap: 5, alignItems: "center", flexWrap: "nowrap", minWidth: 0 }}>
+                                  <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "nowrap", minWidth: 0 }}>
                                     <span
                                       style={{
                                         background: "#F1F5F9",
                                         color: "#334155",
-                                        padding: "1px 5px",
-                                        borderRadius: 3,
-                                        fontSize: 10.5,
+                                        padding: "1px 6px",
+                                        borderRadius: 4,
+                                        fontSize: 11,
                                         fontWeight: 600,
                                         flexShrink: 0,
                                       }}
                                     >
                                       {row.incoterm || "FOB"}
                                     </span>
-                                    <span style={{ fontFamily: "ui-monospace, monospace", fontSize: "11px", color: "#475569", flexShrink: 0 }}>
+                                    <span style={{ fontFamily: "ui-monospace, monospace", fontSize: "11.5px", color: "#475569", flexShrink: 0 }}>
                                       HS {row.hsCode || "0901.11"}
                                     </span>
                                     <span
-                                      style={{ fontSize: "11px", color: "#64748B", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}
+                                      style={{ fontSize: "12px", color: "#64748B", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}
                                     >
                                       · {row.quantity} {row.unit}
                                     </span>
                                   </div>
                                 </div>
                               </td>
-                              <td style={{ textAlign: "right", padding: "10px 10px" }}>
+                              <td style={{ textAlign: "right", padding: "12px 12px" }}>
                                 <div style={{ display: "flex", flexDirection: "column", gap: 2, alignItems: "flex-end" }}>
-                                  <strong style={{ color: "#0F172A", fontSize: 13, fontVariantNumeric: "tabular-nums" }}>
+                                  <strong style={{ color: "#0F172A", fontSize: 13.5, fontVariantNumeric: "tabular-nums" }}>
                                     ${((row.quantity || 10) * 2850).toLocaleString("en-US")}
                                   </strong>
-                                  <small style={{ color: "#64748B", fontSize: "11px", fontVariantNumeric: "tabular-nums" }}>
+                                  <small style={{ color: "#64748B", fontSize: "12px", fontVariantNumeric: "tabular-nums" }}>
                                     @ $2,850/{row.unit || "MT"}
                                   </small>
                                 </div>
                               </td>
-                              <td style={{ padding: "10px 10px" }}>
+                              <td style={{ padding: "12px 12px" }}>
                                 <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "11px" }}>
+                                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "12px" }}>
                                     <span style={{ color: "#334155", fontWeight: 500 }}>{progressDetail}</span>
-                                    <span style={{ color: "#64748B", fontSize: "11px", fontVariantNumeric: "tabular-nums" }}>{progressPercent}%</span>
+                                    <span style={{ color: "#64748B", fontSize: "12px", fontVariantNumeric: "tabular-nums" }}>{progressPercent}%</span>
                                   </div>
-                                  <div style={{ width: "100%", height: 4, background: "#E2E8F0", borderRadius: 99, overflow: "hidden" }}>
+                                  <div style={{ width: "100%", height: 5, background: "#E2E8F0", borderRadius: 99, overflow: "hidden" }}>
                                     <div
                                       style={{
                                         width: `${progressPercent}%`,
@@ -1702,13 +1702,13 @@ export function TransactionsModule({
                                   </div>
                                 </div>
                               </td>
-                              <td style={{ padding: "10px 8px" }}>
+                              <td style={{ padding: "12px 10px" }}>
                                 <SpaceBadge tone={badgeTone as any} showDot>
                                   {row.status}
                                 </SpaceBadge>
                               </td>
-                              <td style={{ textAlign: "right", padding: "10px 8px", whiteSpace: "nowrap" }}>
-                                <div style={{ display: "inline-flex", gap: 4, alignItems: "center", justifyContent: "flex-end" }}>
+                              <td style={{ textAlign: "right", padding: "12px 10px", whiteSpace: "nowrap" }}>
+                                <div style={{ display: "inline-flex", gap: 6, alignItems: "center", justifyContent: "flex-end" }}>
                                   <button
                                     type="button"
                                     onClick={() => void handleSwitchTransaction(row)}
@@ -1716,9 +1716,9 @@ export function TransactionsModule({
                                     style={{
                                       display: "inline-flex",
                                       alignItems: "center",
-                                      gap: 4,
-                                      padding: "4px 8px",
-                                      fontSize: 11.5,
+                                      gap: 5,
+                                      padding: "5px 11px",
+                                      fontSize: 12.5,
                                       fontWeight: 600,
                                       color: "#0F172A",
                                       background: "#F8FAFC",
@@ -1728,7 +1728,7 @@ export function TransactionsModule({
                                     }}
                                   >
                                     <span>{isEn ? "Open" : "Buka"}</span>
-                                    <ArrowRight size={11} />
+                                    <ArrowRight size={12} />
                                   </button>
                                   <button
                                     type="button"
@@ -2173,11 +2173,11 @@ export function TransactionsModule({
                   <button
                     type="button"
                     style={{
-                      height: 32,
-                      padding: "0 12px",
+                      height: 36,
+                      padding: "0 14px",
                       borderRadius: 6,
-                      fontSize: 12,
-                      fontWeight: 500,
+                      fontSize: 13,
+                      fontWeight: 600,
                       color: "#1E293B",
                       background: "#FFFFFF",
                       border: "1px solid #CBD5E1",
@@ -2189,15 +2189,15 @@ export function TransactionsModule({
                     onClick={() => setIsEditingActiveOrder(!isEditingActiveOrder)}
                     title={isEn ? "Toggle form to edit active order parameters" : "Buka atau tutup form untuk mengubah parameter order aktif"}
                   >
-                    <Pencil size={12} /> {isEditingActiveOrder ? (isEn ? "Close Parameter Edit" : "Tutup Edit Parameter") : (isEn ? "Edit PO Parameters" : "Ubah Parameter PO")}
+                    <Pencil size={13} /> {isEditingActiveOrder ? (isEn ? "Close Parameter Edit" : "Tutup Edit Parameter") : (isEn ? "Edit PO Parameters" : "Ubah Parameter PO")}
                   </button>
                   <button
                     type="button"
                     style={{
-                      height: 32,
-                      padding: "0 14px",
+                      height: 36,
+                      padding: "0 16px",
                       borderRadius: 6,
-                      fontSize: 12,
+                      fontSize: 13,
                       fontWeight: 600,
                       color: "#FFFFFF",
                       background: "#0F172A",
@@ -2211,7 +2211,7 @@ export function TransactionsModule({
                     disabled={saveState === "saving"}
                     title={isEn ? "Save changes to cloud" : "Simpan perubahan transaksi ini ke cloud"}
                   >
-                    <Save size={12} /> {saveState === "saving" ? (isEn ? "Saving..." : "Menyimpan...") : (isEn ? "Save" : "Simpan")}
+                    <Save size={13} /> {saveState === "saving" ? (isEn ? "Saving..." : "Menyimpan...") : (isEn ? "Save" : "Simpan")}
                   </button>
                 </div>
               </div>
