@@ -1124,16 +1124,6 @@ const STANDARD_EXPORT_DOCS = [
   },
 ];
 
-const QUICK_BUYER_DOCS = [
-  "Fairtrade Certificate",
-  "FDA Prior Notice Confirmation (USA)",
-  "USDA Organic / EU Bio",
-  "Kosher Certificate",
-  "Non-GMO Statement",
-  "Aflatoxin-Free Lab Report",
-  "Manufacturer Declaration",
-];
-
 export function ReadinessView({
   shipment,
   update,
@@ -1353,11 +1343,11 @@ export function ReadinessView({
                         <FileCheck2 size={18} />
                       </div>
                       <div>
-                        <h4>{isEn ? "Certification & Buyer-Requested Documents" : "Sertifikasi & Dokumen Khusus Permintaan Buyer"}</h4>
+                        <h4>{isEn ? "Special Documents & Certificates" : "Sertifikasi & Dokumen Khusus"}</h4>
                         <p>
                           {isEn
-                            ? "Mark required export certificates or add custom requirements as per Sales Contract / buyer L/C."
-                            : "Tandai dokumen wajib dari instansi penerbit atau tambahkan persyaratan khusus sesuai Sales Contract / L/C buyer."}
+                            ? "Select required certificates or add custom buyer documents."
+                            : "Tandai dokumen wajib atau tambahkan persyaratan khusus buyer."}
                         </p>
                       </div>
                     </div>
@@ -1397,13 +1387,13 @@ export function ReadinessView({
                   <div className="custom-docs-box">
                     <div className="custom-docs-title">
                       <ShieldCheck size={15} style={{ color: "#D97706" }} />
-                      <span>{isEn ? "Additional Buyer Documents (Custom Request)" : "Dokumen Khusus Tambahan dari Buyer (Custom Request)"}</span>
+                      <span>{isEn ? "Additional Buyer Documents" : "Dokumen Tambahan Buyer"}</span>
                     </div>
                     <div className="custom-doc-input-row">
                       <input
                         type="text"
                         className="custom-doc-input"
-                        placeholder={isEn ? "Type custom certificate name (e.g. Fairtrade, FDA Prior Notice, Kosher)..." : "Ketik nama sertifikat khusus (contoh: Fairtrade, FDA Prior Notice, Kosher)..."}
+                        placeholder={isEn ? "Type custom document name (e.g. Fairtrade, FDA)..." : "Ketik nama dokumen khusus (contoh: Fairtrade, FDA)..."}
                         value={newCustomDoc}
                         onChange={(e) => setNewCustomDoc(e.target.value)}
                         onKeyDown={(e) => {
@@ -1420,21 +1410,6 @@ export function ReadinessView({
                       >
                         <Plus size={14} /> {isEn ? "Add Document" : "Tambah Dokumen"}
                       </button>
-                    </div>
-
-                    {/* Quick Recommendations */}
-                    <div className="quick-buyer-docs">
-                      <span className="quick-buyer-docs-label">{isEn ? "Quick Suggestions:" : "Saran Cepat:"}</span>
-                      {QUICK_BUYER_DOCS.map((quickDoc) => (
-                        <button
-                          key={quickDoc}
-                          type="button"
-                          className="quick-doc-pill"
-                          onClick={() => handleAddCustomDoc(quickDoc)}
-                        >
-                          <Plus size={10} /> {quickDoc}
-                        </button>
-                      ))}
                     </div>
 
                     {/* Active Custom Documents Badges */}
