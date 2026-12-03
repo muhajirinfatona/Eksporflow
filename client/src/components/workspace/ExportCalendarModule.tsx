@@ -3,6 +3,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import {
   Calendar as CalendarIcon,
   ChevronDown,
+  ChevronUp,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -432,6 +433,9 @@ export function ExportCalendarModule({
     }
     return INITIAL_EXPORT_PLANS;
   });
+
+  // Collapsible toggle for the monthly calendar grid
+  const [isCalendarExpanded, setIsCalendarExpanded] = useState(true);
 
   // Sync to localStorage
   useEffect(() => {
@@ -917,12 +921,15 @@ export function ExportCalendarModule({
       {/* 2. MAIN LAYOUT: MONTHLY CALENDAR GRID + OPERATIONAL PLAN AGENDA PANEL */}
       <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: 16 }}>
         {/* CALENDAR CARD */}
-        <div className="space-calendar-card" style={{ padding: "18px 20px" }}>
+        <div
+          className="space-calendar-card"
+          style={{ padding: isCalendarExpanded ? "18px 20px" : "12px 20px", transition: "padding 0.15s ease" }}
+        >
           {/* Calendar Header Navigation */}
           <div
             className="space-calendar-nav"
             style={{
-              marginBottom: 14,
+              marginBottom: isCalendarExpanded ? 14 : 0,
               display: "flex",
               justifyContent: "space-between",
               alignItems: "center",
@@ -931,9 +938,33 @@ export function ExportCalendarModule({
             }}
           >
             <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-              <h3 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: "#0F172A" }}>
-                {(isEn ? MONTH_NAMES_EN : MONTH_NAMES_ID)[currentMonth]} {currentYear}
-              </h3>
+              <button
+                type="button"
+                onClick={() => setIsCalendarExpanded((prev) => !prev)}
+                style={{
+                  background: "none",
+                  border: "none",
+                  padding: 0,
+                  cursor: "pointer",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 8,
+                  color: "#0F172A",
+                }}
+                title={
+                  isCalendarExpanded
+                    ? isEn
+                      ? "Hide calendar grid"
+                      : "Tutup tampilan kalender"
+                    : isEn
+                    ? "Show calendar grid"
+                    : "Buka tampilan kalender"
+                }
+              >
+                <h3 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: "#0F172A" }}>
+                  {(isEn ? MONTH_NAMES_EN : MONTH_NAMES_ID)[currentMonth]} {currentYear}
+                </h3>
+              </button>
               {currentMonth === 10 && currentYear === 2026 && periodFilter === "this_month" && (
                 <SpaceBadge tone="primary">{isEn ? "This Month" : "Bulan Ini"}</SpaceBadge>
               )}
@@ -1282,9 +1313,53 @@ export function ExportCalendarModule({
               >
                 {isEn ? "Next" : "Berikutnya"}
               </SpaceButton>
+
+              <button
+                type="button"
+                onClick={() => setIsCalendarExpanded((prev) => !prev)}
+                aria-expanded={isCalendarExpanded}
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 5,
+                  height: 32,
+                  padding: "0 11px",
+                  borderRadius: 8,
+                  border: "1px solid #CBD5E1",
+                  background: isCalendarExpanded ? "#F8FAFC" : "#0F172A",
+                  color: isCalendarExpanded ? "#334155" : "#FFFFFF",
+                  fontSize: 12,
+                  fontWeight: 600,
+                  cursor: "pointer",
+                  whiteSpace: "nowrap",
+                  transition: "all 0.15s ease",
+                }}
+                title={
+                  isCalendarExpanded
+                    ? isEn
+                      ? "Collapse calendar grid"
+                      : "Sembunyikan kalender"
+                    : isEn
+                    ? "Expand calendar grid"
+                    : "Tampilkan kalender"
+                }
+              >
+                {isCalendarExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                <span>
+                  {isCalendarExpanded
+                    ? isEn
+                      ? "Hide Calendar"
+                      : "Tutup Kalender"
+                    : isEn
+                    ? "Show Calendar"
+                    : "Buka Kalender"}
+                </span>
+              </button>
             </div>
           </div>
 
+          {isCalendarExpanded && (
+            <>
           {/* Day Headers (SEN, SEL, RAB, KAM, JUM, SAB, MIN) */}
           <div className="space-calendar-grid" style={{ marginBottom: 4, gridTemplateColumns: "repeat(7, minmax(0, 1fr))" }}>
             {(isEn ? DAY_NAMES_EN : DAY_NAMES_ID).map((day) => (
@@ -1480,6 +1555,8 @@ export function ExportCalendarModule({
             </div>
             <span><em>{isEn ? <>Click on a calendar date to view plans or click <strong>+ Schedule Plan</strong>.</> : <>Klik tanggal pada kalender untuk melihat rencana atau klik <strong>+ Buat Jadwal</strong>.</>}</em></span>
           </div>
+            </>
+          )}
         </div>
 
         {/* 3. OPERATIONAL PLAN AGENDA PANEL (MENGETAHUI PLAN YANG AKAN DILAKUKAN) */}
