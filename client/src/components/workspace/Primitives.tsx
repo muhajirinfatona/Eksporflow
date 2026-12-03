@@ -1326,7 +1326,7 @@ export function SpaceStatCard({
     <div className={`space-crm-stat-card ${tone}`}>
       <div className="space-crm-stat-label">
         <span>{label}</span>
-        {icon && <span style={{ color: "var(--space-gray-400)" }}>{icon}</span>}
+        {icon && <span className="space-crm-stat-icon">{icon}</span>}
       </div>
       <div className="space-crm-stat-value" style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8 }}>
         <span>{value}</span>

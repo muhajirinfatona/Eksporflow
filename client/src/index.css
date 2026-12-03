@@ -23398,3 +23398,363 @@ table.unlk-items-table th.active-cell {
   text-align: center;
 }
 
+/* ==========================================================================
+   EKSPORFLOW MARITIME SAPPHIRE & COASTAL TEAL COLOR SYSTEM
+   Pure visual color palette upgrade — preserves 100% of existing layouts.
+   Palette: Deep Oceanic Navy (#0D223B/#102B4C), Maritime Sapphire (#1D4ED8/#2563EB),
+            Coastal Teal (#0D9488), Saffron Gold (#F59E0B), Emerald Mint (#10B981)
+   ========================================================================== */
+
+:root {
+  --surface-app: #f3f6fb;
+  --background: #f3f6fb;
+  --line: #dce6f2;
+  --line-strong: #c8d7e8;
+  --border: #dce6f2;
+  --input: #cbd8e8;
+  --brand-primary: #1d4ed8;
+  --brand-hover: #1e40af;
+  --brand-active: #1e3a8a;
+  --brand-subtle: #eff6ff;
+  --primary: #1d4ed8;
+  --ring: #2563eb;
+}
+
+html,
+body,
+.app-shell,
+.main-content {
+  background: #f3f6fb;
+}
+
+/* Rich Deep Oceanic Navy Sidebar */
+.sidebar.clean-sidebar {
+  background: linear-gradient(180deg, #0d223b 0%, #102b4c 55%, #0b1f36 100%);
+  border-right-color: rgba(147, 197, 253, 0.14);
+}
+
+.clean-nav-group-title {
+  color: #7ea3c9;
+}
+
+.clean-nav-item {
+  color: #c3d8ee;
+}
+
+.nav-icon {
+  color: #7ba1c7;
+}
+
+.clean-nav-item:hover:not(.active) {
+  background: rgba(56, 189, 248, 0.1);
+  color: #ffffff;
+}
+
+.clean-nav-item:hover:not(.active) .nav-icon {
+  color: #7dd3fc;
+}
+
+.clean-nav-item.active {
+  color: #ffffff;
+  background: linear-gradient(90deg, rgba(37, 99, 235, 0.36) 0%, rgba(14, 165, 233, 0.16) 100%);
+  border-color: rgba(96, 165, 250, 0.45);
+  box-shadow: inset 3px 0 0 #38bdf8, 0 2px 8px rgba(7, 22, 42, 0.25);
+}
+
+.clean-nav-item.active .nav-icon {
+  color: #38bdf8;
+}
+
+.workspace-avatar,
+.user-avatar {
+  background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%);
+}
+
+/* Topbar & Subtle Cool Borders */
+.topbar {
+  background: rgba(255, 255, 255, 0.96);
+  border-bottom-color: #dce6f2;
+  box-shadow: 0 1px 3px rgba(15, 41, 66, 0.04);
+}
+
+.topbar-help-btn,
+.topbar-guide-btn {
+  background: #eff6ff !important;
+  border-color: #bfdbfe !important;
+  color: #1d4ed8 !important;
+}
+
+.topbar-help-btn:hover,
+.topbar-guide-btn:hover {
+  background: #dbeafe !important;
+  border-color: #93c5fd !important;
+  color: #1e40af !important;
+}
+
+/* Primary Buttons — Maritime Sapphire (replaces stiff monochrome black) */
+.btn-primary,
+.space-btn-primary,
+.save-button,
+.dark-button,
+.custom-doc-add-btn,
+.ef-hero-btn-primary {
+  background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+  border-color: #1d4ed8;
+  color: #ffffff;
+  box-shadow: 0 1px 2px rgba(29, 78, 216, 0.2), 0 3px 8px -2px rgba(37, 99, 235, 0.22);
+}
+
+.btn-primary:hover:not(:disabled),
+.space-btn-primary:hover:not(:disabled),
+.save-button:hover:not(:disabled),
+.dark-button:hover:not(:disabled),
+.custom-doc-add-btn:hover:not(:disabled),
+.ef-hero-btn-primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #1d4ed8 0%, #1e40af 100%);
+  border-color: #1e40af;
+  box-shadow: 0 4px 12px -2px rgba(29, 78, 216, 0.34);
+}
+
+.btn-primary:active:not(:disabled),
+.space-btn-primary:active:not(:disabled),
+.save-button:active:not(:disabled),
+.dark-button:active:not(:disabled),
+.ef-hero-btn-primary:active:not(:disabled) {
+  background: #1e3a8a;
+  border-color: #1e3a8a;
+}
+
+/* Secondary & Ghost Buttons — Crisp Marine Tint on Hover */
+.btn-secondary,
+.space-btn-secondary,
+.ghost-button,
+.ef-hero-btn-ghost {
+  background: #ffffff;
+  color: #1e3a5f;
+  border-color: #cbd8e8;
+}
+
+.btn-secondary:hover:not(:disabled),
+.space-btn-secondary:hover:not(:disabled),
+.ghost-button:hover:not(:disabled),
+.ef-hero-btn-ghost:hover:not(:disabled) {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  color: #1d4ed8;
+}
+
+/* Tabs, Segmented Controls & Pagination */
+.space-tabs-pills,
+.clean-tabs,
+.space-segmented-track,
+.filter-segmented-group {
+  background: #eaf0f8;
+  border-color: #d5e1f0;
+}
+
+.space-tab-pill,
+.tab-btn {
+  color: #475d78;
+}
+
+.space-tab-pill:hover:not(.active),
+.tab-btn:hover:not(.active) {
+  color: #1d4ed8;
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.space-tab-pill.active,
+.tab-btn.active {
+  background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 6px rgba(29, 78, 216, 0.25) !important;
+}
+
+.clean-tabs button.active,
+.space-segmented-pill.active,
+.filter-segment-btn.active {
+  background: #ffffff;
+  color: #1d4ed8;
+  box-shadow: 0 1px 3px rgba(29, 78, 216, 0.14), inset 0 0 0 1px rgba(147, 197, 253, 0.65);
+}
+
+.space-tab-underline.active {
+  color: #1d4ed8;
+}
+
+.space-tab-underline.active::after {
+  background: #1d4ed8;
+}
+
+.space-page-btn.active {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  color: #ffffff;
+  box-shadow: 0 2px 5px rgba(29, 78, 216, 0.25);
+}
+
+.space-page-btn:hover:not(:disabled):not(.active) {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  color: #1d4ed8;
+}
+
+/* Checkboxes & Focus Rings */
+.space-checkbox-input:checked + .space-checkbox-box {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+}
+
+.special-doc-card input[type="checkbox"],
+.pretrans-check-item input[type="checkbox"] {
+  accent-color: #1d4ed8;
+}
+
+.input-shell,
+.field input,
+.clean-select,
+.select-shell select,
+.param-input,
+.field textarea {
+  border-color: #d4dfee !important;
+}
+
+.input-shell:focus-within,
+.field input:focus,
+.clean-select:focus,
+.select-shell select:focus,
+.field textarea:focus {
+  border-color: #2563eb !important;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.13) !important;
+}
+
+/* Elevated Surfaces & Crisp Marine Borders */
+.panel,
+.cargo-input-panel,
+.pricing-main .panel,
+.table-wrapper,
+.document-sidebar,
+.doc-ribbon,
+.space-card-table-container,
+.space-vessel-tracker-card,
+.space-export-matrix-card,
+.special-docs-container {
+  border-color: #dce6f2 !important;
+  box-shadow: 0 1px 3px rgba(15, 41, 66, 0.04), 0 8px 20px -8px rgba(15, 41, 66, 0.06) !important;
+}
+
+/* Tables — Soft Maritime Ice-Blue Header & Gentle Hover */
+.compact-table th,
+.matrix-table th,
+.space-table th,
+.space-card-table-container .space-table th {
+  background: #f1f6fc !important;
+  color: #3b526b !important;
+  border-bottom-color: #dce6f2 !important;
+}
+
+.compact-table tr:hover td,
+.matrix-table tr:hover td,
+.space-table tr:hover td {
+  background: #f5f9ff !important;
+}
+
+/* Semantic Color Accents on CRM KPI Cards (0px layout impact via inset shadow) */
+.space-crm-stat-card {
+  border-color: #dce6f2;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.space-crm-stat-card.navy {
+  box-shadow: inset 0 3px 0 0 #2563eb, 0 2px 8px -2px rgba(15, 41, 66, 0.06);
+}
+.space-crm-stat-card.gold {
+  box-shadow: inset 0 3px 0 0 #f59e0b, 0 2px 8px -2px rgba(15, 41, 66, 0.06);
+}
+.space-crm-stat-card.purple {
+  box-shadow: inset 0 3px 0 0 #0d9488, 0 2px 8px -2px rgba(15, 41, 66, 0.06);
+}
+.space-crm-stat-card.mint {
+  box-shadow: inset 0 3px 0 0 #10b981, 0 2px 8px -2px rgba(15, 41, 66, 0.06);
+}
+
+.space-crm-stat-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  flex-shrink: 0;
+}
+.space-crm-stat-card.navy .space-crm-stat-icon {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #dbeafe;
+}
+.space-crm-stat-card.gold .space-crm-stat-icon {
+  background: #fffbeb;
+  color: #d97706;
+  border: 1px solid #fde68a;
+}
+.space-crm-stat-card.purple .space-crm-stat-icon {
+  background: #f0fdfa;
+  color: #0f766e;
+  border: 1px solid #99f6e4;
+}
+.space-crm-stat-card.mint .space-crm-stat-icon {
+  background: #ecfdf5;
+  color: #059669;
+  border: 1px solid #a7f3d0;
+}
+
+/* Dashboard KPI Stat Cards — Harmonized 4-Tone Maritime Top Accent */
+.space-stat-card-v2 {
+  border-color: #dce6f2;
+}
+.space-home-stats-grid-4 .space-stat-card-v2:nth-child(1) {
+  box-shadow: inset 0 3px 0 0 #2563eb, 0 2px 8px -2px rgba(15, 41, 66, 0.06);
+}
+.space-home-stats-grid-4 .space-stat-card-v2:nth-child(2) {
+  box-shadow: inset 0 3px 0 0 #f59e0b, 0 2px 8px -2px rgba(15, 41, 66, 0.06);
+}
+.space-home-stats-grid-4 .space-stat-card-v2:nth-child(3) {
+  box-shadow: inset 0 3px 0 0 #10b981, 0 2px 8px -2px rgba(15, 41, 66, 0.06);
+}
+.space-home-stats-grid-4 .space-stat-card-v2:nth-child(4) {
+  box-shadow: inset 0 3px 0 0 #0d9488, 0 2px 8px -2px rgba(15, 41, 66, 0.06);
+}
+.space-stat-v2-icon.purple {
+  background: #fffbeb;
+  border-color: #fde68a;
+  color: #d97706;
+}
+.space-home-stats-grid-4 .space-stat-card-v2:nth-child(4) .space-stat-v2-icon.blue {
+  background: #f0fdfa;
+  border-color: #99f6e4;
+  color: #0f766e;
+}
+
+/* AI Advisor Floating Trigger — Maritime Sapphire-Teal Gradient */
+.ai-float-trigger-btn {
+  background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 58%, #0284c7 100%);
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow: 0 6px 20px rgba(29, 78, 216, 0.34);
+}
+.ai-float-trigger-btn:hover {
+  background: linear-gradient(135deg, #1e40af 0%, #2563eb 58%, #0ea5e9 100%);
+  border-color: rgba(255, 255, 255, 0.35);
+  box-shadow: 0 8px 24px rgba(29, 78, 216, 0.42);
+}
+
+/* Readiness Special Doc Active Card Highlight */
+.special-doc-card.active {
+  background: #eff6ff;
+  border-color: #2563eb;
+}
+
+.pretrans-check-item.done {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+}
+

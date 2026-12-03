@@ -306,7 +306,7 @@ export function DateRangePickerPopover({
                     onClick={() => applyPreset(p.key)}
                     style={{
                       border: "none",
-                      background: isActive ? "#0F172A" : "transparent",
+                      background: isActive ? "#1D4ED8" : "transparent",
                       color: isActive ? "#FFFFFF" : "#334155",
                       fontWeight: isActive ? 600 : 400,
                       fontSize: 12,

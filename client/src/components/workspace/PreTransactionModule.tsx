@@ -1386,7 +1386,7 @@ export function PreTransactionModule({
                   display: "inline-flex",
                   alignItems: "center",
                   gap: 6,
-                  background: "#0F172A",
+                  background: "#1D4ED8",
                   color: "#FFFFFF",
                   border: "none",
                   borderRadius: 6,
@@ -1394,7 +1394,7 @@ export function PreTransactionModule({
                   fontSize: 12,
                   fontWeight: 600,
                   cursor: "pointer",
-                  boxShadow: "0 1px 2px rgba(0,0,0,0.08)",
+                  boxShadow: "0 2px 6px rgba(29,78,216,0.24)",
                 }}
                 title={
                   letterLang === "id"
@@ -1760,7 +1760,7 @@ export function PreTransactionModule({
                     alignItems: "center",
                     gap: 6,
                     fontSize: 12,
-                    background: "#0F172A",
+                    background: "#1D4ED8",
                     color: "#FFFFFF",
                     border: "none",
                   }}

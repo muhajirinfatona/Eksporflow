@@ -596,11 +596,11 @@ export function ExportDocCreator({
                   fontWeight: 600,
                   cursor: "pointer",
                   border: isActive
-                    ? "1px solid #0F172A"
+                    ? "1px solid #1D4ED8"
                     : isDone
                     ? "1px solid #BBF7D0"
-                    : "1px solid #E2E8F0",
-                  background: isActive ? "#0F172A" : isDone ? "#F0FDF4" : "#F8FAFC",
+                    : "1px solid #DCE6F2",
+                  background: isActive ? "#1D4ED8" : isDone ? "#F0FDF4" : "#F5F8FD",
                   color: isActive ? "#FFFFFF" : isDone ? "#15803D" : "#475569",
                 }}
               >

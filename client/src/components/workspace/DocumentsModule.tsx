@@ -1472,9 +1472,9 @@ export function DocumentsModule({
               }}
               title="Buat dokumen baru atau ubah data perusahaan, buyer & komoditas"
               style={{
-                background: "#0F172A",
+                background: "#1D4ED8",
                 color: "#FFFFFF",
-                borderColor: "#0F172A",
+                borderColor: "#1D4ED8",
               }}
             >
               <Plus size={14} />
