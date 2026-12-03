@@ -975,58 +975,111 @@ export function PreTransactionModule({
 
   return (
     <div className="module-stack" style={{ gap: 16 }}>
-      {/* Space DS Clean Module Hero */}
-      <section className="ef-module-hero">
-        <div className="ef-module-hero-copy">
-          <span className="eyebrow" style={{ color: "var(--navy)" }}>
-            {isEn ? "Pre-Transaction & Buyer" : "Pra-transaksi & buyer"}
-          </span>
-          <h2>{isEn ? "Export Quotation & Buyer Verification" : "Penawaran Ekspor & Validasi Buyer"}</h2>
-          <p className="lead">
-            {isEn
-              ? "Draft commercial quotations in official export English, sync to active transactions, and audit importer compliance."
-              : "Review dan edit surat penawaran dalam Bahasa Indonesia, simpan untuk langsung diubah ke Bahasa Inggris resmi ekspor, dan verifikasi kepatuhan importir."}
-          </p>
-          <div className="ef-hero-actions">
-            <button type="button" className="ef-hero-btn-primary" onClick={handleCopyDraft}>
-              <Copy size={14} /> {isEn ? "Copy Letter" : "Salin Surat"} ({letterLang.toUpperCase()})
-            </button>
-            <a href={mailtoUrl} className="ef-hero-btn-ghost">
-              <Mail size={14} /> {isEn ? "Open in Email (EN)" : "Buka di Email (EN)"}
-            </a>
-            <button
-              type="button"
-              className="ef-hero-btn-ghost"
-              onClick={() => navigate("pricing")}
-            >
-              {isEn ? `Adjust ${shipment.incoterm} Price` : `Sesuaikan Harga ${shipment.incoterm}`} <ArrowRight size={13} />
-            </button>
+      {/* Compact Summary & Quick Actions Bar (no duplicate page heading) */}
+      <section
+        className="panel"
+        style={{
+          padding: "16px 20px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          flexWrap: "wrap",
+          gap: 16,
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: 20,
+          }}
+        >
+          <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+            <span style={{ fontSize: 12, fontWeight: 500, color: "#64748B" }}>
+              {isEn ? "Active Offer" : "Penawaran Aktif"}
+            </span>
+            <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
+              <strong
+                style={{
+                  fontSize: 20,
+                  fontWeight: 700,
+                  color: "#0F172A",
+                  letterSpacing: "-0.02em",
+                  fontVariantNumeric: "tabular-nums",
+                }}
+              >
+                {formatMoney(pricing.active.offer, shipment.currency)}
+              </strong>
+              <span style={{ fontSize: 12, color: "#64748B" }}>
+                {shipment.incoterm} ·{" "}
+                {shipment.quantity > 0 ? shipment.quantity.toLocaleString("en-US") : "19.2"}{" "}
+                {shipment.unit || "MT"}
+              </span>
+            </div>
+          </div>
+
+          <div
+            style={{
+              width: 1,
+              height: 36,
+              background: "#E2E8F0",
+              flexShrink: 0,
+            }}
+            aria-hidden="true"
+          />
+
+          <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+            <span style={{ fontSize: 12, fontWeight: 500, color: "#64748B" }}>
+              {isEn ? "Buyer Validation" : "Validasi Buyer"}
+            </span>
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <strong
+                style={{
+                  fontSize: 20,
+                  fontWeight: 700,
+                  color: "#0F172A",
+                  letterSpacing: "-0.02em",
+                  fontVariantNumeric: "tabular-nums",
+                }}
+              >
+                {verifiedCount}/{BUYER_VALIDATION_CHECKS.length}
+              </strong>
+              <StatusPill tone={verifiedCount >= 4 ? "green" : "amber"}>
+                {isEn
+                  ? verifiedCount >= 4
+                    ? "Criteria Met"
+                    : "Complete Checks"
+                  : verifiedCount >= 4
+                  ? "Kriteria Terpenuhi"
+                  : "Lengkapi Cek"}
+              </StatusPill>
+            </div>
           </div>
         </div>
 
-        <div className="ef-hero-kpis">
-          <div className="ef-hero-kpi-card">
-            <span>{isEn ? "Active offer" : "Penawaran aktif"}</span>
-            <strong>{formatMoney(pricing.active.offer, shipment.currency)}</strong>
-            <small>
-              {shipment.incoterm} · {shipment.quantity > 0 ? shipment.quantity.toLocaleString("en-US") : "19.2"} {shipment.unit || "MT"}
-            </small>
-          </div>
-          <div className="ef-hero-kpi-card">
-            <span>{isEn ? "Buyer validation" : "Validasi buyer"}</span>
-            <strong>
-              {verifiedCount} / {BUYER_VALIDATION_CHECKS.length} {isEn ? "Criteria" : "Kriteria"}
-            </strong>
-            <small>
-              {isEn
-                ? verifiedCount >= 4
-                  ? "Criteria Met"
-                  : "Complete Checks"
-                : verifiedCount >= 4
-                ? "Kriteria Terpenuhi"
-                : "Lengkapi Cek"}
-            </small>
-          </div>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: 8,
+          }}
+        >
+          <button type="button" className="ef-hero-btn-primary" onClick={handleCopyDraft}>
+            <Copy size={14} /> {isEn ? "Copy Letter" : "Salin Surat"} ({letterLang.toUpperCase()})
+          </button>
+          <a href={mailtoUrl} className="ef-hero-btn-ghost">
+            <Mail size={14} /> {isEn ? "Open in Email (EN)" : "Buka di Email (EN)"}
+          </a>
+          <button
+            type="button"
+            className="ef-hero-btn-ghost"
+            onClick={() => navigate("pricing")}
+          >
+            {isEn ? `Adjust ${shipment.incoterm} Price` : `Sesuaikan Harga ${shipment.incoterm}`}{" "}
+            <ArrowRight size={13} />
+          </button>
         </div>
       </section>
 
