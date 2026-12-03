@@ -693,122 +693,8 @@ export function ExportComparisonAnalytics({ isEn = false }: { isEn?: boolean }) 
             </div>
           </div>
 
-        {/* 4 KARTU METRIK EKSEKUTIF (TOP KPI HIGHLIGHTS) */}
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))", gap: 14, marginTop: 6 }}>
-          {/* KPI 1: Total Realisasi */}
-          <div style={{ background: "#F8FAFC", border: "1px solid #E2E8F0", borderRadius: 10, padding: "18px 20px" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-              <span style={{ fontSize: "13px", color: "#64748B", fontWeight: 600 }}>
-                {isEn ? "Total Export Realization" : "Total Realisasi Ekspor"}
-              </span>
-              <span
-                style={{
-                  fontSize: "12px",
-                  fontWeight: 700,
-                  color: varianceUsd >= 0 ? "#15803D" : "#B91C1C",
-                  background: varianceUsd >= 0 ? "#DCFCE7" : "#FEE2E2",
-                  padding: "2px 8px",
-                  borderRadius: 5,
-                }}
-              >
-                {varianceUsd >= 0 ? `+${formatCompactUsd(varianceUsd)}` : formatCompactUsd(varianceUsd)}
-              </span>
-            </div>
-            <div style={{ fontSize: "26px", fontWeight: 800, color: "#0F172A", letterSpacing: "-0.02em", marginTop: 4, marginBottom: 2 }}>
-              {formatFullUsd(totalRealization)}
-            </div>
-            <small style={{ color: "#64748B", fontSize: "12.5px" }}>
-              {isEn ? `vs Target ${formatCompactUsd(totalTarget)} USD` : `vs Target ${formatCompactUsd(totalTarget)} USD`}
-            </small>
-          </div>
-
-          {/* KPI 2: Target Korporasi & Pencapaian */}
-          <div style={{ background: "#F8FAFC", border: "1px solid #E2E8F0", borderRadius: 10, padding: "18px 20px" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-              <span style={{ fontSize: "13px", color: "#64748B", fontWeight: 600 }}>
-                {isEn ? "Target Attainment" : "Ketercapaian Target"}
-              </span>
-              <span
-                style={{
-                  fontSize: "12px",
-                  fontWeight: 700,
-                  color: Number(attainmentPercent) >= 100 ? "#15803D" : "#1D4ED8",
-                  background: Number(attainmentPercent) >= 100 ? "#DCFCE7" : "#DBEAFE",
-                  padding: "2px 8px",
-                  borderRadius: 5,
-                }}
-              >
-                {attainmentPercent}%
-              </span>
-            </div>
-            <div style={{ fontSize: "26px", fontWeight: 800, color: "#0F172A", letterSpacing: "-0.02em", marginTop: 4, marginBottom: 2 }}>
-              {formatFullUsd(totalTarget)}
-            </div>
-            <small style={{ color: "#64748B", fontSize: "12.5px" }}>
-              {isEn ? `Realized: ${formatCompactUsd(totalRealization)} USD` : `Realisasi: ${formatCompactUsd(totalRealization)} USD`}
-            </small>
-          </div>
-
-          {/* KPI 3: Pertumbuhan YoY */}
-          <div style={{ background: "#F8FAFC", border: "1px solid #E2E8F0", borderRadius: 10, padding: "18px 20px" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-              <span style={{ fontSize: "13px", color: "#64748B", fontWeight: 600 }}>
-                {isEn ? "YoY Period Growth" : "Pertumbuhan Periode YoY"}
-              </span>
-              <span
-                style={{
-                  fontSize: "12px",
-                  fontWeight: 700,
-                  color: "#15803D",
-                  background: "#DCFCE7",
-                  padding: "2px 8px",
-                  borderRadius: 5,
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 3,
-                }}
-              >
-                <TrendingUp size={12} /> +{yoyPercent}%
-              </span>
-            </div>
-            <div style={{ fontSize: "26px", fontWeight: 800, color: "#0F172A", letterSpacing: "-0.02em", marginTop: 4, marginBottom: 2 }}>
-              +{formatCompactUsd(totalRealization - totalPreviousYear)}
-            </div>
-            <small style={{ color: "#64748B", fontSize: "12.5px" }}>
-              {isEn ? `Baseline 2025: ${formatCompactUsd(totalPreviousYear)} USD` : `Baseline 2025: ${formatCompactUsd(totalPreviousYear)} USD`}
-            </small>
-          </div>
-
-          {/* KPI 4: Komoditas Terbesar */}
-          <div style={{ background: "#F8FAFC", border: "1px solid #E2E8F0", borderRadius: 10, padding: "18px 20px" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-              <span style={{ fontSize: "13px", color: "#64748B", fontWeight: 600 }}>
-                {isEn ? "Top Export Commodity" : "Komoditas Terbesar"}
-              </span>
-              <span
-                style={{
-                  fontSize: "12px",
-                  fontWeight: 700,
-                  color: "#6D28D9",
-                  background: "#EDE9FE",
-                  padding: "2px 8px",
-                  borderRadius: 5,
-                }}
-              >
-                {currentConfig.commodityBreakdown[0]?.sharePercent}% Share
-              </span>
-            </div>
-            <div style={{ fontSize: "17px", fontWeight: 700, color: "#0F172A", marginTop: 6, marginBottom: 4, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-              {isEn ? currentConfig.commodityBreakdown[0]?.nameEn : currentConfig.commodityBreakdown[0]?.name}
-            </div>
-            <small style={{ color: "#64748B", fontSize: "12.5px" }}>
-              {formatFullUsd(currentConfig.commodityBreakdown[0]?.amountUsd || 0)} USD
-            </small>
-          </div>
-        </div>
-
         {/* GRAFIK UTAMA: HIGH-RESOLUTION SVG CHART DENGAN HOVER & TOOLTIP */}
-        <div style={{ marginTop: 8, background: "#FAFBFD", border: "1px solid #E2E8F0", borderRadius: 12, padding: "16px 20px 12px 14px", position: "relative" }}>
+        <div style={{ marginTop: 14, background: "#FAFBFD", border: "1px solid #E2E8F0", borderRadius: 12, padding: "16px 20px 12px 14px", position: "relative" }}>
           {/* LEGEND DI ATAS GRAFIK */}
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12, marginBottom: 10 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 20, fontSize: "12px", color: "#334155" }}>
@@ -1124,6 +1010,85 @@ export function ExportComparisonAnalytics({ isEn = false }: { isEn?: boolean }) 
             <SpaceBadge tone="primary">
               {isEn ? currentConfig.badgeEn : currentConfig.badge}
             </SpaceBadge>
+          </div>
+
+          {/* Ringkasan Data Periode Terintegrasi di Dalam Kesimpulan */}
+          <div
+            style={{
+              background: "#FFFFFF",
+              border: "1px solid #E2E8F0",
+              borderRadius: 10,
+              padding: "14px 18px",
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
+              gap: 16,
+            }}
+          >
+            {/* Ringkasan 1: Total Realisasi */}
+            <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
+              <span style={{ fontSize: "12px", color: "#64748B", fontWeight: 500 }}>
+                {isEn ? "Total Export Realization" : "Total Realisasi Ekspor"}
+              </span>
+              <div style={{ display: "flex", alignItems: "baseline", gap: 8, flexWrap: "wrap" }}>
+                <strong style={{ fontSize: "18px", fontWeight: 700, color: "#0F172A", fontVariantNumeric: "tabular-nums" }}>
+                  {formatFullUsd(totalRealization)}
+                </strong>
+                <span
+                  style={{
+                    fontSize: "11.5px",
+                    fontWeight: 600,
+                    color: varianceUsd >= 0 ? "#15803D" : "#B91C1C",
+                  }}
+                >
+                  {varianceUsd >= 0 ? `+${formatCompactUsd(varianceUsd)}` : formatCompactUsd(varianceUsd)} vs Target
+                </span>
+              </div>
+            </div>
+
+            {/* Ringkasan 2: Ketercapaian Target */}
+            <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
+              <span style={{ fontSize: "12px", color: "#64748B", fontWeight: 500 }}>
+                {isEn ? "Target Attainment" : "Ketercapaian Target"}
+              </span>
+              <div style={{ display: "flex", alignItems: "baseline", gap: 8, flexWrap: "wrap" }}>
+                <strong style={{ fontSize: "18px", fontWeight: 700, color: Number(attainmentPercent) >= 100 ? "#15803D" : "#1D4ED8", fontVariantNumeric: "tabular-nums" }}>
+                  {attainmentPercent}%
+                </strong>
+                <span style={{ fontSize: "12px", color: "#64748B" }}>
+                  Target {formatFullUsd(totalTarget)}
+                </span>
+              </div>
+            </div>
+
+            {/* Ringkasan 3: Pertumbuhan YoY */}
+            <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
+              <span style={{ fontSize: "12px", color: "#64748B", fontWeight: 500 }}>
+                {isEn ? "YoY Period Growth" : "Pertumbuhan Periode YoY"}
+              </span>
+              <div style={{ display: "flex", alignItems: "baseline", gap: 8, flexWrap: "wrap" }}>
+                <strong style={{ fontSize: "18px", fontWeight: 700, color: "#15803D", fontVariantNumeric: "tabular-nums" }}>
+                  +{yoyPercent}%
+                </strong>
+                <span style={{ fontSize: "12px", color: "#64748B" }}>
+                  +{formatCompactUsd(totalRealization - totalPreviousYear)} (vs 2025: {formatCompactUsd(totalPreviousYear)})
+                </span>
+              </div>
+            </div>
+
+            {/* Ringkasan 4: Komoditas Terbesar */}
+            <div style={{ display: "flex", flexDirection: "column", gap: 3, minWidth: 0 }}>
+              <span style={{ fontSize: "12px", color: "#64748B", fontWeight: 500 }}>
+                {isEn ? "Top Export Commodity" : "Komoditas Terbesar"}
+              </span>
+              <div style={{ display: "flex", alignItems: "baseline", gap: 6, flexWrap: "wrap" }}>
+                <strong style={{ fontSize: "15px", fontWeight: 700, color: "#0F172A" }}>
+                  {isEn ? currentConfig.commodityBreakdown[0]?.nameEn : currentConfig.commodityBreakdown[0]?.name}
+                </strong>
+                <span style={{ fontSize: "12px", color: "#64748B" }}>
+                  {currentConfig.commodityBreakdown[0]?.sharePercent}% · {formatFullUsd(currentConfig.commodityBreakdown[0]?.amountUsd || 0)}
+                </span>
+              </div>
+            </div>
           </div>
 
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 14 }}>
