@@ -102,34 +102,34 @@ const INITIAL_EXPORT_PLANS: ExportPlan[] = [
     date: "2026-11-05",
     time: "08:30 WIB",
     buyerOrPo: "Global Coffee LLC / PO-2026/US/089",
-    location: "Gudang Konsolidasi Belawan",
+    location: "Gudang Belawan",
     priority: "high",
     status: "completed",
-    notes: "Selesai muat 320 karung goni (@60kg), segel seal line terpasang.",
+    notes: "Selesai muat 320 karung goni (@60kg), segel terpasang.",
   },
   {
     id: "plan-2",
-    title: "ETD KM Nusantara menuju Port of Tokyo",
+    title: "ETD KM Nusantara → Port of Tokyo",
     category: "vessel",
     date: "2026-11-12",
     time: "14:00 WIB",
     buyerOrPo: "Marubeni Specialty Foods / PO-2026/TYO/04",
-    location: "Dermaga 102 Pelabuhan Belawan",
+    location: "Dermaga 102 Belawan",
     priority: "high",
     status: "completed",
     notes: "Kapal bertolak tepat waktu, estimasi transit Singapura 2 hari.",
   },
   {
     id: "plan-3",
-    title: "Closing PEB DJBC & Pengajuan e-SKA Form D",
+    title: "Closing PEB & e-SKA Form D",
     category: "peb",
     date: "2026-11-18",
     time: "16:00 WIB",
     buyerOrPo: "Siam Bio Agro Co. / INQ-2026/BKK/08",
-    location: "Portal Ceisa 4.0 Bea Cukai",
+    location: "CEISA 4.0 Bea Cukai",
     priority: "high",
     status: "completed",
-    notes: "NPE (Nota Pelayanan Ekspor) telah terbit tanpa kendala jalur hijau.",
+    notes: "NPE terbit jalur hijau tanpa kendala.",
   },
   {
     id: "plan-4",
@@ -138,26 +138,26 @@ const INITIAL_EXPORT_PLANS: ExportPlan[] = [
     date: "2026-11-22",
     time: "11:00 WIB",
     buyerOrPo: "Nordic Pantry AB / NEG-2026/SWE/01",
-    location: "Bank Mandiri Cabang Ekspor Impor",
+    location: "Bank Mandiri Ekspor Impor",
     priority: "high",
     status: "completed",
-    notes: "Dokumen B/L, Invoice, dan COO telah di-endorse ke advising bank.",
+    notes: "Dokumen B/L, Invoice, dan COO di-endorse ke advising bank.",
   },
   {
     id: "plan-5",
-    title: "Review & Validasi Draft Bill of Lading (B/L)",
+    title: "Validasi Draft Bill of Lading (B/L)",
     category: "peb",
     date: "2026-11-23",
     time: "15:00 WIB",
     buyerOrPo: "Hamburg Roasters B.V. / PO-2026/DEU/12",
-    location: "Kantor Pelayaran Maersk Line",
+    location: "Maersk Line",
     priority: "medium",
     status: "completed",
-    notes: "Draft B/L telah diverifikasi, shipper name dan consignee sudah klop.",
+    notes: "Draft B/L terverifikasi, shipper & consignee sesuai.",
   },
   {
     id: "plan-6",
-    title: "ETA Vessel KM Meratus di Hub Port Singapura & Sandar",
+    title: "ETA KM Meratus · Hub Singapura",
     category: "vessel",
     date: "2026-11-24",
     time: "10:00 WIB",
@@ -165,55 +165,55 @@ const INITIAL_EXPORT_PLANS: ExportPlan[] = [
     location: "Port of Singapore PSA",
     priority: "high",
     status: "planned",
-    notes: "Kargo transit untuk transshipment ke kapal feeder rute lanjutan.",
+    notes: "Transit transshipment ke kapal feeder lanjutan.",
   },
   {
     id: "plan-7",
-    title: "Final Check Kemasan & Uji Kadar Air Briket Kelapa",
+    title: "Uji Kadar Air & Kemasan Briket",
     category: "stuffing",
     date: "2026-11-24",
     time: "13:30 WIB",
     buyerOrPo: "Al-Barakah Global Trading / INQ-2026/DXB/03",
-    location: "Pabrik Briket Kelapa Gresik, Jatim",
+    location: "Pabrik Gresik, Jatim",
     priority: "medium",
     status: "planned",
-    notes: "Pastikan kadar air di bawah 6% dan sertifikat self-heating ready.",
+    notes: "Pastikan kadar air < 6% dan sertifikat self-heating siap.",
   },
   {
     id: "plan-8",
-    title: "Inspeksi Karantina & Fumigasi Muatan Kayu Rotan",
+    title: "Inspeksi Karantina & Fumigasi Rotan",
     category: "inspection",
     date: "2026-11-26",
     time: "09:00 WIB",
     buyerOrPo: "Van Dijk Furniture BV / QUO-2026/AMS/07",
-    location: "Depo Kontainer Tanjung Emas Semarang",
+    location: "Depo Tanjung Emas",
     priority: "high",
     status: "planned",
-    notes: "Fumigasi Methyl Bromide dan penerbitan Phytosanitary Certificate.",
+    notes: "Fumigasi Methyl Bromide & penerbitan Phytosanitary Certificate.",
   },
   {
     id: "plan-9",
-    title: "Rapat Koordinasi Kontrak Ulang Ekspor Q1 2027",
+    title: "Rapat Kontrak Ulang Ekspor Q1 2027",
     category: "meeting",
     date: "2026-11-28",
     time: "14:00 WIB",
     buyerOrPo: "Siam Bio Agro Co. / Thailand",
-    location: "Zoom Video Conference",
+    location: "Zoom Meeting",
     priority: "medium",
     status: "planned",
-    notes: "Penyelarasan kuota pasokan minyak atsiri nilam untuk kuartal pertama.",
+    notes: "Penyelarasan kuota minyak atsiri nilam Q1.",
   },
   {
     id: "plan-10",
-    title: "Estimasi Kargo Tiba (ETA) di Pelabuhan Rotterdam",
+    title: "Estimasi Kargo Tiba (ETA) Rotterdam",
     category: "vessel",
     date: "2026-11-30",
     time: "17:00 WIB",
     buyerOrPo: "Van Dijk Furniture BV / Belanda",
-    location: "Port of Rotterdam (Maasvlakte)",
+    location: "Port of Rotterdam",
     priority: "high",
     status: "planned",
-    notes: "Kargo CFR tiba di pelabuhan tujuan, koordinasi serah terima dengan buyer.",
+    notes: "Kargo CFR tiba, koordinasi serah terima dengan buyer.",
   },
   {
     id: "plan-11",
@@ -1804,27 +1804,27 @@ export function ExportCalendarModule({
                   style={{ width: "100%", minWidth: 900, tableLayout: "fixed", borderCollapse: "collapse" }}
                 >
                   <colgroup>
-                    <col style={{ width: 48 }} />
-                    <col style={{ width: 136 }} />
+                    <col style={{ width: 46 }} />
+                    <col style={{ width: 152 }} />
                     <col />
-                    <col style={{ width: 156 }} />
-                    <col style={{ width: 242 }} />
-                    <col style={{ width: 148 }} />
+                    <col style={{ width: 154 }} />
+                    <col style={{ width: 204 }} />
+                    <col style={{ width: 130 }} />
                   </colgroup>
                   <thead>
                     <tr>
                       <th style={{ textAlign: "center" }} />
                       <th style={{ whiteSpace: "nowrap" }}>
-                        {isEn ? "Date & Time" : "Tanggal & Waktu"}
+                        {isEn ? "Date" : "Tanggal"}
                       </th>
                       <th style={{ whiteSpace: "nowrap" }}>
-                        {isEn ? "Plan & Notes" : "Rencana & Instruksi"}
+                        {isEn ? "Agenda" : "Agenda"}
                       </th>
                       <th style={{ whiteSpace: "nowrap" }}>
                         {isEn ? "Category" : "Kategori"}
                       </th>
                       <th style={{ whiteSpace: "nowrap" }}>
-                        {isEn ? "Buyer & Location" : "Buyer & Lokasi"}
+                        {isEn ? "Buyer / Ref" : "Buyer / Ref"}
                       </th>
                       <th style={{ textAlign: "right", whiteSpace: "nowrap" }}>
                         {isEn ? "Action" : "Aksi"}
@@ -1836,6 +1836,9 @@ export function ExportCalendarModule({
                       const meta = CATEGORY_METAS[plan.category] || CATEGORY_METAS.stuffing;
                       const isCompleted = plan.status === "completed";
                       const isTodayPlan = plan.date === "2026-11-24";
+                      const buyerParts = (plan.buyerOrPo || "").split(/\s*\/\s*/);
+                      const buyerName = buyerParts[0] || "";
+                      const buyerRef = buyerParts.slice(1).join(" / ");
                       const catLabel = isEn
                         ? plan.category === "stuffing"
                           ? "Stuffing & Loading"
@@ -1853,12 +1856,13 @@ export function ExportCalendarModule({
                       return (
                         <tr
                           key={plan.id}
+                          title={plan.notes || undefined}
                           style={{
                             background: isTodayPlan ? "rgba(37, 99, 235, 0.03)" : "#FFFFFF",
                           }}
                         >
                           {/* Col 1: Status Circle */}
-                          <td style={{ textAlign: "center", padding: "12px 6px", verticalAlign: "top" }}>
+                          <td style={{ textAlign: "center" }}>
                             <button
                               type="button"
                               onClick={() => handleTogglePlanStatus(plan.id)}
@@ -1867,7 +1871,6 @@ export function ExportCalendarModule({
                                 border: "none",
                                 cursor: "pointer",
                                 padding: 0,
-                                marginTop: 2,
                                 color: isCompleted ? "#10B981" : "#CBD5E1",
                                 display: "inline-flex",
                               }}
@@ -1886,9 +1889,9 @@ export function ExportCalendarModule({
                           </td>
 
                           {/* Col 2: Date & Time */}
-                          <td style={{ padding: "12px 12px", verticalAlign: "top" }}>
+                          <td>
                             <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
-                              <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+                              <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                                 <strong
                                   style={{
                                     fontSize: 12.5,
@@ -1911,6 +1914,8 @@ export function ExportCalendarModule({
                                       padding: "0px 5px",
                                       borderRadius: 4,
                                       lineHeight: 1.5,
+                                      whiteSpace: "nowrap",
+                                      flexShrink: 0,
                                     }}
                                   >
                                     {isEn ? "Today" : "Hari Ini"}
@@ -1932,99 +1937,25 @@ export function ExportCalendarModule({
                             </div>
                           </td>
 
-                          {/* Col 3: Plan Title & Notes */}
-                          <td style={{ padding: "18px 16px", verticalAlign: "top" }}>
-                            <div style={{ display: "flex", flexDirection: "column", gap: 6, minWidth: 0 }}>
+                          {/* Col 3: Concise 2-line Agenda (Title + Location) */}
+                          <td>
+                            <div style={{ display: "flex", flexDirection: "column", gap: 3, minWidth: 0 }}>
                               <span
+                                title={plan.title}
                                 style={{
-                                  fontSize: 13.5,
+                                  fontSize: 13,
                                   fontWeight: 600,
                                   color: isCompleted ? "#475569" : "#0F172A",
-                                  lineHeight: 1.4,
+                                  whiteSpace: "nowrap",
+                                  overflow: "hidden",
+                                  textOverflow: "ellipsis",
                                 }}
                               >
                                 {plan.title}
                               </span>
-                              {plan.notes && (
-                                <span
-                                  style={{
-                                    fontSize: 12,
-                                    color: "#64748B",
-                                    lineHeight: 1.5,
-                                  }}
-                                >
-                                  {plan.notes}
-                                </span>
-                              )}
-                            </div>
-                          </td>
-
-                          {/* Col 4: Category & Priority */}
-                          <td style={{ padding: "18px 16px", verticalAlign: "top" }}>
-                            <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 6 }}>
-                              <span
-                                style={{
-                                  display: "inline-flex",
-                                  alignItems: "center",
-                                  gap: 5,
-                                  fontSize: 11,
-                                  fontWeight: 600,
-                                  padding: "2px 8px",
-                                  borderRadius: 99,
-                                  background: "#F8FAFC",
-                                  color: "#334155",
-                                  border: "1px solid #E2E8F0",
-                                  whiteSpace: "nowrap",
-                                }}
-                              >
-                                <span
-                                  style={{
-                                    width: 6,
-                                    height: 6,
-                                    borderRadius: "50%",
-                                    background: meta.color,
-                                    flexShrink: 0,
-                                  }}
-                                />
-                                {catLabel}
-                              </span>
-                              {plan.priority === "high" && (
-                                <span
-                                  style={{
-                                    fontSize: 11,
-                                    fontWeight: 600,
-                                    color: "#DC2626",
-                                    paddingLeft: 2,
-                                    whiteSpace: "nowrap",
-                                  }}
-                                >
-                                  {isEn ? "High Priority" : "Prioritas Tinggi"}
-                                </span>
-                              )}
-                            </div>
-                          </td>
-
-                          {/* Col 5: Buyer/PO & Location */}
-                          <td style={{ padding: "12px 12px", verticalAlign: "top" }}>
-                            <div style={{ display: "flex", flexDirection: "column", gap: 3, minWidth: 0 }}>
-                              {plan.buyerOrPo && (
-                                <span
-                                  title={plan.buyerOrPo}
-                                  style={{
-                                    fontSize: 12,
-                                    fontWeight: 500,
-                                    color: "#1E293B",
-                                    whiteSpace: "nowrap",
-                                    overflow: "hidden",
-                                    textOverflow: "ellipsis",
-                                  }}
-                                >
-                                  {plan.buyerOrPo}
-                                </span>
-                              )}
                               {plan.location && (
                                 <span
-                                  title={plan.location}
+                                  title={plan.notes ? `${plan.location} — ${plan.notes}` : plan.location}
                                   style={{
                                     fontSize: 11.5,
                                     color: "#64748B",
@@ -2039,8 +1970,74 @@ export function ExportCalendarModule({
                             </div>
                           </td>
 
-                          {/* Col 6: Action Buttons */}
-                          <td style={{ textAlign: "right", padding: "12px 12px", verticalAlign: "top", whiteSpace: "nowrap" }}>
+                          {/* Col 4: Single Clean Category Pill */}
+                          <td>
+                            <span
+                              style={{
+                                display: "inline-flex",
+                                alignItems: "center",
+                                gap: 5,
+                                fontSize: 11.5,
+                                fontWeight: 500,
+                                padding: "3px 9px",
+                                borderRadius: 99,
+                                background: "#F8FAFC",
+                                color: "#334155",
+                                border: "1px solid #E2E8F0",
+                                whiteSpace: "nowrap",
+                              }}
+                            >
+                              <span
+                                style={{
+                                  width: 6,
+                                  height: 6,
+                                  borderRadius: "50%",
+                                  background: meta.color,
+                                  flexShrink: 0,
+                                }}
+                              />
+                              {catLabel}
+                            </span>
+                          </td>
+
+                          {/* Col 5: Buyer & PO Ref cleanly split on 2 lines */}
+                          <td>
+                            <div style={{ display: "flex", flexDirection: "column", gap: 3, minWidth: 0 }}>
+                              {buyerName && (
+                                <span
+                                  title={buyerName}
+                                  style={{
+                                    fontSize: 12.5,
+                                    fontWeight: 500,
+                                    color: "#0F172A",
+                                    whiteSpace: "nowrap",
+                                    overflow: "hidden",
+                                    textOverflow: "ellipsis",
+                                  }}
+                                >
+                                  {buyerName}
+                                </span>
+                              )}
+                              {buyerRef && (
+                                <span
+                                  title={buyerRef}
+                                  style={{
+                                    fontSize: 11.5,
+                                    color: "#64748B",
+                                    fontVariantNumeric: "tabular-nums",
+                                    whiteSpace: "nowrap",
+                                    overflow: "hidden",
+                                    textOverflow: "ellipsis",
+                                  }}
+                                >
+                                  {buyerRef}
+                                </span>
+                              )}
+                            </div>
+                          </td>
+
+                          {/* Col 6: Compact Action Buttons */}
+                          <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>
                             <div style={{ display: "inline-flex", alignItems: "center", justifyContent: "flex-end", gap: 6 }}>
                               <button
                                 type="button"
@@ -2062,11 +2059,11 @@ export function ExportCalendarModule({
                                 }}
                               >
                                 {isCompleted ? (
-                                  isEn ? "Undo" : "Batal Selesai"
+                                  isEn ? "Undo" : "Batal"
                                 ) : (
                                   <>
                                     <Check size={12} />
-                                    {isEn ? "Complete" : "Selesai"}
+                                    {isEn ? "Done" : "Selesai"}
                                   </>
                                 )}
                               </button>

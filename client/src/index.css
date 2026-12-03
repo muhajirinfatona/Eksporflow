@@ -20774,8 +20774,8 @@ table.unlk-items-table th.active-cell {
 }
 
 .space-card-table-container table.calendar-agenda-table td {
-  padding: 18px 16px !important;
-  vertical-align: top !important;
+  padding: 15px 16px !important;
+  vertical-align: middle !important;
   border-bottom: 1px solid #E2E8F0 !important;
 }
 
