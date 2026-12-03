@@ -2518,37 +2518,51 @@ export function TransactionsModule({
       {/* TAMPILAN 2: INPUT PURCHASE ORDER BARU */}
       {isIntakeMode && (
         <section className="panel panel-padding active-order-card">
-          <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", marginBottom: "18px", paddingBottom: "14px", borderBottom: "1px solid var(--line)" }}>
-            <div>
-              <button
-                type="button"
-                className="ghost-button"
-                onClick={() => navigate("transactions")}
-                style={{ fontSize: "12px", padding: "4px 8px", marginBottom: "6px", display: "inline-flex", alignItems: "center", gap: "5px" }}
-              >
-                <ArrowLeft size={13} /> Kembali ke Pesanan Ekspor
-              </button>
-              <h3 style={{ margin: "2px 0 0", fontSize: "18px", color: "var(--navy)" }}>Input Purchase Order (PO) Baru</h3>
-            </div>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              flexWrap: "wrap",
+              gap: "12px",
+              marginBottom: "18px",
+              paddingBottom: "14px",
+              borderBottom: "1px solid var(--line)",
+            }}
+          >
+            <button
+              type="button"
+              className="ghost-button"
+              onClick={() => navigate("transactions")}
+              style={{
+                fontSize: "12.5px",
+                padding: "7px 12px",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "6px",
+              }}
+            >
+              <ArrowLeft size={14} /> {isEn ? "Back to Export Orders" : "Kembali ke Pesanan Ekspor"}
+            </button>
 
-            <div className="active-order-header-actions" style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+            <div className="active-order-header-actions" style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
               <button
                 type="button"
                 className="save-button"
                 onClick={() => setPoModalOpen(true)}
-                title="Pindai dan ekstrak data otomatis dari dokumen PO atau LOI buyer"
+                title={isEn ? "Scan and extract data automatically from buyer PO or LOI document" : "Pindai dan ekstrak data otomatis dari dokumen PO atau LOI buyer"}
                 style={{ padding: "8px 14px", fontSize: "12.5px" }}
               >
-                <FileSpreadsheet size={14} /> Scan Dokumen PO / LOI
+                <FileSpreadsheet size={14} /> {isEn ? "Scan PO / LOI Document" : "Scan Dokumen PO / LOI"}
               </button>
               <button
                 type="button"
                 className="ghost-button select-partner-btn"
                 onClick={() => navigate("partners")}
-                title="Pilih dari daftar mitra buyer tersimpan"
+                title={isEn ? "Select from saved buyer partner directory" : "Pilih dari daftar mitra buyer tersimpan"}
                 style={{ padding: "8px 12px", fontSize: "12.5px" }}
               >
-                <Users size={14} /> Pilih Mitra
+                <Users size={14} /> {isEn ? "Select Partner" : "Pilih Mitra"}
               </button>
             </div>
           </div>
