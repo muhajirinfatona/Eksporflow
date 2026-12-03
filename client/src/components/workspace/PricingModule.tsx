@@ -582,24 +582,21 @@ export function PricingModule({
     <div className="tab-pane active pricing-screen">
       <div className="pricing-layout">
         <section className="pricing-main">
-          <SectionTitle
-            eyebrow="PENETAPAN HARGA EKSPOR"
-            title="Kalkulator Harga Ekspor &amp; Incoterms"
-            description="Hitung modal produk (HPP), tentukan keuntungan, dan hitung biaya kirim sampai ke negara pembeli."
-            action={
-              <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                <button
-                  type="button"
-                  className="section-factor-btn"
-                  onClick={handleLoadSampleData}
-                  title="Terapkan contoh angka acuan"
-                >
-                  <RotateCcw size={13} /> Muat Contoh Simulasi
-                </button>
+          {/* PARAMETER PESANAN & KURS BI (SATU KARTU RAPI) */}
+          <div className="calc-sheet-card pricing-params-card">
+            <div className="calc-sheet-header">
+              <div className="calc-sheet-title-group">
+                <span className="calc-sheet-badge">01</span>
+                <div className="calc-sheet-titles">
+                  <h3>Parameter Pesanan</h3>
+                </div>
+              </div>
 
+              <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
                 {partners.length > 0 && (
                   <select
                     className="clean-select"
+                    style={{ height: 32, padding: "0 10px", fontSize: 12 }}
                     value=""
                     aria-label="Isi cepat dari direktori mitra"
                     onChange={(event) => {
@@ -610,7 +607,7 @@ export function PricingModule({
                       }
                     }}
                   >
-                    <option value="">Pilih pembeli dari direktori...</option>
+                    <option value="">Pilih buyer...</option>
                     {partners.map((p) => (
                       <option key={p.id} value={p.id}>
                         {p.name} ({p.country})
@@ -618,35 +615,35 @@ export function PricingModule({
                     ))}
                   </select>
                 )}
-              </div>
-            }
-          />
 
-          {/* PARAMETER PESANAN */}
-          <div className="form-section">
-            <div className="form-section-title">
-              <span className="section-number">00</span>
-              <div>
-                <b>Parameter Pesanan &amp; Penawaran</b>
+                <button
+                  type="button"
+                  className="section-factor-btn"
+                  onClick={handleLoadSampleData}
+                  title="Muat contoh simulasi angka ekspor"
+                >
+                  <RotateCcw size={12} /> Muat Simulasi
+                </button>
               </div>
             </div>
 
             <div className="form-grid four">
               <Field
-                label="Nama produk"
+                label="Produk"
                 value={shipment.product}
+                placeholder="Nama komoditas"
                 onChange={(value) => update("product", value)}
               />
 
               <Field
-                label="Jumlah pesanan"
+                label="Jumlah"
                 value={shipment.quantity}
                 type="number"
                 onChange={(value) => updateNumber("quantity", value)}
               />
 
               <SelectField
-                label="Satuan pesanan"
+                label="Satuan"
                 value={shipment.unit}
                 onChange={(val) => {
                   update("unit", val);
@@ -658,35 +655,35 @@ export function PricingModule({
                   }
                 }}
               >
-                <option value="ton">ton · Metric Ton (MT)</option>
-                <option value="kg">kg · Kilogram</option>
-                <option value="carton">carton · Karton</option>
-                <option value="bag">bag · Karung</option>
+                <option value="ton">MT (Ton)</option>
+                <option value="kg">Kilogram (kg)</option>
+                <option value="carton">Karton</option>
+                <option value="bag">Karung</option>
               </SelectField>
 
               <SelectField
-                label="Syarat penyerahan (Incoterm)"
+                label="Incoterm"
                 value={shipment.incoterm}
                 onChange={(value) => update("incoterm", value as Incoterm)}
               >
                 {["EXW", "FCA", "FAS", "FOB", "CFR", "CIF", "CPT", "CIP", "DAP", "DPU", "DDP"].map(
                   (term) => (
                     <option key={term} value={term}>
-                      {term} · {(INCOTERM_TEMPLATES as any)[term]?.name || term}
+                      {term}
                     </option>
                   )
                 )}
               </SelectField>
 
               <Field
-                label="Pelabuhan / Kota Tujuan"
+                label="Pelabuhan Tujuan"
                 value={shipment.namedPlace}
-                placeholder="Contoh: Port of Destination"
+                placeholder="Contoh: Rotterdam"
                 onChange={(value) => update("namedPlace", value)}
               />
 
               <div className="field">
-                <span>Mata uang</span>
+                <span>Mata Uang</span>
                 <div className="input-shell select-shell">
                   <select
                     value={shipment.currency}
@@ -708,7 +705,7 @@ export function PricingModule({
               </div>
 
               <Field
-                label="Target Keuntungan (%)"
+                label="Target Margin"
                 value={shipment.margin}
                 type="number"
                 suffix="%"
@@ -717,7 +714,7 @@ export function PricingModule({
               />
 
               <Field
-                label={`Tawaran Pembeli (${displayUnit === "kg" ? "/kg" : "/MT"})`}
+                label={`Tawaran Buyer (${displayUnit === "kg" ? "/kg" : "/MT"})`}
                 value={
                   displayUnit === "kg"
                     ? Number((buyerOfferPerMt / 1000).toFixed(2))
@@ -732,18 +729,21 @@ export function PricingModule({
               />
             </div>
 
-            {/* KURS BANK INDONESIA CEPAT */}
-            <div className="fx-clean-bar" style={{ marginTop: 12 }}>
+            {/* KURS BANK INDONESIA RINGKAS (KLIK LANGSUNG TERAPKAN) */}
+            <div className="fx-clean-bar fx-compact-bar">
               <div className="fx-clean-head">
                 <div className="fx-clean-title">
                   <span className="fx-pulse-dot" />
-                  <b>Kurs Acuan Bank Indonesia (BI)</b>
+                  <b>Kurs BI</b>
+                  <span style={{ fontSize: 11.5, color: "#64748b", fontWeight: 400 }}>
+                    · Klik kurs untuk menerapkan
+                  </span>
                 </div>
 
                 <div className="fx-clean-picker">
-                  <span className="fx-picker-label">Mata Uang:</span>
                   <select
                     className="fx-select-sm"
+                    aria-label="Mata uang kurs BI"
                     value={selectedBiCurrency}
                     onChange={(e) => setSelectedBiCurrency(e.target.value)}
                   >
@@ -762,7 +762,7 @@ export function PricingModule({
                       toast.info("Menyinkronkan kurs Bank Indonesia...");
                     }}
                     disabled={isFetchingRates}
-                    title="Segarkan data kurs BI"
+                    title="Segarkan kurs BI"
                   >
                     <RefreshCw size={13} className={isFetchingRates ? "spin" : ""} />
                   </button>
@@ -770,100 +770,62 @@ export function PricingModule({
               </div>
 
               <div className="fx-clean-rates-grid">
-                <div
-                  className={`fx-rate-cell ${
-                    Math.abs(shipment.exchangeRate - biSellRate) < 1 ? "active" : ""
-                  }`}
-                >
-                  <div className="cell-top-row">
-                    <span className="cell-label">Kurs Jual ({activeBiRate.currency})</span>
-                    {Math.abs(shipment.exchangeRate - biSellRate) < 1 && (
-                      <span className="cell-active-tag">Digunakan</span>
-                    )}
-                  </div>
-                  <strong className="cell-value">Rp {formatNumber(biSellRate, 2)}</strong>
-                  <button
-                    type="button"
-                    className="cell-apply-btn"
-                    onClick={() => handleApplyBiRate("sell")}
-                  >
-                    <Zap size={11} /> Terapkan Kurs Jual
-                  </button>
-                </div>
-
-                <div
-                  className={`fx-rate-cell ${
-                    Math.abs(shipment.exchangeRate - biMiddleRate) < 1 ? "active" : ""
-                  }`}
-                >
-                  <div className="cell-top-row">
-                    <span className="cell-label">Kurs Tengah ({activeBiRate.currency})</span>
-                    {Math.abs(shipment.exchangeRate - biMiddleRate) < 1 && (
-                      <span className="cell-active-tag">Digunakan</span>
-                    )}
-                  </div>
-                  <strong className="cell-value">Rp {formatNumber(biMiddleRate, 2)}</strong>
-                  <button
-                    type="button"
-                    className="cell-apply-btn"
-                    onClick={() => handleApplyBiRate("middle")}
-                  >
-                    Terapkan Kurs Tengah
-                  </button>
-                </div>
-
-                <div
-                  className={`fx-rate-cell ${
-                    Math.abs(shipment.exchangeRate - biBuyRate) < 1 ? "active" : ""
-                  }`}
-                >
-                  <div className="cell-top-row">
-                    <span className="cell-label">Kurs Beli ({activeBiRate.currency})</span>
-                    {Math.abs(shipment.exchangeRate - biBuyRate) < 1 && (
-                      <span className="cell-active-tag">Digunakan</span>
-                    )}
-                  </div>
-                  <strong className="cell-value">Rp {formatNumber(biBuyRate, 2)}</strong>
-                  <button
-                    type="button"
-                    className="cell-apply-btn"
-                    onClick={() => handleApplyBiRate("buy")}
-                  >
-                    Terapkan Kurs Beli
-                  </button>
-                </div>
+                {[
+                  { key: "sell" as const, label: "Kurs Jual", rate: biSellRate },
+                  { key: "middle" as const, label: "Kurs Tengah", rate: biMiddleRate },
+                  { key: "buy" as const, label: "Kurs Beli", rate: biBuyRate },
+                ].map((opt) => {
+                  const isSelected = Math.abs(shipment.exchangeRate - opt.rate) < 1;
+                  return (
+                    <button
+                      key={opt.key}
+                      type="button"
+                      className={`fx-rate-cell fx-rate-pickable ${isSelected ? "active" : ""}`}
+                      onClick={() => handleApplyBiRate(opt.key)}
+                    >
+                      <div className="cell-top-row">
+                        <span className="cell-label">
+                          {opt.label} ({activeBiRate.currency})
+                        </span>
+                        {isSelected ? (
+                          <span className="cell-active-tag">Aktif</span>
+                        ) : (
+                          <span className="fx-apply-hint">Pakai</span>
+                        )}
+                      </div>
+                      <strong className="cell-value">Rp {formatNumber(opt.rate, 2)}</strong>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           </div>
 
-          {/* BAGIAN A: BIAYA MODAL PRODUK (HPP) */}
+          {/* BAGIAN A: MODAL PRODUK (HPP) */}
           <div className="calc-sheet-card">
             <div className="calc-sheet-header">
               <div className="calc-sheet-title-group">
-                <span className="calc-sheet-badge">BAGIAN A</span>
+                <span className="calc-sheet-badge">A</span>
                 <div className="calc-sheet-titles">
-                  <h3>Biaya Modal Produk Siap Ekspor (HPP)</h3>
+                  <h3>Modal Produk (HPP)</h3>
                 </div>
               </div>
 
               <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                {/* Unit Display Segmented Toggle */}
                 <div className="calc-unit-display-toggle">
                   <button
                     type="button"
                     className={`calc-unit-toggle-btn ${displayUnit === "kg" ? "active" : ""}`}
                     onClick={() => setDisplayUnit("kg")}
-                    title="Tampilkan rincian dalam satuan per Kilogram"
                   >
-                    Per kg
+                    /kg
                   </button>
                   <button
                     type="button"
                     className={`calc-unit-toggle-btn ${displayUnit === "MT" ? "active" : ""}`}
                     onClick={() => setDisplayUnit("MT")}
-                    title="Tampilkan rincian dalam satuan per Metric Ton"
                   >
-                    Per MT
+                    /MT
                   </button>
                 </div>
 
@@ -872,7 +834,7 @@ export function PricingModule({
                   className="section-factor-btn"
                   onClick={handleAddHppItem}
                 >
-                  <Plus size={13} /> Tambah Biaya Modal
+                  <Plus size={13} /> Tambah
                 </button>
               </div>
             </div>
@@ -881,14 +843,14 @@ export function PricingModule({
               <table className="calc-table">
                 <thead>
                   <tr>
-                    <th style={{ width: 36, textAlign: "center" }}>#</th>
-                    <th>Komponen Modal Produk</th>
-                    <th style={{ width: 195 }}>Biaya &amp; Satuan Bebas</th>
-                    <th style={{ width: 160, textAlign: "right" }}>
-                      Modal Jadi ({displayUnit === "kg" ? "/kg" : "/MT"})
+                    <th style={{ width: 34, textAlign: "center" }}>#</th>
+                    <th>Komponen</th>
+                    <th style={{ width: 190 }}>Biaya</th>
+                    <th style={{ width: 145, textAlign: "right" }}>
+                      Modal ({displayUnit === "kg" ? "/kg" : "/MT"})
                     </th>
-                    <th style={{ width: 85, textAlign: "right" }}>Porsi</th>
-                    <th style={{ width: 44, textAlign: "center" }}>Hapus</th>
+                    <th style={{ width: 72, textAlign: "right" }}>Porsi</th>
+                    <th style={{ width: 42, textAlign: "center" }} />
                   </tr>
                 </thead>
                 <tbody>
@@ -924,16 +886,15 @@ export function PricingModule({
                             onChange={(e) => handleUpdateHppItem(item.id, "name", e.target.value)}
                           />
 
-                          {/* Inline Yield Setting khusus baris bahan baku */}
                           {item.applyYield && (
                             <div className="calc-yield-inline-pill">
-                              <span>Hasil Jadi (Yield):</span>
+                              <span>Yield:</span>
                               <input
                                 type="number"
                                 value={yieldPercent}
                                 onChange={(e) => setYieldPercent(parseFloat(e.target.value) || 0)}
                               />
-                              <span>% → butuh <b>{(1 / (Math.max(1, yieldPercent) / 100)).toFixed(2)}x</b> bahan</span>
+                              <span>% ({(1 / (Math.max(1, yieldPercent) / 100)).toFixed(2)}x)</span>
                             </div>
                           )}
                         </td>
@@ -986,7 +947,10 @@ export function PricingModule({
                   {/* Total Modal HPP */}
                   <tr className="calc-row-total">
                     <td colSpan={3} style={{ textAlign: "right", paddingRight: 16 }}>
-                      TOTAL BIAYA MODAL PRODUK (HPP):
+                      Total HPP{" "}
+                      <span style={{ fontSize: 12, color: "#0f766e", fontWeight: 700, marginLeft: 6 }}>
+                        ({formatCurrencyAmount(exportCalcResult.totalHppOrder, shipment.currency)})
+                      </span>
                     </td>
                     <td style={{ textAlign: "right", fontSize: 13.5, whiteSpace: "nowrap" }}>
                       {displayUnit === "kg"
@@ -994,11 +958,7 @@ export function PricingModule({
                         : `${formatCurrencyAmount(exportCalcResult.totalHppPerMt, shipment.currency)} / MT`}
                     </td>
                     <td style={{ textAlign: "right" }}>100%</td>
-                    <td style={{ textAlign: "center" }}>
-                      <span style={{ fontSize: 11, color: "var(--brand-primary)", fontWeight: 700 }}>
-                        {formatCurrencyAmount(exportCalcResult.totalHppOrder, shipment.currency)}
-                      </span>
-                    </td>
+                    <td />
                   </tr>
                 </tbody>
               </table>
@@ -1009,9 +969,9 @@ export function PricingModule({
           <div className="calc-sheet-card">
             <div className="calc-sheet-header">
               <div className="calc-sheet-title-group">
-                <span className="calc-sheet-badge accent">BAGIAN B</span>
+                <span className="calc-sheet-badge accent">B</span>
                 <div className="calc-sheet-titles">
-                  <h3>Biaya Pengiriman &amp; Dokumen Ekspor</h3>
+                  <h3>Biaya Kirim &amp; Dokumen</h3>
                 </div>
               </div>
 
@@ -1020,7 +980,7 @@ export function PricingModule({
                 className="section-factor-btn"
                 onClick={handleAddLogisticItem}
               >
-                <Plus size={13} /> Tambah Biaya Kirim
+                <Plus size={13} /> Tambah
               </button>
             </div>
 
@@ -1028,14 +988,14 @@ export function PricingModule({
               <table className="calc-table">
                 <thead>
                   <tr>
-                    <th style={{ width: 36, textAlign: "center" }}>#</th>
-                    <th>Jenis Biaya Pengiriman</th>
-                    <th style={{ width: 195 }}>Biaya &amp; Satuan Bebas</th>
-                    <th style={{ width: 100 }}>Tahap Serah</th>
-                    <th style={{ width: 160, textAlign: "right" }}>
-                      Biaya Riil ({displayUnit === "kg" ? "/kg" : "/MT"})
+                    <th style={{ width: 34, textAlign: "center" }}>#</th>
+                    <th>Komponen</th>
+                    <th style={{ width: 190 }}>Biaya</th>
+                    <th style={{ width: 92 }}>Incoterm</th>
+                    <th style={{ width: 145, textAlign: "right" }}>
+                      Riil ({displayUnit === "kg" ? "/kg" : "/MT"})
                     </th>
-                    <th style={{ width: 44, textAlign: "center" }}>Hapus</th>
+                    <th style={{ width: 42, textAlign: "center" }} />
                   </tr>
                 </thead>
                 <tbody>
@@ -1139,20 +1099,17 @@ export function PricingModule({
             </div>
           </div>
 
-          {/* BAGIAN C: DAFTAR HARGA INCOTERMS & SIMULASI KEUNTUNGAN */}
+          {/* BAGIAN C: PERBANDINGAN INCOTERMS */}
           <div className="calc-sheet-card">
             <div className="calc-sheet-header">
               <div className="calc-sheet-title-group">
-                <span className="calc-sheet-badge" style={{ background: "#059669" }}>
-                  BAGIAN C
-                </span>
+                <span className="calc-sheet-badge">C</span>
                 <div className="calc-sheet-titles">
-                  <h3>Daftar Harga Incoterms &amp; Simulasi Keuntungan</h3>
+                  <h3>Perbandingan Incoterms</h3>
                 </div>
               </div>
 
-              <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                <span style={{ fontSize: 12, color: "#64748b" }}>Pilihan Aktif:</span>
+              <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
                 <StatusPill tone="amber">{shipment.incoterm || "CIF"}</StatusPill>
               </div>
             </div>
@@ -1161,24 +1118,17 @@ export function PricingModule({
               <table className="calc-table">
                 <thead>
                   <tr>
-                    <th style={{ width: 70 }}>Syarat Serah</th>
-                    <th style={{ width: 110 }}>Lokasi Serah</th>
+                    <th style={{ width: 84 }}>Incoterm</th>
+                    <th style={{ width: 100 }}>Lokasi</th>
+                    <th style={{ textAlign: "right" }}>Kirim</th>
+                    <th style={{ textAlign: "right" }}>Impas</th>
                     <th style={{ textAlign: "right" }}>
-                      Biaya Kirim ({displayUnit === "kg" ? "/kg" : "/MT"})
+                      Harga ({displayUnit === "kg" ? "/kg" : "/MT"})
                     </th>
-                    <th style={{ textAlign: "right" }}>
-                      Modal Impas ({displayUnit === "kg" ? "/kg" : "/MT"})
-                    </th>
-                    <th style={{ textAlign: "right" }}>
-                      Harga Jual ({displayUnit === "kg" ? "/kg" : "/MT"})
-                    </th>
-                    <th style={{ textAlign: "right" }}>Total Nilai Pesanan</th>
-                    <th style={{ textAlign: "right" }}>
-                      Untung Bersih ({displayUnit === "kg" ? "/kg" : "/MT"})
-                    </th>
-                    <th style={{ textAlign: "center", width: 105 }}>Hasil Penawaran</th>
-                    <th style={{ textAlign: "center", width: 125 }}>Kesesuaian Target</th>
-                    <th style={{ textAlign: "center", width: 80 }}>Pilih</th>
+                    <th style={{ textAlign: "right" }}>Total Order</th>
+                    <th style={{ textAlign: "right" }}>Margin</th>
+                    <th style={{ textAlign: "center", width: 112 }}>Status</th>
+                    <th style={{ textAlign: "center", width: 68 }}>Aksi</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1208,11 +1158,11 @@ export function PricingModule({
                     return (
                       <tr key={row.term} className={isActive ? "active-term-row" : ""}>
                         <td>
-                          <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                            <strong style={{ fontSize: 13, color: isActive ? "var(--brand-primary)" : "var(--ink)" }}>
+                          <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
+                            <strong style={{ fontSize: 13, color: isActive ? "#0f766e" : "var(--ink)" }}>
                               {row.term}
                             </strong>
-                            {isActive && <span className="cell-active-tag">Dipilih</span>}
+                            {isActive && <span className="cell-active-tag">Aktif</span>}
                           </div>
                         </td>
                         <td style={{ fontSize: 11.5, color: "#64748b" }}>{row.group}</td>
@@ -1222,7 +1172,7 @@ export function PricingModule({
                         <td style={{ textAlign: "right", fontWeight: 600 }}>
                           {formatCurrencyAmount(breakEvenVal, shipment.currency)}
                         </td>
-                        <td style={{ textAlign: "right", fontWeight: 800, color: "var(--brand-primary)" }}>
+                        <td style={{ textAlign: "right", fontWeight: 700, color: "#0f172a" }}>
                           {formatCurrencyAmount(targetPriceVal, shipment.currency)}
                         </td>
                         <td style={{ textAlign: "right", fontWeight: 700 }}>
@@ -1232,21 +1182,12 @@ export function PricingModule({
                           +{formatCurrencyAmount(profitVal, shipment.currency)}
                         </td>
                         <td style={{ textAlign: "center" }}>
-                          {row.breakEvenIndicator === "UNTUNG" ? (
-                            <span className="badge-profit untung">UNTUNG</span>
-                          ) : row.breakEvenIndicator === "IMPAS" ? (
-                            <span className="badge-profit impas">IMPAS</span>
-                          ) : (
-                            <span className="badge-profit rugi">RUGI</span>
-                          )}
-                        </td>
-                        <td style={{ textAlign: "center" }}>
                           {row.targetStatus === "TARGET TERCAPAI" ? (
-                            <span className="badge-profit target-ok">TARGET TERCAPAI</span>
+                            <span className="badge-profit target-ok">Target Tercapai</span>
                           ) : row.targetStatus === "DI BAWAH TARGET" ? (
-                            <span className="badge-profit impas">DI BAWAH TARGET</span>
+                            <span className="badge-profit impas">Di Bawah Target</span>
                           ) : (
-                            <span className="badge-profit rugi">RUGI</span>
+                            <span className="badge-profit rugi">Rugi</span>
                           )}
                         </td>
                         <td style={{ textAlign: "center" }}>
@@ -1255,10 +1196,11 @@ export function PricingModule({
                               style={{
                                 display: "inline-flex",
                                 alignItems: "center",
-                                gap: 4,
-                                color: "var(--brand-primary)",
+                                gap: 3,
+                                color: "#0f766e",
                                 fontSize: 11.5,
-                                fontWeight: 700,
+                                fontWeight: 600,
+                                cursor: "default",
                               }}
                             >
                               <Check size={13} /> Aktif
@@ -1267,10 +1209,10 @@ export function PricingModule({
                             <button
                               type="button"
                               className="ladder-select-btn"
-                              style={{ padding: "3px 8px", fontSize: 11 }}
+                              style={{ padding: "3px 9px", fontSize: 11 }}
                               onClick={() => {
                                 update("incoterm", row.term as Incoterm);
-                                toast.success(`Syarat penyerahan diubah ke ${row.term}`);
+                                toast.success(`Incoterm diubah ke ${row.term}`);
                               }}
                             >
                               Pilih
@@ -1383,12 +1325,12 @@ export function PricingModule({
 
               <div className="quote-factor-breakdown">
                 <div className="factor-row">
-                  <span>1. Total Modal Produk (HPP):</span>
+                  <span>HPP Produk</span>
                   <b>{formatCurrencyAmount(exportCalcResult.totalHppOrder, shipment.currency)}</b>
                 </div>
 
                 <div className="factor-row">
-                  <span>2. Keuntungan Bersih Target:</span>
+                  <span>Target Margin</span>
                   <b className="mint-text">
                     +{formatCurrencyAmount(activeChainRow.totalTargetProfitOrder, shipment.currency)}
                   </b>
@@ -1396,7 +1338,7 @@ export function PricingModule({
 
                 {activeChainRow.cumulativeCostPerMt > 0 && (
                   <div className="factor-row">
-                    <span>3. Biaya Kirim &amp; Dokumen:</span>
+                    <span>Logistik &amp; Dok.</span>
                     <b>
                       +{formatCurrencyAmount(
                         activeChainRow.cumulativeCostPerMt * quantityInMt,
@@ -1407,7 +1349,7 @@ export function PricingModule({
                 )}
 
                 <div className="factor-row status-row">
-                  <span>Status Persetujuan:</span>
+                  <span>Persetujuan</span>
                   <b>{effectiveApprovalStatus}</b>
                 </div>
               </div>

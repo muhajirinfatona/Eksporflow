@@ -23923,3 +23923,97 @@ body,
   background: #f5f9ff !important;
 }
 
+/* Fix Double-Border Bug Inside Prefixed/Suffixed .input-shell Controls Globally */
+.field .input-shell > input {
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  min-height: 36px !important;
+  padding: 6px 8px !important;
+  outline: none !important;
+}
+
+/* Harga & Order (PricingModule) — Clean Unified Cards, Compact Kurs BI & Clickable Controls */
+.pricing-params-card {
+  gap: 14px !important;
+}
+
+.fx-compact-bar {
+  margin-top: 2px;
+  padding: 12px 14px !important;
+  background: #f8fbff !important;
+  border: 1px solid #dce6f2 !important;
+  border-radius: 12px !important;
+}
+
+.fx-rate-pickable {
+  text-align: left;
+  cursor: pointer;
+  padding: 10px 12px !important;
+  gap: 4px !important;
+  border: 1px solid #bfdbfe !important;
+  background: #ffffff !important;
+  border-radius: 10px !important;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.fx-rate-pickable:hover:not(.active) {
+  border-color: #2563eb !important;
+  background: #eff6ff !important;
+}
+
+.fx-rate-pickable.active {
+  border: 1.5px solid #0d9488 !important;
+  background: #f0fdfa !important;
+  box-shadow: 0 2px 8px rgba(13, 148, 136, 0.12) !important;
+}
+
+.fx-rate-pickable.active .cell-value {
+  color: #0f766e !important;
+}
+
+.fx-apply-hint {
+  font-size: 11px;
+  font-weight: 600;
+  color: #1d4ed8;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  padding: 1px 7px;
+  border-radius: 5px;
+}
+
+.section-factor-btn,
+.ladder-select-btn {
+  background: #ffffff !important;
+  color: #1d4ed8 !important;
+  border: 1px solid #93c5fd !important;
+}
+
+.section-factor-btn:hover,
+.ladder-select-btn:hover {
+  background: #eff6ff !important;
+  border-color: #2563eb !important;
+  color: #1e40af !important;
+}
+
+.calc-unit-toggle-btn.active {
+  background: #1d4ed8 !important;
+  color: #ffffff !important;
+}
+
+.quote-card {
+  background: linear-gradient(160deg, #0d223b 0%, #102b4c 60%, #0e3156 100%) !important;
+  border: 1px solid rgba(147, 197, 253, 0.18) !important;
+}
+
+.quote-card .full-button {
+  background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%) !important;
+  color: #ffffff !important;
+  border: 1px solid #2563eb !important;
+}
+
+.quote-card .full-button:hover {
+  background: linear-gradient(180deg, #1d4ed8 0%, #1e40af 100%) !important;
+}
+
