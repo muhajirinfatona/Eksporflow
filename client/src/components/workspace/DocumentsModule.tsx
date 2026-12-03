@@ -1591,7 +1591,7 @@ export function DocumentsModule({
             {/* Fitur V2 Tahap 3: Snapshot Dokumen Immutable SHA-256 */}
             <button
               type="button"
-              className="doc-btn-ai-screen bg-slate-900 text-white hover:bg-slate-800 font-semibold shadow-sm"
+              className="doc-btn-ai-screen"
               onClick={() => {
                 if (!currentShipmentId) {
                   toast.warning("Simpan transaksi ke database terlebih dahulu untuk mengunci snapshot permanen.");
@@ -1601,13 +1601,13 @@ export function DocumentsModule({
               }}
               title="Kunci dokumen sebagai snapshot permanen immutable (SHA-256 hash)"
             >
-              <Lock size={14} className="text-emerald-400" />
+              <Lock size={14} />
               <span>Kunci Snapshot</span>
             </button>
 
             <button
               type="button"
-              className="doc-btn-ai-screen text-slate-700 hover:bg-slate-100"
+              className="doc-btn-ai-screen"
               onClick={() => setIsSnapshotHistoryOpen(true)}
               title="Lihat riwayat snapshot terkunci dan audit trail integritas"
             >

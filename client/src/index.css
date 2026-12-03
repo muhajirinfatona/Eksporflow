@@ -23524,14 +23524,14 @@ body,
   border-color: #1e3a8a;
 }
 
-/* Secondary & Ghost Buttons — Crisp Marine Tint on Hover */
+/* Secondary & Ghost Buttons — Crisp Sapphire Interactive Outline (clearly clickable) */
 .btn-secondary,
 .space-btn-secondary,
 .ghost-button,
 .ef-hero-btn-ghost {
   background: #ffffff;
-  color: #1e3a5f;
-  border-color: #cbd8e8;
+  color: #1d4ed8;
+  border-color: #93c5fd;
 }
 
 .btn-secondary:hover:not(:disabled),
@@ -23539,8 +23539,8 @@ body,
 .ghost-button:hover:not(:disabled),
 .ef-hero-btn-ghost:hover:not(:disabled) {
   background: #eff6ff;
-  border-color: #93c5fd;
-  color: #1d4ed8;
+  border-color: #2563eb;
+  color: #1e40af;
 }
 
 /* Tabs, Segmented Controls & Pagination */
@@ -23756,5 +23756,170 @@ body,
 .pretrans-check-item.done {
   background: #f0fdf4;
   border-color: #bbf7d0;
+}
+
+/* ==========================================================================
+   CLICKABLE VS NON-CLICKABLE COLOR DISCIPLINE & ALL-MODULE POLISH
+   - Clickable interactive controls: Maritime Sapphire Blue (#1D4ED8 / #2563EB)
+   - Non-clickable status/info tags: Soft Coastal Teal, Mint, Saffron, or Slate
+   ========================================================================== */
+
+/* Non-Clickable Status Pills & Badges — Soft Coastal Teal (distinct from clickable Sapphire) */
+.status-pill,
+.space-badge,
+.space-kpi-badge,
+.doc-active-ref,
+.calc-sheet-badge,
+.cell-active-tag {
+  cursor: default !important;
+  user-select: none;
+}
+
+.status-pill.blue,
+.space-badge-primary,
+.space-kpi-badge.info {
+  background: #f0fdfa !important;
+  color: #0f766e !important;
+  border: 1px solid #99f6e4 !important;
+}
+
+.status-pill.blue i,
+.space-badge-primary .space-badge-dot {
+  background: #0d9488 !important;
+}
+
+/* Read-Only KPI & Metric Cards — No clickable button hover mimicry */
+.space-stat-card-v2:hover,
+.space-crm-stat-card:hover,
+.clean-stat-card:hover {
+  border-color: #dce6f2;
+  cursor: default;
+}
+
+/* Finance & Reports 4-Card KPI Grids — Harmonized 4-Tone Top Accent */
+.clean-grid-4 .clean-stat-card {
+  border-color: #dce6f2 !important;
+  overflow: hidden;
+}
+.clean-grid-4 .clean-stat-card:nth-child(1) {
+  box-shadow: inset 0 3px 0 0 #2563eb, 0 2px 8px -2px rgba(15, 41, 66, 0.06) !important;
+}
+.clean-grid-4 .clean-stat-card:nth-child(2) {
+  box-shadow: inset 0 3px 0 0 #f59e0b, 0 2px 8px -2px rgba(15, 41, 66, 0.06) !important;
+}
+.clean-grid-4 .clean-stat-card:nth-child(3) {
+  box-shadow: inset 0 3px 0 0 #0d9488, 0 2px 8px -2px rgba(15, 41, 66, 0.06) !important;
+}
+.clean-grid-4 .clean-stat-card:nth-child(4) {
+  box-shadow: inset 0 3px 0 0 #10b981, 0 2px 8px -2px rgba(15, 41, 66, 0.06) !important;
+}
+
+/* Pricing (Harga & Order) — Separate Non-Clickable Section/Active Tags from Clickable Rate Buttons */
+.calc-sheet-badge {
+  background: #f0fdfa !important;
+  color: #0f766e !important;
+  border: 1px solid #99f6e4 !important;
+}
+.calc-sheet-badge.accent {
+  background: #fffbeb !important;
+  color: #b45309 !important;
+  border: 1px solid #fde68a !important;
+}
+.cell-active-tag {
+  background: #ecfdf5 !important;
+  color: #047857 !important;
+  border: 1px solid #a7f3d0 !important;
+  font-weight: 600 !important;
+}
+.fx-rate-card.active {
+  border-color: #2563eb !important;
+  background: #f8fbff !important;
+}
+.fx-rate-card .fx-apply-btn,
+.fx-rate-card button {
+  border-color: #93c5fd !important;
+  color: #1d4ed8 !important;
+}
+.fx-rate-card.active button {
+  background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%) !important;
+  border-color: #1d4ed8 !important;
+  color: #ffffff !important;
+}
+
+/* Documents Module (Dokumen Ekspor) — Clickable Sapphire Toolbar vs Non-Clickable Ref Pill */
+.doc-active-ref {
+  background: #f1f5f9 !important;
+  color: #334155 !important;
+  border: 1px solid #dce6f2 !important;
+}
+.doc-btn-ai-screen {
+  background: #eff6ff !important;
+  color: #1d4ed8 !important;
+  border: 1px solid #93c5fd !important;
+}
+.doc-btn-ai-screen:hover {
+  background: #dbeafe !important;
+  border-color: #2563eb !important;
+  color: #1e40af !important;
+}
+.doc-btn-ai-screen svg {
+  color: #1d4ed8 !important;
+}
+.doc-btn-review-trigger,
+.doc-btn-toggle-settings {
+  background: #ffffff !important;
+  color: #1d4ed8 !important;
+  border-color: #93c5fd !important;
+}
+.doc-btn-review-trigger:hover,
+.doc-btn-review-trigger.active,
+.doc-btn-toggle-settings:hover,
+.doc-btn-toggle-settings.active {
+  background: #eff6ff !important;
+  border-color: #2563eb !important;
+  color: #1e40af !important;
+}
+.doc-btn-print {
+  background: linear-gradient(180deg, #1e40af 0%, #1e3a8a 100%) !important;
+  border-color: #1e3a8a !important;
+  color: #ffffff !important;
+}
+.doc-btn-print:hover {
+  background: linear-gradient(180deg, #1d4ed8 0%, #1e40af 100%) !important;
+}
+.doc-btn-download-trigger {
+  background: linear-gradient(180deg, #0d9488 0%, #0f766e 100%) !important;
+  border-color: #0f766e !important;
+  color: #ffffff !important;
+}
+.doc-btn-download-trigger:hover {
+  background: linear-gradient(180deg, #0f766e 0%, #115e59 100%) !important;
+}
+.doc-ribbon-top-bar {
+  background: linear-gradient(90deg, #0d223b 0%, #102b4c 100%) !important;
+}
+
+/* Container Module (Rencana Muatan) — Rich Oceanic Navy Stuffing Estimate */
+.load-result {
+  background: linear-gradient(160deg, #0d223b 0%, #102b4c 60%, #0e3156 100%) !important;
+}
+
+/* Risk Center (Risk Center & H-7 PEB) — Refined Warm Amber Maritime Banner */
+.risk-hero.review {
+  background: linear-gradient(135deg, #b45309 0%, #d97706 100%) !important;
+}
+.risk-hero.high {
+  background: linear-gradient(135deg, #b91c1c 0%, #dc2626 100%) !important;
+}
+.risk-hero.safe {
+  background: linear-gradient(135deg, #047857 0%, #059669 100%) !important;
+}
+
+/* Clickable Navigation Rows & Links — Subtle Sapphire Interactive Hover */
+.next-step-card:hover,
+.advisor-suggestion-card:hover,
+.clean-link-row:hover {
+  border-color: #93c5fd !important;
+  background: #f5f9ff !important;
 }
 

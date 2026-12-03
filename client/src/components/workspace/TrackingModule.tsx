@@ -204,31 +204,35 @@ export function TrackingModule({
             <h3 className="font-bold text-sm text-foreground">
               Visualisasi Peta Maritim Samudra (Mid-Sea AIS Telemetry)
             </h3>
-            <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
+            <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1 cursor-default">
               <Radio size={10} /> Satelit AIS aktif
             </span>
           </div>
 
           <div className="text-xs text-muted-foreground">
-            Progress Pelayaran: <b className="font-mono tabular-nums">{progressPercent}% Selesai</b>
+            Progress Pelayaran: <b className="font-mono tabular-nums text-slate-800">{progressPercent}% Selesai</b>
           </div>
         </div>
 
         {/* Nautical SVG Map Presentation */}
-        <div className="relative w-full h-[340px] bg-slate-950 rounded-xl overflow-hidden border border-slate-800 shadow-sm flex flex-col justify-between p-4 select-none">
+        <div
+          className="relative w-full h-[340px] rounded-xl overflow-hidden border border-sky-900/60 shadow-sm flex flex-col justify-between p-4 select-none"
+          style={{ background: "linear-gradient(160deg, #0A1D36 0%, #0F2B4C 55%, #0B203B 100%)" }}
+        >
           {/* Wave background pattern */}
-          <div className="absolute inset-0 opacity-15 pointer-events-none bg-[radial-gradient(#06b6d4_1px,transparent_1px)] [background-size:24px_24px]" />
+          <div className="absolute inset-0 opacity-20 pointer-events-none bg-[radial-gradient(#38bdf8_1px,transparent_1px)] [background-size:24px_24px]" />
 
           {/* Header overlay on map */}
           <div className="relative z-10 flex items-center justify-between">
-            <div className="bg-slate-900/80 backdrop-blur border border-slate-800 px-3 py-1.5 rounded-lg text-xs">
-              <span className="text-muted-foreground block text-[10px]">Kapal Pengangkut Kontainer:</span>
-              <b className="text-cyan-300 font-mono">{vesselName}</b> · Voyage {voyageNumber}
+            <div className="bg-slate-900/75 backdrop-blur border border-sky-400/20 px-3 py-1.5 rounded-lg text-xs text-slate-200">
+              <span className="text-sky-200/80 block text-[10px]">Kapal Pengangkut Kontainer:</span>
+              <b className="text-cyan-300 font-mono">{vesselName}</b>{" "}
+              <span className="text-slate-300">· Voyage {voyageNumber}</span>
             </div>
 
-            <div className="bg-slate-900/80 backdrop-blur border border-border px-3 py-1.5 rounded-lg text-xs text-right">
-              <span className="text-muted-foreground block text-[10px]">Zona Maritim:</span>
-              <b className="text-foreground">{seaZone}</b>
+            <div className="bg-slate-900/75 backdrop-blur border border-sky-400/20 px-3 py-1.5 rounded-lg text-xs text-right">
+              <span className="text-sky-200/80 block text-[10px]">Zona Maritim:</span>
+              <b className="text-white">{seaZone}</b>
             </div>
           </div>
 
@@ -237,29 +241,29 @@ export function TrackingModule({
             <div className="relative flex items-center justify-between">
               {/* Origin Port */}
               <div className="flex flex-col items-center text-center">
-                <div className="w-8 h-8 rounded-full bg-emerald-500/10 border border-emerald-400 flex items-center justify-center text-emerald-400">
+                <div className="w-8 h-8 rounded-full bg-emerald-500/20 border border-emerald-400 flex items-center justify-center text-emerald-300">
                   <Anchor size={14} />
                 </div>
-                <b className="text-xs text-foreground mt-1.5">Tanjung Priok</b>
-                <span className="text-[10px] text-muted-foreground">IDTPP (Indonesia)</span>
-                <span className="text-[9px] text-emerald-400 font-mono mt-0.5">Departed 10 Nov</span>
+                <b className="text-xs text-white mt-1.5">Tanjung Priok</b>
+                <span className="text-[10px] text-slate-300">IDTPP (Indonesia)</span>
+                <span className="text-[9px] text-emerald-300 font-mono mt-0.5">Departed 10 Nov</span>
               </div>
 
               {/* Waypoint 1: Malacca Strait */}
-              <div className="hidden md:flex flex-col items-center text-center opacity-70">
-                <div className="w-3.5 h-3.5 rounded-full bg-cyan-400/20 border border-cyan-400" />
-                <span className="text-[10px] text-muted-foreground mt-1">Selat Malaka</span>
-                <span className="text-[9px] text-muted-foreground">Passed</span>
+              <div className="hidden md:flex flex-col items-center text-center">
+                <div className="w-3.5 h-3.5 rounded-full bg-cyan-400/30 border border-cyan-300" />
+                <span className="text-[10px] text-slate-300 mt-1">Selat Malaka</span>
+                <span className="text-[9px] text-sky-300/80">Passed</span>
               </div>
 
               {/* Current Mid-Sea Ship Location */}
               <div className="flex flex-col items-center text-center relative">
-                <div className="w-9 h-9 rounded-full bg-cyan-500 border-2 border-white flex items-center justify-center text-slate-950 shadow-md relative z-10 transform -rotate-12">
+                <div className="w-9 h-9 rounded-full bg-cyan-400 border-2 border-white flex items-center justify-center text-slate-950 shadow-md relative z-10 transform -rotate-12">
                   <Ship size={17} />
                 </div>
 
-                <div className="bg-slate-900 border border-slate-800 px-2.5 py-1 rounded text-center mt-2 shadow-sm">
-                  <span className="text-[9px] font-medium text-slate-400 block mb-0.5">
+                <div className="bg-slate-900/90 border border-sky-400/30 px-2.5 py-1 rounded text-center mt-2 shadow-sm">
+                  <span className="text-[9px] font-medium text-sky-200/80 block mb-0.5">
                     Posisi tengah laut (mid-sea)
                   </span>
                   <b className="text-xs text-white font-mono tabular-nums">{coordinates}</b>
@@ -267,62 +271,62 @@ export function TrackingModule({
               </div>
 
               {/* Waypoint 2: Suez Canal */}
-              <div className="hidden md:flex flex-col items-center text-center opacity-70">
-                <div className="w-3.5 h-3.5 rounded-full bg-slate-700 border border-slate-500" />
-                <span className="text-[10px] text-muted-foreground mt-1">Terusan Suez</span>
-                <span className="text-[9px] text-muted-foreground">Est. 23 Nov</span>
+              <div className="hidden md:flex flex-col items-center text-center">
+                <div className="w-3.5 h-3.5 rounded-full bg-slate-700 border border-slate-400" />
+                <span className="text-[10px] text-slate-300 mt-1">Terusan Suez</span>
+                <span className="text-[9px] text-slate-400">Est. 23 Nov</span>
               </div>
 
               {/* Destination Port */}
               <div className="flex flex-col items-center text-center">
-                <div className="w-8 h-8 rounded-full bg-blue-500/10 border border-blue-400 flex items-center justify-center text-blue-400">
+                <div className="w-8 h-8 rounded-full bg-sky-500/20 border border-sky-400 flex items-center justify-center text-sky-300">
                   <MapPin size={14} />
                 </div>
-                <b className="text-xs text-foreground mt-1.5">Rotterdam</b>
-                <span className="text-[10px] text-muted-foreground">NLRTM (Belanda)</span>
-                <span className="text-[9px] text-cyan-400 font-mono mt-0.5">ETA: 28 Nov</span>
+                <b className="text-xs text-white mt-1.5">Rotterdam</b>
+                <span className="text-[10px] text-slate-300">NLRTM (Belanda)</span>
+                <span className="text-[9px] text-cyan-300 font-mono mt-0.5">ETA: 28 Nov</span>
               </div>
             </div>
 
             {/* Connecting Sea Route Line */}
-            <div className="absolute top-4 left-14 right-14 h-0.5 -z-0 bg-slate-800">
+            <div className="absolute top-4 left-14 right-14 h-0.5 -z-0 bg-slate-700/80">
               <div
-                className="h-full bg-cyan-500"
+                className="h-full bg-cyan-400"
                 style={{ width: `${progressPercent}%` }}
               />
             </div>
           </div>
 
           {/* Bottom Telemetry Bar on Map */}
-          <div className="relative z-10 grid grid-cols-2 md:grid-cols-4 gap-2 bg-slate-900/90 backdrop-blur border border-slate-800 rounded-lg p-2.5 text-xs">
+          <div className="relative z-10 grid grid-cols-2 md:grid-cols-4 gap-2 bg-slate-900/85 backdrop-blur border border-sky-400/20 rounded-lg p-2.5 text-xs">
             <div className="flex items-center gap-2">
-              <Waves size={15} className="text-cyan-400" />
+              <Waves size={15} className="text-cyan-300" />
               <div>
-                <span className="text-[10px] text-muted-foreground block">Kecepatan Kapal:</span>
-                <b className="text-foreground font-mono">{speedKnots}</b>
+                <span className="text-[10px] text-sky-200/80 block">Kecepatan Kapal:</span>
+                <b className="text-white font-mono">{speedKnots}</b>
               </div>
             </div>
 
             <div className="flex items-center gap-2">
-              <Compass size={15} className="text-cyan-400" />
+              <Compass size={15} className="text-cyan-300" />
               <div>
-                <span className="text-[10px] text-muted-foreground block">Arah Kemudi (Heading):</span>
-                <b className="text-foreground font-mono">{heading}</b>
+                <span className="text-[10px] text-sky-200/80 block">Arah Kemudi (Heading):</span>
+                <b className="text-white font-mono">{heading}</b>
               </div>
             </div>
 
             <div className="flex items-center gap-2">
-              <Wind size={15} className="text-cyan-400" />
+              <Wind size={15} className="text-cyan-300" />
               <div>
-                <span className="text-[10px] text-muted-foreground block">Sisa Jarak Tempuh:</span>
-                <b className="text-foreground font-mono">{remainingDistance}</b>
+                <span className="text-[10px] text-sky-200/80 block">Sisa Jarak Tempuh:</span>
+                <b className="text-white font-mono">{remainingDistance}</b>
               </div>
             </div>
 
             <div className="flex items-center gap-2">
-              <Clock size={15} className="text-emerald-400" />
+              <Clock size={15} className="text-emerald-300" />
               <div>
-                <span className="text-[10px] text-muted-foreground block">Perkiraan Tiba (ETA):</span>
+                <span className="text-[10px] text-sky-200/80 block">Perkiraan Tiba (ETA):</span>
                 <b className="text-emerald-300 font-mono text-[11px]">{etaDate}</b>
               </div>
             </div>

@@ -508,7 +508,8 @@ export function DocumentScrutinyModule({
               onClick={handleToggleScannedStamp}
               className="save-button"
               style={{
-                background: shipment.includeScannedCopyStamp ? "#059669" : "#0f2942",
+                background: shipment.includeScannedCopyStamp ? "#059669" : "#1D4ED8",
+                borderColor: shipment.includeScannedCopyStamp ? "#059669" : "#1D4ED8",
               }}
             >
               <Stamp size={14} />

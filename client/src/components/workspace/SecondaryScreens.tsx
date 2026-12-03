@@ -2207,10 +2207,11 @@ export function ApprovalsView({
             <div
               style={{
                 background: "#ffffff",
-                border: "1px solid #e2e8f0",
+                border: "1px solid #dce6f2",
                 borderRadius: 10,
                 padding: "16px 20px",
-                boxShadow: "0 1px 2px rgba(0,0,0,0.03)",
+                boxShadow: "inset 0 3px 0 0 #f59e0b, 0 2px 8px -2px rgba(15,41,66,0.06)",
+                overflow: "hidden",
               }}
             >
               <div style={{ fontSize: 12, color: "#64748b", fontWeight: 600 }}>
@@ -2219,7 +2220,7 @@ export function ApprovalsView({
               <div style={{ fontSize: 22, fontWeight: 700, color: "#0f172a", marginTop: 4 }}>
                 {pendingCount} Penawaran
               </div>
-              <div style={{ fontSize: 12, color: "var(--brand-primary)", marginTop: 2, fontWeight: 500 }}>
+              <div style={{ fontSize: 12, color: "#b45309", marginTop: 2, fontWeight: 600 }}>
                 Nilai Akumulasi: {formatMoney(totalOfferValue, "USD")}
               </div>
             </div>
@@ -2227,16 +2228,17 @@ export function ApprovalsView({
             <div
               style={{
                 background: "#ffffff",
-                border: "1px solid #e2e8f0",
+                border: "1px solid #dce6f2",
                 borderRadius: 10,
                 padding: "16px 20px",
-                boxShadow: "0 1px 2px rgba(0,0,0,0.03)",
+                boxShadow: "inset 0 3px 0 0 #10b981, 0 2px 8px -2px rgba(15,41,66,0.06)",
+                overflow: "hidden",
               }}
             >
               <div style={{ fontSize: 12, color: "#64748b", fontWeight: 600 }}>
                 Rata-rata Margin Penawaran
               </div>
-              <div style={{ fontSize: 22, fontWeight: 700, color: "#15803d", marginTop: 4 }}>
+              <div style={{ fontSize: 22, fontWeight: 700, color: "#059669", marginTop: 4 }}>
                 18.3%
               </div>
               <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>
@@ -2247,16 +2249,17 @@ export function ApprovalsView({
             <div
               style={{
                 background: "#ffffff",
-                border: "1px solid #e2e8f0",
+                border: "1px solid #dce6f2",
                 borderRadius: 10,
                 padding: "16px 20px",
-                boxShadow: "0 1px 2px rgba(0,0,0,0.03)",
+                boxShadow: "inset 0 3px 0 0 #0d9488, 0 2px 8px -2px rgba(15,41,66,0.06)",
+                overflow: "hidden",
               }}
             >
               <div style={{ fontSize: 12, color: "#64748b", fontWeight: 600 }}>
                 Kepatuhan Sanksi Dagang
               </div>
-              <div style={{ fontSize: 22, fontWeight: 700, color: "var(--brand-primary)", marginTop: 4 }}>
+              <div style={{ fontSize: 22, fontWeight: 700, color: "#0f766e", marginTop: 4 }}>
                 100% Lolos Skrining
               </div>
               <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>
@@ -3664,25 +3667,25 @@ export function ProductsView({
           </div>
 
           {/* Fitur 2.2: AI Advisor & Verifikator HS Code */}
-          <div className="mt-4 p-3 bg-indigo-950/20 border border-indigo-500/30 rounded-lg text-xs space-y-2">
-            <div className="flex items-center gap-1.5 font-bold text-indigo-300">
+          <div className="mt-4 p-3 bg-teal-50/70 border border-teal-200 rounded-lg text-xs space-y-2">
+            <div className="flex items-center gap-1.5 font-bold text-teal-800">
               <Bot size={14} /> AI Advisor & Verifikator HS Code (2.2)
             </div>
-            <p className="text-muted-foreground text-[11px] leading-relaxed">
+            <p className="text-slate-600 text-[11px] leading-relaxed">
               Pengecekan kesesuaian klasifikasi kode tarif (HS Code) terhadap deskripsi katalog produk UMKM dan rekomendasi alternatif legal efisiensi bea masuk/keluar.
             </p>
-            <div className="bg-background/60 p-2 rounded border border-border/60 space-y-1 text-[11px]">
+            <div className="bg-white/90 p-2 rounded border border-teal-200/80 space-y-1 text-[11px]">
               <div className="flex justify-between">
-                <span className="text-muted-foreground">Kopi Arabika Biji Mentah:</span>
-                <b className="font-mono text-foreground">0901.11.10 (Bea Keluar 0%)</b>
+                <span className="text-slate-600">Kopi Arabika Biji Mentah:</span>
+                <b className="font-mono text-slate-900">0901.11.10 (Bea Keluar 0%)</b>
               </div>
               <div className="flex justify-between">
-                <span className="text-muted-foreground">Briket Arang Tempurung:</span>
-                <b className="font-mono text-foreground">4402.90.10 (Export Free)</b>
+                <span className="text-slate-600">Briket Arang Tempurung:</span>
+                <b className="font-mono text-slate-900">4402.90.10 (Export Free)</b>
               </div>
               <div className="flex justify-between">
-                <span className="text-muted-foreground">Vanili Tidak Ditumbuk:</span>
-                <b className="font-mono text-foreground">0905.10.00 (Form AK Preferensi)</b>
+                <span className="text-slate-600">Vanili Tidak Ditumbuk:</span>
+                <b className="font-mono text-slate-900">0905.10.00 (Form AK Preferensi)</b>
               </div>
             </div>
           </div>

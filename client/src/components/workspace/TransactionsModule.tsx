@@ -1595,17 +1595,18 @@ export function TransactionsModule({
                                           gap: 3,
                                           fontSize: "10.5px",
                                           fontWeight: 600,
-                                          color: "#1D4ED8",
-                                          background: "#EFF6FF",
-                                          border: "1px solid #BFDBFE",
+                                          color: "#0F766E",
+                                          background: "#F0FDFA",
+                                          border: "1px solid #99F6E4",
                                           padding: "1px 5px",
                                           borderRadius: 4,
                                           lineHeight: 1.25,
                                           whiteSpace: "nowrap",
                                           flexShrink: 0,
+                                          cursor: "default",
                                         }}
                                       >
-                                        <span style={{ width: 5, height: 5, borderRadius: "50%", background: "#2563EB" }} />
+                                        <span style={{ width: 5, height: 5, borderRadius: "50%", background: "#0D9488" }} />
                                         Aktif
                                       </span>
                                     )}
