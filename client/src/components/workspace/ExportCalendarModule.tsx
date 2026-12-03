@@ -1790,6 +1790,7 @@ export function ExportCalendarModule({
             </div>
           ) : (
             <div
+              className="space-card-table-container"
               style={{
                 background: "#FFFFFF",
                 border: "1px solid #E2E8F0",
@@ -1797,252 +1798,307 @@ export function ExportCalendarModule({
                 overflow: "hidden",
               }}
             >
-              {filteredPlans.map((plan, idx) => {
-                const meta = CATEGORY_METAS[plan.category] || CATEGORY_METAS.stuffing;
-                const isCompleted = plan.status === "completed";
-                const isTodayPlan = plan.date === "2026-11-24";
-                const catLabel = isEn
-                  ? plan.category === "stuffing"
-                    ? "Stuffing & Loading"
-                    : plan.category === "vessel"
-                    ? "Vessel & Shipping"
-                    : plan.category === "peb"
-                    ? "Docs & Customs"
-                    : plan.category === "finance"
-                    ? "Finance & L/C"
-                    : plan.category === "inspection"
-                    ? "Inspection & Quality"
-                    : "Meeting & Negotiation"
-                  : meta.label;
+              <div className="space-table-wrap" style={{ overflowX: "auto" }}>
+                <table
+                  className="space-table"
+                  style={{ width: "100%", minWidth: 880, tableLayout: "fixed", borderCollapse: "collapse" }}
+                >
+                  <colgroup>
+                    <col style={{ width: 44 }} />
+                    <col style={{ width: 138 }} />
+                    <col />
+                    <col style={{ width: 155 }} />
+                    <col style={{ width: 220 }} />
+                    <col style={{ width: 146 }} />
+                  </colgroup>
+                  <thead>
+                    <tr>
+                      <th style={{ textAlign: "center", padding: "10px 6px" }} />
+                      <th style={{ padding: "10px 12px", whiteSpace: "nowrap" }}>
+                        {isEn ? "Date & Time" : "Tanggal & Waktu"}
+                      </th>
+                      <th style={{ padding: "10px 12px", whiteSpace: "nowrap" }}>
+                        {isEn ? "Plan & Notes" : "Rencana & Instruksi"}
+                      </th>
+                      <th style={{ padding: "10px 12px", whiteSpace: "nowrap" }}>
+                        {isEn ? "Category" : "Kategori"}
+                      </th>
+                      <th style={{ padding: "10px 12px", whiteSpace: "nowrap" }}>
+                        {isEn ? "Buyer & Location" : "Buyer & Lokasi"}
+                      </th>
+                      <th style={{ textAlign: "right", padding: "10px 12px", whiteSpace: "nowrap" }}>
+                        {isEn ? "Action" : "Aksi"}
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredPlans.map((plan) => {
+                      const meta = CATEGORY_METAS[plan.category] || CATEGORY_METAS.stuffing;
+                      const isCompleted = plan.status === "completed";
+                      const isTodayPlan = plan.date === "2026-11-24";
+                      const catLabel = isEn
+                        ? plan.category === "stuffing"
+                          ? "Stuffing & Loading"
+                          : plan.category === "vessel"
+                          ? "Vessel & Shipping"
+                          : plan.category === "peb"
+                          ? "Docs & Customs"
+                          : plan.category === "finance"
+                          ? "Finance & L/C"
+                          : plan.category === "inspection"
+                          ? "Inspection & Quality"
+                          : "Meeting & Negotiation"
+                        : meta.label;
 
-                return (
-                  <div
-                    key={plan.id}
-                    style={{
-                      padding: "13px 16px",
-                      background: isTodayPlan ? "#F8FAFC" : "#FFFFFF",
-                      borderTop: idx > 0 ? "1px solid #F1F5F9" : "none",
-                      borderLeft: isTodayPlan ? "3px solid #2563EB" : "3px solid transparent",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                      gap: 16,
-                      transition: "background 0.15s ease",
-                    }}
-                  >
-                    {/* Left + Middle: Status Toggle + Structured 2-line Content */}
-                    <div style={{ display: "flex", alignItems: "flex-start", gap: 12, flex: 1, minWidth: 0 }}>
-                      <button
-                        type="button"
-                        onClick={() => handleTogglePlanStatus(plan.id)}
-                        style={{
-                          background: "none",
-                          border: "none",
-                          cursor: "pointer",
-                          padding: 0,
-                          marginTop: 2,
-                          color: isCompleted ? "#10B981" : "#CBD5E1",
-                          flexShrink: 0,
-                          display: "inline-flex",
-                        }}
-                        title={
-                          isCompleted
-                            ? isEn
-                              ? "Mark as pending"
-                              : "Tandai belum selesai"
-                            : isEn
-                            ? "Mark as completed"
-                            : "Tandai telah selesai"
-                        }
-                      >
-                        {isCompleted ? <CheckCircle2 size={18} /> : <Circle size={18} />}
-                      </button>
-
-                      <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
-                        {/* Line 1: Title + Category + Priority + Today */}
-                        <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                          <h5
-                            style={{
-                              margin: 0,
-                              fontSize: 13.5,
-                              fontWeight: 600,
-                              color: isCompleted ? "#475569" : "#0F172A",
-                              lineHeight: 1.35,
-                            }}
-                          >
-                            {plan.title}
-                          </h5>
-
-                          <span
-                            style={{
-                              display: "inline-flex",
-                              alignItems: "center",
-                              gap: 5,
-                              fontSize: 11,
-                              fontWeight: 600,
-                              padding: "1px 8px",
-                              borderRadius: 99,
-                              background: "#F8FAFC",
-                              color: "#334155",
-                              border: "1px solid #E2E8F0",
-                              whiteSpace: "nowrap",
-                            }}
-                          >
-                            <span
-                              style={{
-                                width: 6,
-                                height: 6,
-                                borderRadius: "50%",
-                                background: meta.color,
-                                flexShrink: 0,
-                              }}
-                            />
-                            {catLabel}
-                          </span>
-
-                          {plan.priority === "high" && (
-                            <span
-                              style={{
-                                fontSize: 11,
-                                fontWeight: 600,
-                                color: "#DC2626",
-                                whiteSpace: "nowrap",
-                              }}
-                            >
-                              · {isEn ? "High Priority" : "Prioritas Tinggi"}
-                            </span>
-                          )}
-
-                          {isTodayPlan && (
-                            <span
-                              style={{
-                                fontSize: 10.5,
-                                fontWeight: 700,
-                                background: "#EFF6FF",
-                                color: "#1D4ED8",
-                                border: "1px solid #BFDBFE",
-                                padding: "1px 6px",
-                                borderRadius: 4,
-                                whiteSpace: "nowrap",
-                              }}
-                            >
-                              {isEn ? "Today" : "Hari Ini"}
-                            </span>
-                          )}
-                        </div>
-
-                        {/* Line 2: Date, Buyer/PO, Location cleanly separated */}
-                        <div
+                      return (
+                        <tr
+                          key={plan.id}
                           style={{
-                            display: "flex",
-                            alignItems: "center",
-                            gap: 12,
-                            flexWrap: "wrap",
-                            fontSize: 12,
-                            color: "#64748B",
+                            background: isTodayPlan ? "rgba(37, 99, 235, 0.03)" : "#FFFFFF",
                           }}
                         >
-                          <span
-                            style={{
-                              display: "inline-flex",
-                              alignItems: "center",
-                              gap: 4,
-                              color: "#334155",
-                              fontWeight: 500,
-                              fontVariantNumeric: "tabular-nums",
-                            }}
-                          >
-                            <Clock size={12} color="#64748B" />
-                            {formatShortDateID(plan.date)}
-                            {plan.time ? ` · ${plan.time}` : ""}
-                          </span>
+                          {/* Col 1: Status Circle */}
+                          <td style={{ textAlign: "center", padding: "12px 6px", verticalAlign: "top" }}>
+                            <button
+                              type="button"
+                              onClick={() => handleTogglePlanStatus(plan.id)}
+                              style={{
+                                background: "none",
+                                border: "none",
+                                cursor: "pointer",
+                                padding: 0,
+                                marginTop: 2,
+                                color: isCompleted ? "#10B981" : "#CBD5E1",
+                                display: "inline-flex",
+                              }}
+                              title={
+                                isCompleted
+                                  ? isEn
+                                    ? "Mark as pending"
+                                    : "Tandai belum selesai"
+                                  : isEn
+                                  ? "Mark as completed"
+                                  : "Tandai telah selesai"
+                              }
+                            >
+                              {isCompleted ? <CheckCircle2 size={18} /> : <Circle size={18} />}
+                            </button>
+                          </td>
 
-                          {plan.buyerOrPo && (
-                            <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-                              <Building2 size={12} color="#94A3B8" />
-                              {plan.buyerOrPo}
-                            </span>
-                          )}
+                          {/* Col 2: Date & Time */}
+                          <td style={{ padding: "12px 12px", verticalAlign: "top" }}>
+                            <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
+                              <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+                                <strong
+                                  style={{
+                                    fontSize: 12.5,
+                                    fontWeight: 600,
+                                    color: "#0F172A",
+                                    fontVariantNumeric: "tabular-nums",
+                                    whiteSpace: "nowrap",
+                                  }}
+                                >
+                                  {formatShortDateID(plan.date)}
+                                </strong>
+                                {isTodayPlan && (
+                                  <span
+                                    style={{
+                                      fontSize: 10,
+                                      fontWeight: 700,
+                                      background: "#EFF6FF",
+                                      color: "#1D4ED8",
+                                      border: "1px solid #BFDBFE",
+                                      padding: "0px 5px",
+                                      borderRadius: 4,
+                                      lineHeight: 1.5,
+                                    }}
+                                  >
+                                    {isEn ? "Today" : "Hari Ini"}
+                                  </span>
+                                )}
+                              </div>
+                              {plan.time && (
+                                <span
+                                  style={{
+                                    fontSize: 11.5,
+                                    color: "#64748B",
+                                    fontVariantNumeric: "tabular-nums",
+                                    whiteSpace: "nowrap",
+                                  }}
+                                >
+                                  {plan.time}
+                                </span>
+                              )}
+                            </div>
+                          </td>
 
-                          {plan.location && (
-                            <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-                              <MapPin size={12} color="#94A3B8" />
-                              {plan.location}
-                            </span>
-                          )}
-                        </div>
+                          {/* Col 3: Plan Title & Notes */}
+                          <td style={{ padding: "12px 12px", verticalAlign: "top" }}>
+                            <div style={{ display: "flex", flexDirection: "column", gap: 3, minWidth: 0 }}>
+                              <span
+                                style={{
+                                  fontSize: 13,
+                                  fontWeight: 600,
+                                  color: isCompleted ? "#475569" : "#0F172A",
+                                  lineHeight: 1.35,
+                                }}
+                              >
+                                {plan.title}
+                              </span>
+                              {plan.notes && (
+                                <span
+                                  style={{
+                                    fontSize: 12,
+                                    color: "#64748B",
+                                    lineHeight: 1.4,
+                                  }}
+                                >
+                                  {plan.notes}
+                                </span>
+                              )}
+                            </div>
+                          </td>
 
-                        {/* Line 3: Concise muted note (no nested box) */}
-                        {plan.notes && (
-                          <p
-                            style={{
-                              margin: "1px 0 0 0",
-                              fontSize: 12,
-                              color: "#64748B",
-                              lineHeight: 1.4,
-                            }}
-                          >
-                            {plan.notes}
-                          </p>
-                        )}
-                      </div>
-                    </div>
+                          {/* Col 4: Category & Priority */}
+                          <td style={{ padding: "12px 12px", verticalAlign: "top" }}>
+                            <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 4 }}>
+                              <span
+                                style={{
+                                  display: "inline-flex",
+                                  alignItems: "center",
+                                  gap: 5,
+                                  fontSize: 11,
+                                  fontWeight: 600,
+                                  padding: "2px 8px",
+                                  borderRadius: 99,
+                                  background: "#F8FAFC",
+                                  color: "#334155",
+                                  border: "1px solid #E2E8F0",
+                                  whiteSpace: "nowrap",
+                                }}
+                              >
+                                <span
+                                  style={{
+                                    width: 6,
+                                    height: 6,
+                                    borderRadius: "50%",
+                                    background: meta.color,
+                                    flexShrink: 0,
+                                  }}
+                                />
+                                {catLabel}
+                              </span>
+                              {plan.priority === "high" && (
+                                <span
+                                  style={{
+                                    fontSize: 11,
+                                    fontWeight: 600,
+                                    color: "#DC2626",
+                                    paddingLeft: 2,
+                                    whiteSpace: "nowrap",
+                                  }}
+                                >
+                                  {isEn ? "High Priority" : "Prioritas Tinggi"}
+                                </span>
+                              )}
+                            </div>
+                          </td>
 
-                    {/* Right: Compact Aligned Action Buttons */}
-                    <div style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
-                      <button
-                        type="button"
-                        onClick={() => handleTogglePlanStatus(plan.id)}
-                        style={{
-                          height: 30,
-                          padding: "0 11px",
-                          borderRadius: 6,
-                          fontSize: 12,
-                          fontWeight: 500,
-                          cursor: "pointer",
-                          whiteSpace: "nowrap",
-                          display: "inline-flex",
-                          alignItems: "center",
-                          gap: 4,
-                          border: isCompleted ? "1px solid #CBD5E1" : "1px solid #10B981",
-                          background: isCompleted ? "#FFFFFF" : "#ECFDF5",
-                          color: isCompleted ? "#475569" : "#047857",
-                        }}
-                      >
-                        {isCompleted ? (
-                          isEn ? "Undo" : "Batal Selesai"
-                        ) : (
-                          <>
-                            <Check size={13} />
-                            {isEn ? "Complete" : "Selesai"}
-                          </>
-                        )}
-                      </button>
+                          {/* Col 5: Buyer/PO & Location */}
+                          <td style={{ padding: "12px 12px", verticalAlign: "top" }}>
+                            <div style={{ display: "flex", flexDirection: "column", gap: 3, minWidth: 0 }}>
+                              {plan.buyerOrPo && (
+                                <span
+                                  title={plan.buyerOrPo}
+                                  style={{
+                                    fontSize: 12,
+                                    fontWeight: 500,
+                                    color: "#1E293B",
+                                    whiteSpace: "nowrap",
+                                    overflow: "hidden",
+                                    textOverflow: "ellipsis",
+                                  }}
+                                >
+                                  {plan.buyerOrPo}
+                                </span>
+                              )}
+                              {plan.location && (
+                                <span
+                                  title={plan.location}
+                                  style={{
+                                    fontSize: 11.5,
+                                    color: "#64748B",
+                                    whiteSpace: "nowrap",
+                                    overflow: "hidden",
+                                    textOverflow: "ellipsis",
+                                  }}
+                                >
+                                  {plan.location}
+                                </span>
+                              )}
+                            </div>
+                          </td>
 
-                      <button
-                        type="button"
-                        onClick={() => handleDeletePlan(plan.id, plan.title)}
-                        style={{
-                          width: 30,
-                          height: 30,
-                          padding: 0,
-                          borderRadius: 6,
-                          cursor: "pointer",
-                          display: "inline-flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          border: "1px solid #E2E8F0",
-                          background: "#FFFFFF",
-                          color: "#94A3B8",
-                        }}
-                        title={isEn ? "Delete this plan" : "Hapus jadwal ini"}
-                      >
-                        <Trash2 size={13} />
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
+                          {/* Col 6: Action Buttons */}
+                          <td style={{ textAlign: "right", padding: "12px 12px", verticalAlign: "top", whiteSpace: "nowrap" }}>
+                            <div style={{ display: "inline-flex", alignItems: "center", justifyContent: "flex-end", gap: 6 }}>
+                              <button
+                                type="button"
+                                onClick={() => handleTogglePlanStatus(plan.id)}
+                                style={{
+                                  height: 28,
+                                  padding: "0 10px",
+                                  borderRadius: 6,
+                                  fontSize: 11.5,
+                                  fontWeight: 500,
+                                  cursor: "pointer",
+                                  whiteSpace: "nowrap",
+                                  display: "inline-flex",
+                                  alignItems: "center",
+                                  gap: 4,
+                                  border: isCompleted ? "1px solid #CBD5E1" : "1px solid #10B981",
+                                  background: isCompleted ? "#FFFFFF" : "#ECFDF5",
+                                  color: isCompleted ? "#475569" : "#047857",
+                                }}
+                              >
+                                {isCompleted ? (
+                                  isEn ? "Undo" : "Batal Selesai"
+                                ) : (
+                                  <>
+                                    <Check size={12} />
+                                    {isEn ? "Complete" : "Selesai"}
+                                  </>
+                                )}
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={() => handleDeletePlan(plan.id, plan.title)}
+                                style={{
+                                  width: 28,
+                                  height: 28,
+                                  padding: 0,
+                                  borderRadius: 6,
+                                  cursor: "pointer",
+                                  display: "inline-flex",
+                                  alignItems: "center",
+                                  justifyContent: "center",
+                                  border: "1px solid #E2E8F0",
+                                  background: "#FFFFFF",
+                                  color: "#94A3B8",
+                                }}
+                                title={isEn ? "Delete this plan" : "Hapus jadwal ini"}
+                              >
+                                <Trash2 size={13} />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
         </div>
