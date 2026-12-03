@@ -2173,11 +2173,11 @@ export function TransactionsModule({
                   <button
                     type="button"
                     style={{
-                      height: 36,
-                      padding: "0 14px",
+                      height: 32,
+                      padding: "0 12px",
                       borderRadius: 6,
-                      fontSize: 13,
-                      fontWeight: 600,
+                      fontSize: 12,
+                      fontWeight: 500,
                       color: "#1E293B",
                       background: "#FFFFFF",
                       border: "1px solid #CBD5E1",
@@ -2189,15 +2189,15 @@ export function TransactionsModule({
                     onClick={() => setIsEditingActiveOrder(!isEditingActiveOrder)}
                     title={isEn ? "Toggle form to edit active order parameters" : "Buka atau tutup form untuk mengubah parameter order aktif"}
                   >
-                    <Pencil size={13} /> {isEditingActiveOrder ? (isEn ? "Close Parameter Edit" : "Tutup Edit Parameter") : (isEn ? "Edit PO Parameters" : "Ubah Parameter PO")}
+                    <Pencil size={12} /> {isEditingActiveOrder ? (isEn ? "Close Parameter Edit" : "Tutup Edit Parameter") : (isEn ? "Edit PO Parameters" : "Ubah Parameter PO")}
                   </button>
                   <button
                     type="button"
                     style={{
-                      height: 36,
-                      padding: "0 16px",
+                      height: 32,
+                      padding: "0 14px",
                       borderRadius: 6,
-                      fontSize: 13,
+                      fontSize: 12,
                       fontWeight: 600,
                       color: "#FFFFFF",
                       background: "#0F172A",
@@ -2211,7 +2211,7 @@ export function TransactionsModule({
                     disabled={saveState === "saving"}
                     title={isEn ? "Save changes to cloud" : "Simpan perubahan transaksi ini ke cloud"}
                   >
-                    <Save size={13} /> {saveState === "saving" ? (isEn ? "Saving..." : "Menyimpan...") : (isEn ? "Save" : "Simpan")}
+                    <Save size={12} /> {saveState === "saving" ? (isEn ? "Saving..." : "Menyimpan...") : (isEn ? "Save" : "Simpan")}
                   </button>
                 </div>
               </div>
