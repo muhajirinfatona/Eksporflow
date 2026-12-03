@@ -329,6 +329,7 @@ export default function Home() {
           update={update}
           pricing={pricing}
           navigate={navigate}
+          isDemo={Boolean(user?.isDemo)}
         />
       )}
       {screen === "transactions" && (
@@ -411,6 +412,7 @@ export default function Home() {
           shipment={shipment}
           activeShipmentId={activeShipmentId}
           update={update}
+          updateLineItems={updateLineItems}
           pricing={pricing}
           container={container}
           selectedDocument={selectedDocument}
@@ -418,6 +420,7 @@ export default function Home() {
           printDocument={printDocument}
           navigate={navigate}
           effectiveApprovalStatus={flow.effectiveApprovalStatus}
+          isDemo={Boolean(user?.isDemo)}
         />
       )}
       {screen === "cargo" && (

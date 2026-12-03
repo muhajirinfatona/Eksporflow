@@ -7,6 +7,7 @@ import {
   type DocumentOrientation,
   type DocumentTemplate,
   type DocumentType,
+  type LineItem,
   type PaperSize,
   type PreviewLanguage,
   type Shipment,
@@ -14,6 +15,7 @@ import {
   getDocMargins,
   DEFAULT_INDICO_LOGO,
 } from "@shared/shipment";
+import { ExportDocCreator } from "./ExportDocCreator";
 import {
   Building2,
   Check,
@@ -37,6 +39,7 @@ import {
   MapPin,
   PenTool,
   Phone,
+  Plus,
   Edit3,
   Printer,
   Palette,
@@ -107,16 +110,19 @@ export function DocumentsModule({
   shipment,
   activeShipmentId,
   update,
+  updateLineItems,
   pricing,
   container,
   selectedDocument,
   setSelectedDocument,
   printDocument,
   navigate,
+  isDemo = false,
 }: {
   shipment: Shipment;
   activeShipmentId?: string | null;
   update: <K extends keyof Shipment>(key: K, value: Shipment[K]) => void;
+  updateLineItems?: (items: LineItem[]) => void;
   pricing: Pricing;
   container: ContainerCalc;
   selectedDocument: DocumentType;
@@ -124,7 +130,22 @@ export function DocumentsModule({
   printDocument: () => void;
   navigate: (screen: ScreenId) => void;
   effectiveApprovalStatus: ApprovalDecision;
+  isDemo?: boolean;
 }) {
+  const hasDocumentData = Boolean(
+    shipment.buyer?.trim() || shipment.product?.trim()
+  );
+  const [showCreator, setShowCreator] = useState<boolean>(
+    () => !isDemo && !hasDocumentData
+  );
+  const [creatorInitialMode, setCreatorInitialMode] = useState<"landing" | "wizard">("landing");
+
+  useEffect(() => {
+    if (!isDemo && !hasDocumentData) {
+      setShowCreator(true);
+      setCreatorInitialMode("landing");
+    }
+  }, [isDemo, hasDocumentData]);
   const currentShipmentId = activeShipmentId || shipment.id || null;
   const [isSnapshotModalOpen, setIsSnapshotModalOpen] = useState(false);
   const [isSnapshotHistoryOpen, setIsSnapshotHistoryOpen] = useState(false);
@@ -962,59 +983,60 @@ export function DocumentsModule({
     printDocument();
   };
 
-  // Kalkulasi data turunan terpadu
-  const rawExporterName = shipment.exporter || "PT. INDICO EXPORT INDONESIA";
+  // Kalkulasi data turunan terpadu (data contoh fallback hanya aktif di Mode Demo)
+  const rawExporterName = shipment.exporter || (isDemo ? "PT. INDICO EXPORT INDONESIA" : "");
   const exporterName =
     rawExporterName.trim().toLowerCase() === "indico export indonesia"
       ? "PT. INDICO EXPORT INDONESIA"
-      : rawExporterName;
-  const defaultAddress =
-    "Head Office: Jl. Adiyaksa Baru No. 1B, Kec. Panakkukang, Kota Makassar, Sulawesi Selatan 90231 – Indonesia";
+      : rawExporterName || "—";
+  const defaultAddress = isDemo
+    ? "Head Office: Jl. Adiyaksa Baru No. 1B, Kec. Panakkukang, Kota Makassar, Sulawesi Selatan 90231 – Indonesia"
+    : "";
   const exporterAddress =
     shipment.letterheadText &&
     shipment.letterheadText.trim().toLowerCase() !== rawExporterName.trim().toLowerCase() &&
     shipment.letterheadText.trim().toLowerCase() !== exporterName.trim().toLowerCase() &&
     shipment.letterheadText.trim() !==
       "Jl. Adiyaksa Baru No. 1B, Kec. Panakkukang, Kota Makassar, Sulawesi Selatan, Indonesia" &&
-    shipment.letterheadText.length > 15
+    shipment.letterheadText.length > 5
       ? shipment.letterheadText
       : defaultAddress;
 
-  const buyerName = shipment.buyer || "AL BARAKAH FOODSTUFF TRADING LLC";
+  const buyerName = shipment.buyer || (isDemo ? "AL BARAKAH FOODSTUFF TRADING LLC" : "—");
   const buyerAddress =
     shipment.buyerAddress ||
     shipment.destination ||
-    "P.O. Box 112233, Al Ras Area, Deira, Dubai, United Arab Emirates";
-  const buyerCountry = shipment.buyerCountry || "United Arab Emirates";
-  const pol = shipment.namedPlace || "Makassar New Port, South Sulawesi, Indonesia";
-  const pod = shipment.destination || "Jebel Ali Port, Dubai, UAE";
+    (isDemo ? "P.O. Box 112233, Al Ras Area, Deira, Dubai, United Arab Emirates" : "");
+  const buyerCountry = shipment.buyerCountry || (isDemo ? "United Arab Emirates" : "—");
+  const pol = shipment.namedPlace || (isDemo ? "Makassar New Port, South Sulawesi, Indonesia" : "—");
+  const pod = shipment.destination || (isDemo ? "Jebel Ali Port, Dubai, UAE" : "—");
   const incoterm = shipment.incoterm || "FOB";
   const currency = shipment.currency || "USD";
   const productName =
     shipment.product ||
-    "Indonesian Organic Granulated Palm Sugar (Gula Aren Semut)";
-  const hsCode = shipment.hsCode || "1702.90.91";
+    (isDemo ? "Indonesian Organic Granulated Palm Sugar (Gula Aren Semut)" : "—");
+  const hsCode = shipment.hsCode || (isDemo ? "1702.90.91" : "—");
 
   const isId = shipment.previewLanguage === "Bahasa Indonesia";
-  const signatoryName = shipment.signatoryName || "Muhajirin Fatona";
+  const signatoryName = shipment.signatoryName || (isDemo ? "Muhajirin Fatona" : "—");
   const signatoryRole = shipment.signatoryRole || (isId ? "Direktur Ekspor" : "Export Director");
-  const buyerPicName = shipment.buyerPicName || "Mr. Tariq Al-Mansoor";
+  const buyerPicName = shipment.buyerPicName || (isDemo ? "Mr. Tariq Al-Mansoor" : "");
   const buyerPicRole =
-    shipment.buyerPicRole || (isId ? "Direktur Pengadaan" : "Procurement Director");
-  const buyerPhone = shipment.buyerPhone || "+971 4 223 4567";
-  const buyerEmail = shipment.buyerEmail || "procurement@albarakahfoods.ae";
-  const vesselName = shipment.vesselName || shipment.bookingNumber || "KMTC SHIMIZU V.2611N";
-  const containerNumber = shipment.containerNumber || "TGHU 2468135";
-  const sealNumber = shipment.sealNumber || "IDMKS998877";
-  const poNumber = shipment.poNumber || "ABF/LOI/2026/108";
-  const bankName = shipment.bankName || "PT. Bank Mandiri (Persero) Tbk";
-  const bankAccountNo = shipment.bankAccountNo || "152-00-9876543-2";
-  const bankSwift = shipment.bankSwift || "BMRIIDJA";
+    shipment.buyerPicRole || (isDemo ? (isId ? "Direktur Pengadaan" : "Procurement Director") : "");
+  const buyerPhone = shipment.buyerPhone || (isDemo ? "+971 4 223 4567" : "");
+  const buyerEmail = shipment.buyerEmail || (isDemo ? "procurement@albarakahfoods.ae" : "");
+  const vesselName = shipment.vesselName || shipment.bookingNumber || (isDemo ? "KMTC SHIMIZU V.2611N" : "TBA");
+  const containerNumber = shipment.containerNumber || (isDemo ? "TGHU 2468135" : "TBA");
+  const sealNumber = shipment.sealNumber || (isDemo ? "IDMKS998877" : "TBA");
+  const poNumber = shipment.poNumber || (isDemo ? "ABF/LOI/2026/108" : "—");
+  const bankName = shipment.bankName || (isDemo ? "PT. Bank Mandiri (Persero) Tbk" : "—");
+  const bankAccountNo = shipment.bankAccountNo || (isDemo ? "152-00-9876543-2" : "—");
+  const bankSwift = shipment.bankSwift || (isDemo ? "BMRIIDJA" : "—");
   const paymentTerms =
     shipment.paymentTerms ||
     (isId
-      ? "Telegraphic Transfer (T/T) - 50% Uang Muka (DP), 50% terhadap Salinan B/L"
-      : "Telegraphic Transfer (T/T) - 50% Advance Payment, 50% against Copy of B/L");
+      ? "Telegraphic Transfer (T/T) - 30% Uang Muka (DP), 70% terhadap Salinan B/L"
+      : "Telegraphic Transfer (T/T) - 30% Advance Payment, 70% against Copy of B/L");
 
   // Konversi kuantitas koli, berat net, berat gross, dan volume CBM
   const bagsCount =
@@ -1022,7 +1044,9 @@ export function DocumentsModule({
       ? shipment.cartonQty
       : shipment.quantity > 0 && shipment.quantity < 5000
         ? shipment.quantity
-        : 900;
+        : isDemo
+          ? 900
+          : 0;
   const netWeightKgs = bagsCount * 20; // 20 kg per bag
   const grossWeightKgs = bagsCount * 20.25; // 20.25 kg gross per bag
   const netWeightMT = Number((netWeightKgs / 1000).toFixed(2));
@@ -1030,19 +1054,25 @@ export function DocumentsModule({
   const totalCBM =
     container.totalVolume > 0
       ? Number(container.totalVolume.toFixed(3))
-      : 27.5;
+      : isDemo
+        ? 27.5
+        : 0;
 
   const unitPricePerMT =
     shipment.unitPrice > 100
       ? shipment.unitPrice
       : shipment.unitPrice > 0
         ? Number((shipment.unitPrice * (1000 / 20)).toFixed(2))
-        : 2200;
+        : isDemo
+          ? 2200
+          : 0;
 
   const totalAmount =
     pricing.active.offer > 0
       ? pricing.active.offer
-      : Math.round(netWeightMT * unitPricePerMT);
+      : shipment.quantity > 0 && shipment.unitPrice > 0
+        ? Math.round(shipment.quantity * shipment.unitPrice)
+        : Math.round(netWeightMT * unitPricePerMT);
 
   const amountInWords = numberToWords(totalAmount, currency, isId ? "id" : "en");
 
@@ -1211,6 +1241,43 @@ export function DocumentsModule({
   };
 
   const isTradeDoc = ["Proforma Invoice", "Commercial Invoice", "Packing List", "Shipping Instruction"].includes(selectedDocument);
+
+  const handleCreatorComplete = (payload: {
+    docType: DocumentType;
+    previewLanguage: PreviewLanguage;
+    fields: Partial<Shipment>;
+    lineItem: LineItem;
+  }) => {
+    const entries = Object.entries(payload.fields) as [keyof Shipment, Shipment[keyof Shipment]][];
+    for (const [k, v] of entries) {
+      if (v !== undefined) {
+        update(k, v);
+      }
+    }
+    if (updateLineItems) {
+      updateLineItems([payload.lineItem]);
+    }
+    setSelectedDocument(payload.docType);
+    setShowCreator(false);
+    toast.success(`Dokumen ${payload.docType} berhasil dibuat!`, {
+      description: "Seluruh 6 dokumen ekspor kini otomatis tersinkronisasi dengan data Anda.",
+    });
+  };
+
+  if (showCreator) {
+    return (
+      <div className="doc-center-root">
+        <ExportDocCreator
+          shipment={shipment}
+          selectedDocument={selectedDocument}
+          initialMode={creatorInitialMode}
+          canCancel={isDemo || hasDocumentData}
+          onCancel={() => setShowCreator(false)}
+          onComplete={handleCreatorComplete}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className={`doc-center-root ${isEditMode ? "doc-edit-mode-active" : ""}`}>
@@ -1395,6 +1462,25 @@ export function DocumentsModule({
 
           {/* Right: Streamlined Executive Actions */}
           <div className="doc-actions-cluster">
+            {/* IncoDocs-style Create / Edit Document Data Button */}
+            <button
+              type="button"
+              className="doc-btn-ai-screen"
+              onClick={() => {
+                setCreatorInitialMode("wizard");
+                setShowCreator(true);
+              }}
+              title="Buat dokumen baru atau ubah data perusahaan, buyer & komoditas"
+              style={{
+                background: "#0F172A",
+                color: "#FFFFFF",
+                borderColor: "#0F172A",
+              }}
+            >
+              <Plus size={14} />
+              <span>Buat Dokumen</span>
+            </button>
+
             {/* Language Switcher (Compact) */}
             <div className="doc-review-dropdown-wrap" ref={reviewMenuRef}>
               <button

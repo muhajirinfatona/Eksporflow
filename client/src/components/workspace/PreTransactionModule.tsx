@@ -30,6 +30,7 @@ interface PreTransactionModuleProps {
   update: <K extends keyof Shipment>(key: K, value: Shipment[K]) => void;
   pricing: Pricing;
   navigate: (screen: ScreenId) => void;
+  isDemo?: boolean;
 }
 
 const BUYER_VALIDATION_CHECKS: { id: string; labelId: string; labelEn: string; tagId: string; tagEn: string }[] = [
@@ -102,14 +103,14 @@ interface DraftParams {
 // 1. DRAF DALAM BAHASA INDONESIA (UNTUK REVIEW & EDIT LANGSUNG)
 // =========================================================================
 function buildDraftCopyId(params: DraftParams): { subject: string; body: string } {
-  const buyer = params.companyName || "Divisi Pengadaan Buyer";
+  const buyer = params.companyName || "[Nama Perusahaan Buyer]";
   const countrySuffix = params.country ? ` (${params.country})` : "";
-  const exporter = (params.exporter || "PT Nusantara Ekspor Mandiri").replace(/\s*\(Demo\)/gi, "").trim();
+  const exporter = (params.exporter || "[Nama Perusahaan Anda]").replace(/\s*\(Demo\)/gi, "").trim();
   const signatory = (params.signatory || "Manajer Penjualan Ekspor").replace(/\s*\(Demo\)/gi, "").trim();
-  const product = params.product || "Kopi Arabika Gayo Grade 1";
-  const hsRaw = params.hsCode || "0901.11.10";
+  const product = params.product || "[Nama Komoditas Ekspor]";
+  const hsRaw = params.hsCode || "";
   const hs = hsRaw ? ` (HS Code: ${hsRaw})` : "";
-  const route = params.destination || "Pelabuhan Tujuan";
+  const route = params.destination || "[Pelabuhan Tujuan]";
   const notesBlock = params.customNotes ? `\n\nCATATAN KHUSUS & KETENTUAN TAMBAHAN:\n${params.customNotes}` : "";
 
   const volStr =
@@ -616,6 +617,7 @@ export function PreTransactionModule({
   update,
   pricing,
   navigate,
+  isDemo = false,
 }: PreTransactionModuleProps) {
   const { locale } = useLanguage();
   const isEn = locale === "EN";
@@ -628,6 +630,9 @@ export function PreTransactionModule({
   const prospectEmail = draft.prospectEmail ?? shipment.buyerEmail ?? "";
   const customNotes = draft.customNotes ?? "";
   const checklist = draft.buyerVerifiedChecklist ?? [];
+  const [draftActivated, setDraftActivated] = useState<boolean>(
+    () => isDemo || Boolean(prospectCompany.trim() || shipment.product?.trim())
+  );
 
   // Active letter language tab: "id" (Indonesian review/edit) or "en" (English export send)
   const [letterLang, setLetterLang] = useState<"id" | "en">(() => (locale === "EN" ? "en" : "id"));
@@ -652,29 +657,33 @@ export function PreTransactionModule({
   // Native file input ref (Gmail-style attachment button)
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Attached files state (Gmail-style list)
-  const [attachedFiles, setAttachedFiles] = useState<AttachedFileItem[]>([
-    {
-      id: "f_default_quo",
-      name:
-        docType === "inquiry"
-          ? "Official_Export_Inquiry_INQ-2026.pdf"
-          : docType === "negotiation"
-          ? "Commercial_Negotiation_Agreement_NEG-2026.pdf"
-          : "Official_Commercial_Quotation_QUO-2026.pdf",
-      size: "168 KB",
-    },
-    {
-      id: "f_default_spec",
-      name: `Technical_Spec_Sheet_${(shipment.product || "Export_Commodity").replace(/\s+/g, "_")}.pdf`,
-      size: "115 KB",
-    },
-    {
-      id: "f_default_profile",
-      name: "Company_Profile_PT_Nusantara_Ekspor_Mandiri.pdf",
-      size: "240 KB",
-    },
-  ]);
+  // Attached files state (Gmail-style list — sample attachments only in Demo mode)
+  const [attachedFiles, setAttachedFiles] = useState<AttachedFileItem[]>(() =>
+    isDemo
+      ? [
+          {
+            id: "f_default_quo",
+            name:
+              docType === "inquiry"
+                ? "Official_Export_Inquiry_INQ-2026.pdf"
+                : docType === "negotiation"
+                ? "Commercial_Negotiation_Agreement_NEG-2026.pdf"
+                : "Official_Commercial_Quotation_QUO-2026.pdf",
+            size: "168 KB",
+          },
+          {
+            id: "f_default_spec",
+            name: `Technical_Spec_Sheet_${(shipment.product || "Export_Commodity").replace(/\s+/g, "_")}.pdf`,
+            size: "115 KB",
+          },
+          {
+            id: "f_default_profile",
+            name: "Company_Profile_PT_Nusantara_Ekspor_Mandiri.pdf",
+            size: "240 KB",
+          },
+        ]
+      : []
+  );
 
   const formattedDateId = useMemo(() => {
     return new Intl.DateTimeFormat("id-ID", {
@@ -865,6 +874,7 @@ export function PreTransactionModule({
       const raw = localStorage.getItem("eksporflow_saved_buyers");
       if (raw) return JSON.parse(raw);
     } catch {}
+    if (!isDemo) return [];
     return [
       {
         id: "buyer-seed-1",
@@ -1105,6 +1115,7 @@ export function PreTransactionModule({
           </div>
 
           {/* Quick-fill from Saved Buyer Database (CRM Ekspor) */}
+          {savedBuyersList.length > 0 && (
           <div
             style={{
               background: "#F8FAFC",
@@ -1169,6 +1180,7 @@ export function PreTransactionModule({
               })}
             </div>
           </div>
+          )}
 
           <div className="form-grid two ef-form" style={{ marginBottom: 14 }}>
             <label>
@@ -1395,6 +1407,44 @@ export function PreTransactionModule({
               </button>
             </div>
 
+            {!draftActivated && !isDemo && !prospectCompany.trim() && !shipment.product?.trim() ? (
+              <div
+                style={{
+                  background: "#F8FAFC",
+                  border: "1px dashed #CBD5E1",
+                  borderRadius: 10,
+                  padding: "28px 20px",
+                  textAlign: "center",
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  gap: 10,
+                  marginBottom: 12,
+                }}
+              >
+                <FileText size={24} style={{ color: "#64748B" }} />
+                <div>
+                  <strong style={{ display: "block", fontSize: 14, color: "#0F172A", marginBottom: 4 }}>
+                    {isEn ? "No Letter Draft Created Yet" : "Belum Ada Draf Surat Inquiry / Penawaran"}
+                  </strong>
+                  <span style={{ fontSize: 12.5, color: "#64748B" }}>
+                    {isEn
+                      ? "Fill in the buyer company above or click the button below to generate your letter template."
+                      : "Isi data Perusahaan Buyer di atas atau klik tombol di bawah untuk mulai menyusun draf surat."}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  className="space-btn-primary"
+                  onClick={() => setDraftActivated(true)}
+                  style={{ padding: "8px 16px", fontSize: 12.5, marginTop: 4 }}
+                >
+                  <FileText size={14} />
+                  <span>{isEn ? "Create Letter Draft" : "Buat Draf Surat"}</span>
+                </button>
+              </div>
+            ) : (
+            <>
             {/* Input Subjek Surat */}
             <div style={{ marginBottom: 12 }}>
               <label
@@ -1498,6 +1548,8 @@ export function PreTransactionModule({
                 placeholder={isEn ? "Compose or edit quotation draft here..." : "Ketik atau edit draf surat di sini..."}
               />
             </div>
+            </>
+            )}
 
             {/* ======================================================== */}
             {/* GMAIL-STYLE COMPACT ATTACHMENT SECTION                   */}
