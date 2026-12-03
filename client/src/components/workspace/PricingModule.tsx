@@ -1,4 +1,5 @@
 import type { ApprovalDecision, PartnerEntry } from "@/hooks/useWorkspaceFlow";
+import { fetchLiveFxRates, getOfflineFallbackFx, type LiveFxSnapshot } from "@/lib/liveFx";
 import { trpc } from "@/lib/trpc";
 import {
   calculateEffectiveCostPerMt,
@@ -446,7 +447,7 @@ export function PricingModule({
     }
   }, [activeChainRow, isKg, shipment.unitPrice, update, updateLineItems, shipment.lineItems]);
 
-  // Kurs Bank Indonesia & Konversi Valas
+  // Kurs Valas Live & Konversi
   const recommendedCurrency = getRecommendedCurrencyForCountry(shipment.buyerCountry);
   const initialBiCur =
     shipment.currency !== "IDR"
@@ -455,21 +456,73 @@ export function PricingModule({
       ? recommendedCurrency.code
       : "USD";
   const [selectedBiCurrency, setSelectedBiCurrency] = useState<string>(initialBiCur);
+  const [liveFx, setLiveFx] = useState<LiveFxSnapshot>(() => getOfflineFallbackFx());
+  const [isFetchingFx, setIsFetchingFx] = useState<boolean>(false);
+
+  const syncLiveFx = async (forceRefresh = false, showToast = false) => {
+    setIsFetchingFx(true);
+    try {
+      const snap = await fetchLiveFxRates(forceRefresh);
+      setLiveFx(snap);
+      if (showToast) {
+        const activeRow = getBiRateForCurrency(selectedBiCurrency, snap.crossRates);
+        if (snap.isLive) {
+          toast.success(
+            `Kurs live diperbarui · 1 ${activeRow.currency} = Rp ${formatNumber(activeRow.middleRate, 2)}`
+          );
+        } else {
+          toast.info("Menggunakan kurs acuan offline sementara.");
+        }
+      }
+    } finally {
+      setIsFetchingFx(false);
+    }
+  };
+
+  useEffect(() => {
+    let active = true;
+    const run = async () => {
+      setIsFetchingFx(true);
+      try {
+        const snap = await fetchLiveFxRates(false);
+        if (active) setLiveFx(snap);
+      } finally {
+        if (active) setIsFetchingFx(false);
+      }
+    };
+    void run();
+    const timer = window.setInterval(() => {
+      void fetchLiveFxRates(true).then((snap) => {
+        if (active) setLiveFx(snap);
+      });
+    }, 60_000);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, []);
 
   const {
-    data: liveRates,
-    isFetching: isFetchingRates,
-    refetch: refetchRates,
+    data: serverRates,
+    isFetching: isFetchingServerRates,
+    refetch: refetchServerRates,
   } = trpc.rates.getLatest.useQuery(undefined, {
     refetchOnWindowFocus: false,
-    staleTime: 5 * 60 * 1000,
+    staleTime: 60 * 1000,
   });
 
-  const activeBiRate = getBiRateForCurrency(selectedBiCurrency);
+  const isFetchingRates = isFetchingFx || isFetchingServerRates;
+  const activeRatesList = liveFx.crossRates;
+  const activeBiRate = getBiRateForCurrency(selectedBiCurrency, activeRatesList);
   const biSellRate = activeBiRate.sellRate;
   const biBuyRate = activeBiRate.buyRate;
   const biMiddleRate = activeBiRate.middleRate;
   const currentFxRate = shipment.exchangeRate > 0 ? shipment.exchangeRate : biSellRate;
+  const liveUpdatedTimeLabel = useMemo(() => {
+    const d = new Date(liveFx.fetchedAt);
+    if (Number.isNaN(d.getTime())) return "";
+    return d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+  }, [liveFx.fetchedAt]);
 
   // Konversi Mata Uang Acuan
   const defaultDualTarget =
@@ -486,7 +539,7 @@ export function PricingModule({
     shipment.currency,
     activeDualCurrency,
     currentFxRate,
-    liveRates?.rates
+    liveFx.isLive ? liveFx.rates : serverRates?.rates
   );
 
   // Helper HPP Handlers
@@ -729,25 +782,25 @@ export function PricingModule({
               />
             </div>
 
-            {/* KURS BANK INDONESIA RINGKAS (KLIK LANGSUNG TERAPKAN) */}
+            {/* KURS VALAS LIVE RINGKAS (AUTO-UPDATE + KLIK LANGSUNG TERAPKAN) */}
             <div className="fx-clean-bar fx-compact-bar">
               <div className="fx-clean-head">
                 <div className="fx-clean-title">
                   <span className="fx-pulse-dot" />
-                  <b>Kurs BI</b>
+                  <b>{liveFx.isLive ? "Kurs Live" : "Kurs Acuan"}</b>
                   <span style={{ fontSize: 11.5, color: "#64748b", fontWeight: 400 }}>
-                    · Klik kurs untuk menerapkan
+                    · {liveFx.isLive && liveUpdatedTimeLabel ? `Update ${liveUpdatedTimeLabel}` : "Klik untuk menerapkan"}
                   </span>
                 </div>
 
                 <div className="fx-clean-picker">
                   <select
                     className="fx-select-sm"
-                    aria-label="Mata uang kurs BI"
+                    aria-label="Mata uang kurs"
                     value={selectedBiCurrency}
                     onChange={(e) => setSelectedBiCurrency(e.target.value)}
                   >
-                    {OFFICIAL_BI_RATES.map((r) => (
+                    {activeRatesList.map((r) => (
                       <option key={r.currency} value={r.currency}>
                         {r.currency} · {r.currencyName}
                       </option>
@@ -758,11 +811,11 @@ export function PricingModule({
                     type="button"
                     className="fx-refresh-icon-btn"
                     onClick={() => {
-                      refetchRates();
-                      toast.info("Menyinkronkan kurs Bank Indonesia...");
+                      void syncLiveFx(true, true);
+                      void refetchServerRates();
                     }}
                     disabled={isFetchingRates}
-                    title="Segarkan kurs BI"
+                    title="Segarkan kurs valas live"
                   >
                     <RefreshCw size={13} className={isFetchingRates ? "spin" : ""} />
                   </button>
@@ -1437,7 +1490,7 @@ export function PricingModule({
                     {targetConvertCurrency === "IDR"
                       ? `1 USD = Rp ${formatNumber(currentFxRate, 2)}`
                       : `1 ${targetConvertCurrency} = Rp ${formatNumber(
-                          getBiRateForCurrency(targetConvertCurrency).sellRate,
+                          getBiRateForCurrency(targetConvertCurrency, activeRatesList).sellRate,
                           2
                         )}`}
                   </b>

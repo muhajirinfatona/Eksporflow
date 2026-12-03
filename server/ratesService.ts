@@ -1,40 +1,105 @@
+import {
+  buildLiveBiRatesFromSpot,
+  OFFICIAL_BI_RATES as SHARED_BI_RATES,
+  type BankIndonesiaRate as SharedBiRate,
+} from "../shared/currencies";
+
 export type BankIndonesiaRate = {
   currency: string;
   unit: number;
-  sellRate: number;   // Kurs Jual BI
-  buyRate: number;    // Kurs Beli BI
-  middleRate: number; // Kurs Tengah BI
+  sellRate: number;   // Kurs Jual (+0.5% spread)
+  buyRate: number;    // Kurs Beli (-0.5% spread)
+  middleRate: number; // Kurs Tengah (spot)
 };
 
 export type ExchangeRatesData = {
   base: string;
   source: string;
   lastUpdated: string;
-  usdToIdr: number;   // Nilai kurs acuan USD (default ke Kurs Jual BI agar eksportir terlindungi)
-  biSellRate: number; // Kurs Jual BI: 18.273,92
-  biBuyRate: number;  // Kurs Beli BI: 18.092,08
-  biMiddleRate: number; // Kurs Tengah BI: 18.183,00
+  fetchedAt?: string;
+  isLive?: boolean;
+  usdToIdr: number;
+  biSellRate: number;
+  biBuyRate: number;
+  biMiddleRate: number;
   rates: Record<string, number>;
   crossRates: BankIndonesiaRate[];
 };
 
-// Data resmi Kurs Transaksi Bank Indonesia (BI)
-export const OFFICIAL_BI_RATES: BankIndonesiaRate[] = [
-  { currency: "USD", unit: 1, sellRate: 18273.92, buyRate: 18092.08, middleRate: 18183.0 },
-  { currency: "SGD", unit: 1, sellRate: 14257.56, buyRate: 14107.99, middleRate: 14182.78 },
-  { currency: "SEK", unit: 1, sellRate: 1836.93, buyRate: 1817.19, middleRate: 1827.06 },
-  { currency: "SAR", unit: 1, sellRate: 4869.8, buyRate: 4821.08, middleRate: 4845.44 },
-  { currency: "THB", unit: 1, sellRate: 541.13, buyRate: 535.27, middleRate: 538.2 },
-  { currency: "EUR", unit: 1, sellRate: 19854.2, buyRate: 19652.1, middleRate: 19753.15 },
-  { currency: "JPY", unit: 100, sellRate: 11845.0, buyRate: 11720.0, middleRate: 11782.5 },
-  { currency: "CNY", unit: 1, sellRate: 2528.4, buyRate: 2502.8, middleRate: 2515.6 },
-  { currency: "GBP", unit: 1, sellRate: 23485.6, buyRate: 23245.1, middleRate: 23365.35 },
-  { currency: "AUD", unit: 1, sellRate: 11960.25, buyRate: 11838.5, middleRate: 11899.38 },
-];
+export const OFFICIAL_BI_RATES: BankIndonesiaRate[] = SHARED_BI_RATES.map((r) => ({
+  currency: r.currency,
+  unit: r.unit,
+  sellRate: r.sellRate,
+  buyRate: r.buyRate,
+  middleRate: r.middleRate,
+}));
 
 let cachedRates: ExchangeRatesData | null = null;
 let lastFetchTimestamp = 0;
-const CACHE_TTL_MS = 15 * 60 * 1000; // 15 menit
+const CACHE_TTL_MS = 60 * 1000; // 60 detik
+
+async function fetchLiveUsdSpotRates(): Promise<{
+  rates: Record<string, number>;
+  source: string;
+  lastUpdated: string;
+} | null> {
+  // Primary: open.er-api.com (real-time / latest global spot FX, no API key)
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 5000);
+    const res = await fetch("https://open.er-api.com/v6/latest/USD", {
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
+    if (res.ok) {
+      const json = (await res.json()) as {
+        result?: string;
+        time_last_update_utc?: string;
+        rates?: Record<string, number>;
+      };
+      if (json?.result === "success" && json.rates && Number.isFinite(json.rates.IDR)) {
+        return {
+          rates: json.rates,
+          source: "Kurs Live Pasar Valas (open.er-api · Spread ±0,5%)",
+          lastUpdated: json.time_last_update_utc || new Date().toISOString(),
+        };
+      }
+    }
+  } catch {
+    // fallback below
+  }
+
+  // Secondary fallback: jsDelivr currency-api
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 5000);
+    const res = await fetch(
+      "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+      { signal: controller.signal }
+    );
+    clearTimeout(timer);
+    if (res.ok) {
+      const json = (await res.json()) as { date?: string; usd?: Record<string, number> };
+      if (json?.usd && Number.isFinite(json.usd.idr)) {
+        const upperRates: Record<string, number> = { USD: 1 };
+        for (const [k, v] of Object.entries(json.usd)) {
+          if (typeof v === "number" && Number.isFinite(v)) {
+            upperRates[k.toUpperCase()] = v;
+          }
+        }
+        return {
+          rates: upperRates,
+          source: "Kurs Live Pasar Valas (Currency API · Spread ±0,5%)",
+          lastUpdated: json.date || new Date().toISOString().slice(0, 10),
+        };
+      }
+    }
+  } catch {
+    // offline fallback below
+  }
+
+  return null;
+}
 
 export async function getLiveExchangeRates(forceRefresh = false): Promise<ExchangeRatesData> {
   const now = Date.now();
@@ -42,29 +107,53 @@ export async function getLiveExchangeRates(forceRefresh = false): Promise<Exchan
     return cachedRates;
   }
 
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const fetchedAt = new Date().toISOString();
+  const live = await fetchLiveUsdSpotRates();
+
+  if (live) {
+    const crossList: SharedBiRate[] = buildLiveBiRatesFromSpot(live.rates, 0.005);
+    const usdRow = crossList.find((r) => r.currency === "USD")!;
+    const result: ExchangeRatesData = {
+      base: "USD",
+      source: live.source,
+      lastUpdated: live.lastUpdated,
+      fetchedAt,
+      isLive: true,
+      usdToIdr: usdRow.sellRate,
+      biSellRate: usdRow.sellRate,
+      biBuyRate: usdRow.buyRate,
+      biMiddleRate: usdRow.middleRate,
+      rates: live.rates,
+      crossRates: crossList.map((r) => ({
+        currency: r.currency,
+        unit: r.unit,
+        sellRate: r.sellRate,
+        buyRate: r.buyRate,
+        middleRate: r.middleRate,
+      })),
+    };
+    cachedRates = result;
+    lastFetchTimestamp = now;
+    return result;
+  }
+
+  // Offline fallback to static BI reference table
+  const todayStr = fetchedAt.slice(0, 10);
   const usdRate = OFFICIAL_BI_RATES.find((r) => r.currency === "USD")!;
+  const ratesRecord: Record<string, number> = { USD: 1, IDR: usdRate.sellRate };
+  for (const r of OFFICIAL_BI_RATES) {
+    if (r.currency !== "USD") {
+      ratesRecord[r.currency] = Number((usdRate.sellRate / (r.sellRate / r.unit)).toFixed(4));
+    }
+  }
 
-  // Hitung rasio valas berbasis USD
-  const ratesRecord: Record<string, number> = {
-    USD: 1,
-    IDR: usdRate.sellRate,
-    EUR: Number((usdRate.sellRate / 19854.2).toFixed(4)),
-    JPY: Number((usdRate.sellRate / (11845.0 / 100)).toFixed(2)),
-    SGD: Number((usdRate.sellRate / 14257.56).toFixed(4)),
-    CNY: Number((usdRate.sellRate / 2528.4).toFixed(4)),
-    GBP: Number((usdRate.sellRate / 23485.6).toFixed(4)),
-    AUD: Number((usdRate.sellRate / 11960.25).toFixed(4)),
-    SEK: Number((usdRate.sellRate / 1836.93).toFixed(4)),
-    SAR: Number((usdRate.sellRate / 4869.8).toFixed(4)),
-    THB: Number((usdRate.sellRate / 541.13).toFixed(4)),
-  };
-
-  const result: ExchangeRatesData = {
+  const fallback: ExchangeRatesData = {
     base: "USD",
-    source: "Bank Indonesia (Kurs Transaksi BI Resmi)",
+    source: "Kurs Acuan BI (Offline Fallback)",
     lastUpdated: todayStr,
-    usdToIdr: usdRate.sellRate, // Rp 18.273,92
+    fetchedAt,
+    isLive: false,
+    usdToIdr: usdRate.sellRate,
     biSellRate: usdRate.sellRate,
     biBuyRate: usdRate.buyRate,
     biMiddleRate: usdRate.middleRate,
@@ -72,7 +161,7 @@ export async function getLiveExchangeRates(forceRefresh = false): Promise<Exchan
     crossRates: OFFICIAL_BI_RATES,
   };
 
-  cachedRates = result;
+  cachedRates = fallback;
   lastFetchTimestamp = now;
-  return result;
+  return fallback;
 }

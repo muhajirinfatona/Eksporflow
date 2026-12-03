@@ -50,10 +50,52 @@ export const OFFICIAL_BI_RATES: BankIndonesiaRate[] = [
   { currency: "BRL", currencyName: "Real Brasil", flag: "", unit: 1, sellRate: 3240.5, buyRate: 3205.8, middleRate: 3223.15 },
 ];
 
-export function getBiRateForCurrency(code: string): BankIndonesiaRate {
+export function buildLiveBiRatesFromSpot(
+  usdSpotRates: Record<string, number>,
+  spreadRatio = 0.005
+): BankIndonesiaRate[] {
+  const usdToIdr = usdSpotRates?.IDR;
+  if (!Number.isFinite(usdToIdr) || usdToIdr <= 0) {
+    return OFFICIAL_BI_RATES;
+  }
+
+  return OFFICIAL_BI_RATES.map((base) => {
+    const code = base.currency.toUpperCase();
+    let idrPerSingleUnit: number | null = null;
+    if (code === "USD") {
+      idrPerSingleUnit = usdToIdr;
+    } else {
+      const perUsd = usdSpotRates[code];
+      if (Number.isFinite(perUsd) && perUsd > 0) {
+        idrPerSingleUnit = usdToIdr / perUsd;
+      }
+    }
+
+    if (!idrPerSingleUnit || !Number.isFinite(idrPerSingleUnit)) {
+      return base;
+    }
+
+    const middle = idrPerSingleUnit * base.unit;
+    const sell = middle * (1 + spreadRatio);
+    const buy = middle * (1 - spreadRatio);
+    const round2 = (v: number) => Number(v.toFixed(2));
+
+    return {
+      ...base,
+      sellRate: round2(sell),
+      buyRate: round2(buy),
+      middleRate: round2(middle),
+    };
+  });
+}
+
+export function getBiRateForCurrency(
+  code: string,
+  ratesList: BankIndonesiaRate[] = OFFICIAL_BI_RATES
+): BankIndonesiaRate {
   const normalized = (code || "USD").toUpperCase().trim();
-  const found = OFFICIAL_BI_RATES.find((r) => r.currency === normalized);
-  return found || OFFICIAL_BI_RATES[0]; // fallback ke USD
+  const found = ratesList.find((r) => r.currency === normalized);
+  return found || ratesList[0] || OFFICIAL_BI_RATES[0]; // fallback ke USD
 }
 
 // Daftar mata uang terlengkap yang didukung untuk transaksi ekspor & invoice internasional

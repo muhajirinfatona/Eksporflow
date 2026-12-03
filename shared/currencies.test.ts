@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  buildLiveBiRatesFromSpot,
   convertCurrencyValue,
   formatCurrencyAmount,
   getBiRateForCurrency,
@@ -66,5 +67,25 @@ describe("shared/currencies", () => {
 
     // Same currency identity
     expect(convertCurrencyValue(50, "USD", "USD")).toBe(50);
+  });
+
+  it("computes live BI spread rates from USD spot feed including 100-unit JPY", () => {
+    const liveList = buildLiveBiRatesFromSpot({
+      USD: 1,
+      IDR: 18400,
+      EUR: 0.92,
+      JPY: 160,
+    });
+    const usd = getBiRateForCurrency("USD", liveList);
+    expect(usd.middleRate).toBe(18400);
+    expect(usd.sellRate).toBe(18492);
+    expect(usd.buyRate).toBe(18308);
+
+    const eur = getBiRateForCurrency("EUR", liveList);
+    expect(eur.middleRate).toBe(20000);
+
+    const jpy = getBiRateForCurrency("JPY", liveList);
+    expect(jpy.unit).toBe(100);
+    expect(jpy.middleRate).toBe(11500);
   });
 });
