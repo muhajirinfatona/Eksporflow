@@ -61,12 +61,12 @@ const COMPARISON_DATASETS: Record<ComparisonTimeframe, TimeframeConfig> = {
     id: "weekly",
     tabLabel: "Per Minggu (Weekly)",
     tabLabelEn: "Weekly",
-    title: "Perbandingan Realisasi Ekspor Mingguan vs Target (November 2026)",
-    titleEn: "Weekly Export Realization vs Target Comparison (Nov 2026)",
-    subtitle: "Analisis performa mingguan pengapalan kontainer dalam USD (Minggu 1 – 4)",
-    subtitleEn: "Weekly container shipping performance analysis in USD (Weeks 1 – 4)",
-    badge: "Siklus Mingguan (4 Minggu)",
-    badgeEn: "Weekly Cycle (4 Weeks)",
+    title: "Realisasi Ekspor Mingguan vs Target",
+    titleEn: "Weekly Export Realization vs Target",
+    subtitle: "November 2026 · Minggu 1–4 (USD)",
+    subtitleEn: "November 2026 · Weeks 1–4 (USD)",
+    badge: "Minggu 1 – 4 Nov 2026",
+    badgeEn: "Weeks 1 – 4 Nov 2026",
     yMax: 90000,
     yStep: 18000,
     data: [
@@ -83,22 +83,22 @@ const COMPARISON_DATASETS: Record<ComparisonTimeframe, TimeframeConfig> = {
     ],
     insights: {
       target: {
-        title: "1. Realisasi Mingguan Melampaui Target (+11.4%)",
-        titleEn: "1. Weekly Performance Outperforms Target (+11.4%)",
-        desc: "Total realisasi 4 minggu November mencapai $245,000 USD (target $220,000 USD). Minggu ke-4 membukukan rekor volume tertinggi ($77,500 USD) berkat akselerasi stuffing kargo kopi ke Pelabuhan Hamburg.",
-        descEn: "Total realization for the 4 weeks of November reached $245,000 USD (target $220,000 USD). Week 4 recorded highest volume ($77,500 USD) driven by accelerated coffee cargo stuffing to Hamburg Port.",
+        title: "Melampaui Target (+11.4%)",
+        titleEn: "Above Target (+11.4%)",
+        desc: "Realisasi $245k melampaui target $220k; tertinggi di Minggu 4 ($77.5k).",
+        descEn: "$245k realized vs $220k target; Week 4 peaked at $77.5k.",
       },
       growth: {
-        title: "2. Lonjakan Mingguan +40.0% YoY",
-        titleEn: "2. Weekly Surge of +40.0% YoY",
-        desc: "Dibandingkan periode mingguan November 2025 ($175,000 USD), pengapalan melonjak +$70,000 USD berkat penambahan slot kontainer reefer untuk buyer di Busan.",
-        descEn: "Compared to the same weekly period in Nov 2025 ($175,000 USD), shipments increased by +$70,000 USD supported by new reefer container slot allocations for Busan buyers.",
+        title: "Tumbuh +40.0% YoY",
+        titleEn: "Up +40.0% YoY",
+        desc: "Naik +$70k dari Nov 2025 ($175k), didorong slot reefer Busan.",
+        descEn: "Up +$70k vs Nov 2025 ($175k), led by Busan reefer slots.",
       },
       strategy: {
-        title: "3. Rekomendasi Booking Feeder Minggu Ini",
-        titleEn: "3. Feeder Booking Recommendation This Week",
-        desc: "Disarankan mengamankan alokasi space feeder vessel rute JKT - SIN lebih awal untuk mengantisipasi kepadatan antrean pelabuhan Tanjung Priok pada minggu pertama Desember.",
-        descEn: "Secure feeder vessel allocations on JKT - SIN route early to anticipate Tanjung Priok port congestion heading into early December.",
+        title: "Aksi Minggu Ini",
+        titleEn: "Next Action",
+        desc: "Amankan booking feeder JKT–SIN lebih awal sebelum antrean Priok padat.",
+        descEn: "Book JKT–SIN feeder space early ahead of Tanjung Priok congestion.",
       },
     },
   },
@@ -107,12 +107,12 @@ const COMPARISON_DATASETS: Record<ComparisonTimeframe, TimeframeConfig> = {
     id: "monthly",
     tabLabel: "Per Bulan (Monthly)",
     tabLabelEn: "Monthly",
-    title: "Perbandingan Realisasi Ekspor Bulanan vs Target (Mei – Oktober 2026)",
-    titleEn: "Monthly Export Realization vs Target Comparison (May – Oct 2026)",
-    subtitle: "Nilai transaksi bulanan per komoditas dalam USD (Periode Semester II 2026)",
-    subtitleEn: "Monthly transaction value per commodity in USD (Semester II 2026 Period)",
-    badge: "Evaluasi Semester II (Mei – Oktober 2026)",
-    badgeEn: "Semester II Evaluation (May – Oct 2026)",
+    title: "Realisasi Ekspor Bulanan vs Target",
+    titleEn: "Monthly Export Realization vs Target",
+    subtitle: "Mei – Oktober 2026 (USD)",
+    subtitleEn: "May – October 2026 (USD)",
+    badge: "Mei – Oktober 2026",
+    badgeEn: "May – October 2026",
     yMax: 260000,
     yStep: 52000,
     data: [
@@ -131,22 +131,22 @@ const COMPARISON_DATASETS: Record<ComparisonTimeframe, TimeframeConfig> = {
     ],
     insights: {
       target: {
-        title: "1. Realisasi Konsisten Melampaui Target (+11.3%)",
-        titleEn: "1. Consistent Target Outperformance (+11.3%)",
-        desc: "Total realisasi kumulatif mencapai $1,135,000 USD melampaui target korporasi ($1,020,000 USD). Bulan Oktober mencatat rekor tertinggi ($245,000 USD) berkat peningkatan volume pesanan dari Marubeni Specialty dan Van Dijk Furniture.",
-        descEn: "Total cumulative realization reached $1,135,000 USD, surpassing the corporate target ($1,020,000 USD). October recorded highest performance ($245,000 USD) driven by order volume increases from Marubeni and Van Dijk.",
+        title: "Melampaui Target (+11.3%)",
+        titleEn: "Above Target (+11.3%)",
+        desc: "Total $1.14M melampaui target $1.02M; tertinggi di Oktober ($245k).",
+        descEn: "$1.14M realized vs $1.02M target; October peaked at $245k.",
       },
       growth: {
-        title: "2. Pertumbuhan Signifikan Tahunan (+36.7% YoY)",
-        titleEn: "2. Significant Year-on-Year Growth (+36.7% YoY)",
-        desc: "Dibandingkan periode yang sama pada tahun 2025 ($830,000 USD), ekspor melonjak +$305,000 USD didorong oleh stabilitas pasokan komoditas kopi dan ekspansi rute buyer baru di Belanda dan Korea Selatan.",
-        descEn: "Compared to the same period in 2025 ($830,000 USD), exports surged by +$305,000 USD, propelled by coffee supply stability and new buyer route expansions in the Netherlands and South Korea.",
+        title: "Tumbuh +36.7% YoY",
+        titleEn: "Up +36.7% YoY",
+        desc: "Naik +$305k dari 2025 ($830k) berkat buyer baru Belanda & Korea.",
+        descEn: "Up +$305k vs 2025 ($830k) from new Netherlands & Korea buyers.",
       },
       strategy: {
-        title: "3. Komoditas Unggulan & Rekomendasi Q4",
-        titleEn: "3. Leading Commodities & Q4 Recommendations",
-        desc: "Kopi Arabika Gayo (42%) dan Udang Windu Beku (28%) menyumbang 70% total omzet. Disarankan segera mengamankan alokasi kontainer reefer dan 40HC lebih awal guna mengantisipasi kenaikan freight rate akhir tahun.",
-        descEn: "Gayo Arabica Coffee (42%) and Frozen Black Tiger Shrimp (28%) account for 70% of total revenue. Securing early reefer and 40HC container allocations is recommended to hedge against year-end freight rate increases.",
+        title: "Fokus Q4",
+        titleEn: "Q4 Priority",
+        desc: "Kopi & Udang sumbang 70% omzet; kunci slot reefer & 40HC lebih awal.",
+        descEn: "Coffee & Shrimp drive 70% of revenue; lock reefer & 40HC slots early.",
       },
     },
   },
@@ -155,12 +155,12 @@ const COMPARISON_DATASETS: Record<ComparisonTimeframe, TimeframeConfig> = {
     id: "quarterly",
     tabLabel: "Per 3 Bulan (Kuartal / Q1–Q4)",
     tabLabelEn: "Quarterly (3 Months)",
-    title: "Perbandingan Kinerja Ekspor Kuartalan (Triwulan Q1 – Q4 2026)",
-    titleEn: "Quarterly Export Performance Comparison (Q1 – Q4 2026)",
-    subtitle: "Akumulasi nilai ekspor per triwulan vs Rencana Kerja & Anggaran Perusahaan (RKAP)",
-    subtitleEn: "Accumulated quarterly export values vs corporate annual business plan",
-    badge: "Analisis Kuartalan (4 Triwulan 2026)",
-    badgeEn: "Quarterly Analysis (4 Quarters 2026)",
+    title: "Realisasi Ekspor Kuartalan vs Target",
+    titleEn: "Quarterly Export Realization vs Target",
+    subtitle: "Kuartal Q1 – Q4 2026 (USD)",
+    subtitleEn: "Quarters Q1 – Q4 2026 (USD)",
+    badge: "Q1 – Q4 2026",
+    badgeEn: "Q1 – Q4 2026",
     yMax: 760000,
     yStep: 152000,
     data: [
@@ -177,22 +177,22 @@ const COMPARISON_DATASETS: Record<ComparisonTimeframe, TimeframeConfig> = {
     ],
     insights: {
       target: {
-        title: "1. Ketercapaian Kuartalan Solid Rata-rata 109.8%",
-        titleEn: "1. Solid Quarterly Target Attainment Averaging 109.8%",
-        desc: "Seluruh kuartal berhasil ditutup di atas batas target minimal korporasi. Total akumulasi tahun berjalan (YTD) mencapai $2,150,000 USD dari target tahunan $1,960,000 USD.",
-        descEn: "Every quarter closed above the corporate threshold. Cumulative year-to-date (YTD) realization reached $2,150,000 USD against the $1,960,000 USD full-year target.",
+        title: "Ketercapaian Rata-rata 109.8%",
+        titleEn: "109.8% Avg. Attainment",
+        desc: "Semua kuartal di atas target; YTD $2.15M vs target $1.96M.",
+        descEn: "Every quarter topped target; YTD $2.15M vs $1.96M plan.",
       },
       growth: {
-        title: "2. Akselerasi Berkelanjutan QoQ (+21.4%)",
-        titleEn: "2. Continuous Quarter-on-Quarter Acceleration (+21.4%)",
-        desc: "Pertumbuhan antar-kuartal bergerak naik stabil dari $380k (Q1) menuju estimasi $710k (Q4) ditopang ekspansi buyer Uni Eropa pasca pemenuhan regulasi EUDR.",
-        descEn: "QoQ growth accelerated steadily from $380k in Q1 toward estimated $710k in Q4, supported by EU buyer expansions following EUDR compliance readiness.",
+        title: "Naik Stabil +21.4% QoQ",
+        titleEn: "Steady +21.4% QoQ",
+        desc: "Tumbuh dari $380k (Q1) ke est. $710k (Q4) lewat ekspansi Uni Eropa.",
+        descEn: "Grew from $380k (Q1) to est. $710k (Q4) via EU expansion.",
       },
       strategy: {
-        title: "3. Lindung Nilai Devisa & Kontrak Jangka Panjang",
-        titleEn: "3. FX Hedging & Multi-Quarter Long Term Contracts",
-        desc: "Disarankan mengunci nilai tukar lindung nilai (hedging forward contract) USD/IDR serta mengonversi pesanan ad-hoc buyer Jepang ke kontrak tahunan Q1 2027.",
-        descEn: "Recommended to lock FX forward contracts for USD/IDR currency risk and convert ad-hoc Japanese buyer orders into annual supply agreements for Q1 2027.",
+        title: "Prioritas Berikutnya",
+        titleEn: "Next Priority",
+        desc: "Kunci hedging USD/IDR & ubah order Jepang jadi kontrak tahunan.",
+        descEn: "Lock USD/IDR FX forward & convert Japan orders to annual contracts.",
       },
     },
   },
@@ -201,12 +201,12 @@ const COMPARISON_DATASETS: Record<ComparisonTimeframe, TimeframeConfig> = {
     id: "semester",
     tabLabel: "Per Semester (6 Bulan)",
     tabLabelEn: "Semi-Annual (6 Months)",
-    title: "Perbandingan Kinerja Ekspor Semesteran (Semester I vs Semester II 2026)",
-    titleEn: "Semi-Annual Export Performance Comparison (Semester I vs Semester II 2026)",
-    subtitle: "Evaluasi kinerja per semester (Semester 1: Jan–Jun vs Semester 2: Jul–Des 2026)",
-    subtitleEn: "Semi-annual evaluation (Semester 1: Jan–Jun vs Semester 2: Jul–Dec 2026)",
-    badge: "Evaluasi Semesteran (6 Bulan)",
-    badgeEn: "Semi-Annual Evaluation (6 Months)",
+    title: "Realisasi Ekspor Semesteran vs Target",
+    titleEn: "Semi-Annual Export Realization vs Target",
+    subtitle: "Semester I vs Semester II 2026 (USD)",
+    subtitleEn: "Semester I vs Semester II 2026 (USD)",
+    badge: "Semester I & II 2026",
+    badgeEn: "Semester I & II 2026",
     yMax: 1400000,
     yStep: 280000,
     data: [
@@ -221,22 +221,22 @@ const COMPARISON_DATASETS: Record<ComparisonTimeframe, TimeframeConfig> = {
     ],
     insights: {
       target: {
-        title: "1. Semester II Melonjak +51.5% dibanding Semester I",
-        titleEn: "1. Semester II Surges +51.5% compared to Semester I",
-        desc: "Peningkatan volume Semester II ($1,295,000 USD) dipicu oleh siklus panen raya kopi Gayo di Aceh Tengah dan pembukaan kuota ekspor perikanan cold-storage ke Korea Selatan.",
-        descEn: "Semester II volume expansion ($1,295,000 USD) was driven by Gayo coffee harvest cycles in Central Aceh and new fishery cold-storage quotas to South Korea.",
+        title: "Semester II Naik +51.5%",
+        titleEn: "Semester II Up +51.5%",
+        desc: "S2 capai $1.30M, didorong panen raya kopi & kuota cold-storage Korea.",
+        descEn: "S2 hit $1.30M on peak coffee harvest & Korea cold-storage quota.",
       },
       growth: {
-        title: "2. Ketercapaian Semester I 111.0% & Semester II 108.8%",
-        titleEn: "2. Target Attainment S1 111.0% & S2 108.8%",
-        desc: "Kedua semester secara konsisten melampaui target anggaran tahunan. Total devisa hasil ekspor (DHE SDA) telah memenuhi kepatuhan penempatan 30% di bank domestik sesuai PP 36/2023.",
-        descEn: "Both semesters reliably exceeded target budgets. Total export proceeds (DHE SDA) fully complied with the 30% domestic bank placement requirement per PP 36/2023.",
+        title: "Target & DHE Terpenuhi",
+        titleEn: "Targets & DHE Compliant",
+        desc: "S1 (111.0%) & S2 (108.8%) lampaui target; DHE 30% patuh PP 36/2023.",
+        descEn: "S1 (111.0%) & S2 (108.8%) beat targets; 30% DHE complies with PP 36/2023.",
       },
       strategy: {
-        title: "3. Kesiapan Perjanjian Dagang Preferensial 2027",
-        titleEn: "3. Preferential Trade Agreement Readiness for 2027",
-        desc: "Maksimalkan pemanfaatan COO e-SKA Form D (ASEAN) dan Form IJEPA (Jepang) agar buyer luar negeri menikmati tarif bea masuk 0% secara penuh.",
-        descEn: "Maximize utilization of electronic COO Form D (ASEAN) and Form IJEPA (Japan) so overseas buyers enjoy zero import tariff duties.",
+        title: "Fokus 2027",
+        titleEn: "2027 Focus",
+        desc: "Optimalkan COO Form D & IJEPA agar buyer dapat tarif bea masuk 0%.",
+        descEn: "Use COO Form D & IJEPA to secure 0% import tariffs for buyers.",
       },
     },
   },
@@ -245,12 +245,12 @@ const COMPARISON_DATASETS: Record<ComparisonTimeframe, TimeframeConfig> = {
     id: "yearly",
     tabLabel: "Per Tahun (Tahunan / Multi-Year)",
     tabLabelEn: "Yearly (Multi-Year)",
-    title: "Tren Perbandingan Kinerja Ekspor Tahunan (2023 – 2027 Rencana Kerja)",
-    titleEn: "Multi-Year Annual Export Performance Trend (2023 – 2027 Projections)",
-    subtitle: "Pertumbuhan historis ekspor dan target Rencana Kerja Anggaran Perusahaan jangka panjang",
-    subtitleEn: "Historical export growth track record and long-term corporate budget targets",
-    badge: "Tren Historis & Rencana Kerja 5 Tahun",
-    badgeEn: "5-Year Historical Trend & Business Plan",
+    title: "Tren Ekspor Tahunan vs Target",
+    titleEn: "Annual Export Trend vs Target",
+    subtitle: "Realisasi & Rencana 2023 – 2027 (USD)",
+    subtitleEn: "Actuals & Plan 2023 – 2027 (USD)",
+    badge: "Tren 2023 – 2027",
+    badgeEn: "2023 – 2027 Trend",
     yMax: 3000000,
     yStep: 600000,
     data: [
@@ -268,22 +268,22 @@ const COMPARISON_DATASETS: Record<ComparisonTimeframe, TimeframeConfig> = {
     ],
     insights: {
       target: {
-        title: "1. CAGR Pertumbuhan Ekspor Mencapai +30.0% Per Tahun",
-        titleEn: "1. Export CAGR Reaches +30.0% Annually",
-        desc: "Kinerja ekspor berkembang pesat dari $980,000 USD (2023) menjadi estimasi $2,150,000 USD (2026), memperlihatkan model bisnis ekspor yang teruji dan tangguh terhadap fluktuasi global.",
-        descEn: "Export revenue expanded from $980,000 USD (2023) to estimated $2,150,000 USD (2026), proving a resilient and scalable export business model.",
+        title: "CAGR +30.0% per Tahun",
+        titleEn: "+30.0% Annual CAGR",
+        desc: "Tumbuh konsisten dari $980k (2023) ke est. $2.15M (2026).",
+        descEn: "Grew steadily from $980k (2023) to est. $2.15M (2026).",
       },
       growth: {
-        title: "2. Efisiensi Biaya Berkat Standardisasi Dokumen Digital",
-        titleEn: "2. Cost Efficiency via Digital Trade Standardization",
-        desc: "Sejak adopsi platform otomatisasi dokumen ekspor (COO, Packing List, Invoice, PEB), insiden demurrage pelabuhan terpangkas 92%, menghemat rata-rata $18,400 USD per kuartal.",
-        descEn: "Adopting automated trade document workflows (COO, Packing List, Invoice, PEB) cut demurrage incidents by 92%, saving an average of $18,400 USD per quarter.",
+        title: "Demurrage Turun 92%",
+        titleEn: "Demurrage Cut 92%",
+        desc: "Otomatisasi dokumen ekspor menghemat rata-rata $18.4k per kuartal.",
+        descEn: "Automated trade docs save an average of $18.4k per quarter.",
       },
       strategy: {
-        title: "3. Peta Jalan 2027: Target Devisa $2.80 Juta USD",
-        titleEn: "3. 2027 Strategic Roadmap: $2.80M USD Target",
-        desc: "Target tahun 2027 difokuskan pada sertifikasi Fairtrade & BRCGS untuk penetrasi langsung ke jaringan supermarket retail modern di Inggris dan Jerman.",
-        descEn: "The 2027 milestone focuses on Fairtrade & BRCGS certifications for direct supply access into modern retail supermarket chains in the UK and Germany.",
+        title: "Target 2027: $2.80M",
+        titleEn: "2027 Target: $2.80M",
+        desc: "Fokus sertifikasi Fairtrade & BRCGS untuk retail Inggris & Jerman.",
+        descEn: "Target Fairtrade & BRCGS certifications for UK & German retail.",
       },
     },
   },
@@ -1002,9 +1002,9 @@ export function ExportComparisonAnalytics({ isEn = false }: { isEn?: boolean }) 
         >
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <TrendingUp size={18} color="#2563EB" />
-              <h4 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: "#0F172A" }}>
-                {isEn ? "Executive Insights & Operational Recommendations" : "Kesimpulan & Analisis Kinerja Realisasi Ekspor"}
+              <TrendingUp size={17} color="#2563EB" />
+              <h4 style={{ margin: 0, fontSize: 15.5, fontWeight: 700, color: "#0F172A" }}>
+                {isEn ? "Key Takeaways" : "Kesimpulan Kinerja"}
               </h4>
             </div>
             <SpaceBadge tone="primary">
@@ -1091,36 +1091,36 @@ export function ExportComparisonAnalytics({ isEn = false }: { isEn?: boolean }) 
             </div>
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 14 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 12 }}>
             {/* Insight 1: Ketercapaian Target */}
-            <div style={{ background: "#FFFFFF", padding: "16px 18px", borderRadius: 10, border: "1px solid #E2E8F0" }}>
-              <span style={{ fontSize: "13.5px", fontWeight: 700, color: "#059669", display: "flex", alignItems: "center", gap: 6 }}>
-                <CheckCircle2 size={16} />
+            <div style={{ background: "#FFFFFF", padding: "13px 15px", borderRadius: 10, border: "1px solid #E2E8F0" }}>
+              <span style={{ fontSize: "13px", fontWeight: 700, color: "#059669", display: "flex", alignItems: "center", gap: 6 }}>
+                <CheckCircle2 size={15} />
                 {isEn ? currentConfig.insights.target.titleEn : currentConfig.insights.target.title}
               </span>
-              <p style={{ margin: "8px 0 0 0", fontSize: "13px", color: "#334155", lineHeight: 1.55 }}>
+              <p style={{ margin: "6px 0 0 0", fontSize: "12.5px", color: "#475569", lineHeight: 1.45 }}>
                 {isEn ? currentConfig.insights.target.descEn : currentConfig.insights.target.desc}
               </p>
             </div>
 
             {/* Insight 2: Pertumbuhan YoY */}
-            <div style={{ background: "#FFFFFF", padding: "16px 18px", borderRadius: 10, border: "1px solid #E2E8F0" }}>
-              <span style={{ fontSize: "13.5px", fontWeight: 700, color: "#2563EB", display: "flex", alignItems: "center", gap: 6 }}>
-                <TrendingUp size={16} />
+            <div style={{ background: "#FFFFFF", padding: "13px 15px", borderRadius: 10, border: "1px solid #E2E8F0" }}>
+              <span style={{ fontSize: "13px", fontWeight: 700, color: "#2563EB", display: "flex", alignItems: "center", gap: 6 }}>
+                <TrendingUp size={15} />
                 {isEn ? currentConfig.insights.growth.titleEn : currentConfig.insights.growth.title}
               </span>
-              <p style={{ margin: "8px 0 0 0", fontSize: "13px", color: "#334155", lineHeight: 1.55 }}>
+              <p style={{ margin: "6px 0 0 0", fontSize: "12.5px", color: "#475569", lineHeight: 1.45 }}>
                 {isEn ? currentConfig.insights.growth.descEn : currentConfig.insights.growth.desc}
               </p>
             </div>
 
             {/* Insight 3: Rekomendasi Strategis */}
-            <div style={{ background: "#FFFFFF", padding: "16px 18px", borderRadius: 10, border: "1px solid #E2E8F0" }}>
-              <span style={{ fontSize: "13.5px", fontWeight: 700, color: "#0284C7", display: "flex", alignItems: "center", gap: 6 }}>
-                <Package size={16} />
+            <div style={{ background: "#FFFFFF", padding: "13px 15px", borderRadius: 10, border: "1px solid #E2E8F0" }}>
+              <span style={{ fontSize: "13px", fontWeight: 700, color: "#0284C7", display: "flex", alignItems: "center", gap: 6 }}>
+                <Package size={15} />
                 {isEn ? currentConfig.insights.strategy.titleEn : currentConfig.insights.strategy.title}
               </span>
-              <p style={{ margin: "8px 0 0 0", fontSize: "13px", color: "#334155", lineHeight: 1.55 }}>
+              <p style={{ margin: "6px 0 0 0", fontSize: "12.5px", color: "#475569", lineHeight: 1.45 }}>
                 {isEn ? currentConfig.insights.strategy.descEn : currentConfig.insights.strategy.desc}
               </p>
             </div>
