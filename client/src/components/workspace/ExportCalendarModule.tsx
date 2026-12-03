@@ -1800,33 +1800,33 @@ export function ExportCalendarModule({
             >
               <div className="space-table-wrap" style={{ overflowX: "auto" }}>
                 <table
-                  className="space-table"
-                  style={{ width: "100%", minWidth: 880, tableLayout: "fixed", borderCollapse: "collapse" }}
+                  className="space-table calendar-agenda-table"
+                  style={{ width: "100%", minWidth: 900, tableLayout: "fixed", borderCollapse: "collapse" }}
                 >
                   <colgroup>
-                    <col style={{ width: 44 }} />
-                    <col style={{ width: 138 }} />
+                    <col style={{ width: 48 }} />
+                    <col style={{ width: 136 }} />
                     <col />
-                    <col style={{ width: 155 }} />
-                    <col style={{ width: 220 }} />
-                    <col style={{ width: 146 }} />
+                    <col style={{ width: 156 }} />
+                    <col style={{ width: 242 }} />
+                    <col style={{ width: 148 }} />
                   </colgroup>
                   <thead>
                     <tr>
-                      <th style={{ textAlign: "center", padding: "10px 6px" }} />
-                      <th style={{ padding: "10px 12px", whiteSpace: "nowrap" }}>
+                      <th style={{ textAlign: "center" }} />
+                      <th style={{ whiteSpace: "nowrap" }}>
                         {isEn ? "Date & Time" : "Tanggal & Waktu"}
                       </th>
-                      <th style={{ padding: "10px 12px", whiteSpace: "nowrap" }}>
+                      <th style={{ whiteSpace: "nowrap" }}>
                         {isEn ? "Plan & Notes" : "Rencana & Instruksi"}
                       </th>
-                      <th style={{ padding: "10px 12px", whiteSpace: "nowrap" }}>
+                      <th style={{ whiteSpace: "nowrap" }}>
                         {isEn ? "Category" : "Kategori"}
                       </th>
-                      <th style={{ padding: "10px 12px", whiteSpace: "nowrap" }}>
+                      <th style={{ whiteSpace: "nowrap" }}>
                         {isEn ? "Buyer & Location" : "Buyer & Lokasi"}
                       </th>
-                      <th style={{ textAlign: "right", padding: "10px 12px", whiteSpace: "nowrap" }}>
+                      <th style={{ textAlign: "right", whiteSpace: "nowrap" }}>
                         {isEn ? "Action" : "Aksi"}
                       </th>
                     </tr>
@@ -1933,14 +1933,14 @@ export function ExportCalendarModule({
                           </td>
 
                           {/* Col 3: Plan Title & Notes */}
-                          <td style={{ padding: "12px 12px", verticalAlign: "top" }}>
-                            <div style={{ display: "flex", flexDirection: "column", gap: 3, minWidth: 0 }}>
+                          <td style={{ padding: "18px 16px", verticalAlign: "top" }}>
+                            <div style={{ display: "flex", flexDirection: "column", gap: 6, minWidth: 0 }}>
                               <span
                                 style={{
-                                  fontSize: 13,
+                                  fontSize: 13.5,
                                   fontWeight: 600,
                                   color: isCompleted ? "#475569" : "#0F172A",
-                                  lineHeight: 1.35,
+                                  lineHeight: 1.4,
                                 }}
                               >
                                 {plan.title}
@@ -1950,7 +1950,7 @@ export function ExportCalendarModule({
                                   style={{
                                     fontSize: 12,
                                     color: "#64748B",
-                                    lineHeight: 1.4,
+                                    lineHeight: 1.5,
                                   }}
                                 >
                                   {plan.notes}
@@ -1960,8 +1960,8 @@ export function ExportCalendarModule({
                           </td>
 
                           {/* Col 4: Category & Priority */}
-                          <td style={{ padding: "12px 12px", verticalAlign: "top" }}>
-                            <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 4 }}>
+                          <td style={{ padding: "18px 16px", verticalAlign: "top" }}>
+                            <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 6 }}>
                               <span
                                 style={{
                                   display: "inline-flex",

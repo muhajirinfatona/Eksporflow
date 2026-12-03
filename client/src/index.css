@@ -20764,6 +20764,25 @@ table.unlk-items-table th.active-cell {
   border-bottom: 1px solid #F1F5F9 !important;
 }
 
+.space-card-table-container table.calendar-agenda-table th {
+  padding: 12px 16px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: #475569 !important;
+  background: #F8FAFC !important;
+  border-bottom: 1px solid #E2E8F0 !important;
+}
+
+.space-card-table-container table.calendar-agenda-table td {
+  padding: 18px 16px !important;
+  vertical-align: top !important;
+  border-bottom: 1px solid #E2E8F0 !important;
+}
+
+.space-card-table-container table.calendar-agenda-table tbody tr:last-child td {
+  border-bottom: none !important;
+}
+
 /* Space DS Table */
 .space-table-wrap {
   width: 100%;
