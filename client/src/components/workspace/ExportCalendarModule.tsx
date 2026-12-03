@@ -1599,25 +1599,150 @@ export function ExportCalendarModule({
           <div
             style={{
               display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
-              gap: 10,
-              background: "#F8FAFC",
-              padding: "12px 14px",
-              borderRadius: 8,
-              border: "1px solid #E2E8F0",
+              gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
+              gap: 12,
             }}
           >
-            <div>
-              <span style={{ fontSize: 11.5, color: "#64748B", display: "block" }}>{isEn ? "Total Plans This Period" : "Total Rencana Periode Ini"}</span>
-              <strong style={{ fontSize: 18, color: "#0F172A" }}>{planStats.total}</strong>
+            <div
+              style={{
+                background: "#FFFFFF",
+                border: "1px solid #E2E8F0",
+                borderRadius: 10,
+                padding: "12px 16px",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 12,
+              }}
+            >
+              <div>
+                <span style={{ fontSize: 12, fontWeight: 500, color: "#64748B", display: "block" }}>
+                  {isEn ? "Total Plans This Period" : "Total Rencana Periode Ini"}
+                </span>
+                <strong
+                  style={{
+                    fontSize: 22,
+                    fontWeight: 700,
+                    color: "#0F172A",
+                    fontVariantNumeric: "tabular-nums",
+                    lineHeight: 1.3,
+                  }}
+                >
+                  {planStats.total}
+                </strong>
+              </div>
+              <div
+                style={{
+                  width: 34,
+                  height: 34,
+                  borderRadius: 8,
+                  background: "#F1F5F9",
+                  color: "#475569",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  flexShrink: 0,
+                }}
+              >
+                <CalendarIcon size={16} />
+              </div>
             </div>
-            <div>
-              <span style={{ fontSize: 11.5, color: "#D97706", display: "block" }}>{isEn ? "Action Pending" : "Menunggu Tindakan"}</span>
-              <strong style={{ fontSize: 18, color: "#D97706" }}>{planStats.pending}</strong>
+
+            <div
+              style={{
+                background: "#FFFFFF",
+                border: "1px solid #E2E8F0",
+                borderRadius: 10,
+                padding: "12px 16px",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 12,
+              }}
+            >
+              <div>
+                <span style={{ fontSize: 12, fontWeight: 500, color: "#64748B", display: "block" }}>
+                  {isEn ? "Action Pending" : "Menunggu Tindakan"}
+                </span>
+                <strong
+                  style={{
+                    fontSize: 22,
+                    fontWeight: 700,
+                    color: "#D97706",
+                    fontVariantNumeric: "tabular-nums",
+                    lineHeight: 1.3,
+                  }}
+                >
+                  {planStats.pending}
+                </strong>
+              </div>
+              <div
+                style={{
+                  width: 34,
+                  height: 34,
+                  borderRadius: 8,
+                  background: "#FFFBEB",
+                  color: "#D97706",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  flexShrink: 0,
+                }}
+              >
+                <Clock size={16} />
+              </div>
             </div>
-            <div>
-              <span style={{ fontSize: 11.5, color: "#059669", display: "block" }}>{isEn ? "Completed" : "Telah Dilaksanakan"}</span>
-              <strong style={{ fontSize: 18, color: "#059669" }}>{planStats.completed}</strong>
+
+            <div
+              style={{
+                background: "#FFFFFF",
+                border: "1px solid #E2E8F0",
+                borderRadius: 10,
+                padding: "12px 16px",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 12,
+              }}
+            >
+              <div>
+                <span style={{ fontSize: 12, fontWeight: 500, color: "#64748B", display: "block" }}>
+                  {isEn ? "Completed" : "Telah Dilaksanakan"}
+                </span>
+                <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
+                  <strong
+                    style={{
+                      fontSize: 22,
+                      fontWeight: 700,
+                      color: "#059669",
+                      fontVariantNumeric: "tabular-nums",
+                      lineHeight: 1.3,
+                    }}
+                  >
+                    {planStats.completed}
+                  </strong>
+                  {planStats.total > 0 && (
+                    <span style={{ fontSize: 11.5, fontWeight: 600, color: "#64748B" }}>
+                      ({Math.round((planStats.completed / planStats.total) * 100)}%)
+                    </span>
+                  )}
+                </div>
+              </div>
+              <div
+                style={{
+                  width: 34,
+                  height: 34,
+                  borderRadius: 8,
+                  background: "#ECFDF5",
+                  color: "#059669",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  flexShrink: 0,
+                }}
+              >
+                <CheckCircle2 size={16} />
+              </div>
             </div>
           </div>
 
@@ -1664,8 +1789,15 @@ export function ExportCalendarModule({
               </div>
             </div>
           ) : (
-            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-              {filteredPlans.map((plan) => {
+            <div
+              style={{
+                background: "#FFFFFF",
+                border: "1px solid #E2E8F0",
+                borderRadius: 10,
+                overflow: "hidden",
+              }}
+            >
+              {filteredPlans.map((plan, idx) => {
                 const meta = CATEGORY_METAS[plan.category] || CATEGORY_METAS.stuffing;
                 const isCompleted = plan.status === "completed";
                 const isTodayPlan = plan.date === "2026-11-24";
@@ -1687,181 +1819,225 @@ export function ExportCalendarModule({
                   <div
                     key={plan.id}
                     style={{
-                      border: isTodayPlan ? "1.5px solid #0F2942" : "1px solid #E2E8F0",
-                      borderRadius: 10,
-                      padding: "14px 16px",
-                      background: isCompleted ? "#F8FAFC" : isTodayPlan ? "#F0F9FF" : "#FFFFFF",
+                      padding: "13px 16px",
+                      background: isTodayPlan ? "#F8FAFC" : "#FFFFFF",
+                      borderTop: idx > 0 ? "1px solid #F1F5F9" : "none",
+                      borderLeft: isTodayPlan ? "3px solid #2563EB" : "3px solid transparent",
                       display: "flex",
-                      alignItems: "flex-start",
+                      alignItems: "center",
                       justifyContent: "space-between",
-                      gap: 14,
-                      transition: "all 0.15s ease",
-                      boxShadow: "0 1px 2px rgba(0,0,0,0.02)",
+                      gap: 16,
+                      transition: "background 0.15s ease",
                     }}
                   >
-                    {/* Left: Checkbox / Toggle */}
-                    <button
-                      type="button"
-                      onClick={() => handleTogglePlanStatus(plan.id)}
-                      style={{
-                        background: "none",
-                        border: "none",
-                        cursor: "pointer",
-                        padding: 2,
-                        marginTop: 2,
-                        color: isCompleted ? "#059669" : "#94A3B8",
-                      }}
-                      title={isCompleted ? (isEn ? "Mark as pending" : "Tandai belum selesai") : (isEn ? "Mark as completed" : "Tandai telah selesai")}
-                    >
-                      {isCompleted ? <CheckCircle2 size={20} /> : <Circle size={20} />}
-                    </button>
-
-                    {/* Middle: Plan Info */}
-                    <div style={{ flex: 1 }}>
-                      <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 4 }}>
-                        {/* Category Badge */}
-                        <span
-                          style={{
-                            fontSize: 11,
-                            fontWeight: 700,
-                            padding: "2px 8px",
-                            borderRadius: 4,
-                            background: meta.bgColor,
-                            color: meta.color,
-                            border: `1px solid ${meta.borderColor}`,
-                          }}
-                        >
-                          {catLabel}
-                        </span>
-
-                        {/* Priority Badge */}
-                        {plan.priority === "high" && (
-                          <span
-                            style={{
-                              fontSize: 10.5,
-                              fontWeight: 700,
-                              padding: "1px 6px",
-                              borderRadius: 4,
-                              background: "#FFE4E6",
-                              color: "#E11D48",
-                            }}
-                          >
-                            {isEn ? "High Priority" : "Prioritas Tinggi"}
-                          </span>
-                        )}
-
-                        {/* Date & Time */}
-                        <span style={{ fontSize: 12, fontWeight: 600, color: "#475569" }}>
-                          {plan.date} {plan.time && `• ${plan.time}`}
-                        </span>
-
-                        {isTodayPlan && (
-                          <span
-                            style={{
-                              fontSize: 10,
-                              fontWeight: 800,
-                              background: "#0F2942",
-                              color: "#FFFFFF",
-                              padding: "1px 5px",
-                              borderRadius: 4,
-                            }}
-                          >
-                            {isEn ? "TODAY" : "HARI INI"}
-                          </span>
-                        )}
-                      </div>
-
-                      {/* Title */}
-                      <h5
-                        style={{
-                          margin: 0,
-                          fontSize: 14.5,
-                          fontWeight: 700,
-                          color: isCompleted ? "#334155" : "#0F172A",
-                          textDecoration: "none",
-                        }}
-                      >
-                        {plan.title}
-                      </h5>
-
-                      {/* Buyer & Location Details */}
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: 16,
-                          flexWrap: "wrap",
-                          marginTop: 6,
-                          fontSize: 12,
-                          color: "#64748B",
-                        }}
-                      >
-                        {plan.buyerOrPo && (
-                          <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
-                            <Building2 size={13} color="#475569" />
-                            <span>{plan.buyerOrPo}</span>
-                          </div>
-                        )}
-                        {plan.location && (
-                          <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
-                            <MapPin size={13} color="#475569" />
-                            <span>{plan.location}</span>
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Notes / Instructions */}
-                      {plan.notes && (
-                        <p
-                          style={{
-                            margin: "6px 0 0 0",
-                            fontSize: 12,
-                            color: "#475569",
-                            background: "#F8FAFC",
-                            padding: "6px 10px",
-                            borderRadius: 6,
-                            borderLeft: "3px solid #CBD5E1",
-                          }}
-                        >
-                          <strong>{isEn ? "Instructions:" : "Instruksi:"}</strong> {plan.notes}
-                        </p>
-                      )}
-                    </div>
-
-                    {/* Right: Actions */}
-                    <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                    {/* Left + Middle: Status Toggle + Structured 2-line Content */}
+                    <div style={{ display: "flex", alignItems: "flex-start", gap: 12, flex: 1, minWidth: 0 }}>
                       <button
                         type="button"
                         onClick={() => handleTogglePlanStatus(plan.id)}
                         style={{
-                          padding: "5px 10px",
+                          background: "none",
+                          border: "none",
+                          cursor: "pointer",
+                          padding: 0,
+                          marginTop: 2,
+                          color: isCompleted ? "#10B981" : "#CBD5E1",
+                          flexShrink: 0,
+                          display: "inline-flex",
+                        }}
+                        title={
+                          isCompleted
+                            ? isEn
+                              ? "Mark as pending"
+                              : "Tandai belum selesai"
+                            : isEn
+                            ? "Mark as completed"
+                            : "Tandai telah selesai"
+                        }
+                      >
+                        {isCompleted ? <CheckCircle2 size={18} /> : <Circle size={18} />}
+                      </button>
+
+                      <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
+                        {/* Line 1: Title + Category + Priority + Today */}
+                        <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                          <h5
+                            style={{
+                              margin: 0,
+                              fontSize: 13.5,
+                              fontWeight: 600,
+                              color: isCompleted ? "#475569" : "#0F172A",
+                              lineHeight: 1.35,
+                            }}
+                          >
+                            {plan.title}
+                          </h5>
+
+                          <span
+                            style={{
+                              display: "inline-flex",
+                              alignItems: "center",
+                              gap: 5,
+                              fontSize: 11,
+                              fontWeight: 600,
+                              padding: "1px 8px",
+                              borderRadius: 99,
+                              background: "#F8FAFC",
+                              color: "#334155",
+                              border: "1px solid #E2E8F0",
+                              whiteSpace: "nowrap",
+                            }}
+                          >
+                            <span
+                              style={{
+                                width: 6,
+                                height: 6,
+                                borderRadius: "50%",
+                                background: meta.color,
+                                flexShrink: 0,
+                              }}
+                            />
+                            {catLabel}
+                          </span>
+
+                          {plan.priority === "high" && (
+                            <span
+                              style={{
+                                fontSize: 11,
+                                fontWeight: 600,
+                                color: "#DC2626",
+                                whiteSpace: "nowrap",
+                              }}
+                            >
+                              · {isEn ? "High Priority" : "Prioritas Tinggi"}
+                            </span>
+                          )}
+
+                          {isTodayPlan && (
+                            <span
+                              style={{
+                                fontSize: 10.5,
+                                fontWeight: 700,
+                                background: "#EFF6FF",
+                                color: "#1D4ED8",
+                                border: "1px solid #BFDBFE",
+                                padding: "1px 6px",
+                                borderRadius: 4,
+                                whiteSpace: "nowrap",
+                              }}
+                            >
+                              {isEn ? "Today" : "Hari Ini"}
+                            </span>
+                          )}
+                        </div>
+
+                        {/* Line 2: Date, Buyer/PO, Location cleanly separated */}
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 12,
+                            flexWrap: "wrap",
+                            fontSize: 12,
+                            color: "#64748B",
+                          }}
+                        >
+                          <span
+                            style={{
+                              display: "inline-flex",
+                              alignItems: "center",
+                              gap: 4,
+                              color: "#334155",
+                              fontWeight: 500,
+                              fontVariantNumeric: "tabular-nums",
+                            }}
+                          >
+                            <Clock size={12} color="#64748B" />
+                            {formatShortDateID(plan.date)}
+                            {plan.time ? ` · ${plan.time}` : ""}
+                          </span>
+
+                          {plan.buyerOrPo && (
+                            <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+                              <Building2 size={12} color="#94A3B8" />
+                              {plan.buyerOrPo}
+                            </span>
+                          )}
+
+                          {plan.location && (
+                            <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+                              <MapPin size={12} color="#94A3B8" />
+                              {plan.location}
+                            </span>
+                          )}
+                        </div>
+
+                        {/* Line 3: Concise muted note (no nested box) */}
+                        {plan.notes && (
+                          <p
+                            style={{
+                              margin: "1px 0 0 0",
+                              fontSize: 12,
+                              color: "#64748B",
+                              lineHeight: 1.4,
+                            }}
+                          >
+                            {plan.notes}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Right: Compact Aligned Action Buttons */}
+                    <div style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
+                      <button
+                        type="button"
+                        onClick={() => handleTogglePlanStatus(plan.id)}
+                        style={{
+                          height: 30,
+                          padding: "0 11px",
                           borderRadius: 6,
                           fontSize: 12,
-                          fontWeight: 600,
+                          fontWeight: 500,
                           cursor: "pointer",
-                          border: isCompleted ? "1px solid #CBD5E1" : "1px solid #059669",
+                          whiteSpace: "nowrap",
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 4,
+                          border: isCompleted ? "1px solid #CBD5E1" : "1px solid #10B981",
                           background: isCompleted ? "#FFFFFF" : "#ECFDF5",
-                          color: isCompleted ? "#475569" : "#059669",
+                          color: isCompleted ? "#475569" : "#047857",
                         }}
                       >
-                        {isCompleted ? (isEn ? "Undo Complete" : "Batal Selesai") : (isEn ? "✓ Complete" : "✓ Selesai")}
+                        {isCompleted ? (
+                          isEn ? "Undo" : "Batal Selesai"
+                        ) : (
+                          <>
+                            <Check size={13} />
+                            {isEn ? "Complete" : "Selesai"}
+                          </>
+                        )}
                       </button>
 
                       <button
                         type="button"
                         onClick={() => handleDeletePlan(plan.id, plan.title)}
                         style={{
-                          padding: "5px 8px",
+                          width: 30,
+                          height: 30,
+                          padding: 0,
                           borderRadius: 6,
-                          fontSize: 12,
                           cursor: "pointer",
-                          border: "1px solid #CBD5E1",
+                          display: "inline-flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          border: "1px solid #E2E8F0",
                           background: "#FFFFFF",
                           color: "#94A3B8",
                         }}
                         title={isEn ? "Delete this plan" : "Hapus jadwal ini"}
                       >
-                        <Trash2 size={14} />
+                        <Trash2 size={13} />
                       </button>
                     </div>
                   </div>
