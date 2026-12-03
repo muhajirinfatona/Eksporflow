@@ -20783,6 +20783,28 @@ table.unlk-items-table th.active-cell {
   border-bottom: none !important;
 }
 
+.space-card-table-container table.crm-orders-table th {
+  padding: 10px 8px !important;
+  white-space: nowrap;
+}
+
+.space-card-table-container table.crm-orders-table td {
+  padding: 11px 8px !important;
+  overflow: hidden;
+}
+
+.space-card-table-container table.crm-orders-table th:first-child,
+.space-card-table-container table.crm-orders-table td:first-child {
+  padding-left: 10px !important;
+  padding-right: 4px !important;
+}
+
+.space-card-table-container table.crm-orders-table th:last-child,
+.space-card-table-container table.crm-orders-table td:last-child {
+  padding-left: 6px !important;
+  padding-right: 12px !important;
+}
+
 /* Space DS Table */
 .space-table-wrap {
   width: 100%;

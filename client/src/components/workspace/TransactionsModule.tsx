@@ -1491,16 +1491,16 @@ export function TransactionsModule({
               ) : (
                 <div className="space-card-table-container">
                   <div className="space-table-wrap">
-                    <table className="space-table" style={{ width: "100%", minWidth: 1000, tableLayout: "fixed" }}>
+                    <table className="space-table crm-orders-table" style={{ width: "100%", minWidth: 860, tableLayout: "fixed" }}>
                       <colgroup>
-                        <col style={{ width: 40 }} />
-                        <col style={{ width: 170 }} />
-                        <col style={{ width: 190 }} />
-                        <col style={{ width: 190 }} />
-                        <col style={{ width: 130 }} />
-                        <col style={{ width: 130 }} />
-                        <col style={{ width: 100 }} />
-                        <col style={{ width: 90 }} />
+                        <col style={{ width: "4%" }} />
+                        <col style={{ width: "19%" }} />
+                        <col style={{ width: "15%" }} />
+                        <col style={{ width: "16.5%" }} />
+                        <col style={{ width: "11.5%" }} />
+                        <col style={{ width: "11.5%" }} />
+                        <col style={{ width: "11%" }} />
+                        <col style={{ width: "11.5%" }} />
                       </colgroup>
                       <thead>
                         <tr>
@@ -1570,27 +1570,35 @@ export function TransactionsModule({
                                   }}
                                 />
                               </td>
-                              <td style={{ padding: "12px 12px" }}>
+                              <td style={{ padding: "12px 12px", overflow: "hidden" }}>
                                 <div style={{ display: "flex", flexDirection: "column", gap: 3, minWidth: 0 }}>
-                                  <strong style={{ color: "#0F172A", fontSize: 13.5, letterSpacing: "-0.01em", whiteSpace: "nowrap" }}>
-                                    {row.reference || "(Tanpa nomor)"}
-                                  </strong>
-                                  <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "nowrap" }}>
-                                    <span style={{ color: "#64748B", fontSize: "12px", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>
-                                      {formatShortDate(row.updatedAt)}
-                                    </span>
+                                  <div style={{ display: "flex", alignItems: "center", gap: 6, minWidth: 0 }}>
+                                    <strong
+                                      title={row.reference || "(Tanpa nomor)"}
+                                      style={{
+                                        color: "#0F172A",
+                                        fontSize: 13,
+                                        letterSpacing: "-0.01em",
+                                        whiteSpace: "nowrap",
+                                        overflow: "hidden",
+                                        textOverflow: "ellipsis",
+                                        minWidth: 0,
+                                      }}
+                                    >
+                                      {row.reference || "(Tanpa nomor)"}
+                                    </strong>
                                     {isCurrent && (
                                       <span
                                         style={{
                                           display: "inline-flex",
                                           alignItems: "center",
                                           gap: 3,
-                                          fontSize: "11px",
+                                          fontSize: "10.5px",
                                           fontWeight: 600,
                                           color: "#1D4ED8",
                                           background: "#EFF6FF",
                                           border: "1px solid #BFDBFE",
-                                          padding: "1px 6px",
+                                          padding: "1px 5px",
                                           borderRadius: 4,
                                           lineHeight: 1.25,
                                           whiteSpace: "nowrap",
@@ -1602,6 +1610,18 @@ export function TransactionsModule({
                                       </span>
                                     )}
                                   </div>
+                                  <span
+                                    style={{
+                                      color: "#64748B",
+                                      fontSize: "11.5px",
+                                      fontVariantNumeric: "tabular-nums",
+                                      whiteSpace: "nowrap",
+                                      overflow: "hidden",
+                                      textOverflow: "ellipsis",
+                                    }}
+                                  >
+                                    {formatShortDate(row.updatedAt)}
+                                  </span>
                                 </div>
                               </td>
                               <td style={{ padding: "12px 12px" }}>
@@ -1674,20 +1694,34 @@ export function TransactionsModule({
                                 </div>
                               </td>
                               <td style={{ textAlign: "right", padding: "12px 12px" }}>
-                                <div style={{ display: "flex", flexDirection: "column", gap: 2, alignItems: "flex-end" }}>
-                                  <strong style={{ color: "#0F172A", fontSize: 13.5, fontVariantNumeric: "tabular-nums" }}>
+                                <div style={{ display: "flex", flexDirection: "column", gap: 2, alignItems: "flex-end", minWidth: 0 }}>
+                                  <strong style={{ color: "#0F172A", fontSize: 13, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap", maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis" }}>
                                     ${((row.quantity || 10) * 2850).toLocaleString("en-US")}
                                   </strong>
-                                  <small style={{ color: "#64748B", fontSize: "12px", fontVariantNumeric: "tabular-nums" }}>
+                                  <small style={{ color: "#64748B", fontSize: "11px", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap", maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis" }}>
                                     @ $2,850/{row.unit || "MT"}
                                   </small>
                                 </div>
                               </td>
                               <td style={{ padding: "12px 12px" }}>
-                                <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "12px" }}>
-                                    <span style={{ color: "#334155", fontWeight: 500 }}>{progressDetail}</span>
-                                    <span style={{ color: "#64748B", fontSize: "12px", fontVariantNumeric: "tabular-nums" }}>{progressPercent}%</span>
+                                <div style={{ display: "flex", flexDirection: "column", gap: 5, minWidth: 0 }}>
+                                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6, fontSize: "11.5px", minWidth: 0 }}>
+                                    <span
+                                      title={progressDetail}
+                                      style={{
+                                        color: "#334155",
+                                        fontWeight: 500,
+                                        whiteSpace: "nowrap",
+                                        overflow: "hidden",
+                                        textOverflow: "ellipsis",
+                                        minWidth: 0,
+                                      }}
+                                    >
+                                      {progressDetail}
+                                    </span>
+                                    <span style={{ color: "#64748B", fontSize: "11.5px", fontVariantNumeric: "tabular-nums", flexShrink: 0 }}>
+                                      {progressPercent}%
+                                    </span>
                                   </div>
                                   <div style={{ width: "100%", height: 5, background: "#E2E8F0", borderRadius: 99, overflow: "hidden" }}>
                                     <div
@@ -1708,7 +1742,7 @@ export function TransactionsModule({
                                 </SpaceBadge>
                               </td>
                               <td style={{ textAlign: "right", padding: "12px 10px", whiteSpace: "nowrap" }}>
-                                <div style={{ display: "inline-flex", gap: 6, alignItems: "center", justifyContent: "flex-end" }}>
+                                <div style={{ display: "inline-flex", gap: 4, alignItems: "center", justifyContent: "flex-end" }}>
                                   <button
                                     type="button"
                                     onClick={() => void handleSwitchTransaction(row)}
@@ -1716,9 +1750,9 @@ export function TransactionsModule({
                                     style={{
                                       display: "inline-flex",
                                       alignItems: "center",
-                                      gap: 5,
-                                      padding: "5px 11px",
-                                      fontSize: 12.5,
+                                      gap: 4,
+                                      padding: "4px 9px",
+                                      fontSize: 12,
                                       fontWeight: 600,
                                       color: "#0F172A",
                                       background: "#F8FAFC",
@@ -1728,7 +1762,7 @@ export function TransactionsModule({
                                     }}
                                   >
                                     <span>{isEn ? "Open" : "Buka"}</span>
-                                    <ArrowRight size={12} />
+                                    <ArrowRight size={11} />
                                   </button>
                                   <button
                                     type="button"
