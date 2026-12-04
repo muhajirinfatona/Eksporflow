@@ -2279,7 +2279,7 @@ export function DocumentsModule({
             print-color-adjust: exact !important;
           }
           .paper-document table.unlk-items-table thead tr {
-            background-color: transparent !important;
+            background-color: #f8fafc !important;
             -webkit-print-color-adjust: exact !important;
             print-color-adjust: exact !important;
           }
@@ -2328,20 +2328,19 @@ export function DocumentsModule({
             padding-right: 2px !important;
           }
           .paper-document table.unlk-items-table thead th {
-            font-size: ${isTradeDoc ? "8.8pt" : "9.2pt"} !important;
+            font-size: ${isTradeDoc ? "8.6pt" : "9.2pt"} !important;
             font-weight: 700 !important;
-            padding: ${isTradeDoc ? "5.5px 6px" : "4px 6px"} !important;
-            background-color: #f8fafc !important;
-            background-clip: padding-box !important;
+            padding: ${isTradeDoc ? "4.5px 5px" : "4px 6px"} !important;
+            background-color: transparent !important;
             color: #0f172a !important;
             empty-cells: show !important;
             -webkit-print-color-adjust: exact !important;
             print-color-adjust: exact !important;
           }
           .paper-document table.unlk-items-table tbody td {
-            font-size: ${isTradeDoc ? "9.3pt" : "9.5pt"} !important;
-            line-height: ${isTradeDoc ? "1.32" : "1.25"} !important;
-            padding: ${isTradeDoc ? "9px 8px 14px 8px" : "4px 6px"} !important;
+            font-size: ${isTradeDoc ? "9pt" : "9.5pt"} !important;
+            line-height: ${isTradeDoc ? "1.28" : "1.25"} !important;
+            padding: ${isTradeDoc ? "6px 6px 8px 6px" : "4px 6px"} !important;
             background-color: transparent !important;
             empty-cells: show !important;
             -webkit-print-color-adjust: exact !important;
@@ -2349,8 +2348,8 @@ export function DocumentsModule({
           }
           .paper-document table.unlk-items-table tbody tr.unlk-subtotal-row td,
           .paper-document table.unlk-items-table tfoot tr.unlk-subtotal-row td {
-            padding: ${isTradeDoc ? "4.5px 7px" : "3px 5px"} !important;
-            font-size: ${isTradeDoc ? "9.2pt" : "9.4pt"} !important;
+            padding: ${isTradeDoc ? "4px 5px" : "3px 5px"} !important;
+            font-size: ${isTradeDoc ? "8.8pt" : "9.4pt"} !important;
             height: auto !important;
             background-color: transparent !important;
             empty-cells: show !important;
@@ -2358,13 +2357,12 @@ export function DocumentsModule({
             print-color-adjust: exact !important;
           }
           .paper-document table.unlk-items-table tfoot tr.unlk-consignment-total-row {
-            background-color: transparent !important;
+            background-color: #f8fafc !important;
             -webkit-print-color-adjust: exact !important;
             print-color-adjust: exact !important;
           }
           .paper-document table.unlk-items-table tfoot tr.unlk-consignment-total-row td {
-            background-color: #f8fafc !important;
-            background-clip: padding-box !important;
+            background-color: transparent !important;
             -webkit-print-color-adjust: exact !important;
             print-color-adjust: exact !important;
           }
@@ -6446,9 +6444,9 @@ function ProformaInvoiceDoc({
               <th style={{ width: "9.5%", border: "1.5px solid #64748b" }}>{isId ? "Kode HS" : "HS Code"}</th>
               <th style={{ width: "35.5%", border: "1.5px solid #64748b" }}>{isId ? "Deskripsi Barang" : "Description of Goods"}</th>
               <th style={{ width: "11.5%", border: "1.5px solid #64748b" }}>{isId ? "Kuantitas" : "Unit Quantity"}</th>
-              <th style={{ width: "10.5%", border: "1.5px solid #64748b" }}>{isId ? "Satuan" : "Unit Type"}</th>
+              <th style={{ width: "9.5%", border: "1.5px solid #64748b" }}>{isId ? "Satuan" : "Unit Type"}</th>
               <th style={{ width: "10.5%", border: "1.5px solid #64748b" }}>{isId ? "Harga Satuan" : "Unit Price"}</th>
-              <th style={{ width: "17.5%", border: "1.5px solid #64748b" }}>{isId ? "Total Harga" : "Amount"}</th>
+              <th style={{ width: "18.5%", border: "1.5px solid #64748b" }}>{isId ? "Total Harga" : "Amount"}</th>
             </tr>
           </thead>
           <tbody>
