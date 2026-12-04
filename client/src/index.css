@@ -7704,7 +7704,7 @@ textarea:focus-visible {
 }
 
 .paper-document table.unlk-items-table thead tr {
-  background-color: #f8fafc !important;
+  background-color: transparent !important;
   -webkit-print-color-adjust: exact !important;
   print-color-adjust: exact !important;
 }
@@ -7729,7 +7729,8 @@ textarea:focus-visible {
   line-height: 1.25 !important;
   padding: 6px 6px !important;
   border: 1.5px solid #64748b !important;
-  background-color: transparent !important;
+  background-color: #f8fafc !important;
+  background-clip: padding-box !important;
   text-align: center !important;
   text-transform: none !important;
   letter-spacing: 0.01em !important;
@@ -7781,14 +7782,15 @@ textarea:focus-visible {
 }
 
 .paper-document table.unlk-items-table tfoot tr.unlk-consignment-total-row {
-  background-color: #f8fafc !important;
+  background-color: transparent !important;
   -webkit-print-color-adjust: exact !important;
   print-color-adjust: exact !important;
 }
 
 .paper-document table.unlk-items-table tfoot tr.unlk-consignment-total-row td {
   border: 1.5px solid #64748b !important;
-  background-color: transparent !important;
+  background-color: #f8fafc !important;
+  background-clip: padding-box !important;
   -webkit-print-color-adjust: exact !important;
   print-color-adjust: exact !important;
 }
@@ -7839,7 +7841,9 @@ textarea:focus-visible {
   border-bottom: none !important;
 }
 .paper-document table.unlk-items-table:has(+ .unlk-row-50-50) tfoot tr:last-child td,
-.paper-document table.unlk-items-table:has(+ .unlk-row-50-50) tfoot tr.unlk-subtotal-row:last-child td.unlk-subtotal-label {
+.paper-document table.unlk-items-table:has(+ .unlk-row-50-50) tfoot tr.unlk-subtotal-row:last-child td,
+.paper-document table.unlk-items-table:has(+ .unlk-row-50-50) tfoot tr.unlk-subtotal-row:last-child td.unlk-subtotal-label,
+.paper-document table.unlk-items-table:has(+ .unlk-row-50-50) tfoot tr.unlk-consignment-total-row:last-child td {
   border-bottom: none !important;
 }
 .paper-document table.unlk-items-table + .unlk-row-50-50 {
@@ -7873,6 +7877,7 @@ textarea:focus-visible {
   padding: 5px 9px !important;
   font-size: 10.5pt !important;
   background: #f8fafc !important;
+  background-clip: padding-box !important;
   border-bottom: 1.5px solid #64748b !important;
   box-sizing: border-box !important;
   -webkit-print-color-adjust: exact !important;
@@ -12099,7 +12104,7 @@ textarea:focus-visible {
     print-color-adjust: exact !important;
   }
   .paper-document table.unlk-items-table thead tr {
-    background-color: #f8fafc !important;
+    background-color: transparent !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
@@ -12120,7 +12125,8 @@ textarea:focus-visible {
     font-weight: 700 !important;
     padding: 5.5px 6px !important;
     border: 1.5px solid #64748b !important;
-    background-color: transparent !important;
+    background-color: #f8fafc !important;
+    background-clip: padding-box !important;
     color: #0f172a !important;
     empty-cells: show !important;
     -webkit-print-color-adjust: exact !important;
@@ -12163,13 +12169,14 @@ textarea:focus-visible {
     print-color-adjust: exact !important;
   }
   .paper-document table.unlk-items-table tfoot tr.unlk-consignment-total-row {
-    background-color: #f8fafc !important;
+    background-color: transparent !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
   .paper-document table.unlk-items-table tfoot tr.unlk-consignment-total-row td {
     border: 1.5px solid #64748b !important;
-    background-color: transparent !important;
+    background-color: #f8fafc !important;
+    background-clip: padding-box !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
@@ -12204,7 +12211,9 @@ textarea:focus-visible {
     border-bottom: none !important;
   }
   .paper-document table.unlk-items-table:has(+ .unlk-row-50-50) tfoot tr:last-child td,
-  .paper-document table.unlk-items-table:has(+ .unlk-row-50-50) tfoot tr.unlk-subtotal-row:last-child td.unlk-subtotal-label {
+  .paper-document table.unlk-items-table:has(+ .unlk-row-50-50) tfoot tr.unlk-subtotal-row:last-child td,
+  .paper-document table.unlk-items-table:has(+ .unlk-row-50-50) tfoot tr.unlk-subtotal-row:last-child td.unlk-subtotal-label,
+  .paper-document table.unlk-items-table:has(+ .unlk-row-50-50) tfoot tr.unlk-consignment-total-row:last-child td {
     border-bottom: none !important;
   }
   .paper-document table.unlk-items-table + .unlk-row-50-50 {
@@ -12224,6 +12233,7 @@ textarea:focus-visible {
     padding: 5.5px 8.5px !important;
     border-bottom: 1.5px solid #64748b !important;
     background: #f8fafc !important;
+    background-clip: padding-box !important;
     box-sizing: border-box !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;

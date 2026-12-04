@@ -2279,7 +2279,7 @@ export function DocumentsModule({
             print-color-adjust: exact !important;
           }
           .paper-document table.unlk-items-table thead tr {
-            background-color: #f8fafc !important;
+            background-color: transparent !important;
             -webkit-print-color-adjust: exact !important;
             print-color-adjust: exact !important;
           }
@@ -2331,7 +2331,8 @@ export function DocumentsModule({
             font-size: ${isTradeDoc ? "8.8pt" : "9.2pt"} !important;
             font-weight: 700 !important;
             padding: ${isTradeDoc ? "5.5px 6px" : "4px 6px"} !important;
-            background-color: transparent !important;
+            background-color: #f8fafc !important;
+            background-clip: padding-box !important;
             color: #0f172a !important;
             empty-cells: show !important;
             -webkit-print-color-adjust: exact !important;
@@ -2357,12 +2358,13 @@ export function DocumentsModule({
             print-color-adjust: exact !important;
           }
           .paper-document table.unlk-items-table tfoot tr.unlk-consignment-total-row {
-            background-color: #f8fafc !important;
+            background-color: transparent !important;
             -webkit-print-color-adjust: exact !important;
             print-color-adjust: exact !important;
           }
           .paper-document table.unlk-items-table tfoot tr.unlk-consignment-total-row td {
-            background-color: transparent !important;
+            background-color: #f8fafc !important;
+            background-clip: padding-box !important;
             -webkit-print-color-adjust: exact !important;
             print-color-adjust: exact !important;
           }
@@ -2374,6 +2376,7 @@ export function DocumentsModule({
             width: 100% !important;
             border-bottom: 1.5px solid #64748b !important;
             background: #f8fafc !important;
+            background-clip: padding-box !important;
             box-sizing: border-box !important;
             -webkit-print-color-adjust: exact !important;
             print-color-adjust: exact !important;
@@ -2382,7 +2385,9 @@ export function DocumentsModule({
             border-bottom: none !important;
           }
           .paper-document table.unlk-items-table:has(+ .unlk-row-50-50) tfoot tr:last-child td,
-          .paper-document table.unlk-items-table:has(+ .unlk-row-50-50) tfoot tr.unlk-subtotal-row:last-child td.unlk-subtotal-label {
+          .paper-document table.unlk-items-table:has(+ .unlk-row-50-50) tfoot tr.unlk-subtotal-row:last-child td,
+          .paper-document table.unlk-items-table:has(+ .unlk-row-50-50) tfoot tr.unlk-subtotal-row:last-child td.unlk-subtotal-label,
+          .paper-document table.unlk-items-table:has(+ .unlk-row-50-50) tfoot tr.unlk-consignment-total-row:last-child td {
             border-bottom: none !important;
           }
           .paper-document table.unlk-items-table + .unlk-row-50-50 {
@@ -6437,8 +6442,9 @@ function ProformaInvoiceDoc({
         <table className="unlk-items-table">
           <thead>
             <tr>
+              <th style={{ width: "5%", border: "1.5px solid #64748b" }} className="text-center unlk-col-no">No</th>
               <th style={{ width: "9.5%", border: "1.5px solid #64748b" }}>{isId ? "Kode HS" : "HS Code"}</th>
-              <th style={{ width: "40.5%", border: "1.5px solid #64748b" }}>{isId ? "Deskripsi Barang" : "Description of Goods"}</th>
+              <th style={{ width: "35.5%", border: "1.5px solid #64748b" }}>{isId ? "Deskripsi Barang" : "Description of Goods"}</th>
               <th style={{ width: "11.5%", border: "1.5px solid #64748b" }}>{isId ? "Kuantitas" : "Unit Quantity"}</th>
               <th style={{ width: "10.5%", border: "1.5px solid #64748b" }}>{isId ? "Satuan" : "Unit Type"}</th>
               <th style={{ width: "10.5%", border: "1.5px solid #64748b" }}>{isId ? "Harga Satuan" : "Unit Price"}</th>
@@ -6447,6 +6453,7 @@ function ProformaInvoiceDoc({
           </thead>
           <tbody>
             <tr className="unlk-item-main-row">
+              <td className="text-center font-mono text-xs tabular-nums text-slate-600 unlk-col-no" style={{ border: "1.5px solid #64748b" }}>1</td>
               <td className="text-center font-semibold" style={{ border: "1.5px solid #64748b" }}>{hsCode}</td>
               <td style={{ border: "1.5px solid #64748b" }}>
                 <div className="unlk-val-bold">{productName}</div>
@@ -6474,14 +6481,14 @@ function ProformaInvoiceDoc({
           </tbody>
           <tfoot>
             <tr className="unlk-subtotal-row">
-              <td colSpan={2} className="unlk-subtotal-label" style={{ border: "1.5px solid #64748b" }}>{isId ? "Total Halaman Ini" : "Total This Page"}</td>
+              <td colSpan={3} className="unlk-subtotal-label" style={{ border: "1.5px solid #64748b" }}>{isId ? "Total Halaman Ini" : "Total This Page"}</td>
               <td className="text-right font-semibold unlk-nowrap" style={{ border: "1.5px solid #64748b" }}>{formatNumber(netWeightMT, 2)}</td>
               <td className="text-center unlk-nowrap" style={{ border: "1.5px solid #64748b" }}>MT</td>
               <td className="text-center font-normal text-slate-400" style={{ border: "1.5px solid #64748b" }}>—</td>
               <td className="text-right font-bold unlk-nowrap" style={{ border: "1.5px solid #64748b" }}>{formatMoney(totalAmount, currency)}</td>
             </tr>
             <tr className="unlk-subtotal-row unlk-consignment-total-row">
-              <td colSpan={2} className="unlk-subtotal-label font-bold" style={{ border: "1.5px solid #64748b" }}>{isId ? "Total Konsinyasi" : "Consignment Total"} ({incoterm} Makassar)</td>
+              <td colSpan={3} className="unlk-subtotal-label font-bold" style={{ border: "1.5px solid #64748b" }}>{isId ? "Total Konsinyasi" : "Consignment Total"} ({incoterm} Makassar)</td>
               <td className="text-right font-bold unlk-nowrap" style={{ border: "1.5px solid #64748b" }}>{formatNumber(netWeightMT, 2)}</td>
               <td className="text-center font-bold unlk-nowrap" style={{ border: "1.5px solid #64748b" }}>MT</td>
               <td className="text-center font-normal text-slate-400" style={{ border: "1.5px solid #64748b" }}>—</td>
@@ -6491,7 +6498,7 @@ function ProformaInvoiceDoc({
         </table>
 
         {/* ROW 5: BOTTOM 50/50 SPLIT FOOTER (Additional Info + Bank Details LEFT | Total + Incoterms + Signatory + Signature RIGHT) */}
-        <div className="unlk-row-50-50">
+        <div className="unlk-row-50-50 unlk-border-t">
           {/* Left 50%: Additional Info + Bank Details */}
           <div className="unlk-col-stack unlk-border-r">
             <div className="unlk-cell unlk-border-b" style={{ display: "flex", flexDirection: "column", gap: "7px" }}>
@@ -7404,7 +7411,7 @@ function CommercialInvoiceDoc({
         </table>
 
         {/* ROW 5: BOTTOM 50/50 SPLIT FOOTER */}
-        <div className="unlk-row-50-50">
+        <div className="unlk-row-50-50 unlk-border-t">
           <div className="unlk-col-stack unlk-border-r">
             <div className="unlk-cell unlk-border-b" style={{ display: "flex", flexDirection: "column", gap: "7px" }}>
               <div>
@@ -7769,7 +7776,7 @@ function PackingListDoc({
         </table>
 
         {/* ROW 5: BOTTOM 50/50 SPLIT FOOTER */}
-        <div className="unlk-row-50-50">
+        <div className="unlk-row-50-50 unlk-border-t">
           <div className="unlk-col-stack unlk-border-r">
             <div className="unlk-cell unlk-border-b">
               <div className="unlk-lbl">{isId ? "Informasi Tambahan" : "Additional Info"}</div>
@@ -8118,7 +8125,7 @@ function ShippingInstructionDoc({
         </table>
 
         {/* ROW 5: BOTTOM 50/50 SPLIT FOOTER */}
-        <div className="unlk-row-50-50">
+        <div className="unlk-row-50-50 unlk-border-t">
           <div className="unlk-col-stack unlk-border-r">
             <div className="unlk-cell unlk-flex-fill">
               <div className="unlk-lbl">{isId ? "Instruksi Khusus Dokumen & Penanganan" : "Special Documentary & Handling Instructions"}</div>

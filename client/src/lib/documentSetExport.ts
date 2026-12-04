@@ -399,8 +399,9 @@ function renderUnlkTradePdf(docType: DocumentType, data: ExportDocData, isId: bo
   }
   const cols: ColDef[] = isPackingList
     ? [
+        { label: "No", pct: 5, align: "center" },
         { label: isId ? "Kode HS" : "HS Code", pct: 9.5, align: "center" },
-        { label: isId ? "Deskripsi Barang & Kemasan" : "Description of Goods & Packing", pct: 40.5, align: "left" },
+        { label: isId ? "Deskripsi Barang & Kemasan" : "Description of Goods & Packing", pct: 35.5, align: "left" },
         { label: isId ? "Kemasan" : "Packages", pct: 12.5, align: "right" },
         { label: isId ? "Berat Neto" : "Net Weight", pct: 12.5, align: "right" },
         { label: isId ? "Berat Bruto" : "Gross Weight", pct: 12.5, align: "right" },
@@ -408,15 +409,17 @@ function renderUnlkTradePdf(docType: DocumentType, data: ExportDocData, isId: bo
       ]
     : isShippingInst
       ? [
+          { label: "No", pct: 5, align: "center" },
           { label: isId ? "Kode HS" : "HS Code", pct: 9.5, align: "center" },
-          { label: isId ? "Deskripsi Kargo & Marka" : "Cargo Description & Marks", pct: 40.5, align: "left" },
+          { label: isId ? "Deskripsi Kargo & Marka" : "Cargo Description & Marks", pct: 35.5, align: "left" },
           { label: isId ? "Kemasan" : "Packages", pct: 16.7, align: "right" },
           { label: isId ? "Berat Bruto" : "Gross Weight", pct: 16.7, align: "right" },
           { label: isId ? "Kubikasi" : "Measurement", pct: 16.6, align: "right" },
         ]
       : [
+          { label: "No", pct: 5, align: "center" },
           { label: isId ? "Kode HS" : "HS Code", pct: 9.5, align: "center" },
-          { label: isId ? "Deskripsi Barang" : "Description of Goods", pct: 40.5, align: "left" },
+          { label: isId ? "Deskripsi Barang" : "Description of Goods", pct: 35.5, align: "left" },
           { label: isId ? "Kuantitas" : "Unit Quantity", pct: 11.5, align: "right" },
           { label: isId ? "Satuan" : "Unit Type", pct: 10.5, align: "center" },
           { label: isId ? "Harga Satuan" : "Unit Price", pct: 10.5, align: "right" },
@@ -480,15 +483,20 @@ function renderUnlkTradePdf(docType: DocumentType, data: ExportDocData, isId: bo
       color: TEXT_BODY,
     },
   ];
-  const itemBodyH = Math.max(measureCellBlock(pdf, "", descLines, colWs[1], 2.4, 2.4), 34);
+  const itemBodyH = Math.max(measureCellBlock(pdf, "", descLines, colWs[2], 2.4, 2.4), 34);
 
   // Draw cell contents
+  pdf.setFont("helvetica", "normal");
+  pdf.setFontSize(8.2);
+  pdf.setTextColor(...TEXT_MUTED);
+  pdf.text("1", colXs[0] + colWs[0] / 2, y + 5.5, { align: "center" });
+
   pdf.setFont("helvetica", "bold");
   pdf.setFontSize(8.2);
   pdf.setTextColor(...TEXT_DARK);
-  pdf.text(data.hsCode || "-", colXs[0] + colWs[0] / 2, y + 5.5, { align: "center" });
+  pdf.text(data.hsCode || "-", colXs[1] + colWs[1] / 2, y + 5.5, { align: "center" });
 
-  drawCellBlock(pdf, colXs[1], y, colWs[1], itemBodyH, "", descLines, 2.4, 2.2);
+  drawCellBlock(pdf, colXs[2], y, colWs[2], itemBodyH, "", descLines, 2.4, 2.2);
 
   const rightVals: { text: string; bold?: boolean }[] = isPackingList
     ? [
@@ -511,7 +519,7 @@ function renderUnlkTradePdf(docType: DocumentType, data: ExportDocData, isId: bo
         ];
 
   for (let idx = 0; idx < rightVals.length; idx++) {
-    const colIdx = idx + 2;
+    const colIdx = idx + 3;
     const cellVal = rightVals[idx];
     pdf.setFont("helvetica", cellVal.bold ? "bold" : "normal");
     pdf.setTextColor(...TEXT_DARK);
@@ -547,7 +555,7 @@ function renderUnlkTradePdf(docType: DocumentType, data: ExportDocData, isId: bo
       { text: formatMoney(data.totalAmount, data.currency), bold: true },
     ];
     f1Vals.forEach((v, idx) => {
-      const ci = idx + 2;
+      const ci = idx + 3;
       pdf.setFont("helvetica", v.bold ? "bold" : "normal");
       pdf.setTextColor(...TEXT_DARK);
       fitTextSingleLine(pdf, v.text, colWs[ci] - 3.2, 8, 6.2);
@@ -556,7 +564,7 @@ function renderUnlkTradePdf(docType: DocumentType, data: ExportDocData, isId: bo
       pdf.text(v.text, tx, y + 4.7, { align });
     });
 
-    for (let i = 2; i < cols.length; i++) {
+    for (let i = 3; i < cols.length; i++) {
       strokeLineCrisp(pdf, colXs[i], y, colXs[i], y + f1H);
     }
     strokeLineCrisp(pdf, margin, y + f1H, margin + usableW, y + f1H);
@@ -596,7 +604,7 @@ function renderUnlkTradePdf(docType: DocumentType, data: ExportDocData, isId: bo
         ];
 
   f2Vals.forEach((v, idx) => {
-    const ci = idx + 2;
+    const ci = idx + 3;
     pdf.setFont("helvetica", v.bold ? "bold" : "normal");
     pdf.setTextColor(...TEXT_DARK);
     fitTextSingleLine(pdf, v.text, colWs[ci] - 2.8, 8.1, 6.0);
@@ -605,7 +613,7 @@ function renderUnlkTradePdf(docType: DocumentType, data: ExportDocData, isId: bo
     pdf.text(v.text, tx, y + 4.9, { align });
   });
 
-  for (let i = 2; i < cols.length; i++) {
+  for (let i = 3; i < cols.length; i++) {
     strokeLineCrisp(pdf, colXs[i], y, colXs[i], y + f2H);
   }
   strokeLineCrisp(pdf, margin, y + f2H, margin + usableW, y + f2H);
