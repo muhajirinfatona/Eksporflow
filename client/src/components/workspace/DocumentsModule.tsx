@@ -17,10 +17,12 @@ import {
 } from "@shared/shipment";
 import { ExportDocCreator } from "./ExportDocCreator";
 import {
+  ArrowLeft,
   Building2,
   Check,
   CheckCircle2,
   ChevronDown,
+  ChevronRight,
   ChevronUp,
   ClipboardList,
   CreditCard,
@@ -37,6 +39,7 @@ import {
   LayoutTemplate,
   Mail,
   MapPin,
+  MoreHorizontal,
   PenTool,
   Phone,
   Plus,
@@ -132,21 +135,185 @@ export function DocumentsModule({
   effectiveApprovalStatus: ApprovalDecision;
   isDemo?: boolean;
 }) {
+  const ALL_DOC_TYPES: DocumentType[] = [
+    "Proforma Invoice",
+    "Sales Contract",
+    "Commercial Invoice",
+    "Packing List",
+    "Certificate of Origin",
+    "Shipping Instruction",
+  ];
+
   const hasDocumentData = Boolean(
     shipment.buyer?.trim() || shipment.product?.trim()
   );
-  const [showCreator, setShowCreator] = useState<boolean>(
-    () => !isDemo && !hasDocumentData
-  );
-  const [creatorInitialMode, setCreatorInitialMode] = useState<"landing" | "wizard">("landing");
-
-  useEffect(() => {
-    if (!isDemo && !hasDocumentData) {
-      setShowCreator(true);
-      setCreatorInitialMode("landing");
-    }
-  }, [isDemo, hasDocumentData]);
   const currentShipmentId = activeShipmentId || shipment.id || null;
+  const docSetStorageKey = `eksporflow_doc_set_v1::${currentShipmentId || shipment.reference || "default"}`;
+
+  const formatShortDate = (d = new Date()) =>
+    d.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
+
+  const readSavedDocSet = (key: string): { docs: DocumentType[]; dates: Record<string, string>; cleared?: boolean } | null => {
+    try {
+      const raw = window.localStorage.getItem(key);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.docs)) {
+        return {
+          docs: parsed.docs.filter((d: any) => ALL_DOC_TYPES.includes(d)),
+          dates: parsed.dates && typeof parsed.dates === "object" ? parsed.dates : {},
+          cleared: Boolean(parsed.cleared),
+        };
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return null;
+  };
+
+  const persistDocSet = (key: string, docs: DocumentType[], dates: Record<string, string>, cleared = false) => {
+    try {
+      window.localStorage.setItem(key, JSON.stringify({ docs, dates, cleared }));
+    } catch {
+      // ignore storage errors
+    }
+  };
+
+  const initialSavedSet = typeof window !== "undefined" ? readSavedDocSet(docSetStorageKey) : null;
+  const initiallyHasDocs = Boolean(
+    (initialSavedSet && initialSavedSet.docs.length > 0) ||
+      (!initialSavedSet?.cleared && (isDemo || hasDocumentData))
+  );
+
+  const [docSetTypes, setDocSetTypes] = useState<DocumentType[]>(() => {
+    if (initialSavedSet && initialSavedSet.docs.length > 0) return initialSavedSet.docs;
+    if (!initialSavedSet?.cleared && (isDemo || hasDocumentData)) return [...ALL_DOC_TYPES];
+    return [];
+  });
+  const [docSetDates, setDocSetDates] = useState<Record<string, string>>(() => {
+    if (initialSavedSet?.dates) return initialSavedSet.dates;
+    const today = formatShortDate();
+    return Object.fromEntries(ALL_DOC_TYPES.map((t) => [t, today]));
+  });
+  const [viewMode, setViewMode] = useState<"empty" | "set_list" | "editor">(() =>
+    initiallyHasDocs ? "set_list" : "empty"
+  );
+  const userClearedSetRef = useRef<boolean>(Boolean(initialSavedSet?.cleared));
+
+  // Modals & menus for the 4-stage IncoDocs workflow
+  const [isDocPickerOpen, setIsDocPickerOpen] = useState(false);
+  const [pickerSelection, setPickerSelection] = useState<DocumentType[]>(["Proforma Invoice"]);
+  const [isMasterModalOpen, setIsMasterModalOpen] = useState(false);
+  const [pendingDocsForMaster, setPendingDocsForMaster] = useState<DocumentType[]>([]);
+  const [selectedTableDocs, setSelectedTableDocs] = useState<DocumentType[]>([]);
+  const [isMoreMenuOpen, setIsMoreMenuOpen] = useState(false);
+  const [openRowMenuDoc, setOpenRowMenuDoc] = useState<DocumentType | null>(null);
+  const moreMenuRef = useRef<HTMLDivElement>(null);
+
+  // Sync automatically when shipment finishes hydrating from DB (returning customers land straight on Gambar 4)
+  useEffect(() => {
+    const saved = readSavedDocSet(docSetStorageKey);
+    if (saved) {
+      userClearedSetRef.current = Boolean(saved.cleared);
+      if (saved.docs.length > 0) {
+        setDocSetTypes(saved.docs);
+        setDocSetDates((prev) => ({ ...prev, ...saved.dates }));
+        setViewMode((prev) => (prev === "empty" ? "set_list" : prev));
+        return;
+      }
+      if (saved.cleared) {
+        setDocSetTypes([]);
+        setViewMode("empty");
+        return;
+      }
+    }
+    if (!userClearedSetRef.current && (isDemo || hasDocumentData)) {
+      const today = formatShortDate();
+      setDocSetTypes((prev) => (prev.length > 0 ? prev : [...ALL_DOC_TYPES]));
+      setDocSetDates((prev) =>
+        Object.keys(prev).length > 0 ? prev : Object.fromEntries(ALL_DOC_TYPES.map((t) => [t, today]))
+      );
+      setViewMode((prev) => (prev === "empty" ? "set_list" : prev));
+    }
+  }, [docSetStorageKey, isDemo, hasDocumentData]);
+
+  const addDocsToSet = (typesToAdd: DocumentType[]) => {
+    const today = formatShortDate();
+    const merged = Array.from(new Set([...docSetTypes, ...typesToAdd]));
+    const nextDates = { ...docSetDates };
+    for (const t of typesToAdd) {
+      if (!nextDates[t]) nextDates[t] = today;
+    }
+    userClearedSetRef.current = false;
+    setDocSetTypes(merged);
+    setDocSetDates(nextDates);
+    persistDocSet(docSetStorageKey, merged, nextDates, false);
+    return merged;
+  };
+
+  const removeDocFromSet = (docTypeToRemove: DocumentType) => {
+    const next = docSetTypes.filter((t) => t !== docTypeToRemove);
+    setDocSetTypes(next);
+    setSelectedTableDocs((prev) => prev.filter((t) => t !== docTypeToRemove));
+    const cleared = next.length === 0;
+    userClearedSetRef.current = cleared;
+    persistDocSet(docSetStorageKey, next, docSetDates, cleared);
+    if (cleared) {
+      setViewMode("empty");
+    } else if (selectedDocument === docTypeToRemove) {
+      setSelectedDocument(next[0]);
+    }
+    toast.info(`${docTypeToRemove} dihapus dari set dokumen.`);
+  };
+
+  const openDocumentPicker = () => {
+    const remaining = ALL_DOC_TYPES.filter((t) => !docSetTypes.includes(t));
+    setPickerSelection(remaining.length > 0 ? [remaining[0]] : ["Proforma Invoice"]);
+    setIsDocPickerOpen(true);
+  };
+
+  const togglePickerDoc = (t: DocumentType) => {
+    setPickerSelection((prev) =>
+      prev.includes(t) ? prev.filter((item) => item !== t) : [...prev, t]
+    );
+  };
+
+  const handleManualWriteFromPicker = () => {
+    if (pickerSelection.length === 0) {
+      toast.error("Pilih minimal 1 dokumen terlebih dahulu.");
+      return;
+    }
+    addDocsToSet(pickerSelection);
+    setSelectedDocument(pickerSelection[0]);
+    setIsEditMode(true);
+    setIsDocPickerOpen(false);
+    setViewMode("editor");
+    toast.success(`Mode Tulis Manual dibuka untuk ${pickerSelection[0]}`, {
+      description: "Klik langsung area teks atau kolom di lembar dokumen untuk mengetik.",
+    });
+  };
+
+  const handleOpenMasterPopupFromPicker = () => {
+    if (pickerSelection.length === 0) {
+      toast.error("Pilih minimal 1 dokumen terlebih dahulu.");
+      return;
+    }
+    setPendingDocsForMaster(pickerSelection);
+    setSelectedDocument(pickerSelection[0]);
+    setIsDocPickerOpen(false);
+    setIsMasterModalOpen(true);
+  };
+
+  const handleResetDocSetToNew = () => {
+    userClearedSetRef.current = true;
+    setDocSetTypes([]);
+    setSelectedTableDocs([]);
+    persistDocSet(docSetStorageKey, [], {}, true);
+    setIsMoreMenuOpen(false);
+    setViewMode("empty");
+    toast.info("Set dokumen dikosongkan. Siap membuat set dokumen baru.");
+  };
+
   const [isSnapshotModalOpen, setIsSnapshotModalOpen] = useState(false);
   const [isSnapshotHistoryOpen, setIsSnapshotHistoryOpen] = useState(false);
 
@@ -343,14 +510,21 @@ export function DocumentsModule({
       if (reviewMenuRef.current && !reviewMenuRef.current.contains(event.target as Node)) {
         setIsReviewMenuOpen(false);
       }
+      if (moreMenuRef.current && !moreMenuRef.current.contains(event.target as Node)) {
+        setIsMoreMenuOpen(false);
+      }
+      const target = event.target as HTMLElement | null;
+      if (!target?.closest("[data-doc-row-menu]")) {
+        setOpenRowMenuDoc(null);
+      }
     }
-    if (isDownloadMenuOpen || isReviewMenuOpen) {
+    if (isDownloadMenuOpen || isReviewMenuOpen || isMoreMenuOpen || openRowMenuDoc) {
       document.addEventListener("mousedown", handleClickOutside);
     }
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
-  }, [isDownloadMenuOpen, isReviewMenuOpen]);
+  }, [isDownloadMenuOpen, isReviewMenuOpen, isMoreMenuOpen, openRowMenuDoc]);
 
   // Interactive Table Column Resizing, Active Cell Focus & Tab Key Navigation (Word Table Mode)
   useEffect(() => {
@@ -1257,31 +1431,695 @@ export function DocumentsModule({
     if (updateLineItems) {
       updateLineItems([payload.lineItem]);
     }
-    setSelectedDocument(payload.docType);
-    setShowCreator(false);
-    toast.success(`Dokumen ${payload.docType} berhasil dibuat!`, {
-      description: "Seluruh 6 dokumen ekspor kini otomatis tersinkronisasi dengan data Anda.",
-    });
+    const docsToPublish =
+      pendingDocsForMaster.length > 0
+        ? pendingDocsForMaster
+        : docSetTypes.length > 0
+          ? docSetTypes
+          : [payload.docType];
+    addDocsToSet(docsToPublish);
+    setSelectedDocument(docsToPublish[0] || payload.docType);
+    setIsMasterModalOpen(false);
+    const cameFromPicker = pendingDocsForMaster.length > 0;
+    setPendingDocsForMaster([]);
+    if (cameFromPicker || viewMode === "empty") {
+      setViewMode("set_list");
+    }
+    toast.success(
+      cameFromPicker
+        ? `${docsToPublish.length} dokumen berhasil dibuat & disinkronkan!`
+        : "Data Master berhasil diperbarui!",
+      {
+        description: "Seluruh dokumen dalam set otomatis tersinkronisasi dengan data eksportir, buyer & komoditas.",
+      }
+    );
   };
 
-  if (showCreator) {
-    return (
-      <div className="doc-center-root">
-        <ExportDocCreator
-          shipment={shipment}
-          selectedDocument={selectedDocument}
-          initialMode={creatorInitialMode}
-          canCancel={isDemo || hasDocumentData}
-          onCancel={() => setShowCreator(false)}
-          onComplete={handleCreatorComplete}
-        />
-      </div>
-    );
-  }
+  const activeSetDocs = documents.filter((d) => docSetTypes.includes(d.type));
+  const masterDateLabel = formatShortDate();
+  const masterSummaryText = [shipment.exporter, shipment.buyer, shipment.product]
+    .filter((v) => Boolean(v && v.trim()))
+    .join(" · ");
 
   return (
     <div className={`doc-center-root ${isEditMode ? "doc-edit-mode-active" : ""}`}>
-      <style>{`
+      {/* ====================================================================
+          VIEW 1 (GAMBAR 1): EMPTY STATE CUSTOMER BARU
+         ==================================================================== */}
+      {viewMode === "empty" && (
+        <section
+          className="panel no-print"
+          style={{
+            minHeight: 480,
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            textAlign: "center",
+            padding: "48px 24px",
+            borderRadius: 14,
+            border: "1px solid #dce6f2",
+            background: "#ffffff",
+          }}
+        >
+          <div
+            style={{
+              width: 76,
+              height: 76,
+              borderRadius: "50%",
+              background: "#ffffff",
+              border: "1px solid #e2ebf5",
+              boxShadow: "0 10px 28px -8px rgba(15, 41, 66, 0.14)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              marginBottom: 22,
+              color: "#2563eb",
+            }}
+          >
+            <FileText size={32} strokeWidth={1.9} />
+          </div>
+          <h2
+            style={{
+              margin: "0 0 8px",
+              fontSize: 21,
+              fontWeight: 700,
+              color: "#0f172a",
+              letterSpacing: "-0.02em",
+            }}
+          >
+            Buat Dokumen Ekspor dalam Sekejap
+          </h2>
+          <p
+            style={{
+              margin: "0 0 24px",
+              maxWidth: 420,
+              fontSize: 13.5,
+              color: "#64748b",
+              lineHeight: 1.55,
+            }}
+          >
+            Kelola dan terbitkan 6 dokumen ekspor resmi (PI, SC, CI, PL, COO, SI) secara cepat di sini.
+          </p>
+          <button
+            type="button"
+            className="btn-primary"
+            onClick={openDocumentPicker}
+            style={{
+              padding: "10px 20px",
+              fontSize: 13.5,
+              fontWeight: 600,
+              borderRadius: 9,
+            }}
+          >
+            <Plus size={16} />
+            <span>Buat Set Dokumen Baru</span>
+          </button>
+        </section>
+      )}
+
+      {/* ====================================================================
+          VIEW 4 (GAMBAR 4): DAFTAR SET DOKUMEN (CUSTOMER LAMA / SUDAH GENERATE)
+         ==================================================================== */}
+      {viewMode === "set_list" && (
+        <div className="no-print" style={{ display: "flex", flexDirection: "column", gap: 14, paddingBottom: 48 }}>
+          {/* Header Bar: Breadcrumb Left | Actions Right (Persis Gambar 4) */}
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              flexWrap: "wrap",
+              gap: 12,
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <span style={{ fontSize: 15, fontWeight: 600, color: "#64748b" }}>Dokumen Ekspor</span>
+              <ChevronRight size={15} style={{ color: "#94a3b8" }} />
+              <span style={{ fontSize: 16, fontWeight: 700, color: "#0f172a" }}>
+                {shipment.reference || "Set Dokumen Aktif"}
+              </span>
+              <span
+                style={{
+                  fontSize: 11.5,
+                  fontWeight: 600,
+                  color: "#475569",
+                  background: "#f1f5f9",
+                  border: "1px solid #dce6f2",
+                  padding: "2px 8px",
+                  borderRadius: 6,
+                }}
+              >
+                {activeSetDocs.length} Dokumen
+              </span>
+            </div>
+
+            <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+              <button
+                type="button"
+                className="btn-secondary"
+                style={{ padding: "7px 13px", fontSize: 12.5 }}
+                onClick={() => setIsAiScreeningOpen(true)}
+              >
+                <FileCheck2 size={14} />
+                <span>Audit Dokumen</span>
+              </button>
+
+              <button
+                type="button"
+                className="btn-primary"
+                style={{ padding: "7px 14px", fontSize: 12.5 }}
+                onClick={openDocumentPicker}
+              >
+                <Plus size={14} />
+                <span>Tambah Dokumen</span>
+              </button>
+
+              <button
+                type="button"
+                className="btn-secondary"
+                style={{ padding: "7px 13px", fontSize: 12.5 }}
+                onClick={() => {
+                  const targetDoc = selectedTableDocs[0] || activeSetDocs[0]?.type || selectedDocument;
+                  setSelectedDocument(targetDoc);
+                  void handleExport("pdf");
+                }}
+              >
+                <FileDown size={14} />
+                <span>Unduh Set</span>
+              </button>
+
+              <div style={{ position: "relative" }} ref={moreMenuRef}>
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  style={{ padding: "7px 12px", fontSize: 12.5 }}
+                  onClick={() => setIsMoreMenuOpen((v) => !v)}
+                >
+                  <span>Lainnya</span>
+                  <ChevronDown size={13} />
+                </button>
+                {isMoreMenuOpen && (
+                  <div
+                    style={{
+                      position: "absolute",
+                      right: 0,
+                      top: "calc(100% + 6px)",
+                      width: 220,
+                      background: "#ffffff",
+                      border: "1px solid #dce6f2",
+                      borderRadius: 10,
+                      boxShadow: "0 12px 28px -8px rgba(15, 23, 42, 0.16)",
+                      padding: 5,
+                      zIndex: 40,
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: 2,
+                    }}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsMoreMenuOpen(false);
+                        setPendingDocsForMaster([]);
+                        setIsMasterModalOpen(true);
+                      }}
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 8,
+                        width: "100%",
+                        padding: "8px 10px",
+                        border: "none",
+                        background: "transparent",
+                        borderRadius: 7,
+                        fontSize: 12.5,
+                        fontWeight: 500,
+                        color: "#0f172a",
+                        cursor: "pointer",
+                        textAlign: "left",
+                      }}
+                    >
+                      <Edit3 size={14} style={{ color: "#2563eb" }} />
+                      <span>Isi / Ubah Data Master</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsMoreMenuOpen(false);
+                        navigate("scrutiny");
+                      }}
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 8,
+                        width: "100%",
+                        padding: "8px 10px",
+                        border: "none",
+                        background: "transparent",
+                        borderRadius: 7,
+                        fontSize: 12.5,
+                        fontWeight: 500,
+                        color: "#0f172a",
+                        cursor: "pointer",
+                        textAlign: "left",
+                      }}
+                    >
+                      <FileSearch size={14} style={{ color: "#475569" }} />
+                      <span>B/L Scrutiny OCR</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsMoreMenuOpen(false);
+                        setIsSnapshotHistoryOpen(true);
+                      }}
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 8,
+                        width: "100%",
+                        padding: "8px 10px",
+                        border: "none",
+                        background: "transparent",
+                        borderRadius: 7,
+                        fontSize: 12.5,
+                        fontWeight: 500,
+                        color: "#0f172a",
+                        cursor: "pointer",
+                        textAlign: "left",
+                      }}
+                    >
+                      <History size={14} style={{ color: "#475569" }} />
+                      <span>Riwayat Snapshots ({snapshotsList.length})</span>
+                    </button>
+                    <div style={{ height: 1, background: "#eef2f7", margin: "4px 0" }} />
+                    <button
+                      type="button"
+                      onClick={handleResetDocSetToNew}
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 8,
+                        width: "100%",
+                        padding: "8px 10px",
+                        border: "none",
+                        background: "transparent",
+                        borderRadius: 7,
+                        fontSize: 12.5,
+                        fontWeight: 500,
+                        color: "#b91c1c",
+                        cursor: "pointer",
+                        textAlign: "left",
+                      }}
+                    >
+                      <Trash2 size={14} />
+                      <span>Buat Set Baru (Kosongkan)</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Clean Document Set Table Card (Persis Gambar 4) */}
+          <div className="space-card-table-container" style={{ overflow: "visible" }}>
+            <table style={{ width: "100%", borderCollapse: "collapse", tableLayout: "fixed" }}>
+              <colgroup>
+                <col style={{ width: "44px" }} />
+                <col style={{ width: "48%" }} />
+                <col style={{ width: "18%" }} />
+                <col style={{ width: "16%" }} />
+                <col style={{ width: "130px" }} />
+              </colgroup>
+              <thead>
+                <tr style={{ background: "#f8fafc", borderBottom: "1px solid #dce6f2" }}>
+                  <th style={{ padding: "11px 0 11px 16px", textAlign: "left" }}>
+                    <input
+                      type="checkbox"
+                      aria-label="Pilih semua dokumen"
+                      checked={activeSetDocs.length > 0 && selectedTableDocs.length === activeSetDocs.length}
+                      onChange={(e) =>
+                        setSelectedTableDocs(e.target.checked ? activeSetDocs.map((d) => d.type) : [])
+                      }
+                      style={{ width: 15, height: 15, accentColor: "#2563eb", cursor: "pointer" }}
+                    />
+                  </th>
+                  <th style={{ padding: "11px 12px", textAlign: "left", fontSize: 12, fontWeight: 600, color: "#64748b" }}>
+                    Dokumen
+                  </th>
+                  <th style={{ padding: "11px 12px", textAlign: "left", fontSize: 12, fontWeight: 600, color: "#64748b" }}>
+                    Status
+                  </th>
+                  <th style={{ padding: "11px 12px", textAlign: "left", fontSize: 12, fontWeight: 600, color: "#64748b" }}>
+                    Tanggal
+                  </th>
+                  <th style={{ padding: "11px 16px", textAlign: "right", fontSize: 12, fontWeight: 600, color: "#64748b" }}>
+                    Aksi
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {/* Row 1 (Pinned): Master File — Klik untuk Pop-up Isian Data Eksportir & Buyer */}
+                <tr
+                  onClick={() => {
+                    setPendingDocsForMaster([]);
+                    setIsMasterModalOpen(true);
+                  }}
+                  style={{
+                    background: "#ffffff",
+                    borderBottom: "1px solid #eef2f7",
+                    cursor: "pointer",
+                  }}
+                >
+                  <td style={{ padding: "14px 0 14px 16px" }} />
+                  <td style={{ padding: "14px 12px" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 11 }}>
+                      <span
+                        style={{
+                          width: 30,
+                          height: 30,
+                          borderRadius: 7,
+                          background: "#eff6ff",
+                          border: "1px solid #bfdbfe",
+                          color: "#1d4ed8",
+                          display: "inline-flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          flexShrink: 0,
+                        }}
+                      >
+                        <FileText size={15} />
+                      </span>
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ fontSize: 13.5, fontWeight: 600, color: "#0f172a" }}>
+                          Master File
+                        </div>
+                        <div
+                          style={{
+                            fontSize: 11.5,
+                            color: "#64748b",
+                            whiteSpace: "nowrap",
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            marginTop: 1,
+                          }}
+                        >
+                          {masterSummaryText || "Isi data perusahaan eksportir, buyer & komoditas"}
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+                  <td style={{ padding: "14px 12px" }}>
+                    <span
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        fontSize: 11.5,
+                        fontWeight: 600,
+                        padding: "2px 8px",
+                        borderRadius: 5,
+                        background: hasDocumentData ? "#f0fdfa" : "#fffbeb",
+                        border: hasDocumentData ? "1px solid #99f6e4" : "1px solid #fde68a",
+                        color: hasDocumentData ? "#0f766e" : "#b45309",
+                      }}
+                    >
+                      {hasDocumentData ? "Tersinkron" : "Belum Lengkap"}
+                    </span>
+                  </td>
+                  <td style={{ padding: "14px 12px", fontSize: 12.5, color: "#64748b", fontVariantNumeric: "tabular-nums" }}>
+                    {masterDateLabel}
+                  </td>
+                  <td style={{ padding: "14px 16px", textAlign: "right" }} onClick={(e) => e.stopPropagation()}>
+                    <button
+                      type="button"
+                      className="btn-secondary"
+                      style={{ padding: "5px 11px", fontSize: 12 }}
+                      onClick={() => {
+                        setPendingDocsForMaster([]);
+                        setIsMasterModalOpen(true);
+                      }}
+                    >
+                      Isi Data
+                    </button>
+                  </td>
+                </tr>
+
+                {/* Rows 2..N: Dokumen yang Sudah Digenerate dalam Set */}
+                {activeSetDocs.map((doc, idx) => {
+                  const isChecked = selectedTableDocs.includes(doc.type);
+                  const docDate = docSetDates[doc.type] || masterDateLabel;
+                  return (
+                    <tr
+                      key={doc.type}
+                      onClick={() => {
+                        setSelectedDocument(doc.type);
+                        setViewMode("editor");
+                      }}
+                      style={{
+                        background: "#ffffff",
+                        borderBottom: idx < activeSetDocs.length - 1 ? "1px solid #eef2f7" : "none",
+                        cursor: "pointer",
+                      }}
+                    >
+                      <td
+                        style={{ padding: "13px 0 13px 16px" }}
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <input
+                          type="checkbox"
+                          aria-label={`Pilih ${doc.type}`}
+                          checked={isChecked}
+                          onChange={(e) =>
+                            setSelectedTableDocs((prev) =>
+                              e.target.checked
+                                ? [...prev, doc.type]
+                                : prev.filter((item) => item !== doc.type)
+                            )
+                          }
+                          style={{ width: 15, height: 15, accentColor: "#2563eb", cursor: "pointer" }}
+                        />
+                      </td>
+                      <td style={{ padding: "13px 12px" }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: 11 }}>
+                          <span
+                            style={{
+                              width: 30,
+                              height: 30,
+                              borderRadius: 7,
+                              background: "#ecfdf5",
+                              border: "1px solid #a7f3d0",
+                              color: "#059669",
+                              display: "inline-flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              flexShrink: 0,
+                            }}
+                          >
+                            {doc.icon}
+                          </span>
+                          <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
+                            <span
+                              style={{
+                                fontSize: 11,
+                                fontWeight: 700,
+                                color: "#047857",
+                                background: "#ecfdf5",
+                                border: "1px solid #a7f3d0",
+                                padding: "1px 6px",
+                                borderRadius: 4,
+                                flexShrink: 0,
+                              }}
+                            >
+                              {doc.code}
+                            </span>
+                            <span style={{ fontSize: 13.5, fontWeight: 600, color: "#0f172a" }}>
+                              {doc.type}
+                            </span>
+                            <span
+                              style={{
+                                fontSize: 11.5,
+                                fontFamily: "var(--font-mono)",
+                                color: "#64748b",
+                                whiteSpace: "nowrap",
+                                overflow: "hidden",
+                                textOverflow: "ellipsis",
+                              }}
+                            >
+                              {getDocumentNumber(doc.type, isId)}
+                            </span>
+                          </div>
+                        </div>
+                      </td>
+                      <td style={{ padding: "13px 12px" }}>
+                        <span
+                          style={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            fontSize: 11.5,
+                            fontWeight: 600,
+                            padding: "2px 8px",
+                            borderRadius: 5,
+                            background: shipment.documentReviewed ? "#ecfdf5" : "#f1f5f9",
+                            border: shipment.documentReviewed ? "1px solid #a7f3d0" : "1px solid #dce6f2",
+                            color: shipment.documentReviewed ? "#047857" : "#475569",
+                          }}
+                        >
+                          {shipment.documentReviewed ? "Terverifikasi" : "Draft"}
+                        </span>
+                      </td>
+                      <td style={{ padding: "13px 12px", fontSize: 12.5, color: "#64748b", fontVariantNumeric: "tabular-nums" }}>
+                        {docDate}
+                      </td>
+                      <td
+                        style={{ padding: "13px 16px", textAlign: "right", position: "relative" }}
+                        onClick={(e) => e.stopPropagation()}
+                        data-doc-row-menu
+                      >
+                        <div style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                          <button
+                            type="button"
+                            className="btn-secondary"
+                            style={{ padding: "5px 11px", fontSize: 12 }}
+                            onClick={() => {
+                              setSelectedDocument(doc.type);
+                              setViewMode("editor");
+                            }}
+                          >
+                            Buka
+                          </button>
+                          <button
+                            type="button"
+                            aria-label={`Menu ${doc.type}`}
+                            onClick={() =>
+                              setOpenRowMenuDoc((prev) => (prev === doc.type ? null : doc.type))
+                            }
+                            style={{
+                              width: 28,
+                              height: 28,
+                              borderRadius: 7,
+                              border: "1px solid #dce6f2",
+                              background: "#ffffff",
+                              color: "#475569",
+                              display: "inline-flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              cursor: "pointer",
+                            }}
+                          >
+                            <MoreHorizontal size={14} />
+                          </button>
+                        </div>
+
+                        {openRowMenuDoc === doc.type && (
+                          <div
+                            style={{
+                              position: "absolute",
+                              right: 16,
+                              top: "calc(100% - 6px)",
+                              width: 175,
+                              background: "#ffffff",
+                              border: "1px solid #dce6f2",
+                              borderRadius: 9,
+                              boxShadow: "0 10px 24px -6px rgba(15, 23, 42, 0.16)",
+                              padding: 4,
+                              zIndex: 45,
+                              textAlign: "left",
+                            }}
+                          >
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setOpenRowMenuDoc(null);
+                                setSelectedDocument(doc.type);
+                                setIsEditMode(true);
+                                setViewMode("editor");
+                              }}
+                              style={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: 8,
+                                width: "100%",
+                                padding: "7px 9px",
+                                border: "none",
+                                background: "transparent",
+                                borderRadius: 6,
+                                fontSize: 12,
+                                fontWeight: 500,
+                                color: "#0f172a",
+                                cursor: "pointer",
+                              }}
+                            >
+                              <Edit3 size={13} style={{ color: "#2563eb" }} />
+                              <span>Edit Manual</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setOpenRowMenuDoc(null);
+                                setSelectedDocument(doc.type);
+                                void handleExport("pdf");
+                              }}
+                              style={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: 8,
+                                width: "100%",
+                                padding: "7px 9px",
+                                border: "none",
+                                background: "transparent",
+                                borderRadius: 6,
+                                fontSize: 12,
+                                fontWeight: 500,
+                                color: "#0f172a",
+                                cursor: "pointer",
+                              }}
+                            >
+                              <FileDown size={13} style={{ color: "#475569" }} />
+                              <span>Unduh PDF</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setOpenRowMenuDoc(null);
+                                removeDocFromSet(doc.type);
+                              }}
+                              style={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: 8,
+                                width: "100%",
+                                padding: "7px 9px",
+                                border: "none",
+                                background: "transparent",
+                                borderRadius: 6,
+                                fontSize: 12,
+                                fontWeight: 500,
+                                color: "#b91c1c",
+                                cursor: "pointer",
+                              }}
+                            >
+                              <Trash2 size={13} />
+                              <span>Hapus dari Set</span>
+                            </button>
+                          </div>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* ====================================================================
+          VIEW 3 (GAMBAR 3): EDITOR DOKUMEN INTERAKTIF (TULIS MANUAL / EDIT)
+         ==================================================================== */}
+      {viewMode === "editor" && (
+        <>
+          <style>{`
         @media print {
           @page {
             size: ${paperSpec.cssSize} ${shipment.documentOrientation ? shipment.documentOrientation.toLowerCase() : "portrait"};
@@ -1417,29 +2255,83 @@ export function DocumentsModule({
         }
       `}</style>
 
-      {/* 1. Executive Document Selector Tabs (6 Documents — 3x2 Symmetrical Grid, Zero Truncation) */}
-      <div className="doc-tabs-grid six-docs no-print" role="tablist">
-        {documents.map((doc) => {
-          const isActive = selectedDocument === doc.type;
-          return (
-            <button
-              key={doc.type}
-              type="button"
-              role="tab"
-              aria-selected={isActive}
-              className={`doc-tab-card ${isActive ? "active" : ""}`}
-              onClick={() => setSelectedDocument(doc.type)}
-              title={doc.desc}
-            >
-              {isActive && <div className="doc-tab-active-indicator" />}
-              <div className="doc-tab-icon-box">{doc.icon}</div>
-              <div className="doc-tab-body">
-                <h3 className="doc-tab-name">{doc.type}</h3>
-              </div>
-              <span className="doc-code-badge">{doc.code}</span>
-            </button>
-          );
-        })}
+      {/* 1. Editor Breadcrumb + Quick Document Switcher for Set */}
+      <div
+        className="no-print"
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          flexWrap: "wrap",
+          gap: 10,
+          marginBottom: 4,
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <button
+            type="button"
+            className="btn-secondary"
+            style={{ padding: "6px 11px", fontSize: 12.5 }}
+            onClick={() => setViewMode("set_list")}
+          >
+            <ArrowLeft size={14} />
+            <span>Daftar Dokumen</span>
+          </button>
+          <ChevronRight size={14} style={{ color: "#94a3b8" }} />
+          <span style={{ fontSize: 13.5, fontWeight: 700, color: "#0f172a" }}>{selectedDocument}</span>
+        </div>
+
+        <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+          {(activeSetDocs.length > 0 ? activeSetDocs : documents).map((doc) => {
+            const isActive = selectedDocument === doc.type;
+            return (
+              <button
+                key={doc.type}
+                type="button"
+                onClick={() => setSelectedDocument(doc.type)}
+                title={doc.type}
+                style={{
+                  height: 30,
+                  padding: "0 10px",
+                  borderRadius: 7,
+                  border: isActive ? "1px solid #1d4ed8" : "1px solid #dce6f2",
+                  background: isActive ? "#1d4ed8" : "#ffffff",
+                  color: isActive ? "#ffffff" : "#334155",
+                  fontSize: 12,
+                  fontWeight: 600,
+                  cursor: "pointer",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 5,
+                }}
+              >
+                <span>{doc.code}</span>
+              </button>
+            );
+          })}
+          <button
+            type="button"
+            onClick={openDocumentPicker}
+            title="Tambah jenis dokumen ke set"
+            style={{
+              height: 30,
+              padding: "0 9px",
+              borderRadius: 7,
+              border: "1px dashed #93c5fd",
+              background: "#eff6ff",
+              color: "#1d4ed8",
+              fontSize: 12,
+              fontWeight: 600,
+              cursor: "pointer",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 4,
+            }}
+          >
+            <Plus size={13} />
+            <span>Tambah</span>
+          </button>
+        </div>
       </div>
 
       {/* 1.5 Structured Two-Tier Executive Action Bar (Header + Primary Actions | Secondary Utility Strip) */}
@@ -1461,18 +2353,18 @@ export function DocumentsModule({
           </div>
 
           <div className="doc-primary-actions">
-            {/* Create / Edit Document Data */}
+            {/* Pop-up Isian Data Master (Eksportir, Buyer, Komoditas) */}
             <button
               type="button"
               className="doc-btn-create"
               onClick={() => {
-                setCreatorInitialMode("wizard");
-                setShowCreator(true);
+                setPendingDocsForMaster([]);
+                setIsMasterModalOpen(true);
               }}
-              title="Buat dokumen baru atau ubah data perusahaan, buyer & komoditas"
+              title="Buka pop-up isian data perusahaan eksportir, buyer & komoditas"
             >
-              <Plus size={14} />
-              <span>Buat Dokumen</span>
+              <Edit3 size={13.5} />
+              <span>Data Master</span>
             </button>
 
             {/* Language Switcher (Compact) */}
@@ -2175,6 +3067,308 @@ export function DocumentsModule({
         isLoading={snapshotsQuery.isLoading}
         selectedDocument={selectedDocument}
       />
+        </>
+      )}
+
+      {/* ====================================================================
+          MODAL A (GAMBAR 2): POP-UP PILIH SET DOKUMEN (CHECKLIST)
+         ==================================================================== */}
+      {isDocPickerOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Pilih Set Dokumen"
+          onClick={() => setIsDocPickerOpen(false)}
+          style={{
+            position: "fixed",
+            inset: 0,
+            background: "rgba(15, 23, 42, 0.48)",
+            backdropFilter: "blur(2px)",
+            zIndex: 90,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: 16,
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              width: "100%",
+              maxWidth: 460,
+              background: "#ffffff",
+              borderRadius: 14,
+              border: "1px solid #dce6f2",
+              boxShadow: "0 24px 48px -12px rgba(15, 23, 42, 0.25)",
+              overflow: "hidden",
+              display: "flex",
+              flexDirection: "column",
+            }}
+          >
+            {/* Header Modal */}
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                padding: "16px 20px",
+                borderBottom: "1px solid #eef2f7",
+              }}
+            >
+              <div>
+                <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: "#0f172a" }}>
+                  Pilih Set Dokumen
+                </h3>
+                <p style={{ margin: "2px 0 0", fontSize: 12, color: "#64748b" }}>
+                  Centang dokumen ekspor yang ingin Anda buat atau tambahkan.
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label="Tutup"
+                onClick={() => setIsDocPickerOpen(false)}
+                style={{
+                  width: 30,
+                  height: 30,
+                  borderRadius: 7,
+                  border: "1px solid #e2e8f0",
+                  background: "#ffffff",
+                  color: "#64748b",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  cursor: "pointer",
+                }}
+              >
+                <X size={15} />
+              </button>
+            </div>
+
+            {/* Sub-header: ALL + Pilih Semua */}
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                padding: "10px 20px 6px",
+              }}
+            >
+              <span style={{ fontSize: 11, fontWeight: 700, color: "#64748b", letterSpacing: "0.05em" }}>
+                SEMUA DOKUMEN ({documents.length})
+              </span>
+              <button
+                type="button"
+                onClick={() =>
+                  setPickerSelection(
+                    pickerSelection.length === ALL_DOC_TYPES.length ? [] : [...ALL_DOC_TYPES]
+                  )
+                }
+                style={{
+                  border: "none",
+                  background: "transparent",
+                  color: "#2563eb",
+                  fontSize: 12,
+                  fontWeight: 600,
+                  cursor: "pointer",
+                  padding: 0,
+                }}
+              >
+                {pickerSelection.length === ALL_DOC_TYPES.length ? "Hapus Semua" : "Pilih Semua"}
+              </button>
+            </div>
+
+            {/* Checklist 6 Dokumen */}
+            <div
+              style={{
+                padding: "4px 12px 12px",
+                maxHeight: 420,
+                overflowY: "auto",
+                display: "flex",
+                flexDirection: "column",
+                gap: 2,
+              }}
+            >
+              {documents.map((doc) => {
+                const checked = pickerSelection.includes(doc.type);
+                const alreadyInSet = docSetTypes.includes(doc.type);
+                return (
+                  <label
+                    key={doc.type}
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 12,
+                      padding: "10px 10px",
+                      borderRadius: 9,
+                      background: checked ? "#eff6ff" : "transparent",
+                      cursor: "pointer",
+                      transition: "background 0.12s ease",
+                    }}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => togglePickerDoc(doc.type)}
+                      style={{ width: 16, height: 16, accentColor: "#2563eb", cursor: "pointer", flexShrink: 0 }}
+                    />
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
+                        <span style={{ fontSize: 13.5, fontWeight: 600, color: "#0f172a" }}>
+                          {doc.type}
+                        </span>
+                        <span
+                          style={{
+                            fontSize: 10.5,
+                            fontWeight: 700,
+                            color: checked ? "#1d4ed8" : "#64748b",
+                            background: checked ? "#dbeafe" : "#f1f5f9",
+                            padding: "1px 6px",
+                            borderRadius: 4,
+                          }}
+                        >
+                          {doc.code}
+                        </span>
+                        {alreadyInSet && (
+                          <span
+                            style={{
+                              fontSize: 10.5,
+                              fontWeight: 600,
+                              color: "#047857",
+                              background: "#ecfdf5",
+                              padding: "1px 6px",
+                              borderRadius: 4,
+                            }}
+                          >
+                            Sudah ada
+                          </span>
+                        )}
+                      </div>
+                      <div style={{ fontSize: 11.5, color: "#64748b", marginTop: 1 }}>
+                        {doc.desc}
+                      </div>
+                    </div>
+                  </label>
+                );
+              })}
+            </div>
+
+            {/* Footer Modal: 2 Pilihan Aksi (Tulis Manual vs Pop-up Isi Data) */}
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 10,
+                padding: "14px 20px",
+                borderTop: "1px solid #eef2f7",
+                background: "#f8fafc",
+              }}
+            >
+              <button
+                type="button"
+                className="btn-secondary"
+                disabled={pickerSelection.length === 0}
+                onClick={handleManualWriteFromPicker}
+                style={{
+                  flex: 1,
+                  justifyContent: "center",
+                  padding: "9px 12px",
+                  fontSize: 12.5,
+                  opacity: pickerSelection.length === 0 ? 0.5 : 1,
+                }}
+              >
+                <Edit3 size={14} />
+                <span>Tulis Manual</span>
+              </button>
+              <button
+                type="button"
+                className="btn-primary"
+                disabled={pickerSelection.length === 0}
+                onClick={handleOpenMasterPopupFromPicker}
+                style={{
+                  flex: 1.25,
+                  justifyContent: "center",
+                  padding: "9px 14px",
+                  fontSize: 12.5,
+                  opacity: pickerSelection.length === 0 ? 0.5 : 1,
+                }}
+              >
+                <FileText size={14} />
+                <span>
+                  Isi Data ({pickerSelection.length} Dokumen)
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ====================================================================
+          MODAL B: POP-UP ISIAN DATA PERUSAHAAN EKSPORTIR, BUYER & KOMODITAS
+         ==================================================================== */}
+      {isMasterModalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Isi Data Master Dokumen Ekspor"
+          onClick={() => setIsMasterModalOpen(false)}
+          style={{
+            position: "fixed",
+            inset: 0,
+            background: "rgba(15, 23, 42, 0.52)",
+            backdropFilter: "blur(2px)",
+            zIndex: 95,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: 16,
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              width: "100%",
+              maxWidth: 820,
+              maxHeight: "90vh",
+              overflowY: "auto",
+              borderRadius: 14,
+              boxShadow: "0 24px 56px -12px rgba(15, 23, 42, 0.3)",
+            }}
+          >
+            <ExportDocCreator
+              shipment={shipment}
+              selectedDocument={pendingDocsForMaster[0] || selectedDocument}
+              initialMode="wizard"
+              isModal={true}
+              selectedDocsCount={pendingDocsForMaster.length}
+              canCancel={true}
+              onCancel={() => setIsMasterModalOpen(false)}
+              onComplete={handleCreatorComplete}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Modals Global yang Bisa Dipanggil dari Set List maupun Editor */}
+      {viewMode !== "editor" && (
+        <>
+          <DocumentAiScreeningModal
+            isOpen={isAiScreeningOpen}
+            onClose={() => setIsAiScreeningOpen(false)}
+            shipment={shipment}
+            update={update}
+            selectedDocument={selectedDocument}
+            isId={isId}
+          />
+          <SnapshotHistoryModal
+            isOpen={isSnapshotHistoryOpen}
+            onClose={() => setIsSnapshotHistoryOpen(false)}
+            snapshots={snapshotsList}
+            isLoading={snapshotsQuery.isLoading}
+            selectedDocument={selectedDocument}
+          />
+        </>
+      )}
     </div>
   );
 }

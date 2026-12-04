@@ -14,6 +14,7 @@ import {
   Plus,
   Ship,
   UserRound,
+  X,
 } from "lucide-react";
 import type { DocumentType, Incoterm, LineItem, PreviewLanguage, Shipment } from "@shared/shipment";
 import { toast } from "sonner";
@@ -22,6 +23,8 @@ export interface ExportDocCreatorProps {
   shipment: Shipment;
   selectedDocument: DocumentType;
   initialMode?: "landing" | "wizard";
+  isModal?: boolean;
+  selectedDocsCount?: number;
   canCancel?: boolean;
   onCancel?: () => void;
   onComplete: (payload: {
@@ -99,6 +102,8 @@ export function ExportDocCreator({
   shipment,
   selectedDocument,
   initialMode = "landing",
+  isModal = false,
+  selectedDocsCount,
   canCancel = false,
   onCancel,
   onComplete,
@@ -549,35 +554,40 @@ export function ExportDocCreator({
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <button
-            type="button"
-            className="ghost-button"
-            onClick={() => {
-              if (canCancel && onCancel) onCancel();
-              else setMode("landing");
-            }}
-            style={{
-              padding: "6px 10px",
-              fontSize: 12,
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 5,
-            }}
-          >
-            <ArrowLeft size={13} /> Kembali
-          </button>
+          {!isModal && (
+            <button
+              type="button"
+              className="ghost-button"
+              onClick={() => {
+                if (canCancel && onCancel) onCancel();
+                else setMode("landing");
+              }}
+              style={{
+                padding: "6px 10px",
+                fontSize: 12,
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 5,
+              }}
+            >
+              <ArrowLeft size={13} /> Kembali
+            </button>
+          )}
           <div>
-            <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: "#0F172A" }}>
-              Buat Dokumen Ekspor — {docType}
+            <h2 style={{ margin: 0, fontSize: 16.5, fontWeight: 700, color: "#0F172A" }}>
+              {isModal ? "Isi Data Master Dokumen Ekspor" : `Buat Dokumen Ekspor — ${docType}`}
             </h2>
             <p style={{ margin: "2px 0 0", fontSize: 12, color: "#64748B" }}>
-              Isi informasi utama sesuai kebutuhan dokumen; semua field otomatis masuk ke template resmi.
+              {isModal
+                ? "Isi data perusahaan eksportir, buyer, dan komoditas sekali — otomatis tersinkron ke seluruh dokumen terpilih."
+                : "Isi informasi utama sesuai kebutuhan dokumen; semua field otomatis masuk ke template resmi."}
             </p>
           </div>
         </div>
 
-        {/* Stepper Pills */}
-        <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+          {/* Stepper Pills */}
+          <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
           {stepsMeta.map((s) => {
             const isActive = step === s.num;
             const isDone = step > s.num;
@@ -611,6 +621,28 @@ export function ExportDocCreator({
               </button>
             );
           })}
+          </div>
+          {isModal && onCancel && (
+            <button
+              type="button"
+              onClick={onCancel}
+              aria-label="Tutup"
+              style={{
+                width: 30,
+                height: 30,
+                borderRadius: 7,
+                border: "1px solid #e2e8f0",
+                background: "#ffffff",
+                color: "#64748b",
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                cursor: "pointer",
+              }}
+            >
+              <X size={15} />
+            </button>
+          )}
         </div>
       </div>
 
@@ -1037,7 +1069,13 @@ export function ExportDocCreator({
               style={{ padding: "9px 20px", fontSize: 13 }}
             >
               <FileCheck2 size={15} />
-              <span>Buat & Buka Dokumen Ekspor</span>
+              <span>
+                {isModal
+                  ? selectedDocsCount && selectedDocsCount > 0
+                    ? `Simpan & Terbitkan ${selectedDocsCount} Dokumen`
+                    : "Simpan Data Master"
+                  : "Buat & Buka Dokumen Ekspor"}
+              </span>
             </button>
           )}
         </div>
