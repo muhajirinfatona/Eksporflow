@@ -7754,7 +7754,9 @@ textarea:focus-visible {
 }
 
 .paper-document table.unlk-items-table td.unlk-nowrap {
-  white-space: nowrap !important;
+  white-space: normal !important;
+  word-break: normal !important;
+  overflow-wrap: break-word !important;
 }
 
 .paper-document .unlk-trade-form .unlk-item-spec {
@@ -12112,7 +12114,9 @@ textarea:focus-visible {
     border: 1.5px solid #64748b !important;
   }
   .paper-document table.unlk-items-table td.unlk-nowrap {
-    white-space: nowrap !important;
+    white-space: normal !important;
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
   }
   .paper-document .unlk-trade-form .unlk-item-spec {
     font-size: 9.8pt !important;

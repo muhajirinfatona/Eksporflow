@@ -7337,12 +7337,12 @@ function CommercialInvoiceDoc({
           <thead>
             <tr className="bg-slate-50 text-[11px]">
               <th style={{ width: "4%", border: "1.5px solid #64748b" }} className="text-center">No</th>
-              <th style={{ width: "11%", border: "1.5px solid #64748b" }} className="text-center">{isId ? "Kode HS" : "HS Code"}</th>
+              <th style={{ width: "10%", border: "1.5px solid #64748b" }} className="text-center">{isId ? "Kode HS" : "HS Code"}</th>
               <th style={{ width: "25%", border: "1.5px solid #64748b" }}>{isId ? "Uraian / Deskripsi Barang" : "Description of Goods"}</th>
-              <th style={{ width: "10%", border: "1.5px solid #64748b" }} className="text-center">{isId ? "Kemasan / Satuan" : "Packaging / Unit"}</th>
-              <th style={{ width: "8%", border: "1.5px solid #64748b" }} className="text-right">{isId ? "Kuantitas" : "Quantity"}</th>
-              <th style={{ width: "10%", border: "1.5px solid #64748b" }} className="text-right">{isId ? "Harga Satuan" : "Unit Price"}</th>
-              <th style={{ width: "20%", border: "1.5px solid #64748b" }} className="text-right">{isId ? "Jumlah Total" : "Amount"}</th>
+              <th style={{ width: "11%", border: "1.5px solid #64748b" }} className="text-center">{isId ? "Kemasan / Satuan" : "Packaging / Unit"}</th>
+              <th style={{ width: "9.5%", border: "1.5px solid #64748b" }} className="text-right">{isId ? "Kuantitas" : "Quantity"}</th>
+              <th style={{ width: "10.5%", border: "1.5px solid #64748b" }} className="text-right">{isId ? "Harga Satuan" : "Unit Price"}</th>
+              <th style={{ width: "18%", border: "1.5px solid #64748b" }} className="text-right">{isId ? "Jumlah Total" : "Amount"}</th>
               <th style={{ width: "12%", border: "1.5px solid #64748b" }} className="text-right">{isId ? "Berat Neto / Bruto" : "Net / Gross Wt"}</th>
             </tr>
           </thead>
