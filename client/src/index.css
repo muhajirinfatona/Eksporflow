@@ -4,7 +4,8 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* Space Design System Typography & Contrast Tokens */
@@ -118,7 +119,6 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
 button,
@@ -23921,6 +23921,17 @@ body,
 .clean-link-row:hover {
   border-color: #93c5fd !important;
   background: #f5f9ff !important;
+}
+
+/* Unified Refined KPI Value Typography (Smooth Plus Jakarta Sans Semibold, No Clunky Tabular Barred Digits) */
+.space-stat-v2-value,
+.space-crm-stat-value,
+.clean-stat-card > strong,
+.kpi-value-clean {
+  font-family: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, sans-serif !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.02em !important;
+  font-variant-numeric: proportional-nums lining-nums !important;
 }
 
 /* Fix Double-Border Bug Inside Prefixed/Suffixed .input-shell Controls Globally */
