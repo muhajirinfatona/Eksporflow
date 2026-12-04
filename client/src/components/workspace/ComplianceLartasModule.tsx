@@ -114,13 +114,12 @@ export function ComplianceLartasModule({
             </span>
           </div>
           <div
-            className="kpi-value-clean"
             style={{
-              fontSize: 20,
-              fontWeight: 600,
+              fontSize: 21,
+              fontWeight: 700,
               color: "#0f172a",
-              letterSpacing: "-0.02em",
-              lineHeight: 1.25,
+              letterSpacing: "-0.025em",
+              lineHeight: 1.2,
             }}
           >
             {lartasShortLabel}
@@ -183,13 +182,13 @@ export function ComplianceLartasModule({
             </span>
           </div>
           <div
-            className="kpi-value-clean"
             style={{
-              fontSize: 20,
-              fontWeight: 600,
+              fontSize: 21,
+              fontWeight: 700,
               color: "#0f172a",
-              letterSpacing: "-0.02em",
-              lineHeight: 1.25,
+              letterSpacing: "-0.025em",
+              fontVariantNumeric: "tabular-nums",
+              lineHeight: 1.2,
             }}
           >
             {criticalAlerts.length} Item
