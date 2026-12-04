@@ -652,6 +652,17 @@ function renderUnlkTradePdf(docType: DocumentType, data: ExportDocData, isId: bo
           size: 7.4,
           color: TEXT_BODY,
         },
+        ...(isCommercialInv
+          ? [
+              {
+                text: isId
+                  ? "Pernyataan: Dengan ini kami menyatakan bahwa faktur ini menunjukkan harga sebenarnya dari barang yang diuraikan dan seluruh keterangan adalah benar serta tepat."
+                  : "Declaration: We hereby certify that this invoice shows the actual price of the goods described and that all particulars are true and correct.",
+                size: 7.3,
+                color: TEXT_MUTED,
+              },
+            ]
+          : []),
       ];
 
   const bankLines: CellLine[] = [

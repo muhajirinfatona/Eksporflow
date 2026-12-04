@@ -6496,15 +6496,20 @@ function ProformaInvoiceDoc({
         <div className="unlk-row-50-50">
           {/* Left 50%: Additional Info + Bank Details */}
           <div className="unlk-col-stack unlk-border-r">
-            <div className="unlk-cell unlk-border-b">
-              <div className="unlk-lbl">Amount in Words</div>
-              <div className="unlk-val">
-                <b>Say:</b> <i>{amountInWords}</i>
+            <div className="unlk-cell unlk-border-b" style={{ display: "flex", flexDirection: "column", gap: "7px" }}>
+              <div>
+                <div className="unlk-lbl">{isId ? "Terbilang (Amount in Words)" : "Amount in Words"}</div>
+                <div className="unlk-val" style={{ lineHeight: 1.42 }}>
+                  <b>{isId ? "Terbilang:" : "Say:"}</b> <i>{amountInWords}</i>
+                </div>
               </div>
-              <div className="unlk-val" style={{ marginTop: "2px" }}>
-                {isId
-                  ? `Total Muatan: ${formatNumber(bagsCount)} Karung Kertas Kraft Multiwall @ 20 kg Neto dimuat dalam Kontainer 1 x 20' FCL Food-Grade.`
-                  : `Total Volume: ${formatNumber(bagsCount)} Multiwall Kraft Paper Bags @ 20 kg Net loaded in 1 x 20' FCL Food-Grade Container.`}
+              <div style={{ paddingTop: "6px", borderTop: "1px solid #e2e8f0" }}>
+                <div className="unlk-val" style={{ lineHeight: 1.42 }}>
+                  <b>{isId ? "Total Muatan:" : "Total Volume:"}</b>{" "}
+                  {isId
+                    ? `${formatNumber(bagsCount)} Karung Kertas Kraft Multiwall @ 20 kg Neto dimuat dalam Kontainer 1 x 20' FCL Food-Grade.`
+                    : `${formatNumber(bagsCount)} Multiwall Kraft Paper Bags @ 20 kg Net loaded in 1 x 20' FCL Food-Grade Container.`}
+                </div>
               </div>
             </div>
 
@@ -7336,13 +7341,13 @@ function CommercialInvoiceDoc({
         <table className="unlk-items-table font-sans">
           <thead>
             <tr className="bg-slate-50 text-[11px]">
-              <th style={{ width: "4%", border: "1.5px solid #64748b" }} className="text-center">No</th>
-              <th style={{ width: "10%", border: "1.5px solid #64748b" }} className="text-center">{isId ? "Kode HS" : "HS Code"}</th>
+              <th style={{ width: "5%", border: "1.5px solid #64748b" }} className="text-center">No</th>
+              <th style={{ width: "9%", border: "1.5px solid #64748b" }} className="text-center">{isId ? "Kode HS" : "HS Code"}</th>
               <th style={{ width: "25%", border: "1.5px solid #64748b" }}>{isId ? "Uraian / Deskripsi Barang" : "Description of Goods"}</th>
               <th style={{ width: "11%", border: "1.5px solid #64748b" }} className="text-center">{isId ? "Kemasan / Satuan" : "Packaging / Unit"}</th>
-              <th style={{ width: "9.5%", border: "1.5px solid #64748b" }} className="text-right">{isId ? "Kuantitas" : "Quantity"}</th>
-              <th style={{ width: "10.5%", border: "1.5px solid #64748b" }} className="text-right">{isId ? "Harga Satuan" : "Unit Price"}</th>
-              <th style={{ width: "18%", border: "1.5px solid #64748b" }} className="text-right">{isId ? "Jumlah Total" : "Amount"}</th>
+              <th style={{ width: "10.5%", border: "1.5px solid #64748b" }} className="text-right">{isId ? "Kuantitas" : "Quantity"}</th>
+              <th style={{ width: "14%", border: "1.5px solid #64748b" }} className="text-right">{isId ? "Harga Satuan" : "Unit Price"}</th>
+              <th style={{ width: "13.5%", border: "1.5px solid #64748b" }} className="text-right">{isId ? "Jumlah Total" : "Amount"}</th>
               <th style={{ width: "12%", border: "1.5px solid #64748b" }} className="text-right">{isId ? "Berat Neto / Bruto" : "Net / Gross Wt"}</th>
             </tr>
           </thead>
@@ -7403,20 +7408,28 @@ function CommercialInvoiceDoc({
         {/* ROW 5: BOTTOM 50/50 SPLIT FOOTER */}
         <div className="unlk-row-50-50">
           <div className="unlk-col-stack unlk-border-r">
-            <div className="unlk-cell unlk-border-b">
-              <div className="unlk-lbl">Amount in Words</div>
-              <div className="unlk-val">
-                <b>Say:</b> <i>{amountInWords}</i>
+            <div className="unlk-cell unlk-border-b" style={{ display: "flex", flexDirection: "column", gap: "7px" }}>
+              <div>
+                <div className="unlk-lbl">{isId ? "Terbilang (Amount in Words)" : "Amount in Words"}</div>
+                <div className="unlk-val" style={{ lineHeight: 1.42 }}>
+                  <b>{isId ? "Terbilang:" : "Say:"}</b> <i>{amountInWords}</i>
+                </div>
               </div>
-              <div className="unlk-val" style={{ marginTop: "2px" }}>
-                {isId
-                  ? `Total Volume: ${formatNumber(bagsCount)} Karung Multiwall Kraft Paper Bag @ 20 Kg dimuat ke dalam 1 x 20' FCL Food-Grade Container.`
-                  : `Total Volume: ${formatNumber(bagsCount)} Multiwall Kraft Paper Bags @ 20 Kg net loaded in 1 x 20' FCL Food-Grade Container.`}
+              <div style={{ paddingTop: "6px", borderTop: "1px solid #e2e8f0" }}>
+                <div className="unlk-val" style={{ lineHeight: 1.42 }}>
+                  <b>{isId ? "Total Muatan:" : "Total Volume:"}</b>{" "}
+                  {isId
+                    ? `${formatNumber(bagsCount)} Karung Multiwall Kraft Paper Bag @ 20 Kg neto dimuat dalam Kontainer 1 x 20' FCL Food-Grade.`
+                    : `${formatNumber(bagsCount)} Multiwall Kraft Paper Bags @ 20 Kg net loaded in 1 x 20' FCL Food-Grade Container.`}
+                </div>
               </div>
-              <div className="unlk-val" style={{ marginTop: "2px" }}>
-                {isId
-                  ? "Dengan ini kami menyatakan bahwa faktur ini menunjukkan harga sebenarnya dari barang yang diuraikan dan bahwa semua keterangan adalah benar dan tepat."
-                  : "We hereby certify that this invoice shows the actual price of the goods described and that all particulars are true and correct."}
+              <div style={{ paddingTop: "6px", borderTop: "1px solid #e2e8f0" }}>
+                <div className="unlk-val" style={{ lineHeight: 1.42, color: "#334155" }}>
+                  <b>{isId ? "Pernyataan:" : "Declaration:"}</b>{" "}
+                  {isId
+                    ? "Dengan ini kami menyatakan bahwa faktur ini menunjukkan harga sebenarnya dari barang yang diuraikan dan seluruh keterangan adalah benar serta tepat."
+                    : "We hereby certify that this invoice shows the actual price of the goods described and that all particulars are true and correct."}
+                </div>
               </div>
             </div>
 
