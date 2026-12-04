@@ -2279,9 +2279,8 @@ export function DocumentsModule({
             print-color-adjust: exact !important;
           }
           .paper-document table.unlk-items-table thead tr {
-            background-color: #f8fafc !important;
-            -webkit-print-color-adjust: exact !important;
-            print-color-adjust: exact !important;
+            background: transparent !important;
+            background-color: transparent !important;
           }
           .paper-document table.unlk-items-table th,
           .paper-document table.unlk-items-table td,
@@ -2328,9 +2327,10 @@ export function DocumentsModule({
             padding-right: 2px !important;
           }
           .paper-document table.unlk-items-table thead th {
-            font-size: ${isTradeDoc ? "8.6pt" : "9.2pt"} !important;
+            font-size: ${isTradeDoc ? "8.8pt" : "9.2pt"} !important;
             font-weight: 700 !important;
-            padding: ${isTradeDoc ? "4.5px 5px" : "4px 6px"} !important;
+            padding: ${isTradeDoc ? "5.5px 5px" : "4px 6px"} !important;
+            background: transparent !important;
             background-color: transparent !important;
             color: #0f172a !important;
             empty-cells: show !important;
@@ -2338,9 +2338,10 @@ export function DocumentsModule({
             print-color-adjust: exact !important;
           }
           .paper-document table.unlk-items-table tbody td {
-            font-size: ${isTradeDoc ? "9pt" : "9.5pt"} !important;
-            line-height: ${isTradeDoc ? "1.28" : "1.25"} !important;
-            padding: ${isTradeDoc ? "6px 6px 8px 6px" : "4px 6px"} !important;
+            font-size: ${isTradeDoc ? "9.2pt" : "9.5pt"} !important;
+            line-height: ${isTradeDoc ? "1.3" : "1.25"} !important;
+            padding: ${isTradeDoc ? "7px 7px 9px 7px" : "4px 6px"} !important;
+            background: transparent !important;
             background-color: transparent !important;
             empty-cells: show !important;
             -webkit-print-color-adjust: exact !important;
@@ -2348,20 +2349,21 @@ export function DocumentsModule({
           }
           .paper-document table.unlk-items-table tbody tr.unlk-subtotal-row td,
           .paper-document table.unlk-items-table tfoot tr.unlk-subtotal-row td {
-            padding: ${isTradeDoc ? "4px 5px" : "3px 5px"} !important;
-            font-size: ${isTradeDoc ? "8.8pt" : "9.4pt"} !important;
+            padding: ${isTradeDoc ? "4.5px 5.5px" : "3px 5px"} !important;
+            font-size: ${isTradeDoc ? "9pt" : "9.4pt"} !important;
             height: auto !important;
+            background: transparent !important;
             background-color: transparent !important;
             empty-cells: show !important;
             -webkit-print-color-adjust: exact !important;
             print-color-adjust: exact !important;
           }
           .paper-document table.unlk-items-table tfoot tr.unlk-consignment-total-row {
-            background-color: #f8fafc !important;
-            -webkit-print-color-adjust: exact !important;
-            print-color-adjust: exact !important;
+            background: transparent !important;
+            background-color: transparent !important;
           }
           .paper-document table.unlk-items-table tfoot tr.unlk-consignment-total-row td {
+            background: transparent !important;
             background-color: transparent !important;
             -webkit-print-color-adjust: exact !important;
             print-color-adjust: exact !important;
@@ -2373,8 +2375,8 @@ export function DocumentsModule({
           .unlk-total-bar {
             width: 100% !important;
             border-bottom: 1.5px solid #64748b !important;
-            background: #f8fafc !important;
-            background-clip: padding-box !important;
+            background: transparent !important;
+            background-color: transparent !important;
             box-sizing: border-box !important;
             -webkit-print-color-adjust: exact !important;
             print-color-adjust: exact !important;
@@ -7411,23 +7413,23 @@ function CommercialInvoiceDoc({
         {/* ROW 5: BOTTOM 50/50 SPLIT FOOTER */}
         <div className="unlk-row-50-50 unlk-border-t">
           <div className="unlk-col-stack unlk-border-r">
-            <div className="unlk-cell unlk-border-b" style={{ display: "flex", flexDirection: "column", gap: "7px" }}>
+            <div className="unlk-cell unlk-border-b" style={{ display: "flex", flexDirection: "column", gap: "5px" }}>
               <div>
                 <div className="unlk-lbl">{isId ? "Terbilang (Amount in Words)" : "Amount in Words"}</div>
-                <div className="unlk-val" style={{ lineHeight: 1.42 }}>
+                <div className="unlk-val" style={{ lineHeight: 1.38 }}>
                   <b>{isId ? "Terbilang:" : "Say:"}</b> <i>{amountInWords}</i>
                 </div>
               </div>
-              <div style={{ paddingTop: "6px", borderTop: "1px solid #e2e8f0" }}>
-                <div className="unlk-val" style={{ lineHeight: 1.42 }}>
+              <div style={{ paddingTop: "4px", borderTop: "1px solid #e2e8f0" }}>
+                <div className="unlk-val" style={{ lineHeight: 1.38 }}>
                   <b>{isId ? "Total Muatan:" : "Total Volume:"}</b>{" "}
                   {isId
                     ? `${formatNumber(bagsCount)} Karung Multiwall Kraft Paper Bag @ 20 Kg neto dimuat dalam Kontainer 1 x 20' FCL Food-Grade.`
                     : `${formatNumber(bagsCount)} Multiwall Kraft Paper Bags @ 20 Kg net loaded in 1 x 20' FCL Food-Grade Container.`}
                 </div>
               </div>
-              <div style={{ paddingTop: "6px", borderTop: "1px solid #e2e8f0" }}>
-                <div className="unlk-val" style={{ lineHeight: 1.42, color: "#334155" }}>
+              <div style={{ paddingTop: "4px", borderTop: "1px solid #e2e8f0" }}>
+                <div className="unlk-val" style={{ lineHeight: 1.38, color: "#334155" }}>
                   <b>{isId ? "Pernyataan:" : "Declaration:"}</b>{" "}
                   {isId
                     ? "Dengan ini kami menyatakan bahwa faktur ini menunjukkan harga sebenarnya dari barang yang diuraikan dan seluruh keterangan adalah benar serta tepat."

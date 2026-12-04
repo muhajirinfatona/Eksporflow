@@ -7704,9 +7704,8 @@ textarea:focus-visible {
 }
 
 .paper-document table.unlk-items-table thead tr {
-  background-color: #f8fafc !important;
-  -webkit-print-color-adjust: exact !important;
-  print-color-adjust: exact !important;
+  background: transparent !important;
+  background-color: transparent !important;
 }
 
 .paper-document table.unlk-items-table th,
@@ -7781,9 +7780,8 @@ textarea:focus-visible {
 }
 
 .paper-document table.unlk-items-table tfoot tr.unlk-consignment-total-row {
-  background-color: #f8fafc !important;
-  -webkit-print-color-adjust: exact !important;
-  print-color-adjust: exact !important;
+  background: transparent !important;
+  background-color: transparent !important;
 }
 
 .paper-document table.unlk-items-table tfoot tr.unlk-consignment-total-row td {
@@ -7874,8 +7872,8 @@ textarea:focus-visible {
   gap: 2px 8px !important;
   padding: 5px 9px !important;
   font-size: 10.5pt !important;
-  background: #f8fafc !important;
-  background-clip: padding-box !important;
+  background: transparent !important;
+  background-color: transparent !important;
   border-bottom: 1.5px solid #64748b !important;
   box-sizing: border-box !important;
   -webkit-print-color-adjust: exact !important;
@@ -12102,14 +12100,14 @@ textarea:focus-visible {
     print-color-adjust: exact !important;
   }
   .paper-document table.unlk-items-table thead tr {
-    background-color: #f8fafc !important;
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
+    background: transparent !important;
+    background-color: transparent !important;
   }
   .paper-document table.unlk-items-table th,
   .paper-document table.unlk-items-table td {
     box-sizing: border-box !important;
     border: 1.5px solid #64748b !important;
+    background: transparent !important;
     background-color: transparent !important;
     empty-cells: show !important;
     word-break: normal !important;
@@ -12119,10 +12117,11 @@ textarea:focus-visible {
     print-color-adjust: exact !important;
   }
   .paper-document table.unlk-items-table thead th {
-    font-size: 8.6pt !important;
+    font-size: 8.8pt !important;
     font-weight: 700 !important;
-    padding: 4.5px 5px !important;
+    padding: 5.5px 6px !important;
     border: 1.5px solid #64748b !important;
+    background: transparent !important;
     background-color: transparent !important;
     color: #0f172a !important;
     empty-cells: show !important;
@@ -12130,10 +12129,11 @@ textarea:focus-visible {
     print-color-adjust: exact !important;
   }
   .paper-document table.unlk-items-table tbody td {
-    font-size: 9pt !important;
-    line-height: 1.28 !important;
-    padding: 6px 6px 8px 6px !important;
+    font-size: 9.2pt !important;
+    line-height: 1.32 !important;
+    padding: 8px 7px 14px 7px !important;
     border: 1.5px solid #64748b !important;
+    background: transparent !important;
     background-color: transparent !important;
     empty-cells: show !important;
     -webkit-print-color-adjust: exact !important;
@@ -12149,29 +12149,30 @@ textarea:focus-visible {
     overflow-wrap: break-word !important;
   }
   .paper-document .unlk-trade-form .unlk-item-spec {
-    font-size: 8.8pt !important;
+    font-size: 9.4pt !important;
     color: #1e293b !important;
-    line-height: 1.3 !important;
-    margin-top: 2px !important;
+    line-height: 1.36 !important;
+    margin-top: 3px !important;
   }
   .paper-document table.unlk-items-table tbody tr.unlk-subtotal-row td,
   .paper-document table.unlk-items-table tfoot tr.unlk-subtotal-row td {
-    padding: 4px 5px !important;
-    font-size: 8.8pt !important;
+    padding: 4.5px 6px !important;
+    font-size: 9pt !important;
     height: auto !important;
     border: 1.5px solid #64748b !important;
+    background: transparent !important;
     background-color: transparent !important;
     empty-cells: show !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
   .paper-document table.unlk-items-table tfoot tr.unlk-consignment-total-row {
-    background-color: #f8fafc !important;
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
+    background: transparent !important;
+    background-color: transparent !important;
   }
   .paper-document table.unlk-items-table tfoot tr.unlk-consignment-total-row td {
     border: 1.5px solid #64748b !important;
+    background: transparent !important;
     background-color: transparent !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
@@ -12226,10 +12227,10 @@ textarea:focus-visible {
   .unlk-total-bar {
     flex-wrap: wrap !important;
     gap: 2px 8px !important;
-    padding: 5.5px 8.5px !important;
+    padding: 5.5px 8px !important;
     border-bottom: 1.5px solid #64748b !important;
-    background: #f8fafc !important;
-    background-clip: padding-box !important;
+    background: transparent !important;
+    background-color: transparent !important;
     box-sizing: border-box !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
@@ -12395,50 +12396,50 @@ textarea:focus-visible {
   html body .paper-document.doc-type-commercial-invoice .unlk-trade-form .unlk-cell,
   html body .paper-document.doc-type-packing-list .unlk-trade-form .unlk-cell,
   html body .paper-document.doc-type-shipping-instruction .unlk-trade-form .unlk-cell {
-    padding: 3.5px 7px !important;
+    padding: 4px 7.5px !important;
   }
 
   html body .paper-document.doc-type-proforma-invoice .unlk-trade-form .unlk-lbl,
   html body .paper-document.doc-type-commercial-invoice .unlk-trade-form .unlk-lbl,
   html body .paper-document.doc-type-packing-list .unlk-trade-form .unlk-lbl,
   html body .paper-document.doc-type-shipping-instruction .unlk-trade-form .unlk-lbl {
-    font-size: 8pt !important;
-    line-height: 1.18 !important;
-    margin-bottom: 1px !important;
+    font-size: 8.2pt !important;
+    line-height: 1.2 !important;
+    margin-bottom: 1.5px !important;
   }
 
   html body .paper-document.doc-type-proforma-invoice .unlk-trade-form .unlk-val,
   html body .paper-document.doc-type-commercial-invoice .unlk-trade-form .unlk-val,
   html body .paper-document.doc-type-packing-list .unlk-trade-form .unlk-val,
   html body .paper-document.doc-type-shipping-instruction .unlk-trade-form .unlk-val {
-    font-size: 9pt !important;
-    line-height: 1.28 !important;
+    font-size: 9.2pt !important;
+    line-height: 1.32 !important;
   }
 
   html body .paper-document.doc-type-proforma-invoice .unlk-trade-form .unlk-val-bold,
   html body .paper-document.doc-type-commercial-invoice .unlk-trade-form .unlk-val-bold,
   html body .paper-document.doc-type-packing-list .unlk-trade-form .unlk-val-bold,
   html body .paper-document.doc-type-shipping-instruction .unlk-trade-form .unlk-val-bold {
-    font-size: 9pt !important;
-    line-height: 1.28 !important;
+    font-size: 9.2pt !important;
+    line-height: 1.32 !important;
   }
 
   html body .paper-document.doc-type-proforma-invoice table.unlk-items-table th,
   html body .paper-document.doc-type-commercial-invoice table.unlk-items-table th,
   html body .paper-document.doc-type-packing-list table.unlk-items-table th,
   html body .paper-document.doc-type-shipping-instruction table.unlk-items-table th {
-    font-size: 8.5pt !important;
-    padding: 4.5px 5px !important;
-    line-height: 1.2 !important;
+    font-size: 8.8pt !important;
+    padding: 5.5px 5px !important;
+    line-height: 1.22 !important;
   }
 
   html body .paper-document.doc-type-proforma-invoice table.unlk-items-table tbody td,
   html body .paper-document.doc-type-commercial-invoice table.unlk-items-table tbody td,
   html body .paper-document.doc-type-packing-list table.unlk-items-table tbody td,
   html body .paper-document.doc-type-shipping-instruction table.unlk-items-table tbody td {
-    font-size: 9pt !important;
-    padding: 6px 6px 8px 6px !important;
-    line-height: 1.28 !important;
+    font-size: 9.2pt !important;
+    padding: 7px 7px 9px 7px !important;
+    line-height: 1.3 !important;
   }
 
   html body .paper-document.doc-type-proforma-invoice table.unlk-items-table th.unlk-col-no,
@@ -12460,9 +12461,9 @@ textarea:focus-visible {
   html body .paper-document.doc-type-commercial-invoice .unlk-trade-form .unlk-item-spec,
   html body .paper-document.doc-type-packing-list .unlk-trade-form .unlk-item-spec,
   html body .paper-document.doc-type-shipping-instruction .unlk-trade-form .unlk-item-spec {
-    font-size: 8.8pt !important;
+    font-size: 9.1pt !important;
     color: #1e293b !important;
-    line-height: 1.3 !important;
+    line-height: 1.32 !important;
     margin-top: 2px !important;
   }
 
@@ -12470,24 +12471,26 @@ textarea:focus-visible {
   html body .paper-document.doc-type-commercial-invoice table.unlk-items-table tfoot td,
   html body .paper-document.doc-type-packing-list table.unlk-items-table tfoot td,
   html body .paper-document.doc-type-shipping-instruction table.unlk-items-table tfoot td {
-    font-size: 8.8pt !important;
-    padding: 4px 5px !important;
+    font-size: 9pt !important;
+    padding: 4.5px 5.5px !important;
   }
 
   html body .paper-document.doc-type-proforma-invoice .unlk-total-bar,
   html body .paper-document.doc-type-commercial-invoice .unlk-total-bar,
   html body .paper-document.doc-type-packing-list .unlk-total-bar,
   html body .paper-document.doc-type-shipping-instruction .unlk-total-bar {
-    padding: 4.5px 7px !important;
+    padding: 5.5px 8px !important;
+    background: transparent !important;
+    background-color: transparent !important;
   }
 
   html body .paper-document.doc-type-proforma-invoice .unlk-trade-form .unlk-bank-lines,
   html body .paper-document.doc-type-commercial-invoice .unlk-trade-form .unlk-bank-lines,
   html body .paper-document.doc-type-packing-list .unlk-trade-form .unlk-bank-lines,
   html body .paper-document.doc-type-shipping-instruction .unlk-trade-form .unlk-bank-lines {
-    font-size: 8.6pt !important;
-    line-height: 1.26 !important;
-    gap: 1.5px !important;
+    font-size: 8.9pt !important;
+    line-height: 1.3 !important;
+    gap: 2px !important;
   }
 
   html body .paper-document.doc-type-proforma-invoice .unlk-trade-form .unlk-bank-lines > div,
@@ -12500,16 +12503,16 @@ textarea:focus-visible {
   html body .paper-document.doc-type-commercial-invoice .unlk-trade-form .unlk-bank-lines b,
   html body .paper-document.doc-type-proforma-invoice .unlk-trade-form .unlk-bank-lines strong,
   html body .paper-document.doc-type-commercial-invoice .unlk-trade-form .unlk-bank-lines strong {
-    font-size: 8.6pt !important;
-    line-height: 1.26 !important;
+    font-size: 8.9pt !important;
+    line-height: 1.3 !important;
   }
 
   html body .paper-document.doc-type-proforma-invoice .unlk-sig-zone,
   html body .paper-document.doc-type-commercial-invoice .unlk-sig-zone,
   html body .paper-document.doc-type-packing-list .unlk-sig-zone,
   html body .paper-document.doc-type-shipping-instruction .unlk-sig-zone {
-    min-height: 76px !important;
-    padding: 5px 7px !important;
+    min-height: 74px !important;
+    padding: 5px 8px !important;
     display: flex !important;
     flex-direction: column !important;
     align-items: stretch !important;
