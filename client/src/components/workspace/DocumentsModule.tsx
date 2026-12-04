@@ -528,7 +528,7 @@ export function DocumentsModule({
 
   // Interactive Table Column Resizing, Active Cell Focus & Tab Key Navigation (Word Table Mode)
   useEffect(() => {
-    if (!isEditMode) return;
+    if (viewMode !== "editor" || !isEditMode) return;
 
     const paperEl = document.querySelector(".paper-document");
     if (!paperEl) return;
@@ -977,11 +977,12 @@ export function DocumentsModule({
       const pill = document.querySelector(".floating-merge-pill");
       if (pill) pill.remove();
     };
-  }, [isEditMode, selectedDocument, shipment.contractLayout, editorKey]);
+  }, [viewMode, isEditMode, selectedDocument, shipment.contractLayout, editorKey]);
 
   // Bersihkan lebar hardcoded pixel pada tabel saat margin kertas atau orientasi diubah,
   // sehingga tabel selalu langsung pas 100% mengikuti batas margin baru tanpa terpotong/melebar keluar.
   useEffect(() => {
+    if (viewMode !== "editor") return;
     const paperEl = document.querySelector(".paper-document");
     if (!paperEl) return;
     const tables = paperEl.querySelectorAll("table");
@@ -996,6 +997,7 @@ export function DocumentsModule({
       });
     });
   }, [
+    viewMode,
     shipment.docMarginPreset,
     shipment.docMarginTop,
     shipment.docMarginBottom,
