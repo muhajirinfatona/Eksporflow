@@ -2740,219 +2740,305 @@ export function ApprovalsView({
 
       {/* TAB 2: KELOLA TIM & ROLE RBAC */}
       {activeTab === "team" && (
-        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-          {/* Header Bar Tim */}
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              flexWrap: "wrap",
-              gap: 12,
-              background: "#ffffff",
-              padding: "16px 20px",
-              borderRadius: 10,
-              border: "1px solid #e2e8f0",
-            }}
-          >
-            <div>
-              <h3 style={{ fontSize: 16, fontWeight: 700, color: "#0f172a", margin: 0 }}>
-                Matriks Divisi &amp; Peran Tim Ekspor
-              </h3>
-            </div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 16, paddingBottom: 48 }}>
+          {/* 4 Kartu Divisi Ringkas & Seragam */}
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 12 }}>
+            {[
+              {
+                title: "Pimpinan / Direktur",
+                desc: "Otorisasi harga, margin & kontrak",
+                tag: "Approver",
+                accent: "#0d9488",
+                bg: "#f0fdfa",
+                border: "#99f6e4",
+                color: "#0f766e",
+                icon: <UserCheck size={14} />,
+              },
+              {
+                title: "Sales & Marketing",
+                desc: "Negosiasi buyer & input PO",
+                tag: "Requester",
+                accent: "#10b981",
+                bg: "#ecfdf5",
+                border: "#a7f3d0",
+                color: "#047857",
+                icon: <Briefcase size={14} />,
+              },
+              {
+                title: "Operasional",
+                desc: "PEB, e-SKA/COO & kontainer",
+                tag: "Shipping",
+                accent: "#f59e0b",
+                bg: "#fffbeb",
+                border: "#fde68a",
+                color: "#b45309",
+                icon: <Box size={14} />,
+              },
+              {
+                title: "Keuangan",
+                desc: "Mutasi DP, L/C & devisa DHE",
+                tag: "Treasury",
+                accent: "#475569",
+                bg: "#f1f5f9",
+                border: "#dce6f2",
+                color: "#334155",
+                icon: <CreditCard size={14} />,
+              },
+            ].map((role) => (
+              <div
+                key={role.title}
+                style={{
+                  background: "#ffffff",
+                  border: "1px solid #dce6f2",
+                  borderRadius: 12,
+                  padding: "13px 14px",
+                  boxShadow: `inset 0 3px 0 0 ${role.accent}, 0 2px 8px -2px rgba(15,41,66,0.06)`,
+                  display: "flex",
+                  flexDirection: "column",
+                  justifyContent: "space-between",
+                  gap: 10,
+                  cursor: "default",
+                  overflow: "hidden",
+                }}
+              >
+                <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+                    <b style={{ fontSize: 13, color: "#0f172a", lineHeight: 1.25 }}>{role.title}</b>
+                    <span
+                      style={{
+                        width: 26,
+                        height: 26,
+                        borderRadius: 7,
+                        background: role.bg,
+                        border: `1px solid ${role.border}`,
+                        color: role.color,
+                        display: "inline-flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        flexShrink: 0,
+                      }}
+                    >
+                      {role.icon}
+                    </span>
+                  </div>
+                  <div style={{ fontSize: 12, color: "#64748b", lineHeight: 1.4 }}>{role.desc}</div>
+                </div>
+                <div>
+                  <span
+                    style={{
+                      display: "inline-block",
+                      fontSize: 11,
+                      fontWeight: 600,
+                      color: role.color,
+                      background: role.bg,
+                      border: `1px solid ${role.border}`,
+                      padding: "2px 8px",
+                      borderRadius: 5,
+                      cursor: "default",
+                    }}
+                  >
+                    {role.tag}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
 
-            <button
-              type="button"
-              onClick={() => setIsInviteModalOpen(true)}
+          {/* Kartu Tabel Anggota Tim Terpadu */}
+          <div className="space-card-table-container">
+            <div
               style={{
-                background: "var(--brand-primary)",
-                color: "#ffffff",
-                border: "none",
-                fontWeight: 600,
-                fontSize: 12.5,
-                padding: "8px 16px",
-                borderRadius: 6,
-                cursor: "pointer",
-                display: "inline-flex",
+                display: "flex",
+                justifyContent: "space-between",
                 alignItems: "center",
-                gap: 6,
+                flexWrap: "wrap",
+                gap: 10,
+                padding: "12px 16px",
+                background: "#ffffff",
+                borderBottom: "1px solid #dce6f2",
               }}
             >
-              <UserPlus size={15} /> + Tambah Anggota Tim
-            </button>
-          </div>
-
-          {/* 4 Kartu Divisi */}
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 12 }}>
-            <div style={{ background: "#ffffff", border: "1px solid #e2e8f0", borderRadius: 8, padding: 14 }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
-                <UserCheck size={18} className="text-sky-700" />
-                <b style={{ fontSize: 13, color: "#0f172a" }}>Pimpinan / Direktur</b>
-              </div>
-              <div style={{ fontSize: 11.5, color: "#64748b", lineHeight: 1.4, marginBottom: 10 }}>
-                Otorisasi penawaran, dispensasi margin, &amp; penandatanganan kontrak ekspor.
-              </div>
-              <span style={{ fontSize: 10.5, fontWeight: 700, color: "#0369a1", background: "#e0f2fe", padding: "2px 6px", borderRadius: 4 }}>
-                Approver (Otoritas Penuh)
-              </span>
+              <b style={{ fontSize: 14, color: "#0f172a" }}>
+                Anggota Tim ({teamMembers.length})
+              </b>
+              <button
+                type="button"
+                className="btn-primary"
+                style={{ padding: "6px 12px", fontSize: 12 }}
+                onClick={() => setIsInviteModalOpen(true)}
+              >
+                <UserPlus size={14} /> Tambah Anggota
+              </button>
             </div>
 
-            <div style={{ background: "#ffffff", border: "1px solid #e2e8f0", borderRadius: 8, padding: 14 }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
-                <Briefcase size={18} className="text-emerald-700" />
-                <b style={{ fontSize: 13, color: "#0f172a" }}>Sales &amp; Marketing</b>
-              </div>
-              <div style={{ fontSize: 11.5, color: "#64748b", lineHeight: 1.4, marginBottom: 10 }}>
-                Negosiasi buyer luar negeri, input PO/LOI, &amp; pengajuan kalkulasi penawaran.
-              </div>
-              <span style={{ fontSize: 10.5, fontWeight: 700, color: "#166534", background: "#dcfce7", padding: "2px 6px", borderRadius: 4 }}>
-                Requester (Pemohon)
-              </span>
-            </div>
-
-            <div style={{ background: "#ffffff", border: "1px solid #e2e8f0", borderRadius: 8, padding: 14 }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
-                <Box size={16} className="text-slate-600" />
-                <b style={{ fontSize: 13, color: "#0f172a" }}>Operasional &amp; Dokumen</b>
-              </div>
-              <div style={{ fontSize: 11.5, color: "#64748b", lineHeight: 1.4, marginBottom: 10 }}>
-                Kelola PEB Bea Cukai, perizinan e-SKA/COO, karantina, &amp; booking kontainer.
-              </div>
-              <span style={{ fontSize: 10.5, fontWeight: 700, color: "#854d0e", background: "#fef9c3", padding: "2px 6px", borderRadius: 4 }}>
-                Customs &amp; Shipping
-              </span>
-            </div>
-
-            <div style={{ background: "#ffffff", border: "1px solid #e2e8f0", borderRadius: 8, padding: 14 }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
-                <CreditCard size={18} className="text-purple-700" />
-                <b style={{ fontSize: 13, color: "#0f172a" }}>Keuangan &amp; Akuntansi</b>
-              </div>
-              <div style={{ fontSize: 11.5, color: "#64748b", lineHeight: 1.4, marginBottom: 10 }}>
-                Verifikasi mutasi DP bank, pencairan L/C, &amp; pelaporan devisa DHE BI.
-              </div>
-              <span style={{ fontSize: 10.5, fontWeight: 700, color: "#6b21a8", background: "#f3e8ff", padding: "2px 6px", borderRadius: 4 }}>
-                Finance &amp; Treasury
-              </span>
-            </div>
-          </div>
-
-          {/* Tabel Roster Anggota Tim */}
-          <div
-            style={{
-              background: "#ffffff",
-              borderRadius: 10,
-              border: "1px solid #e2e8f0",
-              padding: "16px 20px",
-            }}
-          >
-            <b style={{ fontSize: 14, color: "#0f172a", display: "block", marginBottom: 12 }}>
-              Daftar Anggota Tim Terdaftar ({teamMembers.length})
-            </b>
-
-            <div className="clean-table-wrap">
-              <table className="clean-table" style={{ width: "100%", borderCollapse: "collapse" }}>
+            <div className="space-table-wrap">
+              <table
+                className="space-table crm-orders-table"
+                style={{ width: "100%", minWidth: 780, tableLayout: "fixed" }}
+              >
+                <colgroup>
+                  <col style={{ width: "26%" }} />
+                  <col style={{ width: "22%" }} />
+                  <col style={{ width: "33%" }} />
+                  <col style={{ width: "10%" }} />
+                  <col style={{ width: "9%" }} />
+                </colgroup>
                 <thead>
-                  <tr style={{ background: "#f8fafc", borderBottom: "1px solid #e2e8f0" }}>
-                    <th style={{ width: "26%", padding: "10px 14px", textAlign: "left", fontSize: 12, color: "#475569" }}>
-                      ANGGOTA TIM
-                    </th>
-                    <th style={{ width: "22%", padding: "10px 14px", textAlign: "left", fontSize: 12, color: "#475569" }}>
-                      PERAN &amp; DIVISI
-                    </th>
-                    <th style={{ width: "36%", padding: "10px 14px", textAlign: "left", fontSize: 12, color: "#475569" }}>
-                      HAK AKSES SISTEM
-                    </th>
-                    <th style={{ width: "10%", padding: "10px 14px", textAlign: "left", fontSize: 12, color: "#475569" }}>
-                      STATUS
-                    </th>
-                    <th style={{ width: "6%", padding: "10px 14px", textAlign: "center", fontSize: 12, color: "#475569" }}>
-                      AKSI
-                    </th>
+                  <tr>
+                    <th style={{ textAlign: "left" }}>Anggota Tim</th>
+                    <th style={{ textAlign: "left" }}>Peran &amp; Divisi</th>
+                    <th style={{ textAlign: "left" }}>Hak Akses</th>
+                    <th style={{ textAlign: "left" }}>Status</th>
+                    <th style={{ textAlign: "right" }}>Aksi</th>
                   </tr>
                 </thead>
                 <tbody>
                   {teamMembers.map((member) => (
-                    <tr key={member.id} style={{ borderBottom: "1px solid #f1f5f9" }}>
-                      <td style={{ padding: "12px 14px" }}>
-                        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                    <tr key={member.id}>
+                      <td>
+                        <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
                           <div
                             style={{
-                              width: 32,
-                              height: 32,
+                              width: 30,
+                              height: 30,
                               borderRadius: "50%",
-                              background: member.isOwner ? "var(--brand-primary)" : "#e2e8f0",
+                              background: member.isOwner ? "#0f766e" : "#e2e8f0",
                               color: member.isOwner ? "#ffffff" : "#475569",
                               display: "flex",
                               alignItems: "center",
                               justifyContent: "center",
                               fontWeight: 700,
-                              fontSize: 12,
+                              fontSize: 11.5,
+                              flexShrink: 0,
                             }}
                           >
                             {member.name.slice(0, 2).toUpperCase()}
                           </div>
-                          <div>
-                            <b style={{ fontSize: 13, color: "#0f172a" }}>{member.name}</b>
-                            {member.isOwner && (
-                              <span
+                          <div style={{ minWidth: 0 }}>
+                            <div style={{ display: "flex", alignItems: "center", gap: 6, minWidth: 0 }}>
+                              <b
+                                title={member.name}
                                 style={{
-                                  fontSize: 10,
-                                  color: "var(--brand-primary)",
-                                  background: "#e0f2fe",
-                                  padding: "1px 5px",
-                                  borderRadius: 4,
-                                  fontWeight: 700,
-                                  marginLeft: 6,
+                                  fontSize: 13,
+                                  color: "#0f172a",
+                                  whiteSpace: "nowrap",
+                                  overflow: "hidden",
+                                  textOverflow: "ellipsis",
                                 }}
                               >
-                                Owner
-                              </span>
-                            )}
-                            <div style={{ fontSize: 11.5, color: "#64748b" }}>{member.email}</div>
+                                {member.name}
+                              </b>
+                              {member.isOwner && (
+                                <span
+                                  style={{
+                                    fontSize: 10,
+                                    color: "#0f766e",
+                                    background: "#f0fdfa",
+                                    border: "1px solid #99f6e4",
+                                    padding: "1px 5px",
+                                    borderRadius: 4,
+                                    fontWeight: 600,
+                                    flexShrink: 0,
+                                    cursor: "default",
+                                  }}
+                                >
+                                  Owner
+                                </span>
+                              )}
+                            </div>
+                            <div
+                              title={member.email}
+                              style={{
+                                fontSize: 11.5,
+                                color: "#64748b",
+                                whiteSpace: "nowrap",
+                                overflow: "hidden",
+                                textOverflow: "ellipsis",
+                              }}
+                            >
+                              {member.email}
+                            </div>
                           </div>
                         </div>
                       </td>
-                      <td style={{ padding: "12px 14px" }}>
-                        <b style={{ fontSize: 13, color: "#0f172a" }}>{member.roleLabel}</b>
-                        <span className="row-sub">{member.department}</span>
+                      <td>
+                        <div style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
+                          <b
+                            style={{
+                              fontSize: 12.5,
+                              color: "#0f172a",
+                              whiteSpace: "nowrap",
+                              overflow: "hidden",
+                              textOverflow: "ellipsis",
+                            }}
+                          >
+                            {member.roleLabel}
+                          </b>
+                          <span
+                            style={{
+                              fontSize: 11.5,
+                              color: "#64748b",
+                              whiteSpace: "nowrap",
+                              overflow: "hidden",
+                              textOverflow: "ellipsis",
+                            }}
+                          >
+                            {member.department}
+                          </span>
+                        </div>
                       </td>
-                      <td style={{ padding: "12px 14px" }}>
-                        <span style={{ fontSize: 12, color: "#475569" }}>{member.authority}</span>
+                      <td>
+                        <span
+                          title={member.authority}
+                          style={{
+                            fontSize: 12,
+                            color: "#475569",
+                            display: "block",
+                            whiteSpace: "nowrap",
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                          }}
+                        >
+                          {member.authority}
+                        </span>
                       </td>
-                      <td style={{ padding: "12px 14px" }}>
+                      <td>
                         <span
                           style={{
+                            display: "inline-block",
                             padding: "2px 7px",
-                            borderRadius: 4,
+                            borderRadius: 5,
                             fontSize: 11,
                             fontWeight: 600,
-                            background: member.status === "Aktif" ? "#dcfce7" : "#fef3c7",
-                            color: member.status === "Aktif" ? "#166534" : "#b45309",
+                            background: member.status === "Aktif" ? "#ecfdf5" : "#fffbeb",
+                            border: member.status === "Aktif" ? "1px solid #a7f3d0" : "1px solid #fde68a",
+                            color: member.status === "Aktif" ? "#047857" : "#b45309",
+                            cursor: "default",
                           }}
                         >
                           {member.status}
                         </span>
                       </td>
-                      <td style={{ padding: "12px 14px", textAlign: "center" }}>
+                      <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>
                         {!member.isOwner ? (
                           <button
                             type="button"
                             onClick={() => handleRemoveMember(member.id, member.name)}
                             style={{
-                              background: "none",
-                              border: "none",
+                              background: "#fef2f2",
+                              border: "1px solid #fecaca",
+                              borderRadius: 5,
                               color: "#dc2626",
                               cursor: "pointer",
-                              padding: "4px 8px",
-                              fontSize: 12,
+                              padding: "3px 8px",
+                              fontSize: 11.5,
                               fontWeight: 600,
                             }}
                           >
                             Hapus
                           </button>
                         ) : (
-                          <span style={{ fontSize: 11, color: "#94a3b8" }}>Utama</span>
+                          <span style={{ fontSize: 11, color: "#94a3b8", cursor: "default" }}>Utama</span>
                         )}
                       </td>
                     </tr>
