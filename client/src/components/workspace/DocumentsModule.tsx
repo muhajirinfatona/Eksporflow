@@ -95,6 +95,7 @@ import {
   type ExportFormat,
   type ExportDocData,
 } from "@/lib/documentExporters";
+import { exportToPdf, exportDocumentSetToZip } from "@/lib/documentSetExport";
 import {
   registerShipmentHistoryBridge,
   pushEditorHistory,
@@ -1258,105 +1259,114 @@ export function DocumentsModule({
     shipment.contractLayout ||
     "1-page";
 
-  const handleExport = async (format: ExportFormat) => {
+  const buildExportData = (): ExportDocData => {
+    const calculatedLineItems = calculateDocumentItems(shipment);
+    return {
+      exporterName,
+      exporterAddress,
+      exporterPhone: "+62 812-3456-7890",
+      exporterEmail: "official@indicoexport.com",
+      buyerName,
+      buyerAddress,
+      buyerCountry,
+      buyerPicName,
+      buyerPicRole,
+      buyerPhone,
+      buyerEmail,
+      signatoryName,
+      signatoryRole,
+      poNumber,
+      bankName,
+      bankAddress: shipment.bankAddress,
+      bankAccountNo,
+      bankSwift,
+      paymentTerms,
+      pol,
+      pod,
+      incoterm,
+      currency,
+      productName,
+      hsCode,
+      bagsCount,
+      netWeightMT,
+      unitPricePerMT,
+      totalAmount,
+      amountInWords,
+      contractLayout: effectiveContractLayout,
+      contractSpecialTerms: shipment.contractSpecialTerms,
+      vesselName,
+      blNumber: shipment.blNumber || "KMTC-MKS0091827",
+      containerNo: containerNumber,
+      sealNo: sealNumber,
+      sellerSignatureImage: shipment.sellerSignatureImage,
+      sellerSignatureDate: shipment.sellerSignatureDate,
+      sellerVerificationCode: shipment.sellerVerificationCode || "IEI-DIGISIG-8849-DXB",
+      buyerSignatureImage: shipment.buyerSignatureImage,
+      buyerSignatureDate: shipment.buyerSignatureDate,
+      buyerVerificationCode: shipment.buyerVerificationCode || "ABF-DIGISIG-1092-DXB",
+      includeOfficialStamp: shipment.includeOfficialStamp,
+      paperSize: shipment.paperSize || "A4",
+      documentOrientation: shipment.documentOrientation || "Portrait",
+      fontFamily: shipment.docEditorFontFamily || "Calibri",
+      fontSize: shipment.docEditorFontSize || 11,
+      lineHeight: shipment.docEditorLineHeight || 1.25,
+      docMarginPreset: shipment.docMarginPreset,
+      docMarginTop: shipment.docMarginTop,
+      docMarginBottom: shipment.docMarginBottom,
+      docMarginLeft: shipment.docMarginLeft,
+      docMarginRight: shipment.docMarginRight,
+      docHeaderEnabled: shipment.docHeaderEnabled,
+      docHeaderText: shipment.docHeaderText,
+      docFooterEnabled: shipment.docFooterEnabled,
+      docFooterText: shipment.docFooterText,
+      docShowPageNumber: shipment.docShowPageNumber,
+      lineItems: calculatedLineItems,
+    };
+  };
+
+  const handleExport = async (format: ExportFormat, overrideDoc?: DocumentType) => {
     setIsDownloadMenuOpen(false);
-    if (format === "pdf") {
-      handlePrint();
-      return;
-    }
+    const targetDoc = overrideDoc || selectedDocument;
 
     try {
       setIsExporting(true);
       toast.loading(`Mempersiapkan berkas .${format.toUpperCase()}...`, { id: "export-doc" });
 
-      const calculatedLineItems = calculateDocumentItems(shipment);
-
-      const exportData: ExportDocData = {
-        exporterName,
-        exporterAddress,
-        buyerName,
-        buyerAddress,
-        buyerCountry,
-        buyerPicName,
-        buyerPicRole,
-        buyerPhone,
-        buyerEmail,
-        signatoryName,
-        signatoryRole,
-        poNumber,
-        bankName,
-        bankAccountNo,
-        bankSwift,
-        paymentTerms,
-        pol,
-        pod,
-        incoterm,
-        currency,
-        productName,
-        hsCode,
-        bagsCount,
-        netWeightMT,
-        unitPricePerMT,
-        totalAmount,
-        amountInWords,
-        contractLayout: effectiveContractLayout,
-        contractSpecialTerms: shipment.contractSpecialTerms,
-        vesselName,
-        blNumber: shipment.blNumber || "KMTC-MKS0091827",
-        containerNo: containerNumber,
-        sealNo: sealNumber,
-        sellerSignatureImage: shipment.sellerSignatureImage,
-        sellerSignatureDate: shipment.sellerSignatureDate,
-        sellerVerificationCode: shipment.sellerVerificationCode || "IEI-DIGISIG-8849-DXB",
-        buyerSignatureImage: shipment.buyerSignatureImage,
-        buyerSignatureDate: shipment.buyerSignatureDate,
-        buyerVerificationCode: shipment.buyerVerificationCode || "ABF-DIGISIG-1092-DXB",
-        includeOfficialStamp: shipment.includeOfficialStamp,
-        paperSize: shipment.paperSize || "A4",
-        documentOrientation: shipment.documentOrientation || "Portrait",
-        fontFamily: shipment.docEditorFontFamily || "Calibri",
-        fontSize: shipment.docEditorFontSize || 11,
-        lineHeight: shipment.docEditorLineHeight || 1.25,
-        docMarginPreset: shipment.docMarginPreset,
-        docMarginTop: shipment.docMarginTop,
-        docMarginBottom: shipment.docMarginBottom,
-        docMarginLeft: shipment.docMarginLeft,
-        docMarginRight: shipment.docMarginRight,
-        docHeaderEnabled: shipment.docHeaderEnabled,
-        docHeaderText: shipment.docHeaderText,
-        docFooterEnabled: shipment.docFooterEnabled,
-        docFooterText: shipment.docFooterText,
-        docShowPageNumber: shipment.docShowPageNumber,
-        lineItems: calculatedLineItems,
-      };
-
-      const docSlug = selectedDocument.toLowerCase().replace(/\s+/g, "_");
+      const exportData = buildExportData();
+      const docSlug = targetDoc.toLowerCase().replace(/\s+/g, "_");
       const timestamp = new Date().toISOString().slice(0, 10);
       const baseFilename = `${docSlug}_${timestamp}`;
 
-      if (format === "docx") {
-        const blob = await exportToDocx(selectedDocument, exportData, isId);
+      if (format === "pdf") {
+        const blob = exportToPdf(targetDoc, exportData, isId);
+        downloadBlob(blob, `${baseFilename}.pdf`);
+        toast.success("Dokumen PDF (.pdf) berhasil diunduh!", {
+          id: "export-doc",
+          description: `${targetDoc} tersimpan langsung sebagai file PDF.`,
+        });
+      } else if (format === "docx") {
+        const blob = await exportToDocx(targetDoc, exportData, isId);
         downloadBlob(blob, `${baseFilename}.docx`);
         toast.success("Dokumen Word (.docx) berhasil diunduh!", {
           id: "export-doc",
           description: "Dapat langsung diedit di Microsoft Word / Google Docs.",
         });
       } else if (format === "xlsx") {
-        const blob = exportToXlsx(selectedDocument, exportData, isId);
+        const blob = exportToXlsx(targetDoc, exportData, isId);
         downloadBlob(blob, `${baseFilename}.xlsx`);
         toast.success("Dokumen Excel (.xlsx) berhasil diunduh!", {
           id: "export-doc",
           description: "3 sheet terstruktur: Informasi Dokumen, Finansial & Logistik.",
         });
       } else if (format === "html") {
-        const blob = exportToHtml(selectedDocument, exportData, isId);
+        const blob = exportToHtml(targetDoc, exportData, isId);
         downloadBlob(blob, `${baseFilename}.html`);
         toast.success("File Web Standalone (.html) berhasil diunduh!", {
           id: "export-doc",
           description: "Dapat dibuka di browser manapun secara offline.",
         });
       } else if (format === "txt") {
-        const blob = exportToTxt(selectedDocument, exportData, isId);
+        const blob = exportToTxt(targetDoc, exportData, isId);
         downloadBlob(blob, `${baseFilename}.txt`);
         toast.success("File Teks (.txt) berhasil diunduh!", {
           id: "export-doc",
@@ -1367,6 +1377,42 @@ export function DocumentsModule({
       console.error("Export error:", err);
       toast.error("Gagal mengunduh dokumen", {
         id: "export-doc",
+        description: err instanceof Error ? err.message : "Terjadi kesalahan sistem.",
+      });
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
+  const handleDownloadSetZip = async () => {
+    const docsToBundle: DocumentType[] =
+      selectedTableDocs.length > 0
+        ? selectedTableDocs
+        : activeSetDocs.length > 0
+          ? activeSetDocs.map((d) => d.type)
+          : [selectedDocument];
+
+    if (docsToBundle.length === 0) {
+      toast.error("Belum ada dokumen di dalam set untuk diunduh.");
+      return;
+    }
+
+    try {
+      setIsExporting(true);
+      toast.loading(`Mengemas ${docsToBundle.length} dokumen ke dalam arsip .ZIP...`, {
+        id: "export-set-zip",
+      });
+      const exportData = buildExportData();
+      const result = await exportDocumentSetToZip(docsToBundle, exportData, isId);
+      downloadBlob(result.blob, result.filename);
+      toast.success(`Arsip Set Dokumen (.zip) berhasil diunduh!`, {
+        id: "export-set-zip",
+        description: `${result.docCount} dokumen (${result.docCount} PDF + ${result.docCount} Word) dalam ${result.filename}`,
+      });
+    } catch (err) {
+      console.error("ZIP export error:", err);
+      toast.error("Gagal membuat arsip ZIP set dokumen", {
+        id: "export-set-zip",
         description: err instanceof Error ? err.message : "Terjadi kesalahan sistem.",
       });
     } finally {
@@ -1601,17 +1647,24 @@ export function DocumentsModule({
                 type="button"
                 className="btn-secondary"
                 style={{ padding: "7px 13px", fontSize: 12.5 }}
+                disabled={isExporting}
+                title={
+                  selectedTableDocs.length > 0
+                    ? `Unduh ${selectedTableDocs.length} dokumen terpilih dalam 1 file .ZIP (PDF + Word)`
+                    : `Unduh semua ${activeSetDocs.length} dokumen dalam 1 file .ZIP (PDF + Word)`
+                }
                 onClick={() => {
-                  const targetDoc = selectedTableDocs[0] || activeSetDocs[0]?.type || selectedDocument;
-                  setSelectedDocument(targetDoc);
-                  setViewMode("editor");
-                  window.setTimeout(() => {
-                    void handleExport("pdf");
-                  }, 220);
+                  void handleDownloadSetZip();
                 }}
               >
                 <FileDown size={14} />
-                <span>Unduh Set</span>
+                <span>
+                  {isExporting
+                    ? "Mengemas ZIP..."
+                    : selectedTableDocs.length > 0
+                      ? `Unduh Set (${selectedTableDocs.length} · ZIP)`
+                      : "Unduh Set (.ZIP)"}
+                </span>
               </button>
 
               <div style={{ position: "relative" }} ref={moreMenuRef}>
@@ -2062,11 +2115,7 @@ export function DocumentsModule({
                               type="button"
                               onClick={() => {
                                 setOpenRowMenuDoc(null);
-                                setSelectedDocument(doc.type);
-                                setViewMode("editor");
-                                window.setTimeout(() => {
-                                  void handleExport("pdf");
-                                }, 220);
+                                void handleExport("pdf", doc.type);
                               }}
                               style={{
                                 display: "flex",
@@ -2085,6 +2134,58 @@ export function DocumentsModule({
                             >
                               <FileDown size={13} style={{ color: "#475569" }} />
                               <span>Unduh PDF</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setOpenRowMenuDoc(null);
+                                void handleExport("docx", doc.type);
+                              }}
+                              style={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: 8,
+                                width: "100%",
+                                padding: "7px 9px",
+                                border: "none",
+                                background: "transparent",
+                                borderRadius: 6,
+                                fontSize: 12,
+                                fontWeight: 500,
+                                color: "#0f172a",
+                                cursor: "pointer",
+                              }}
+                            >
+                              <FileDown size={13} style={{ color: "#2563eb" }} />
+                              <span>Unduh Word (.docx)</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setOpenRowMenuDoc(null);
+                                setSelectedDocument(doc.type);
+                                setViewMode("editor");
+                                window.setTimeout(() => {
+                                  handlePrint();
+                                }, 220);
+                              }}
+                              style={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: 8,
+                                width: "100%",
+                                padding: "7px 9px",
+                                border: "none",
+                                background: "transparent",
+                                borderRadius: 6,
+                                fontSize: 12,
+                                fontWeight: 500,
+                                color: "#0f172a",
+                                cursor: "pointer",
+                              }}
+                            >
+                              <Printer size={13} style={{ color: "#475569" }} />
+                              <span>Cetak Dokumen</span>
                             </button>
                             <button
                               type="button"

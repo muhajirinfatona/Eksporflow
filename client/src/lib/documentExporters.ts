@@ -32,6 +32,8 @@ export type ExportFormat = "pdf" | "docx" | "xlsx" | "html" | "txt";
 export interface ExportDocData {
   exporterName: string;
   exporterAddress: string;
+  exporterPhone?: string;
+  exporterEmail?: string;
   buyerName: string;
   buyerAddress: string;
   buyerCountry: string;
@@ -42,7 +44,10 @@ export interface ExportDocData {
   signatoryName?: string;
   signatoryRole?: string;
   poNumber?: string;
+  issueDate?: string;
+  dueDate?: string;
   bankName?: string;
+  bankAddress?: string;
   bankAccountNo?: string;
   bankSwift?: string;
   paymentTerms?: string;
