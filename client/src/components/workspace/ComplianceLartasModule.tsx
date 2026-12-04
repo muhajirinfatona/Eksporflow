@@ -9,10 +9,8 @@ import type { ScreenId } from "@shared/risk";
 import type { Shipment } from "@shared/shipment";
 import {
   AlertTriangle,
-  ArrowRight,
   CheckCircle2,
   FileCheck2,
-  FolderArchive,
   Globe,
   HelpCircle,
   Scale,
@@ -150,7 +148,6 @@ function InfoHint({
 export function ComplianceLartasModule({
   shipment,
   update,
-  navigate,
 }: ComplianceLartasModuleProps) {
   const [activeTab, setActiveTab] = useState<"verification" | "permits">("verification");
   const permits: ExportPermitRecord = shipment.exportPermits || {};
@@ -406,77 +403,46 @@ export function ComplianceLartasModule({
         </div>
       </div>
 
-      {/* 2. Baris Tab Sub-Navigasi + Aksi Cepat (Selalu Terlihat & Rapi) */}
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          flexWrap: "wrap",
-          gap: 12,
-        }}
-      >
-        <div className="space-tabs-pills" style={{ margin: 0 }}>
-          <button
-            type="button"
-            className={`space-tab-pill ${activeTab === "verification" ? "active" : ""}`}
-            onClick={() => setActiveTab("verification")}
+      {/* 2. Baris Tab Sub-Navigasi (Identik dengan Persetujuan) */}
+      <div className="space-tabs-pills">
+        <button
+          type="button"
+          className={`space-tab-pill ${activeTab === "verification" ? "active" : ""}`}
+          onClick={() => setActiveTab("verification")}
+        >
+          <Scale size={14} />
+          <span>Verifikasi HS Code &amp; Tarif</span>
+        </button>
+        <button
+          type="button"
+          className={`space-tab-pill ${activeTab === "permits" ? "active" : ""}`}
+          onClick={() => setActiveTab("permits")}
+        >
+          <ShieldCheck size={14} />
+          <span>Masa Berlaku Izin</span>
+          <span
+            style={{
+              fontSize: 11,
+              fontWeight: 700,
+              padding: "1px 6px",
+              borderRadius: 99,
+              background:
+                activeTab === "permits"
+                  ? "rgba(255,255,255,0.22)"
+                  : criticalAlerts.length > 0
+                    ? "#fef3c7"
+                    : "#dce6f2",
+              color:
+                activeTab === "permits"
+                  ? "#ffffff"
+                  : criticalAlerts.length > 0
+                    ? "#b45309"
+                    : "#475569",
+            }}
           >
-            <Scale size={14} />
-            <span>Verifikasi HS Code &amp; Tarif</span>
-          </button>
-          <button
-            type="button"
-            className={`space-tab-pill ${activeTab === "permits" ? "active" : ""}`}
-            onClick={() => setActiveTab("permits")}
-          >
-            <ShieldCheck size={14} />
-            <span>Masa Berlaku Izin</span>
-            <span
-              style={{
-                fontSize: 11,
-                fontWeight: 700,
-                padding: "1px 6px",
-                borderRadius: 99,
-                background:
-                  activeTab === "permits"
-                    ? "rgba(255,255,255,0.22)"
-                    : criticalAlerts.length > 0
-                      ? "#fef3c7"
-                      : "#dce6f2",
-                color:
-                  activeTab === "permits"
-                    ? "#ffffff"
-                    : criticalAlerts.length > 0
-                      ? "#b45309"
-                      : "#475569",
-              }}
-            >
-              {criticalAlerts.length > 0 ? `${criticalAlerts.length} Perhatian` : "4"}
-            </span>
-          </button>
-        </div>
-
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <button
-            type="button"
-            className="btn-secondary"
-            style={{ padding: "7px 13px", fontSize: 12.5 }}
-            onClick={() => navigate("audit_vault")}
-          >
-            <FolderArchive size={13} />
-            <span>Audit Vault DJBC</span>
-          </button>
-          <button
-            type="button"
-            className="btn-primary"
-            style={{ padding: "7px 13px", fontSize: 12.5 }}
-            onClick={() => navigate("risk")}
-          >
-            <span>Risk Center H-7</span>
-            <ArrowRight size={13} />
-          </button>
-        </div>
+            {criticalAlerts.length > 0 ? `${criticalAlerts.length} Perhatian` : "4"}
+          </span>
+        </button>
       </div>
 
       {/* 3. TAB 1: VERIFIKASI HS CODE & TARIF (Layout Master-Detail Seimbang: Input Kiri | Hasil & Dokumen Kanan) */}
