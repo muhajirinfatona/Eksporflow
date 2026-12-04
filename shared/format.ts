@@ -89,7 +89,7 @@ function numberToWordsIndonesian(amount: number, currency = "USD"): string {
           : currencyUpper;
 
   if (integerPart === 0) {
-    return `NOL ${currencyName.toUpperCase()} SAJA`;
+    return `NOL ${currencyName.toUpperCase()}`;
   }
 
   const words = terbilang(integerPart).replace(/\s+/g, " ").trim();
@@ -97,7 +97,7 @@ function numberToWordsIndonesian(amount: number, currency = "USD"): string {
   if (decimalPart > 0) {
     result += ` Koma ${terbilang(decimalPart).trim()} Sen`;
   }
-  return (result + " Saja").toUpperCase();
+  return result.toUpperCase();
 }
 
 export function numberToWords(amount: number, currency = "USD", lang: "en" | "id" = "en"): string {
@@ -133,7 +133,7 @@ export function numberToWords(amount: number, currency = "USD", lang: "en" | "id
   }
 
   if (integerPart === 0) {
-    return `Zero ${currency} Only`.toUpperCase();
+    return `Zero ${currency}`.toUpperCase();
   }
 
   let words = "";
@@ -164,5 +164,5 @@ export function numberToWords(amount: number, currency = "USD", lang: "en" | "id
   if (decimalPart > 0) {
     result += ` and ${decimalPart}/100 Cents`;
   }
-  return (result + " Only").toUpperCase();
+  return result.toUpperCase();
 }
