@@ -35,6 +35,7 @@ import {
   Columns,
   Rows,
   ChevronDown,
+  ChevronUp,
   FileText,
   FileCheck2,
   Layout,
@@ -2069,17 +2070,109 @@ export function DocWordRibbon({
 
   return (
     <div className="doc-word-ribbon-container">
-      {/* 1. Ribbon Title Bar */}
-      <div className="doc-ribbon-top-bar">
-        <div className="doc-ribbon-brand">
-          <div className="doc-word-icon-badge">
-            <FileText size={12} />
-          </div>
-          <span className="doc-ribbon-title">Editor Dokumen Ekspor</span>
-          <span className="doc-ribbon-subtitle">Standar UN/CEFACT</span>
+      {/* 1. Unified Light Tab & Status Rail (Quiet Drafting-Desk Chrome) */}
+      <div className={`doc-ribbon-header-rail ${isRibbonCollapsed ? "collapsed" : ""}`}>
+        <div className="doc-ribbon-tab-nav" role="tablist" aria-label="Tab Editor Dokumen">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={!isRibbonCollapsed && activeRibbonTab === "home"}
+            className={`doc-ribbon-tab-btn ${!isRibbonCollapsed && activeRibbonTab === "home" ? "active" : ""}`}
+            onClick={() => {
+              setIsRibbonCollapsed(false);
+              setActiveRibbonTab("home");
+            }}
+          >
+            Beranda
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={!isRibbonCollapsed && activeRibbonTab === "insert"}
+            className={`doc-ribbon-tab-btn ${!isRibbonCollapsed && activeRibbonTab === "insert" ? "active" : ""}`}
+            onClick={() => {
+              setIsRibbonCollapsed(false);
+              setActiveRibbonTab("insert");
+            }}
+          >
+            Sisipkan
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={!isRibbonCollapsed && activeRibbonTab === "layout"}
+            className={`doc-ribbon-tab-btn ${!isRibbonCollapsed && activeRibbonTab === "layout" ? "active" : ""}`}
+            onClick={() => {
+              setIsRibbonCollapsed(false);
+              setActiveRibbonTab("layout");
+            }}
+          >
+            Tata Letak
+          </button>
+
+          <span className="doc-ribbon-tab-sep" aria-hidden="true" />
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={!isRibbonCollapsed && activeRibbonTab === "table"}
+            className={`doc-ribbon-tab-btn doc-ribbon-tab-table ${!isRibbonCollapsed && activeRibbonTab === "table" ? "active" : ""} ${isTableSelected ? "highlighted" : ""}`}
+            onClick={() => {
+              setIsRibbonCollapsed(false);
+              setActiveRibbonTab("table");
+            }}
+            title="Alat Tabel: Baris, Kolom, Lebar, Garis & Warna"
+          >
+            <TableProperties size={13} strokeWidth={1.75} />
+            <span>Tabel</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={!isRibbonCollapsed && activeRibbonTab === "picture"}
+            className={`doc-ribbon-tab-btn doc-ribbon-tab-picture ${!isRibbonCollapsed && activeRibbonTab === "picture" ? "active" : ""} ${isImageSelected ? "highlighted" : ""}`}
+            onClick={() => {
+              setIsRibbonCollapsed(false);
+              setActiveRibbonTab("picture");
+            }}
+            title="Format Gambar: Posisi, Bungkus Teks, Opasitas, Rotasi & Bingkai"
+          >
+            <ImageIcon size={13} strokeWidth={1.75} />
+            <span>Format Gambar</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={!isRibbonCollapsed && activeRibbonTab === "shape"}
+            className={`doc-ribbon-tab-btn doc-ribbon-tab-shape ${!isRibbonCollapsed && activeRibbonTab === "shape" ? "active" : ""} ${isShapeSelected ? "highlighted" : ""}`}
+            onClick={() => {
+              setIsRibbonCollapsed(false);
+              setActiveRibbonTab("shape");
+            }}
+            title="Format Bentuk: Ubah Bentuk, Warna Isi, Garis Luar & Teks"
+          >
+            <Square size={13} strokeWidth={1.75} />
+            <span>Format Bentuk</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={!isRibbonCollapsed && activeRibbonTab === "line"}
+            className={`doc-ribbon-tab-btn doc-ribbon-tab-line ${!isRibbonCollapsed && activeRibbonTab === "line" ? "active" : ""} ${isLineSelected ? "highlighted" : ""}`}
+            onClick={() => {
+              setIsRibbonCollapsed(false);
+              setActiveRibbonTab("line");
+            }}
+            title="Format Garis & Kop: Atur Ketebalan, Jarak Garis Ganda & Spasi Kop"
+          >
+            <SlidersHorizontal size={13} strokeWidth={1.75} />
+            <span>Format Garis &amp; Kop</span>
+          </button>
         </div>
 
         <div className="doc-ribbon-top-actions">
+          <span className="doc-ribbon-standard-meta">UN/CEFACT</span>
+
           {/* Toggle WYSIWYG Edit Mode */}
           <button
             type="button"
@@ -2096,9 +2189,9 @@ export function DocWordRibbon({
             }}
             title="Aktifkan atau kunci mode pengetikan langsung di kertas"
           >
-            <Edit3 size={11} />
-            <span>{isEditMode ? "Mode Edit Aktif" : "Pratinjau"}</span>
-            <div className={`doc-mode-dot ${isEditMode ? "on" : "off"}`} />
+            <span className={`doc-mode-dot ${isEditMode ? "on" : "off"}`} />
+            <Edit3 size={11} strokeWidth={1.75} />
+            <span>{isEditMode ? "Mode Edit" : "Pratinjau"}</span>
           </button>
 
           {/* Minimize / Expand Ribbon */}
@@ -2107,78 +2200,12 @@ export function DocWordRibbon({
             className="doc-ribbon-collapse-btn"
             onClick={() => setIsRibbonCollapsed((prev) => !prev)}
             title={isRibbonCollapsed ? "Tampilkan Ribbon" : "Ciutkan Ribbon"}
+            aria-label={isRibbonCollapsed ? "Tampilkan Ribbon" : "Ciutkan Ribbon"}
           >
-            {isRibbonCollapsed ? "▼" : "▲"}
+            {isRibbonCollapsed ? <ChevronDown size={14} strokeWidth={1.75} /> : <ChevronUp size={14} strokeWidth={1.75} />}
           </button>
         </div>
       </div>
-
-      {/* 2. Word Ribbon Tab Navigation */}
-      {!isRibbonCollapsed && (
-        <div className="doc-ribbon-tab-nav">
-          <button
-            type="button"
-            className={`doc-ribbon-tab-btn ${activeRibbonTab === "home" ? "active" : ""}`}
-            onClick={() => setActiveRibbonTab("home")}
-          >
-            Beranda
-          </button>
-          <button
-            type="button"
-            className={`doc-ribbon-tab-btn ${activeRibbonTab === "insert" ? "active" : ""}`}
-            onClick={() => setActiveRibbonTab("insert")}
-          >
-            Sisipkan
-          </button>
-          <button
-            type="button"
-            className={`doc-ribbon-tab-btn ${activeRibbonTab === "layout" ? "active" : ""}`}
-            onClick={() => setActiveRibbonTab("layout")}
-          >
-            Tata Letak
-          </button>
-          <button
-            type="button"
-            className={`doc-ribbon-tab-btn doc-ribbon-tab-table ${activeRibbonTab === "table" ? "active" : ""} ${isTableSelected ? "highlighted" : ""}`}
-            onClick={() => setActiveRibbonTab("table")}
-            title="Alat Tabel: Baris, Kolom, Lebar, Garis & Warna"
-          >
-            <TableProperties size={13} className="mr-1 inline text-slate-500" />
-            <span>Tabel</span>
-          </button>
-          <button
-            type="button"
-            className={`doc-ribbon-tab-btn doc-ribbon-tab-picture ${activeRibbonTab === "picture" ? "active" : ""} ${isImageSelected ? "highlighted" : ""}`}
-            onClick={() => setActiveRibbonTab("picture")}
-            title="Format Gambar: Posisi, Bungkus Teks, Opasitas, Rotasi & Bingkai"
-          >
-            <ImageIcon size={13} className="mr-1 inline text-slate-500" />
-            <span>Format Gambar</span>
-          </button>
-
-          {/* Tab Format Bentuk (Shape Format) */}
-          <button
-            type="button"
-            className={`doc-ribbon-tab-btn doc-ribbon-tab-shape ${activeRibbonTab === "shape" ? "active" : ""} ${isShapeSelected ? "highlighted" : ""}`}
-            onClick={() => setActiveRibbonTab("shape")}
-            title="Format Bentuk: Ubah Bentuk, Warna Isi, Garis Luar & Teks"
-          >
-            <Square size={13} className="mr-1 inline text-slate-500" />
-            <span>Format Bentuk</span>
-          </button>
-
-          {/* Tab Format Garis & Kop (Letterhead & Divider Rules) */}
-          <button
-            type="button"
-            className={`doc-ribbon-tab-btn doc-ribbon-tab-line ${activeRibbonTab === "line" ? "active" : ""} ${isLineSelected ? "highlighted" : ""}`}
-            onClick={() => setActiveRibbonTab("line")}
-            title="Format Garis & Kop: Atur Ketebalan, Jarak Garis Ganda & Spasi Kop"
-          >
-            <SlidersHorizontal size={13} className="mr-1 inline text-slate-500" />
-            <span>Format Garis & Kop</span>
-          </button>
-        </div>
-      )}
 
       {/* 3. Main Ribbon Tools Strip */}
       {!isRibbonCollapsed && (
@@ -2222,7 +2249,7 @@ export function DocWordRibbon({
                   </button>
                   <button
                     type="button"
-                    className={`doc-ribbon-btn-icon ${showHistoryMenu ? "active bg-blue-100 border-blue-400 text-blue-700" : ""}`}
+                    className={`doc-ribbon-btn-icon ${showHistoryMenu ? "active" : ""}`}
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={(e) => {
                       e.stopPropagation();
@@ -2233,24 +2260,24 @@ export function DocWordRibbon({
                     title="Lihat Riwayat Perubahan Dokumen"
                     style={{ position: "relative" }}
                   >
-                    <History size={14} />
+                    <History size={14} strokeWidth={1.75} />
                     {undoCount > 0 && (
                       <span
                         style={{
                           position: "absolute",
-                          top: "-4px",
-                          right: "-4px",
-                          background: "#2563eb",
+                          top: "-2px",
+                          right: "-2px",
+                          background: "#0f2942",
                           color: "#ffffff",
                           fontSize: "8.5px",
-                          fontWeight: 700,
+                          fontWeight: 600,
                           lineHeight: "12px",
-                          minWidth: "13px",
-                          height: "13px",
-                          borderRadius: "7px",
+                          minWidth: "12px",
+                          height: "12px",
+                          borderRadius: "6px",
                           padding: "0 2px",
                           textAlign: "center",
-                          boxShadow: "0 1px 2px rgba(0,0,0,0.15)",
+                          fontVariantNumeric: "tabular-nums",
                         }}
                       >
                         {undoCount}
@@ -2270,10 +2297,10 @@ export function DocWordRibbon({
                     alignItems: "center",
                     justifyContent: "center",
                     gap: "2px",
-                    padding: "1px 4px",
-                    borderRadius: "3px",
-                    color: showHistoryMenu ? "#1e40af" : "#64748b",
-                    fontWeight: 700,
+                    padding: "0 4px",
+                    borderRadius: "4px",
+                    color: showHistoryMenu ? "#0f2942" : "#64748b",
+                    fontWeight: 500,
                   }}
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={(e) => {
@@ -3220,177 +3247,147 @@ export function DocWordRibbon({
 
               <div className="doc-ribbon-divider" />
 
-              {/* SPASI ATAS & BAWAH PARAGRAF / KOTAK (WORD STYLE) */}
+              {/* SPASI ATAS & BAWAH PARAGRAF / KOTAK (UNIFIED TACTILE STEPPERS) */}
               <div className="doc-ribbon-group group-paragraph-spacing">
-                <div className="doc-ribbon-row-top" style={{ display: "flex", alignItems: "center", gap: "3px" }}>
-                  <span style={{ fontSize: "10px", fontWeight: 700, color: "#334155", minWidth: "48px" }}>⬆️ Atas:</span>
-                  <button
-                    type="button"
-                    className="doc-ribbon-btn-icon"
-                    onMouseDown={(e) => { e.preventDefault(); handleSpaceBefore(-2); }}
-                    title="Kurangi Spasi Atas (−2px)"
-                    style={{ width: "20px", height: "20px", padding: 0 }}
-                  >
-                    <Minus size={11} />
-                  </button>
-                  <span style={{ fontSize: "10px", fontWeight: 700, minWidth: "24px", textAlign: "center", color: "#0f172a" }}>
-                    {spaceBeforeVal}px
-                  </span>
-                  <button
-                    type="button"
-                    className="doc-ribbon-btn-icon"
-                    onMouseDown={(e) => { e.preventDefault(); handleSpaceBefore(+2); }}
-                    title="Tambah Spasi Atas (+2px)"
-                    style={{ width: "20px", height: "20px", padding: 0 }}
-                  >
-                    <Plus size={11} />
-                  </button>
-                  <button
-                    type="button"
-                    className="doc-ribbon-btn-icon"
-                    onMouseDown={(e) => { e.preventDefault(); handleSpaceBefore(0, true); }}
-                    title="Hapus Spasi Atas (0px)"
-                    style={{ fontSize: "9px", fontWeight: 700, padding: "0 3px", height: "20px", color: "#64748b" }}
-                  >
-                    0
-                  </button>
+                <div className="doc-ribbon-row-top">
+                  <div className="doc-ribbon-stepper">
+                    <span className="doc-ribbon-stepper-lbl">
+                      <ArrowUp size={10} strokeWidth={1.8} />
+                      <span>Atas</span>
+                    </span>
+                    <button
+                      type="button"
+                      className="doc-ribbon-stepper-btn"
+                      onMouseDown={(e) => { e.preventDefault(); handleSpaceBefore(-2); }}
+                      title="Kurangi Spasi Atas (−2px)"
+                    >
+                      <Minus size={10} strokeWidth={1.8} />
+                    </button>
+                    <span className="doc-ribbon-stepper-val">{spaceBeforeVal}px</span>
+                    <button
+                      type="button"
+                      className="doc-ribbon-stepper-btn"
+                      onMouseDown={(e) => { e.preventDefault(); handleSpaceBefore(+2); }}
+                      title="Tambah Spasi Atas (+2px)"
+                    >
+                      <Plus size={10} strokeWidth={1.8} />
+                    </button>
+                    <button
+                      type="button"
+                      className="doc-ribbon-stepper-zero"
+                      onMouseDown={(e) => { e.preventDefault(); handleSpaceBefore(0, true); }}
+                      title="Hapus Spasi Atas (0px)"
+                    >
+                      0
+                    </button>
+                  </div>
                 </div>
 
-                <div className="doc-ribbon-row-bottom" style={{ display: "flex", alignItems: "center", gap: "3px" }}>
-                  <span style={{ fontSize: "10px", fontWeight: 700, color: "#334155", minWidth: "48px" }}>⬇️ Bwh:</span>
-                  <button
-                    type="button"
-                    className="doc-ribbon-btn-icon"
-                    onMouseDown={(e) => { e.preventDefault(); handleSpaceAfter(-2); }}
-                    title="Kurangi Spasi Bawah (−2px)"
-                    style={{ width: "20px", height: "20px", padding: 0 }}
-                  >
-                    <Minus size={11} />
-                  </button>
-                  <span style={{ fontSize: "10px", fontWeight: 700, minWidth: "24px", textAlign: "center", color: "#0f172a" }}>
-                    {spaceAfterVal}px
-                  </span>
-                  <button
-                    type="button"
-                    className="doc-ribbon-btn-icon"
-                    onMouseDown={(e) => { e.preventDefault(); handleSpaceAfter(+2); }}
-                    title="Tambah Spasi Bawah (+2px)"
-                    style={{ width: "20px", height: "20px", padding: 0 }}
-                  >
-                    <Plus size={11} />
-                  </button>
-                  <button
-                    type="button"
-                    className="doc-ribbon-btn-icon"
-                    onMouseDown={(e) => { e.preventDefault(); handleSpaceAfter(0, true); }}
-                    title="Hapus Spasi Bawah (0px)"
-                    style={{ fontSize: "9px", fontWeight: 700, padding: "0 3px", height: "20px", color: "#64748b" }}
-                  >
-                    0
-                  </button>
+                <div className="doc-ribbon-row-bottom">
+                  <div className="doc-ribbon-stepper">
+                    <span className="doc-ribbon-stepper-lbl">
+                      <ArrowDown size={10} strokeWidth={1.8} />
+                      <span>Bwh</span>
+                    </span>
+                    <button
+                      type="button"
+                      className="doc-ribbon-stepper-btn"
+                      onMouseDown={(e) => { e.preventDefault(); handleSpaceAfter(-2); }}
+                      title="Kurangi Spasi Bawah (−2px)"
+                    >
+                      <Minus size={10} strokeWidth={1.8} />
+                    </button>
+                    <span className="doc-ribbon-stepper-val">{spaceAfterVal}px</span>
+                    <button
+                      type="button"
+                      className="doc-ribbon-stepper-btn"
+                      onMouseDown={(e) => { e.preventDefault(); handleSpaceAfter(+2); }}
+                      title="Tambah Spasi Bawah (+2px)"
+                    >
+                      <Plus size={10} strokeWidth={1.8} />
+                    </button>
+                    <button
+                      type="button"
+                      className="doc-ribbon-stepper-zero"
+                      onMouseDown={(e) => { e.preventDefault(); handleSpaceAfter(0, true); }}
+                      title="Hapus Spasi Bawah (0px)"
+                    >
+                      0
+                    </button>
+                  </div>
                 </div>
 
-                <span className="doc-ribbon-group-label">Spasi Atas/Bwh</span>
+                <span className="doc-ribbon-group-label">Spasi</span>
               </div>
 
               <div className="doc-ribbon-divider" />
 
               {/* Kotak Judul Dokumen (Title Box Controls) */}
               <div className="doc-ribbon-group group-title-box">
-                <div className="doc-ribbon-row-top" style={{ alignItems: "center", gap: "4px" }}>
+                <div className="doc-ribbon-row-top">
                   <button
                     type="button"
+                    className="doc-ribbon-ctrl-btn"
                     onClick={handleSelectTitleText}
-                    style={{
-                      fontSize: "10px",
-                      fontWeight: 700,
-                      color: "#1e40af",
-                      background: "#eff6ff",
-                      border: "1px solid #bfdbfe",
-                      borderRadius: "3px",
-                      padding: "0 6px",
-                      cursor: "pointer",
-                      height: "22px",
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: "3px",
-                    }}
                     title="Blok / pilih seluruh teks judul dokumen untuk diubah huruf atau ukurannya"
                   >
-                    <Heading size={11} />
+                    <Heading size={12} strokeWidth={1.75} />
                     <span>Pilih Teks</span>
                   </button>
-                  <div style={{ display: "inline-flex", alignItems: "center", border: "1px solid #cbd5e1", borderRadius: "3px", overflow: "hidden", height: "22px", background: "#f8fafc" }}>
-                    <span style={{ fontSize: "9.5px", fontWeight: 700, padding: "0 4px", color: "#64748b" }}>Tinggi</span>
+                  <div className="doc-ribbon-stepper">
+                    <span className="doc-ribbon-stepper-lbl">Tinggi</span>
                     <button
                       type="button"
+                      className="doc-ribbon-stepper-btn"
                       onClick={() => handleUpdateTitleHeight(-1)}
-                      style={{ width: "16px", height: "100%", border: "none", borderLeft: "1px solid #e2e8f0", background: "transparent", cursor: "pointer", fontWeight: 700, fontSize: "11px", color: "#334155" }}
                       title="Perkecil tinggi kotak judul (-1px)"
                     >
-                      −
+                      <Minus size={10} strokeWidth={1.8} />
                     </button>
-                    <span style={{ fontSize: "9.5px", fontWeight: 700, minWidth: "22px", textAlign: "center", color: "#0f172a" }}>
-                      {titleBoxHeight}px
-                    </span>
+                    <span className="doc-ribbon-stepper-val">{titleBoxHeight}px</span>
                     <button
                       type="button"
+                      className="doc-ribbon-stepper-btn"
                       onClick={() => handleUpdateTitleHeight(1)}
-                      style={{ width: "16px", height: "100%", border: "none", borderLeft: "1px solid #e2e8f0", background: "transparent", cursor: "pointer", fontWeight: 700, fontSize: "11px", color: "#334155" }}
                       title="Perbesar tinggi kotak judul (+1px)"
                     >
-                      +
+                      <Plus size={10} strokeWidth={1.8} />
                     </button>
                   </div>
                 </div>
 
-                <div className="doc-ribbon-row-bottom" style={{ alignItems: "center", gap: "3px" }}>
-                  <span style={{ fontSize: "9.5px", fontWeight: 700, color: "#64748b", marginRight: "1px" }}>Kotak:</span>
+                <div className="doc-ribbon-row-bottom" style={{ gap: "4px" }}>
+                  <span style={{ fontSize: "10.5px", fontWeight: 500, color: "#64748b", marginRight: "2px" }}>Warna</span>
                   {[
                     { label: "Navy Korporat", bg: "#0f2942", text: "#ffffff", border: "1px solid #0f2942", swatch: "#0f2942" },
                     { label: "Biru Royal", bg: "#1e40af", text: "#ffffff", border: "1px solid #1e40af", swatch: "#1e40af" },
                     { label: "Hijau Ekspor", bg: "#065f46", text: "#ffffff", border: "1px solid #065f46", swatch: "#065f46" },
                     { label: "Slate Modern", bg: "#334155", text: "#ffffff", border: "1px solid #334155", swatch: "#334155" },
                     { label: "Kotak Garis Resmi", bg: "#ffffff", text: "#0f172a", border: "1.5px solid #0f172a", swatch: "#ffffff" },
-                    { label: "Tanpa Kotak", bg: "transparent", text: "#0f172a", border: "none", swatch: "linear-gradient(135deg, #fff 45%, #ef4444 50%, #fff 55%)" },
+                    { label: "Tanpa Kotak", bg: "transparent", text: "#0f172a", border: "none", swatch: "linear-gradient(135deg, #fff 45%, #cbd5e1 50%, #fff 55%)" },
                   ].map((preset) => (
                     <button
                       key={preset.label}
                       type="button"
+                      className="doc-ribbon-swatch"
                       onClick={() => handleApplyTitleBoxStyle(preset.bg, preset.text, preset.border)}
                       title={preset.label}
                       style={{
-                        width: "14px",
-                        height: "14px",
-                        borderRadius: "2.5px",
                         background: preset.swatch,
-                        border: preset.swatch === "#ffffff" ? "1.5px solid #0f2942" : "1px solid rgba(0,0,0,0.25)",
-                        cursor: "pointer",
-                        padding: 0,
+                        borderColor: preset.swatch === "#ffffff" ? "#0f2942" : undefined,
                       }}
                     />
                   ))}
                   <label
-                    title="Pilih warna bebas untuk kotak judul dokumen"
-                    style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      width: "14px",
-                      height: "14px",
-                      borderRadius: "2.5px",
-                      border: "1px solid #94a3b8",
-                      background: "conic-gradient(#ef4444, #eab308, #22c55e, #3b82f6, #a855f7, #ef4444)",
-                      cursor: "pointer",
-                      position: "relative",
-                      overflow: "hidden",
-                    }}
+                    className="doc-ribbon-palette-trigger"
+                    title="Pilih warna kustom untuk kotak judul dokumen"
                   >
+                    <Palette size={12} strokeWidth={1.75} />
                     <input
                       type="color"
                       defaultValue="#0f2942"
                       onChange={(e) => handleApplyTitleBoxStyle(e.target.value, "#ffffff", `1px solid ${e.target.value}`)}
-                      style={{ opacity: 0, width: "20px", height: "20px", position: "absolute", cursor: "pointer" }}
+                      style={{ opacity: 0, inset: 0, width: "100%", height: "100%", position: "absolute", cursor: "pointer" }}
                     />
                   </label>
                 </div>
@@ -3402,51 +3399,51 @@ export function DocWordRibbon({
 
               {/* Quick Kop Surat & Format Toolbar on Home Tab */}
               <div className="doc-ribbon-group group-kop-shortcut">
-                <div className="doc-ribbon-row-top" style={{ gap: "4px", alignItems: "center" }}>
+                <div className="doc-ribbon-row-top">
                   {/* Tata Letak Kop */}
                   <select
+                    className="doc-ribbon-select"
                     value={shipment.letterheadLayout === "geometric" ? "left" : shipment.letterheadLayout || "split"}
                     onChange={(e) => {
                       update("letterheadLayout", e.target.value as any);
                       toast.success(`Tata letak kop: ${e.target.value === "left" ? "Grid Eksekutif" : e.target.value === "center" ? "Simetris" : "Split Korporat"}`);
                     }}
-                    style={{ fontSize: "10.5px", height: "22px", padding: "1px 5px", fontWeight: 600, border: "1px solid #cbd5e1", borderRadius: "3px", background: "#f8fafc", color: "#1e293b", cursor: "pointer" }}
+                    style={{ width: "118px" }}
                     title="Pilih Tata Letak Kop Surat (Grid Eksekutif, Split Korporat, Simetris)"
                   >
                     <option value="left">Grid Eksekutif</option>
                     <option value="split">Split Korporat</option>
-                    <option value="center">Simetris (Tengah)</option>
+                    <option value="center">Simetris</option>
                   </select>
 
                   {/* Stepper Spasi Kop */}
-                  <div style={{ display: "inline-flex", alignItems: "center", border: "1px solid #cbd5e1", borderRadius: "3px", overflow: "hidden", height: "22px", background: "#f8fafc" }}>
-                    <span style={{ fontSize: "9.5px", fontWeight: 700, padding: "0 4px", color: "#64748b" }}>Spasi</span>
+                  <div className="doc-ribbon-stepper">
+                    <span className="doc-ribbon-stepper-lbl">Spasi</span>
                     <button
                       type="button"
+                      className="doc-ribbon-stepper-btn"
                       onClick={() => update("letterheadSpacing", Math.max(0, (shipment.letterheadSpacing ?? 1) - 1))}
-                      style={{ width: "16px", height: "100%", border: "none", borderLeft: "1px solid #e2e8f0", background: "transparent", cursor: "pointer", fontWeight: 700, fontSize: "11px", color: "#334155" }}
                       title="Kurangi spasi antar baris kop (-1px)"
                     >
-                      −
+                      <Minus size={10} strokeWidth={1.8} />
                     </button>
-                    <span style={{ fontSize: "9.5px", fontWeight: 700, minWidth: "22px", textAlign: "center", color: "#0f172a" }}>
-                      {shipment.letterheadSpacing ?? 1}px
-                    </span>
+                    <span className="doc-ribbon-stepper-val">{shipment.letterheadSpacing ?? 1}px</span>
                     <button
                       type="button"
+                      className="doc-ribbon-stepper-btn"
                       onClick={() => update("letterheadSpacing", Math.min(20, (shipment.letterheadSpacing ?? 1) + 1))}
-                      style={{ width: "16px", height: "100%", border: "none", borderLeft: "1px solid #e2e8f0", background: "transparent", cursor: "pointer", fontWeight: 700, fontSize: "11px", color: "#334155" }}
                       title="Tambah spasi antar baris kop (+1px)"
                     >
-                      +
+                      <Plus size={10} strokeWidth={1.8} />
                     </button>
                   </div>
 
                   {/* Pasang / Hapus / Reset Logo */}
                   {shipment.letterheadImage ? (
-                    <div style={{ display: "inline-flex", alignItems: "center", gap: "2px" }}>
+                    <>
                       <button
                         type="button"
+                        className="doc-ribbon-ctrl-btn"
                         onClick={() => {
                           update("letterheadLogoScale", 100);
                           update("letterheadLogoX", 0);
@@ -3454,212 +3451,131 @@ export function DocWordRibbon({
                           update("letterheadLogoWrap", "inline");
                           toast.success("Posisi & ukuran logo di-reset ke standar 100%");
                         }}
-                        style={{
-                          display: "inline-flex",
-                          alignItems: "center",
-                          gap: "2px",
-                          color: "#0369a1",
-                          background: "#f0f9ff",
-                          border: "1px solid #bae6fd",
-                          padding: "0 5px",
-                          fontSize: "10px",
-                          fontWeight: 600,
-                          height: "22px",
-                          borderRadius: "3px",
-                          cursor: "pointer",
-                        }}
                         title="Reset Posisi & Ukuran Logo ke Standar (100%)"
                       >
-                        <RotateCcw size={11} />
+                        <RotateCcw size={12} strokeWidth={1.75} />
                         <span>Reset</span>
                       </button>
                       <button
                         type="button"
+                        className="doc-ribbon-ctrl-btn danger-subtle"
                         onClick={() => {
                           update("letterheadImage", "");
                           toast.success("Logo kop surat dihapus");
                         }}
-                        style={{
-                          display: "inline-flex",
-                          alignItems: "center",
-                          gap: "2px",
-                          color: "#dc2626",
-                          background: "#fef2f2",
-                          border: "1px solid #fecaca",
-                          padding: "0 5px",
-                          fontSize: "10px",
-                          fontWeight: 600,
-                          height: "22px",
-                          borderRadius: "3px",
-                          cursor: "pointer",
-                        }}
                         title="Hapus Logo Resmi dari Kop Surat"
                       >
-                        <Trash2 size={11} />
+                        <Trash2 size={12} strokeWidth={1.75} />
                         <span>Hapus</span>
                       </button>
-                    </div>
+                    </>
                   ) : (
-                    <div style={{ display: "inline-flex", alignItems: "center", gap: "2px" }}>
+                    <>
                       <button
                         type="button"
+                        className="doc-ribbon-ctrl-btn"
                         onClick={() => logoUploadRef.current?.click()}
-                        style={{
-                          display: "inline-flex",
-                          alignItems: "center",
-                          gap: "3px",
-                          color: "#16a34a",
-                          background: "#f0fdf4",
-                          border: "1px solid #bbf7d0",
-                          padding: "0 6px",
-                          fontSize: "10px",
-                          fontWeight: 600,
-                          height: "22px",
-                          borderRadius: "3px",
-                          cursor: "pointer",
-                        }}
                         title="Upload Logo dari Komputer"
                       >
-                        <Upload size={11} />
-                        <span>+ Logo</span>
+                        <Upload size={12} strokeWidth={1.75} />
+                        <span>Logo</span>
                       </button>
                       <button
                         type="button"
+                        className="doc-ribbon-ctrl-btn"
                         onClick={() => {
                           update("letterheadImage", DEFAULT_INDICO_LOGO);
                           update("letterheadLogoScale", 100);
                           update("letterheadLogoX", 0);
                           update("letterheadLogoY", 0);
                           update("letterheadLogoWrap", "inline");
-                          toast.success("Logo resmi Indico Export Indonesia berhasil dipasang!");
-                        }}
-                        style={{
-                          display: "inline-flex",
-                          alignItems: "center",
-                          gap: "2px",
-                          color: "#15803d",
-                          background: "#ecfdf5",
-                          border: "1px solid #a7f3d0",
-                          padding: "0 5px",
-                          fontSize: "10px",
-                          fontWeight: 600,
-                          height: "22px",
-                          borderRadius: "3px",
-                          cursor: "pointer",
+                          toast.success("Logo resmi Indico Export Indonesia berhasil dipasang");
                         }}
                         title="Pasang Logo Resmi Indico Export Indonesia"
                       >
-                        <span>Indico Export</span>
+                        <span>Logo Default</span>
                       </button>
-                    </div>
+                    </>
                   )}
 
                   {/* Tombol Atur Kop Lengkap */}
                   <button
                     type="button"
-                    style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: "4px",
-                      background: "#0f2942",
-                      color: "#ffffff",
-                      height: "22px",
-                      padding: "0 8px",
-                      fontSize: "10.5px",
-                      fontWeight: 700,
-                      borderRadius: "3px",
-                      border: "1px solid #0f2942",
-                      cursor: "pointer",
-                    }}
+                    className="doc-ribbon-ctrl-btn"
                     onClick={() => {
                       setLetterheadModalTab("spacing");
                       setShowLetterheadModal(true);
                     }}
                     title="Buka Pengaturan Lengkap Kop Surat (Profil, Garis, Font)"
                   >
-                    <SlidersHorizontal size={11} />
+                    <SlidersHorizontal size={12} strokeWidth={1.75} />
                     <span>Atur Kop</span>
                   </button>
                 </div>
 
-                <div className="doc-ribbon-row-bottom" style={{ gap: "4px", alignItems: "center" }}>
+                <div className="doc-ribbon-row-bottom">
                   {/* Model Garis Pembatas */}
                   <select
+                    className="doc-ribbon-select"
                     value={shipment.letterheadDividerStyle || "double"}
                     onChange={(e) => {
                       update("letterheadDividerStyle", e.target.value as any);
                       toast.success("Model garis kop surat diperbarui");
                     }}
-                    style={{ fontSize: "10.5px", height: "22px", padding: "1px 5px", fontWeight: 600, border: "1px solid #cbd5e1", borderRadius: "3px", background: "#f8fafc", color: "#1e293b", cursor: "pointer" }}
+                    style={{ width: "118px" }}
                     title="Pilih Model Garis Pembatas Kop Surat"
                   >
-                    <option value="double">Garis: Ganda Resmi</option>
-                    <option value="thick-thin">Garis: Tebal-Tipis</option>
-                    <option value="thin-thick">Garis: Tipis-Tebal</option>
-                    <option value="single">Garis: Tunggal</option>
-                    <option value="bold">Garis: Tebal</option>
-                    <option value="accent-gradient">Garis: Aksen Modern</option>
-                    <option value="none">Garis: Tanpa Garis</option>
+                    <option value="double">Ganda Resmi</option>
+                    <option value="thick-thin">Tebal-Tipis</option>
+                    <option value="thin-thick">Tipis-Tebal</option>
+                    <option value="single">Tunggal</option>
+                    <option value="bold">Tebal</option>
+                    <option value="accent-gradient">Aksen Modern</option>
+                    <option value="none">Tanpa Garis</option>
                   </select>
 
                   {/* Stepper Jarak Garis */}
-                  <div style={{ display: "inline-flex", alignItems: "center", border: "1px solid #cbd5e1", borderRadius: "3px", overflow: "hidden", height: "22px", background: "#f8fafc" }}>
-                    <span style={{ fontSize: "9.5px", fontWeight: 700, padding: "0 4px", color: "#64748b" }}>Jarak</span>
+                  <div className="doc-ribbon-stepper">
+                    <span className="doc-ribbon-stepper-lbl">Jarak</span>
                     <button
                       type="button"
+                      className="doc-ribbon-stepper-btn"
                       onClick={() => update("letterheadDividerGap", Math.max(0, (shipment.letterheadDividerGap ?? 2) - 1))}
-                      style={{ width: "16px", height: "100%", border: "none", borderLeft: "1px solid #e2e8f0", background: "transparent", cursor: "pointer", fontWeight: 700, fontSize: "11px", color: "#334155" }}
                       title="Kurangi jarak garis pembatas (-1px)"
                     >
-                      −
+                      <Minus size={10} strokeWidth={1.8} />
                     </button>
-                    <span style={{ fontSize: "9.5px", fontWeight: 700, minWidth: "22px", textAlign: "center", color: "#0f172a" }}>
-                      {shipment.letterheadDividerGap ?? 2}px
-                    </span>
+                    <span className="doc-ribbon-stepper-val">{shipment.letterheadDividerGap ?? 2}px</span>
                     <button
                       type="button"
+                      className="doc-ribbon-stepper-btn"
                       onClick={() => update("letterheadDividerGap", Math.min(28, (shipment.letterheadDividerGap ?? 2) + 1))}
-                      style={{ width: "16px", height: "100%", border: "none", borderLeft: "1px solid #e2e8f0", background: "transparent", cursor: "pointer", fontWeight: 700, fontSize: "11px", color: "#334155" }}
                       title="Tambah jarak garis pembatas (+1px)"
                     >
-                      +
+                      <Plus size={10} strokeWidth={1.8} />
                     </button>
                   </div>
 
                   {/* Tampilkan / Sembunyikan Kop Surat Toggle */}
                   <button
                     type="button"
+                    className={`doc-ribbon-ctrl-btn ${(shipment.letterheadMode as any) === "hidden" ? "active" : ""}`}
                     onClick={() => {
                       const next = (shipment.letterheadMode as any) === "hidden" ? "standard" : "hidden";
                       update("letterheadMode", next as any);
                       toast.success(next === "hidden" ? "Kop surat disembunyikan" : "Kop surat ditampilkan");
                     }}
-                    style={{
-                      fontSize: "10px",
-                      fontWeight: 600,
-                      height: "22px",
-                      padding: "0 6px",
-                      borderRadius: "3px",
-                      border: (shipment.letterheadMode as any) === "hidden" ? "1px solid #f59e0b" : "1px solid #cbd5e1",
-                      background: (shipment.letterheadMode as any) === "hidden" ? "#fffbeb" : "#f8fafc",
-                      color: (shipment.letterheadMode as any) === "hidden" ? "#b45309" : "#475569",
-                      cursor: "pointer",
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: "3.5px",
-                      whiteSpace: "nowrap",
-                    }}
                     title={(shipment.letterheadMode as any) === "hidden" ? "Tampilkan Kop Surat Atas" : "Sembunyikan Kop Surat Atas"}
                   >
                     {(shipment.letterheadMode as any) === "hidden" ? (
                       <>
-                        <Eye size={11} className="text-amber-600" />
-                        <span>Tampilkan Kop</span>
+                        <Eye size={12} strokeWidth={1.75} />
+                        <span>Tampilkan</span>
                       </>
                     ) : (
                       <>
-                        <EyeOff size={11} className="text-slate-500" />
-                        <span>Sembunyikan Kop</span>
+                        <EyeOff size={12} strokeWidth={1.75} />
+                        <span>Sembunyikan</span>
                       </>
                     )}
                   </button>
@@ -3667,12 +3583,11 @@ export function DocWordRibbon({
                   {/* Tanda Tangan */}
                   <button
                     type="button"
-                    className="doc-ribbon-table-subbtn"
+                    className="doc-ribbon-ctrl-btn"
                     onClick={() => onOpenSignatureModal("seller")}
                     title="Buka Pengaturan Tanda Tangan & Stempel"
-                    style={{ height: "22px", padding: "0 6px" }}
                   >
-                    <FileSignature size={11} />
+                    <FileSignature size={12} strokeWidth={1.75} />
                     <span>Tanda Tangan</span>
                   </button>
                 </div>
@@ -3683,74 +3598,74 @@ export function DocWordRibbon({
 
               {/* Quick Table & View Group on Home Tab */}
               <div className="doc-ribbon-group group-table" ref={tableMenuRef}>
-                <div className="doc-ribbon-row-top" style={{ alignItems: "center", gap: "4px" }}>
+                <div className="doc-ribbon-row-top">
                   {/* Pemilih Gaya Desain Tabel Dokumen */}
                   <select
+                    className="doc-ribbon-select"
                     value={docTableStyle}
                     onChange={(e) => handleApplyDocumentTableStyle(e.target.value)}
-                    style={{ fontSize: "10.5px", height: "22px", padding: "1px 5px", fontWeight: 600, border: "1px solid #cbd5e1", borderRadius: "3px", background: "#f8fafc", color: "#1e293b", cursor: "pointer" }}
+                    style={{ width: "118px" }}
                     title="Pilih Gaya Desain Tabel Dokumen (UNLK, Korporat, Soft, Minimalis)"
                   >
-                    <option value="unlk">Tabel: Grid UNLK</option>
-                    <option value="corporate">Tabel: Korporat</option>
-                    <option value="soft">Tabel: Soft Card</option>
-                    <option value="minimal">Tabel: Minimalis</option>
+                    <option value="unlk">Grid UNLK</option>
+                    <option value="corporate">Korporat</option>
+                    <option value="soft">Soft Card</option>
+                    <option value="minimal">Minimalis</option>
                   </select>
 
                   <button
                     type="button"
-                    className="doc-ribbon-table-subbtn"
+                    className="doc-ribbon-ctrl-btn"
                     onClick={() => setActiveRibbonTab("table")}
                     title="Buka Panel Lengkap Alat & Pengaturan Tabel"
-                    style={{ fontWeight: 700, color: "#1d4ed8", background: "#eff6ff", border: "1px solid #bfdbfe", height: "22px" }}
                   >
-                    <TableProperties size={11} />
+                    <TableProperties size={12} strokeWidth={1.75} />
                     <span>Atur Tabel</span>
                   </button>
                 </div>
 
-                <div className="doc-ribbon-row-bottom" style={{ alignItems: "center", gap: "4px" }}>
+                <div className="doc-ribbon-row-bottom">
                   <button
                     type="button"
-                    className="doc-ribbon-table-subbtn"
+                    className="doc-ribbon-ctrl-btn"
                     onClick={mergeTableCells}
                     title="Gabung Sel Horisontal (Merge Cells)"
                   >
-                    <Columns size={11} />
+                    <Columns size={12} strokeWidth={1.75} />
                     <span>Gabung Sel</span>
                   </button>
                   <button
                     type="button"
-                    className="doc-ribbon-table-subbtn"
+                    className="doc-ribbon-ctrl-btn"
                     onClick={mergeTables}
                     title="Gabung Tabel Menjadi Satu Berlanjut (Merge Table)"
                   >
-                    <Table size={11} />
+                    <Table size={12} strokeWidth={1.75} />
                     <span>Gabung Tabel</span>
                   </button>
                   <button
                     type="button"
-                    className={`doc-ribbon-table-subbtn ${shipment.docShowRuler !== false ? "active" : ""}`}
+                    className={`doc-ribbon-ctrl-btn ${shipment.docShowRuler !== false ? "active" : ""}`}
                     onClick={toggleRuler}
                     title="Tampilkan / Sembunyikan Penggaris"
                   >
-                    <Ruler size={11} />
+                    <Ruler size={12} strokeWidth={1.75} />
                     <span>Penggaris</span>
                   </button>
                   {onOpenBusinessCardOcr && (
                     <button
                       type="button"
-                      className="doc-ribbon-table-subbtn"
+                      className="doc-ribbon-ctrl-btn"
                       onClick={onOpenBusinessCardOcr}
                       title="Scan Kartu Nama Buyer (OCR)"
                     >
-                      <CreditCard size={11} />
+                      <CreditCard size={12} strokeWidth={1.75} />
                       <span>Scan Kartu</span>
                     </button>
                   )}
                 </div>
 
-                <span className="doc-ribbon-group-label">Tabel Dokumen</span>
+                <span className="doc-ribbon-group-label">Tabel</span>
 
                 {/* Table Insert Popover Modal/Dropdown */}
                 {showTableMenu && (
@@ -3972,8 +3887,8 @@ export function DocWordRibbon({
                     }}
                     title="Sisipkan Bentuk atau Kotak Teks seperti di Microsoft Word"
                   >
-                    <Square size={13} className="text-amber-600" />
-                    <span className="font-bold">Bentuk</span>
+                    <Square size={13} strokeWidth={1.75} />
+                    <span>Bentuk</span>
                     <ChevronDown size={11} />
                   </button>
 
@@ -4268,15 +4183,14 @@ export function DocWordRibbon({
                   <button
                     type="button"
                     className="doc-ribbon-sig-btn"
-                    style={{ background: "linear-gradient(135deg, #1e3a8a, #2563eb)", color: "#ffffff" }}
                     onClick={() => {
                       setLetterheadModalTab("import");
                       setShowLetterheadModal(true);
                     }}
                     title="Impor Kop Surat dari Dokumen Perusahaan Lain (Gambar Banner / Profil Kop)"
                   >
-                    <Upload size={13} />
-                    <span>Impor Kop Surat...</span>
+                    <Upload size={12} strokeWidth={1.75} />
+                    <span>Impor Kop Surat</span>
                   </button>
                 </div>
 
@@ -4586,7 +4500,7 @@ export function DocWordRibbon({
                   </button>
                 </div>
 
-                <span className="doc-ribbon-group-label" style={{ color: "#0284c7" }}>Gabung Sel &amp; Tabel</span>
+                <span className="doc-ribbon-group-label">Gabung Sel &amp; Tabel</span>
               </div>
 
               <div className="doc-ribbon-divider" />
@@ -4600,7 +4514,8 @@ export function DocWordRibbon({
                     onClick={() => adjustColWidth(-20)}
                     title="Persempit Lebar Kolom Terpilih (-20px)"
                   >
-                    <span>Kolom ◀-</span>
+                    <ArrowLeft size={11} strokeWidth={1.75} />
+                    <span>Sempit</span>
                   </button>
                   <button
                     type="button"
@@ -4608,7 +4523,8 @@ export function DocWordRibbon({
                     onClick={() => adjustColWidth(20)}
                     title="Perlebar Lebar Kolom Terpilih (+20px)"
                   >
-                    <span>-+ Kolom ▶</span>
+                    <span>Lebar</span>
+                    <ArrowRight size={11} strokeWidth={1.75} />
                   </button>
                 </div>
 
@@ -4691,7 +4607,7 @@ export function DocWordRibbon({
                 </div>
 
                 <div className="doc-ribbon-row-bottom">
-                  <span style={{ fontSize: "9.5px", color: "#64748b", fontWeight: 700, marginRight: "2px" }}>Padding:</span>
+                  <span style={{ fontSize: "10.5px", color: "#64748b", fontWeight: 500, marginRight: "2px" }}>Padding</span>
                   <button
                     type="button"
                     className="doc-ribbon-table-subbtn"
@@ -4723,77 +4639,77 @@ export function DocWordRibbon({
 
               <div className="doc-ribbon-divider" />
 
-              {/* Spasi Atas / Bawah Sel & Kotak (Word Style) */}
+              {/* Spasi Atas / Bawah Sel & Kotak (Unified Tactile Steppers) */}
               <div className="doc-ribbon-group group-table-spacing">
-                <div className="doc-ribbon-row-top" style={{ display: "flex", alignItems: "center", gap: "3px" }}>
-                  <span style={{ fontSize: "10px", fontWeight: 700, color: "#334155", minWidth: "48px" }}>⬆️ Atas:</span>
-                  <button
-                    type="button"
-                    className="doc-ribbon-btn-icon"
-                    onMouseDown={(e) => { e.preventDefault(); handleSpaceBefore(-2); }}
-                    title="Kurangi Spasi Atas (−2px)"
-                    style={{ width: "20px", height: "20px", padding: 0 }}
-                  >
-                    <Minus size={11} />
-                  </button>
-                  <span style={{ fontSize: "10px", fontWeight: 700, minWidth: "24px", textAlign: "center", color: "#0f172a" }}>
-                    {spaceBeforeVal}px
-                  </span>
-                  <button
-                    type="button"
-                    className="doc-ribbon-btn-icon"
-                    onMouseDown={(e) => { e.preventDefault(); handleSpaceBefore(+2); }}
-                    title="Tambah Spasi Atas (+2px)"
-                    style={{ width: "20px", height: "20px", padding: 0 }}
-                  >
-                    <Plus size={11} />
-                  </button>
-                  <button
-                    type="button"
-                    className="doc-ribbon-btn-icon"
-                    onMouseDown={(e) => { e.preventDefault(); handleSpaceBefore(0, true); }}
-                    title="Hapus Spasi Atas (0px)"
-                    style={{ fontSize: "9px", fontWeight: 700, padding: "0 3px", height: "20px", color: "#64748b" }}
-                  >
-                    0
-                  </button>
+                <div className="doc-ribbon-row-top">
+                  <div className="doc-ribbon-stepper">
+                    <span className="doc-ribbon-stepper-lbl">
+                      <ArrowUp size={10} strokeWidth={1.8} />
+                      <span>Atas</span>
+                    </span>
+                    <button
+                      type="button"
+                      className="doc-ribbon-stepper-btn"
+                      onMouseDown={(e) => { e.preventDefault(); handleSpaceBefore(-2); }}
+                      title="Kurangi Spasi Atas (−2px)"
+                    >
+                      <Minus size={10} strokeWidth={1.8} />
+                    </button>
+                    <span className="doc-ribbon-stepper-val">{spaceBeforeVal}px</span>
+                    <button
+                      type="button"
+                      className="doc-ribbon-stepper-btn"
+                      onMouseDown={(e) => { e.preventDefault(); handleSpaceBefore(+2); }}
+                      title="Tambah Spasi Atas (+2px)"
+                    >
+                      <Plus size={10} strokeWidth={1.8} />
+                    </button>
+                    <button
+                      type="button"
+                      className="doc-ribbon-stepper-zero"
+                      onMouseDown={(e) => { e.preventDefault(); handleSpaceBefore(0, true); }}
+                      title="Hapus Spasi Atas (0px)"
+                    >
+                      0
+                    </button>
+                  </div>
                 </div>
 
-                <div className="doc-ribbon-row-bottom" style={{ display: "flex", alignItems: "center", gap: "3px" }}>
-                  <span style={{ fontSize: "10px", fontWeight: 700, color: "#334155", minWidth: "48px" }}>⬇️ Bwh:</span>
-                  <button
-                    type="button"
-                    className="doc-ribbon-btn-icon"
-                    onMouseDown={(e) => { e.preventDefault(); handleSpaceAfter(-2); }}
-                    title="Kurangi Spasi Bawah (−2px)"
-                    style={{ width: "20px", height: "20px", padding: 0 }}
-                  >
-                    <Minus size={11} />
-                  </button>
-                  <span style={{ fontSize: "10px", fontWeight: 700, minWidth: "24px", textAlign: "center", color: "#0f172a" }}>
-                    {spaceAfterVal}px
-                  </span>
-                  <button
-                    type="button"
-                    className="doc-ribbon-btn-icon"
-                    onMouseDown={(e) => { e.preventDefault(); handleSpaceAfter(+2); }}
-                    title="Tambah Spasi Bawah (+2px)"
-                    style={{ width: "20px", height: "20px", padding: 0 }}
-                  >
-                    <Plus size={11} />
-                  </button>
-                  <button
-                    type="button"
-                    className="doc-ribbon-btn-icon"
-                    onMouseDown={(e) => { e.preventDefault(); handleSpaceAfter(0, true); }}
-                    title="Hapus Spasi Bawah (0px)"
-                    style={{ fontSize: "9px", fontWeight: 700, padding: "0 3px", height: "20px", color: "#64748b" }}
-                  >
-                    0
-                  </button>
+                <div className="doc-ribbon-row-bottom">
+                  <div className="doc-ribbon-stepper">
+                    <span className="doc-ribbon-stepper-lbl">
+                      <ArrowDown size={10} strokeWidth={1.8} />
+                      <span>Bwh</span>
+                    </span>
+                    <button
+                      type="button"
+                      className="doc-ribbon-stepper-btn"
+                      onMouseDown={(e) => { e.preventDefault(); handleSpaceAfter(-2); }}
+                      title="Kurangi Spasi Bawah (−2px)"
+                    >
+                      <Minus size={10} strokeWidth={1.8} />
+                    </button>
+                    <span className="doc-ribbon-stepper-val">{spaceAfterVal}px</span>
+                    <button
+                      type="button"
+                      className="doc-ribbon-stepper-btn"
+                      onMouseDown={(e) => { e.preventDefault(); handleSpaceAfter(+2); }}
+                      title="Tambah Spasi Bawah (+2px)"
+                    >
+                      <Plus size={10} strokeWidth={1.8} />
+                    </button>
+                    <button
+                      type="button"
+                      className="doc-ribbon-stepper-zero"
+                      onMouseDown={(e) => { e.preventDefault(); handleSpaceAfter(0, true); }}
+                      title="Hapus Spasi Bawah (0px)"
+                    >
+                      0
+                    </button>
+                  </div>
                 </div>
 
-                <span className="doc-ribbon-group-label" style={{ color: "#0284c7" }}>Spasi Atas/Bwh</span>
+                <span className="doc-ribbon-group-label">Spasi</span>
               </div>
 
               <div className="doc-ribbon-divider" />
