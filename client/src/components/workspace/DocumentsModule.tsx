@@ -7238,7 +7238,7 @@ function CommercialInvoiceDoc({
                 </td>
                 <td style={{ border: "1.5px solid #64748b" }}>
                   <div className="unlk-val-bold">{item.description.toUpperCase()}</div>
-                  <div className="unlk-item-spec font-mono text-[10px] text-slate-500">
+                  <div className="unlk-item-spec">
                     Marks: {item.marksAndNumbers} · Vol: {formatNumber(item.volumeCbm, 3)} CBM
                   </div>
                 </td>
@@ -7596,10 +7596,10 @@ function PackingListDoc({
                 </td>
                 <td style={{ border: "1.5px solid #64748b" }}>
                   <div className="unlk-val-bold">{item.description.toUpperCase()}</div>
-                  <div className="unlk-item-spec font-mono text-[10px] text-slate-500">
+                  <div className="unlk-item-spec">
                     • Marks: {item.marksAndNumbers}
                   </div>
-                  <div className="unlk-item-spec font-mono text-[10px] text-slate-500">
+                  <div className="unlk-item-spec">
                     • {pod.split(",")[0] || "DUBAI"} - {buyerCountry || "UAE"} / MADE IN INDONESIA
                   </div>
                 </td>
@@ -7953,15 +7953,15 @@ function ShippingInstructionDoc({
                 </td>
                 <td style={{ border: "1.5px solid #64748b" }}>
                   <div className="unlk-val-bold">{item.marksAndNumbers}</div>
-                  <div className="unlk-item-spec font-mono text-[10px] text-slate-500">{pod.split(",")[0] || "DUBAI"} - {buyerCountry || "UAE"}</div>
-                  <div className="unlk-item-spec font-mono text-[10px] text-slate-500">MADE IN INDONESIA</div>
+                  <div className="unlk-item-spec">{pod.split(",")[0] || "DUBAI"} - {buyerCountry || "UAE"}</div>
+                  <div className="unlk-item-spec">MADE IN INDONESIA</div>
                 </td>
                 <td style={{ border: "1.5px solid #64748b" }}>
                   <div className="unlk-val-bold">{item.description.toUpperCase()}</div>
-                  <div className="unlk-item-spec text-[10px] text-slate-600">
+                  <div className="unlk-item-spec">
                     • {item.packagingType} ({item.unit}) · Net: {formatNumber(item.netWeightKg)} Kg
                   </div>
-                  <div className="unlk-item-spec text-[10px] text-slate-600">
+                  <div className="unlk-item-spec">
                     • {isId ? "Clean on Board, Dimuat di Bawah Geladak dalam Kontainer FCL." : "Clean on Board, Stowed Under Deck in FCL Container."}
                   </div>
                 </td>

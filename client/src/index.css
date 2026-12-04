@@ -7754,10 +7754,10 @@ textarea:focus-visible {
 }
 
 .paper-document .unlk-trade-form .unlk-item-spec {
-  font-size: 9.3pt !important;
-  color: #334155 !important;
-  line-height: 1.34 !important;
-  margin-top: 2.5px !important;
+  font-size: var(--doc-font-size, 10.2pt) !important;
+  color: #1e293b !important;
+  line-height: 1.42 !important;
+  margin-top: 3.5px !important;
 }
 
 .paper-document table.unlk-items-table tbody tr.unlk-subtotal-row td,
@@ -12097,8 +12097,10 @@ textarea:focus-visible {
     border: 1.5px solid #64748b !important;
   }
   .paper-document .unlk-trade-form .unlk-item-spec {
-    font-size: 9pt !important;
-    line-height: 1.32 !important;
+    font-size: 9.8pt !important;
+    color: #1e293b !important;
+    line-height: 1.38 !important;
+    margin-top: 3px !important;
   }
   .paper-document table.unlk-items-table tbody tr.unlk-subtotal-row td,
   .paper-document table.unlk-items-table tfoot tr.unlk-subtotal-row td {
@@ -12357,9 +12359,10 @@ textarea:focus-visible {
   html body .paper-document.doc-type-commercial-invoice .unlk-trade-form .unlk-item-spec,
   html body .paper-document.doc-type-packing-list .unlk-trade-form .unlk-item-spec,
   html body .paper-document.doc-type-shipping-instruction .unlk-trade-form .unlk-item-spec {
-    font-size: 9pt !important;
-    line-height: 1.32 !important;
-    margin-top: 2px !important;
+    font-size: 9.8pt !important;
+    color: #1e293b !important;
+    line-height: 1.38 !important;
+    margin-top: 3px !important;
   }
 
   html body .paper-document.doc-type-proforma-invoice table.unlk-items-table tfoot td,
