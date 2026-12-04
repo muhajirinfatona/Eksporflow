@@ -12,7 +12,7 @@ import {
   ArrowRight,
   BellRing,
   CheckCircle2,
-  FileWarning,
+  FileCheck2,
   FolderArchive,
   Scale,
   ShieldCheck,
@@ -44,6 +44,8 @@ export function ComplianceLartasModule({
     (p) => p.severity === "expired" || p.severity === "expiring_soon",
   );
 
+  const validPermitCount = permitStatuses.filter((p) => p.severity === "valid").length;
+
   const updatePermitField = (key: keyof ExportPermitRecord, value: string) => {
     update("exportPermits", {
       ...permits,
@@ -54,108 +56,276 @@ export function ComplianceLartasModule({
   const applyRecommendedHs = (code: string) => {
     update("hsCode", code);
     toast.success(`HS Code diperbarui ke ${code}`, {
-      description: "Perubahan otomatis tersinkron ke seluruh dokumen & matriks pricing.",
+      description: "Otomatis tersinkron ke dokumen & kalkulasi harga.",
     });
   };
 
+  const lartasShortLabel =
+    hsVerification.lartasStatus === "Bebas Ekspor (Non-Lartas)"
+      ? "Non-Lartas"
+      : hsVerification.lartasRequired
+        ? "Perlu Lartas"
+        : "Cek Manual";
+
   return (
-    <div className="module-stack" style={{ gap: 16 }}>
-      {/* Space DS Module Header */}
-      <section className="ef-module-hero">
-        <div className="ef-module-hero-copy">
-          <span className="eyebrow" style={{ color: "var(--brand-primary)" }}>
-            KEPATUHAN REGULASI &amp; LARTAS
-          </span>
-          <h2>Verifikasi HS Code &amp; Status Izin Ekspor</h2>
-          <p className="lead">
-            Validasi uraian barang terhadap BTKI, simulasi tarif preferensi FTA/CEPA, dan pantau masa berlaku izin kementerian teknis sebelum closing PEB.
-          </p>
-          <div className="ef-hero-actions">
-            <button type="button" className="ef-hero-btn-primary" onClick={() => navigate("risk")}>
-              Buka Risk Center H-7 <ArrowRight size={15} />
-            </button>
-            <button type="button" className="ef-hero-btn-ghost" onClick={() => navigate("audit_vault")}>
-              <FolderArchive size={15} /> Buka Audit Vault DJBC
-            </button>
+    <div className="module-stack" style={{ gap: 16, paddingBottom: 48 }}>
+      {/* 1. 3 Executive KPI Cards (Serasi dengan Dashboard, Pesanan Ekspor & Persetujuan) */}
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+          gap: 14,
+        }}
+      >
+        {/* KPI 1: Status HS & Lartas */}
+        <div
+          style={{
+            background: "#ffffff",
+            border: "1px solid #dce6f2",
+            borderRadius: 12,
+            padding: "14px 16px",
+            boxShadow: `inset 0 3px 0 0 ${hsVerification.lartasRequired ? "#f59e0b" : "#0d9488"}, 0 2px 8px -2px rgba(15,41,66,0.06)`,
+            overflow: "hidden",
+            display: "flex",
+            flexDirection: "column",
+            gap: 6,
+            cursor: "default",
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+            <span style={{ fontSize: 12.5, color: "#64748b", fontWeight: 500, letterSpacing: "-0.01em" }}>
+              Status HS &amp; Lartas
+            </span>
+            <span
+              style={{
+                width: 28,
+                height: 28,
+                borderRadius: 7,
+                background: hsVerification.lartasRequired ? "#fffbeb" : "#f0fdfa",
+                border: hsVerification.lartasRequired ? "1px solid #fde68a" : "1px solid #99f6e4",
+                color: hsVerification.lartasRequired ? "#d97706" : "#0f766e",
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                flexShrink: 0,
+              }}
+            >
+              <Scale size={14} />
+            </span>
+          </div>
+          <div
+            style={{
+              fontSize: 21,
+              fontWeight: 700,
+              color: "#0f172a",
+              letterSpacing: "-0.025em",
+              lineHeight: 1.2,
+            }}
+          >
+            {lartasShortLabel}
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11.5, color: "#64748b" }}>
+            <span
+              className="mono-code"
+              style={{
+                background: "#f1f5f9",
+                color: "#334155",
+                border: "1px solid #dce6f2",
+                padding: "1.5px 6px",
+                borderRadius: 5,
+                fontWeight: 600,
+                fontSize: 11,
+              }}
+            >
+              HS {shipment.hsCode || "-"}
+            </span>
+            <span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+              {hsVerification.alignmentStatus}
+            </span>
           </div>
         </div>
 
-        <div className="ef-hero-kpis">
-          <div className="ef-hero-kpi-card">
-            <span>STATUS HS &amp; LARTAS</span>
-            <strong>
-              {hsVerification.lartasStatus === "Bebas Ekspor (Non-Lartas)"
-                ? "Non-Lartas"
-                : hsVerification.lartasRequired
-                  ? "Perlu Dokumen Lartas"
-                  : "Cek Manual"}
-            </strong>
-            <small>{shipment.hsCode || "HS belum diisi"}</small>
+        {/* KPI 2: Kesiapan Izin Ekspor */}
+        <div
+          style={{
+            background: "#ffffff",
+            border: "1px solid #dce6f2",
+            borderRadius: 12,
+            padding: "14px 16px",
+            boxShadow: `inset 0 3px 0 0 ${criticalAlerts.length > 0 ? "#f59e0b" : "#10b981"}, 0 2px 8px -2px rgba(15,41,66,0.06)`,
+            overflow: "hidden",
+            display: "flex",
+            flexDirection: "column",
+            gap: 6,
+            cursor: "default",
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+            <span style={{ fontSize: 12.5, color: "#64748b", fontWeight: 500, letterSpacing: "-0.01em" }}>
+              Peringatan Izin (≤ 30 Hari)
+            </span>
+            <span
+              style={{
+                width: 28,
+                height: 28,
+                borderRadius: 7,
+                background: criticalAlerts.length > 0 ? "#fffbeb" : "#ecfdf5",
+                border: criticalAlerts.length > 0 ? "1px solid #fde68a" : "1px solid #a7f3d0",
+                color: criticalAlerts.length > 0 ? "#d97706" : "#059669",
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                flexShrink: 0,
+              }}
+            >
+              <ShieldCheck size={14} />
+            </span>
           </div>
-          <div className="ef-hero-kpi-card">
-            <span>PERINGATAN IZIN (≤ 30 HARI)</span>
-            <strong>{criticalAlerts.length} Item</strong>
-            <small>
-              {criticalAlerts.length > 0
-                ? "Perlu perpanjangan sebelum stuffing"
-                : "Tidak ada izin mendekati kedaluwarsa"}
-            </small>
+          <div
+            style={{
+              fontSize: 21,
+              fontWeight: 700,
+              color: "#0f172a",
+              letterSpacing: "-0.025em",
+              fontVariantNumeric: "tabular-nums",
+              lineHeight: 1.2,
+            }}
+          >
+            {criticalAlerts.length} Item
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11.5, color: "#64748b" }}>
+            <span
+              style={{
+                background: criticalAlerts.length > 0 ? "#fffbeb" : "#ecfdf5",
+                color: criticalAlerts.length > 0 ? "#b45309" : "#047857",
+                border: criticalAlerts.length > 0 ? "1px solid #fde68a" : "1px solid #a7f3d0",
+                padding: "1.5px 6px",
+                borderRadius: 5,
+                fontWeight: 600,
+              }}
+            >
+              {validPermitCount}/4 Aktif
+            </span>
+            <span>{criticalAlerts.length > 0 ? "Segera perpanjang" : "Tidak ada kedaluwarsa"}</span>
           </div>
         </div>
-      </section>
 
-      {/* Peringatan Dini Izin Mendekati Kadaluarsa */}
+        {/* KPI 3: Navigasi Cepat Kepatuhan */}
+        <div
+          style={{
+            background: "#ffffff",
+            border: "1px solid #dce6f2",
+            borderRadius: 12,
+            padding: "14px 16px",
+            boxShadow: "inset 0 3px 0 0 #2563eb, 0 2px 8px -2px rgba(15,41,66,0.06)",
+            overflow: "hidden",
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "space-between",
+            gap: 8,
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+            <span style={{ fontSize: 12.5, color: "#64748b", fontWeight: 500, letterSpacing: "-0.01em" }}>
+              Tindak Lanjut Kepatuhan
+            </span>
+            <span
+              style={{
+                background: "#f0fdfa",
+                color: "#0f766e",
+                border: "1px solid #99f6e4",
+                padding: "1.5px 7px",
+                borderRadius: 5,
+                fontSize: 11,
+                fontWeight: 600,
+                cursor: "default",
+              }}
+            >
+              {shipment.buyerCountry || "Global"}
+            </span>
+          </div>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+            <button
+              type="button"
+              className="btn-primary"
+              style={{ padding: "6px 12px", fontSize: 12, flex: "1 1 auto" }}
+              onClick={() => navigate("risk")}
+            >
+              <span>Risk Center H-7</span>
+              <ArrowRight size={13} />
+            </button>
+            <button
+              type="button"
+              className="btn-secondary"
+              style={{ padding: "6px 12px", fontSize: 12, flex: "1 1 auto" }}
+              onClick={() => navigate("audit_vault")}
+            >
+              <FolderArchive size={13} />
+              <span>Audit Vault</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Peringatan Dini Izin (Hanya tampil jika ada izin mendekati kedaluwarsa) */}
       {criticalAlerts.length > 0 && (
-        <section
-          className="panel panel-padding"
+        <div
           style={{
             background: "#fffbeb",
-            borderColor: "#f59e0b",
+            border: "1px solid #fde68a",
+            borderRadius: 12,
+            padding: "10px 14px",
             display: "flex",
             flexWrap: "wrap",
             alignItems: "center",
             justifyContent: "space-between",
-            gap: 12,
+            gap: 10,
           }}
         >
-          <div style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
-            <BellRing size={18} style={{ color: "#d97706", marginTop: 2 }} />
-            <div style={{ fontSize: 13, color: "#78350f" }}>
-              <b>Peringatan Dini Masa Berlaku Sertifikat:</b>{" "}
-              {criticalAlerts.map((a) => `${a.label} (${a.statusLabel})`).join(" · ")}. Segera ajukan
-              pembaruan sebelum jadwal stuffing / closing PEB.
-            </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12.5, color: "#92400e" }}>
+            <BellRing size={15} style={{ color: "#d97706", flexShrink: 0 }} />
+            <span>
+              <b>Perlu Perhatian:</b>{" "}
+              {criticalAlerts.map((a) => `${a.label} (${a.statusLabel})`).join(" · ")}
+            </span>
           </div>
-          <StatusPill tone="amber">{criticalAlerts.length} Perlu Perhatian</StatusPill>
-        </section>
+          <StatusPill tone="amber">{criticalAlerts.length} Izin</StatusPill>
+        </div>
       )}
 
-      {/* Grid Utama: Verifikator HS & Alternatif Tarif + Pelacak Izin */}
-      <div className="content-grid two-thirds">
-        {/* Panel Kiri: Verifikator HS Code & Lartas */}
-        <section className="panel panel-padding">
-          <div className="panel-head">
-            <div>
-              <span className="eyebrow">SIMULASI &amp; VERIFIKATOR BTKI</span>
-              <h3>Pencocokan HS Code, Tarif FTA &amp; Persyaratan Lartas</h3>
-            </div>
+      {/* 2. Grid Utama 2 Kolom Seimbang */}
+      <div className="content-grid two-thirds" style={{ alignItems: "start" }}>
+        {/* Panel Kiri: Verifikasi HS Code & Tarif FTA */}
+        <section className="panel panel-padding" style={{ padding: "18px 20px" }}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 10,
+              marginBottom: 14,
+            }}
+          >
+            <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: "#0f172a" }}>
+              Verifikasi HS Code &amp; Tarif FTA
+            </h3>
             <StatusPill tone={hsVerification.alignmentTone}>
               {hsVerification.alignmentStatus}
             </StatusPill>
           </div>
 
-          <div className="form-grid two ef-form" style={{ marginBottom: 14 }}>
+          <div className="form-grid two ef-form" style={{ marginBottom: 16, gap: 12 }}>
             <label>
-              <span>Nama Komoditas Ekspor</span>
+              <span>Komoditas</span>
               <input
                 type="text"
                 value={shipment.product}
                 onChange={(e) => update("product", e.target.value)}
-                placeholder="Contoh: Organic Coconut Sugar / Kopi Arabika / Briket Arang"
+                placeholder="Contoh: Organic Coconut Sugar"
               />
             </label>
             <label>
-              <span>HS Code (BTKI 6–8 Digit)</span>
+              <span>HS Code (BTKI)</span>
               <input
                 type="text"
                 className="mono-code"
@@ -165,16 +335,16 @@ export function ComplianceLartasModule({
               />
             </label>
             <label>
-              <span>Negara Tujuan Ekspor</span>
+              <span>Negara Tujuan</span>
               <input
                 type="text"
                 value={shipment.buyerCountry}
                 onChange={(e) => update("buyerCountry", e.target.value)}
-                placeholder="Contoh: Swedia / Jepang / UEA"
+                placeholder="Contoh: Belanda / Jepang"
               />
             </label>
             <label>
-              <span>Preset Uji Cepat Komoditas Populer Indonesia</span>
+              <span>Preset Komoditas</span>
               <select
                 value={hsVerification.matchedEntry?.hsCode || ""}
                 onChange={(e) => {
@@ -185,7 +355,7 @@ export function ComplianceLartasModule({
                   }
                 }}
               >
-                <option value="">-- Pilih Komoditas Referensi (Opsional) --</option>
+                <option value="">Pilih komoditas referensi...</option>
                 {HS_REFERENCE_CATALOG.map((entry) => (
                   <option key={entry.hsCode} value={entry.hsCode}>
                     {entry.hsCode} · {entry.category}
@@ -195,128 +365,174 @@ export function ComplianceLartasModule({
             </label>
           </div>
 
-          {/* Hasil Analisis HS Code & Optimasi Legal */}
-          <div className="module-stack" style={{ gap: 10 }}>
+          {/* Hasil Analisis HS Code & Dokumen Wajib */}
+          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             <div
               style={{
-                padding: 13,
+                padding: "13px 14px",
                 borderRadius: 10,
-                background: "#f8fafc",
-                border: "1px solid #cbd5e1",
+                background: "#f8fbff",
+                border: "1px solid #dce6f2",
               }}
             >
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-                <b style={{ fontSize: 13.5, color: "#0f172a", display: "flex", alignItems: "center", gap: 6 }}>
-                  <Scale size={15} style={{ color: "#0f2942" }} /> Klasifikasi &amp; Status Lartas
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 8,
+                  marginBottom: 6,
+                }}
+              >
+                <b style={{ fontSize: 13, color: "#0f172a", display: "flex", alignItems: "center", gap: 6 }}>
+                  <Scale size={14} style={{ color: "#0f766e" }} /> Klasifikasi &amp; Status Lartas
                 </b>
                 <StatusPill tone={hsVerification.lartasRequired ? "amber" : "green"}>
                   {hsVerification.lartasStatus}
                 </StatusPill>
               </div>
-              <p style={{ margin: "6px 0 8px", fontSize: 12.5, color: "#334155", lineHeight: 1.5 }}>
+              <p style={{ margin: "0 0 8px", fontSize: 12.5, color: "#475569", lineHeight: 1.5 }}>
                 {hsVerification.summaryNote}
               </p>
-              <div style={{ fontSize: 12, color: "#0369a1", fontWeight: 600 }}>
-                Tarif Negara Tujuan &amp; Preferensi FTA: {hsVerification.destinationDutyHint}
+              <div
+                style={{
+                  fontSize: 12,
+                  color: "#0f766e",
+                  fontWeight: 600,
+                  background: "#f0fdfa",
+                  border: "1px solid #99f6e4",
+                  borderRadius: 7,
+                  padding: "6px 10px",
+                }}
+              >
+                Preferensi FTA: {hsVerification.destinationDutyHint}
               </div>
             </div>
 
             {hsVerification.alternativeHsCode && (
               <div
                 style={{
-                  padding: 13,
+                  padding: "12px 14px",
                   borderRadius: 10,
                   background: "#f0fdf4",
                   border: "1px solid #bbf7d0",
                 }}
               >
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-                  <b style={{ fontSize: 13, color: "#14532d", display: "flex", alignItems: "center", gap: 6 }}>
-                    <Scale size={14} /> Tinjauan Klasifikasi Alternatif Legal ({hsVerification.alternativeHsCode})
+                  <b style={{ fontSize: 12.5, color: "#14532d", display: "flex", alignItems: "center", gap: 6 }}>
+                    <FileCheck2 size={14} /> Alternatif Legal ({hsVerification.alternativeHsCode})
                   </b>
                   {shipment.hsCode !== hsVerification.alternativeHsCode && (
                     <button
                       type="button"
-                      className="table-inline-btn"
+                      className="btn-secondary"
+                      style={{ padding: "4px 10px", fontSize: 11.5 }}
                       onClick={() => applyRecommendedHs(hsVerification.alternativeHsCode!)}
                     >
                       Pakai {hsVerification.alternativeHsCode}
                     </button>
                   )}
                 </div>
-                <p style={{ margin: "6px 0 4px", fontSize: 12.5, color: "#166534", lineHeight: 1.5 }}>
+                <p style={{ margin: "6px 0 0", fontSize: 12, color: "#166534", lineHeight: 1.45 }}>
                   {hsVerification.alternativeReason}
+                  {hsVerification.estimatedDutySavings ? ` · ${hsVerification.estimatedDutySavings}` : ""}
                 </p>
-                {hsVerification.estimatedDutySavings && (
-                  <small style={{ color: "#15803d", fontWeight: 600 }}>
-                    Catatan Optimasi Legal: {hsVerification.estimatedDutySavings} (wajib konfirmasi
-                    spek akhir bersama PPJK / INSW sebelum submit PEB).
-                  </small>
-                )}
               </div>
             )}
 
             <div
               style={{
-                padding: 13,
+                padding: "12px 14px",
                 borderRadius: 10,
                 background: "#ffffff",
-                border: "1px solid #e2e8f0",
+                border: "1px solid #dce6f2",
               }}
             >
-              <span className="eyebrow" style={{ display: "block", marginBottom: 8 }}>
-                DOKUMEN KEPATUHAN YANG PERLU DISIAPKAN
-              </span>
-              <ul style={{ margin: 0, paddingLeft: 18, fontSize: 12.5, color: "#334155", lineHeight: 1.7 }}>
+              <div style={{ fontSize: 12.5, fontWeight: 600, color: "#0f172a", marginBottom: 8 }}>
+                Dokumen Kepatuhan yang Perlu Disiapkan
+              </div>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                 {hsVerification.requiredPermits.map((doc) => (
-                  <li key={doc}>{doc}</li>
+                  <span
+                    key={doc}
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 5,
+                      fontSize: 12,
+                      color: "#334155",
+                      background: "#f8fafc",
+                      border: "1px solid #dce6f2",
+                      borderRadius: 6,
+                      padding: "4px 9px",
+                      cursor: "default",
+                    }}
+                  >
+                    <CheckCircle2 size={12} style={{ color: "#10b981", flexShrink: 0 }} />
+                    {doc}
+                  </span>
                 ))}
-              </ul>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* Panel Kanan: Masa Berlaku Izin & Early Warning */}
-        <section className="panel panel-padding">
-          <div className="panel-head">
-            <div>
-              <span className="eyebrow">PEMANTAU KEDALUWARSA IZIN</span>
-              <h3>Karantina, e-SKA/COO, PE/SVLK &amp; Halal</h3>
-            </div>
-            <ShieldCheck size={18} style={{ color: "#0f2942" }} />
+        {/* Panel Kanan: Masa Berlaku Izin Ekspor */}
+        <section className="panel panel-padding" style={{ padding: "18px 20px" }}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 10,
+              marginBottom: 14,
+            }}
+          >
+            <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: "#0f172a" }}>
+              Masa Berlaku Izin Ekspor
+            </h3>
+            <span
+              style={{
+                fontSize: 11,
+                fontWeight: 600,
+                color: "#475569",
+                background: "#f1f5f9",
+                border: "1px solid #dce6f2",
+                padding: "2px 8px",
+                borderRadius: 6,
+                cursor: "default",
+              }}
+            >
+              Alert ≤ 30 hari
+            </span>
           </div>
 
-          <p className="muted-note" style={{ marginBottom: 12 }}>
-            Catat nomor dan tanggal kedaluwarsa izin ekspor Anda. Sistem memberi peringatan otomatis bila masa
-            berlaku tinggal ≤ 30 hari:
-          </p>
-
-          <div className="module-stack ef-form" style={{ gap: 12 }}>
+          <div className="ef-form" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             {(
               [
                 {
                   numKey: "quarantineNumber",
                   expKey: "quarantineExpiry",
-                  label: "1. Sertifikat Karantina / Phytosanitary",
-                  placeholder: "Contoh: KT-12/2026/MKS-991",
+                  label: "1. Karantina / Phytosanitary",
+                  placeholder: "KT-12/2026/MKS-991",
                 },
                 {
                   numKey: "cooNumber",
                   expKey: "cooExpiry",
-                  label: "2. e-SKA / Certificate of Origin (COO)",
-                  placeholder: "Contoh: e-SKA-ID-00412",
+                  label: "2. e-SKA / Certificate of Origin",
+                  placeholder: "e-SKA-ID-00412",
                 },
                 {
                   numKey: "lartasLicenseNumber",
                   expKey: "lartasExpiry",
-                  label: "3. Izin Lartas / PE / V-Legal SVLK",
-                  placeholder: "Contoh: SVLK-045/VL/2026",
+                  label: "3. Izin Lartas / PE / V-Legal",
+                  placeholder: "SVLK-045/VL/2026",
                 },
                 {
                   numKey: "halalOrBpomNumber",
                   expKey: "halalOrBpomExpiry",
-                  label: "4. Sertifikat Halal / BPOM / COA Lab",
-                  placeholder: "Contoh: BPJPH-ID31110023",
+                  label: "4. Halal / BPOM / COA Lab",
+                  placeholder: "BPJPH-ID31110023",
                 },
               ] as const
             ).map((item, idx) => {
@@ -328,13 +544,13 @@ export function ComplianceLartasModule({
                     ? "amber"
                     : statusItem.severity === "expired"
                       ? "red"
-                      : "blue";
+                      : "gray";
 
               return (
                 <div
                   key={item.numKey}
                   style={{
-                    padding: 12,
+                    padding: "11px 12px",
                     borderRadius: 10,
                     background:
                       statusItem.severity === "expired"
@@ -342,7 +558,12 @@ export function ComplianceLartasModule({
                         : statusItem.severity === "expiring_soon"
                           ? "#fffbeb"
                           : "#f8fafc",
-                    border: "1px solid #cbd5e1",
+                    border:
+                      statusItem.severity === "expired"
+                        ? "1px solid #fecaca"
+                        : statusItem.severity === "expiring_soon"
+                          ? "1px solid #fde68a"
+                          : "1px solid #dce6f2",
                   }}
                 >
                   <div
@@ -360,16 +581,14 @@ export function ComplianceLartasModule({
                         <AlertTriangle size={11} />
                       ) : statusItem.severity === "valid" ? (
                         <CheckCircle2 size={11} />
-                      ) : (
-                        <FileWarning size={11} />
-                      )}
+                      ) : null}
                       {statusItem.statusLabel}
                     </StatusPill>
                   </div>
 
-                  <div style={{ display: "grid", gridTemplateColumns: "1.2fr 1fr", gap: 8 }}>
-                    <label style={{ fontSize: 11.5, color: "#475569" }}>
-                      Nomor Sertifikat / SK
+                  <div style={{ display: "grid", gridTemplateColumns: "1.15fr 1fr", gap: 8 }}>
+                    <label style={{ fontSize: 11.5, color: "#64748b" }}>
+                      No. Sertifikat
                       <input
                         type="text"
                         placeholder={item.placeholder}
@@ -378,7 +597,7 @@ export function ComplianceLartasModule({
                         style={{ marginTop: 4 }}
                       />
                     </label>
-                    <label style={{ fontSize: 11.5, color: "#475569" }}>
+                    <label style={{ fontSize: 11.5, color: "#64748b" }}>
                       Berlaku Sampai
                       <input
                         type="date"
