@@ -7813,6 +7813,17 @@ textarea:focus-visible {
   border-right: none !important;
 }
 
+/* Prevent Chromium print/PDF from erasing collapsed table bottom border under shaded .unlk-total-bar */
+.paper-document table.unlk-items-table:has(+ .unlk-row-50-50) {
+  border-bottom: none !important;
+}
+.paper-document table.unlk-items-table:has(+ .unlk-row-50-50) tfoot tr:last-child td {
+  border-bottom: none !important;
+}
+.paper-document table.unlk-items-table + .unlk-row-50-50 {
+  border-top: 1.5px solid #64748b !important;
+}
+
 .paper-document .unlk-trade-form .unlk-bank-lines {
   display: flex !important;
   flex-direction: column !important;
@@ -7831,7 +7842,7 @@ textarea:focus-visible {
 }
 
 .unlk-total-bar {
-  width: calc(100% - 1.5px) !important;
+  width: 100% !important;
   display: flex !important;
   justify-content: space-between !important;
   align-items: center !important;
@@ -12147,6 +12158,15 @@ textarea:focus-visible {
   .paper-document table.unlk-items-table tbody tr > td:last-child,
   .paper-document table.unlk-items-table tfoot tr > td:last-child {
     border-right: none !important;
+  }
+  .paper-document table.unlk-items-table:has(+ .unlk-row-50-50) {
+    border-bottom: none !important;
+  }
+  .paper-document table.unlk-items-table:has(+ .unlk-row-50-50) tfoot tr:last-child td {
+    border-bottom: none !important;
+  }
+  .paper-document table.unlk-items-table + .unlk-row-50-50 {
+    border-top: 1.5px solid #64748b !important;
   }
   .paper-document .unlk-trade-form .unlk-bank-lines,
   .paper-document .unlk-trade-form .unlk-bank-lines > div,

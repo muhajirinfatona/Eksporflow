@@ -1604,7 +1604,10 @@ export function DocumentsModule({
                 onClick={() => {
                   const targetDoc = selectedTableDocs[0] || activeSetDocs[0]?.type || selectedDocument;
                   setSelectedDocument(targetDoc);
-                  void handleExport("pdf");
+                  setViewMode("editor");
+                  window.setTimeout(() => {
+                    void handleExport("pdf");
+                  }, 220);
                 }}
               >
                 <FileDown size={14} />
@@ -2060,7 +2063,10 @@ export function DocumentsModule({
                               onClick={() => {
                                 setOpenRowMenuDoc(null);
                                 setSelectedDocument(doc.type);
-                                void handleExport("pdf");
+                                setViewMode("editor");
+                                window.setTimeout(() => {
+                                  void handleExport("pdf");
+                                }, 220);
                               }}
                               style={{
                                 display: "flex",
@@ -2248,11 +2254,21 @@ export function DocumentsModule({
             font-size: ${isTradeDoc ? "8.8pt" : "9pt"} !important;
           }
           .unlk-total-bar {
+            width: 100% !important;
             border-bottom: 1.5px solid #64748b !important;
             background: #f8fafc !important;
             box-sizing: border-box !important;
             -webkit-print-color-adjust: exact !important;
             print-color-adjust: exact !important;
+          }
+          .paper-document table.unlk-items-table:has(+ .unlk-row-50-50) {
+            border-bottom: none !important;
+          }
+          .paper-document table.unlk-items-table:has(+ .unlk-row-50-50) tfoot tr:last-child td {
+            border-bottom: none !important;
+          }
+          .paper-document table.unlk-items-table + .unlk-row-50-50 {
+            border-top: 1.5px solid #64748b !important;
           }
         }
       `}</style>
