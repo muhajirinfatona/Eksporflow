@@ -14,6 +14,7 @@ import {
   FileCheck2,
   FolderArchive,
   Globe,
+  HelpCircle,
   Scale,
   ShieldCheck,
 } from "lucide-react";
@@ -78,6 +79,73 @@ const PERMIT_ROWS = [
     placeholder: "BPJPH-ID31110023",
   },
 ] as const;
+
+function InfoHint({
+  title,
+  body,
+  align = "left",
+  color = "#64748b",
+}: {
+  title: string;
+  body: string;
+  align?: "left" | "right";
+  color?: string;
+}) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <span
+      style={{ position: "relative", display: "inline-flex", alignItems: "center" }}
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+    >
+      <button
+        type="button"
+        aria-label={`Penjelasan ${title}`}
+        onClick={() => setOpen((v) => !v)}
+        onBlur={() => setOpen(false)}
+        style={{
+          display: "inline-flex",
+          alignItems: "center",
+          justifyContent: "center",
+          padding: 0,
+          border: "none",
+          background: "transparent",
+          color,
+          cursor: "pointer",
+          opacity: open ? 1 : 0.72,
+        }}
+      >
+        <HelpCircle size={13} />
+      </button>
+      {open && (
+        <div
+          role="tooltip"
+          style={{
+            position: "absolute",
+            top: "calc(100% + 6px)",
+            ...(align === "right" ? { right: 0 } : { left: 0 }),
+            width: 264,
+            padding: "10px 12px",
+            borderRadius: 10,
+            background: "#ffffff",
+            border: "1px solid #cbd5e1",
+            boxShadow: "0 10px 24px -6px rgba(15, 23, 42, 0.16)",
+            zIndex: 40,
+            textAlign: "left",
+          }}
+        >
+          <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a", marginBottom: 4 }}>
+            {title}
+          </div>
+          <div style={{ fontSize: 11.5, color: "#475569", lineHeight: 1.48, fontWeight: 400 }}>
+            {body}
+          </div>
+        </div>
+      )}
+    </span>
+  );
+}
 
 export function ComplianceLartasModule({
   shipment,
@@ -594,7 +662,7 @@ export function ComplianceLartasModule({
               <div
                 style={{
                   display: "grid",
-                  gridTemplateColumns: "0.85fr 1fr 1.2fr",
+                  gridTemplateColumns: "0.88fr 1fr 1.22fr",
                   gap: 10,
                 }}
               >
@@ -603,17 +671,26 @@ export function ComplianceLartasModule({
                     background: "#f8fafc",
                     border: "1px solid #e2ebf5",
                     borderRadius: 10,
-                    padding: "11px 13px",
+                    padding: "10px 12px",
                     display: "flex",
                     flexDirection: "column",
-                    gap: 5,
+                    gap: 4,
                   }}
                 >
-                  <span style={{ fontSize: 11.5, fontWeight: 600, color: "#64748b" }}>
-                    Kategori BTKI
-                  </span>
-                  <span style={{ fontSize: 13, fontWeight: 600, color: "#0f172a", lineHeight: 1.4 }}>
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
+                    <span style={{ fontSize: 11.5, fontWeight: 600, color: "#64748b" }}>
+                      Kategori BTKI
+                    </span>
+                    <InfoHint
+                      title="Kategori BTKI"
+                      body="Pengelompokan barang resmi menurut Buku Tarif Kepabeanan Indonesia (BTKI) sebagai dasar kode HS di PEB Bea Cukai dan syarat izin ekspor."
+                    />
+                  </div>
+                  <span style={{ fontSize: 12.5, fontWeight: 600, color: "#0f172a", lineHeight: 1.38 }}>
                     {hsVerification.matchedEntry?.category || "Klasifikasi Khusus / Manual"}
+                  </span>
+                  <span style={{ marginTop: "auto", paddingTop: 4, fontSize: 11, color: "#64748b", lineHeight: 1.35 }}>
+                    Kelompok tarif resmi Bea Cukai.
                   </span>
                 </div>
 
@@ -622,17 +699,26 @@ export function ComplianceLartasModule({
                     background: "#f8fafc",
                     border: "1px solid #e2ebf5",
                     borderRadius: 10,
-                    padding: "11px 13px",
+                    padding: "10px 12px",
                     display: "flex",
                     flexDirection: "column",
-                    gap: 5,
+                    gap: 4,
                   }}
                 >
-                  <span style={{ fontSize: 11.5, fontWeight: 600, color: "#64748b" }}>
-                    Tarif Acuan (MFN)
-                  </span>
-                  <span style={{ fontSize: 12.5, fontWeight: 500, color: "#1e293b", lineHeight: 1.45 }}>
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
+                    <span style={{ fontSize: 11.5, fontWeight: 600, color: "#64748b" }}>
+                      Tarif Acuan (MFN)
+                    </span>
+                    <InfoHint
+                      title="Tarif Acuan (MFN)"
+                      body="MFN (Most Favoured Nation) adalah tarif bea masuk normal yang dibayar buyer di negara tujuan bila ekspor tidak melampirkan e-SKA / skema FTA."
+                    />
+                  </div>
+                  <span style={{ fontSize: 12.5, fontWeight: 500, color: "#1e293b", lineHeight: 1.4 }}>
                     {hsVerification.matchedEntry?.baseTariffNote || hsVerification.summaryNote}
+                  </span>
+                  <span style={{ marginTop: "auto", paddingTop: 4, fontSize: 11, color: "#64748b", lineHeight: 1.35 }}>
+                    Bea masuk normal buyer tanpa e-SKA.
                   </span>
                 </div>
 
@@ -641,17 +727,28 @@ export function ComplianceLartasModule({
                     background: "#f0fdfa",
                     border: "1px solid #99f6e4",
                     borderRadius: 10,
-                    padding: "11px 13px",
+                    padding: "10px 12px",
                     display: "flex",
                     flexDirection: "column",
-                    gap: 5,
+                    gap: 4,
                   }}
                 >
-                  <span style={{ fontSize: 11.5, fontWeight: 600, color: "#0f766e" }}>
-                    Preferensi FTA
-                  </span>
-                  <span style={{ fontSize: 12.5, fontWeight: 500, color: "#134e4a", lineHeight: 1.45 }}>
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
+                    <span style={{ fontSize: 11.5, fontWeight: 600, color: "#0f766e" }}>
+                      Preferensi FTA
+                    </span>
+                    <InfoHint
+                      title="Preferensi FTA & e-SKA"
+                      body="Potongan hingga 0% bea masuk di negara mitra perjanjian dagang Indonesia (seperti IUAE-CEPA, IJ-EPA, RCEP, ATIGA). Syaratnya: lampirkan dokumen e-SKA / Certificate of Origin."
+                      align="right"
+                      color="#0f766e"
+                    />
+                  </div>
+                  <span style={{ fontSize: 12.5, fontWeight: 500, color: "#134e4a", lineHeight: 1.4 }}>
                     {hsVerification.matchedEntry?.ftaBenefitNote || hsVerification.destinationDutyHint}
+                  </span>
+                  <span style={{ marginTop: "auto", paddingTop: 4, fontSize: 11, color: "#0f766e", lineHeight: 1.35 }}>
+                    Diskon bea masuk dengan lampiran e-SKA.
                   </span>
                 </div>
               </div>
