@@ -6320,12 +6320,12 @@ function ProformaInvoiceDoc({
         <table className="unlk-items-table">
           <thead>
             <tr>
-              <th style={{ width: "12%", border: "1.5px solid #64748b" }}>{isId ? "Kode HS" : "HS Code"}</th>
-              <th style={{ width: "38%", border: "1.5px solid #64748b" }}>{isId ? "Deskripsi Barang" : "Description of Goods"}</th>
+              <th style={{ width: "11%", border: "1.5px solid #64748b" }}>{isId ? "Kode HS" : "HS Code"}</th>
+              <th style={{ width: "37%", border: "1.5px solid #64748b" }}>{isId ? "Deskripsi Barang" : "Description of Goods"}</th>
               <th style={{ width: "11%", border: "1.5px solid #64748b" }}>{isId ? "Kuantitas" : "Unit Quantity"}</th>
-              <th style={{ width: "9%", border: "1.5px solid #64748b" }}>{isId ? "Satuan" : "Unit Type"}</th>
-              <th style={{ width: "14%", border: "1.5px solid #64748b" }}>{isId ? "Harga Satuan" : "Unit Price"}</th>
-              <th style={{ width: "16%", border: "1.5px solid #64748b" }}>{isId ? "Total Harga" : "Amount"}</th>
+              <th style={{ width: "8%", border: "1.5px solid #64748b" }}>{isId ? "Satuan" : "Unit Type"}</th>
+              <th style={{ width: "10%", border: "1.5px solid #64748b" }}>{isId ? "Harga Satuan" : "Unit Price"}</th>
+              <th style={{ width: "23%", border: "1.5px solid #64748b" }}>{isId ? "Total Harga" : "Amount"}</th>
             </tr>
           </thead>
           <tbody>
@@ -6349,26 +6349,26 @@ function ProformaInvoiceDoc({
                     : `Net Weight: ${formatNumber(netWeightKgs, 2)} Kgs | Gross Weight: ${formatNumber(grossWeightKgs, 2)} Kgs | Load: 1 x 20' FCL`}
                 </div>
               </td>
-              <td className="text-right font-semibold" style={{ border: "1.5px solid #64748b" }}>{formatNumber(netWeightMT, 2)}</td>
-              <td className="text-center" style={{ border: "1.5px solid #64748b" }}>MT</td>
-              <td className="text-right" style={{ border: "1.5px solid #64748b" }}>{formatMoney(unitPricePerMT, currency)}</td>
-              <td className="text-right font-bold" style={{ border: "1.5px solid #64748b" }}>{formatMoney(totalAmount, currency)}</td>
+              <td className="text-right font-semibold unlk-nowrap" style={{ border: "1.5px solid #64748b" }}>{formatNumber(netWeightMT, 2)}</td>
+              <td className="text-center unlk-nowrap" style={{ border: "1.5px solid #64748b" }}>MT</td>
+              <td className="text-right unlk-nowrap" style={{ border: "1.5px solid #64748b" }}>{formatMoney(unitPricePerMT, currency)}</td>
+              <td className="text-right font-bold unlk-nowrap" style={{ border: "1.5px solid #64748b" }}>{formatMoney(totalAmount, currency)}</td>
             </tr>
           </tbody>
           <tfoot>
             <tr className="unlk-subtotal-row">
               <td colSpan={2} className="unlk-subtotal-label" style={{ border: "1.5px solid #64748b" }}>{isId ? "Total Halaman Ini" : "Total This Page"}</td>
-              <td className="text-right font-semibold" style={{ border: "1.5px solid #64748b" }}>{formatNumber(netWeightMT, 2)}</td>
-              <td className="text-center" style={{ border: "1.5px solid #64748b" }}>MT</td>
+              <td className="text-right font-semibold unlk-nowrap" style={{ border: "1.5px solid #64748b" }}>{formatNumber(netWeightMT, 2)}</td>
+              <td className="text-center unlk-nowrap" style={{ border: "1.5px solid #64748b" }}>MT</td>
               <td className="text-center font-normal text-slate-400" style={{ border: "1.5px solid #64748b" }}>—</td>
-              <td className="text-right font-bold" style={{ border: "1.5px solid #64748b" }}>{formatMoney(totalAmount, currency)}</td>
+              <td className="text-right font-bold unlk-nowrap" style={{ border: "1.5px solid #64748b" }}>{formatMoney(totalAmount, currency)}</td>
             </tr>
             <tr className="unlk-subtotal-row unlk-consignment-total-row">
               <td colSpan={2} className="unlk-subtotal-label font-bold" style={{ border: "1.5px solid #64748b" }}>{isId ? "Total Konsinyasi" : "Consignment Total"} ({incoterm} Makassar)</td>
-              <td className="text-right font-bold" style={{ border: "1.5px solid #64748b" }}>{formatNumber(netWeightMT, 2)}</td>
-              <td className="text-center font-bold" style={{ border: "1.5px solid #64748b" }}>MT</td>
+              <td className="text-right font-bold unlk-nowrap" style={{ border: "1.5px solid #64748b" }}>{formatNumber(netWeightMT, 2)}</td>
+              <td className="text-center font-bold unlk-nowrap" style={{ border: "1.5px solid #64748b" }}>MT</td>
               <td className="text-center font-normal text-slate-400" style={{ border: "1.5px solid #64748b" }}>—</td>
-              <td className="text-right font-bold" style={{ border: "1.5px solid #64748b" }}>{currency} {formatNumber(totalAmount, 2)}</td>
+              <td className="text-right font-bold unlk-nowrap" style={{ border: "1.5px solid #64748b" }}>{currency} {formatNumber(totalAmount, 2)}</td>
             </tr>
           </tfoot>
         </table>
@@ -7217,13 +7217,13 @@ function CommercialInvoiceDoc({
         <table className="unlk-items-table font-sans">
           <thead>
             <tr className="bg-slate-50 text-[11px]">
-              <th style={{ width: "5%", border: "1.5px solid #64748b" }} className="text-center">No</th>
-              <th style={{ width: "12%", border: "1.5px solid #64748b" }} className="text-center">{isId ? "Kode HS" : "HS Code"}</th>
-              <th style={{ width: "31%", border: "1.5px solid #64748b" }}>{isId ? "Uraian / Deskripsi Barang" : "Description of Goods"}</th>
-              <th style={{ width: "12%", border: "1.5px solid #64748b" }} className="text-center">{isId ? "Kemasan / Satuan" : "Packaging / Unit"}</th>
+              <th style={{ width: "4%", border: "1.5px solid #64748b" }} className="text-center">No</th>
+              <th style={{ width: "11%", border: "1.5px solid #64748b" }} className="text-center">{isId ? "Kode HS" : "HS Code"}</th>
+              <th style={{ width: "27%", border: "1.5px solid #64748b" }}>{isId ? "Uraian / Deskripsi Barang" : "Description of Goods"}</th>
+              <th style={{ width: "11%", border: "1.5px solid #64748b" }} className="text-center">{isId ? "Kemasan / Satuan" : "Packaging / Unit"}</th>
               <th style={{ width: "8%", border: "1.5px solid #64748b" }} className="text-right">{isId ? "Kuantitas" : "Quantity"}</th>
-              <th style={{ width: "10%", border: "1.5px solid #64748b" }} className="text-right">{isId ? "Harga Satuan" : "Unit Price"}</th>
-              <th style={{ width: "10%", border: "1.5px solid #64748b" }} className="text-right">{isId ? "Jumlah Total" : "Amount"}</th>
+              <th style={{ width: "9%", border: "1.5px solid #64748b" }} className="text-right">{isId ? "Harga Satuan" : "Unit Price"}</th>
+              <th style={{ width: "18%", border: "1.5px solid #64748b" }} className="text-right">{isId ? "Jumlah Total" : "Amount"}</th>
               <th style={{ width: "12%", border: "1.5px solid #64748b" }} className="text-right">{isId ? "Berat Neto / Bruto" : "Net / Gross Wt"}</th>
             </tr>
           </thead>
@@ -7245,13 +7245,13 @@ function CommercialInvoiceDoc({
                 <td className="text-center text-xs" style={{ border: "1.5px solid #64748b" }}>
                   {item.packagingType} ({item.unit})
                 </td>
-                <td className="text-right font-mono font-semibold tabular-nums text-xs" style={{ border: "1.5px solid #64748b" }}>
+                <td className="text-right font-mono font-semibold tabular-nums text-xs unlk-nowrap" style={{ border: "1.5px solid #64748b" }}>
                   {formatNumber(item.quantity)}
                 </td>
-                <td className="text-right font-mono tabular-nums text-xs" style={{ border: "1.5px solid #64748b" }}>
+                <td className="text-right font-mono tabular-nums text-xs unlk-nowrap" style={{ border: "1.5px solid #64748b" }}>
                   {formatMoney(item.unitPrice, currency)}
                 </td>
-                <td className="text-right font-mono font-bold tabular-nums text-xs" style={{ border: "1.5px solid #64748b" }}>
+                <td className="text-right font-mono font-bold tabular-nums text-xs unlk-nowrap" style={{ border: "1.5px solid #64748b" }}>
                   {formatMoney(item.totalAmount, currency)}
                 </td>
                 <td className="text-right font-mono tabular-nums text-xs" style={{ border: "1.5px solid #64748b" }}>
@@ -7266,12 +7266,12 @@ function CommercialInvoiceDoc({
               <td colSpan={4} className="unlk-subtotal-label font-bold" style={{ border: "1.5px solid #64748b" }}>
                 {isId ? `Total Konsinyasi (${incoterm} ${pol.split(",")[0] || "Makassar"})` : `Consignment Total (${incoterm} ${pol.split(",")[0] || "Makassar"})`}
               </td>
-              <td className="text-right font-bold font-mono tabular-nums text-xs" style={{ border: "1.5px solid #64748b" }}>
+              <td className="text-right font-bold font-mono tabular-nums text-xs unlk-nowrap" style={{ border: "1.5px solid #64748b" }}>
                 {formatNumber(docTotals.totalQuantity)}
               </td>
               <td className="text-center font-normal text-slate-400" style={{ border: "1.5px solid #64748b" }}>—</td>
-              <td className="text-right font-bold font-mono tabular-nums text-xs text-slate-900" style={{ border: "1.5px solid #64748b" }}>
-                {currency} {formatMoney(docTotals.totalAmount, currency)}
+              <td className="text-right font-bold font-mono tabular-nums text-xs text-slate-900 unlk-nowrap" style={{ border: "1.5px solid #64748b" }}>
+                {currency} {formatNumber(docTotals.totalAmount, 2)}
               </td>
               <td className="text-right font-bold font-mono tabular-nums text-xs" style={{ border: "1.5px solid #64748b" }}>
                 <div>{formatNumber(docTotals.totalNetWeightMT, 3)} MT N.W.</div>

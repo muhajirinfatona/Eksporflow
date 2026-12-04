@@ -7753,6 +7753,10 @@ textarea:focus-visible {
   border: 1.5px solid #64748b !important;
 }
 
+.paper-document table.unlk-items-table td.unlk-nowrap {
+  white-space: nowrap !important;
+}
+
 .paper-document .unlk-trade-form .unlk-item-spec {
   font-size: var(--doc-font-size, 10.2pt) !important;
   color: #1e293b !important;
@@ -12095,6 +12099,9 @@ textarea:focus-visible {
   .paper-document table.unlk-items-table tbody tr.unlk-item-main-row td {
     height: auto !important;
     border: 1.5px solid #64748b !important;
+  }
+  .paper-document table.unlk-items-table td.unlk-nowrap {
+    white-space: nowrap !important;
   }
   .paper-document .unlk-trade-form .unlk-item-spec {
     font-size: 9.8pt !important;
