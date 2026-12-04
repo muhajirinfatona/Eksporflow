@@ -2107,309 +2107,276 @@ export function ApprovalsView({
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      {/* 1. SEGMENTED TABS BAR */}
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          flexWrap: "wrap",
-          gap: 12,
-          padding: "10px 14px",
-          background: "#ffffff",
-          borderRadius: 10,
-          border: "1px solid #e2e8f0",
-          boxShadow: "0 1px 2px rgba(0,0,0,0.03)",
-        }}
-      >
-        <div style={{ display: "inline-flex", background: "#f1f5f9", padding: 3, borderRadius: 8 }}>
-          <button
-            type="button"
-            onClick={() => setActiveTab("approvals")}
-            style={{
-              padding: "7px 16px",
-              borderRadius: 6,
-              fontSize: 13,
-              fontWeight: 600,
-              border: "none",
-              cursor: "pointer",
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 6,
-              background: activeTab === "approvals" ? "var(--brand-primary)" : "transparent",
-              color: activeTab === "approvals" ? "#ffffff" : "#475569",
-              boxShadow: activeTab === "approvals" ? "0 1px 2px rgba(2,132,199,0.2)" : "none",
-              transition: "all 0.15s ease",
-            }}
-          >
-            <ClipboardCheck size={15} /> Antrian Otorisasi ({queueItems.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab("team")}
-            style={{
-              padding: "7px 16px",
-              borderRadius: 6,
-              fontSize: 13,
-              fontWeight: 600,
-              border: "none",
-              cursor: "pointer",
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 6,
-              background: activeTab === "team" ? "var(--brand-primary)" : "transparent",
-              color: activeTab === "team" ? "#ffffff" : "#475569",
-              boxShadow: activeTab === "team" ? "0 1px 2px rgba(2,132,199,0.2)" : "none",
-              transition: "all 0.15s ease",
-            }}
-          >
-            <Users size={15} /> Kelola Tim &amp; Role RBAC ({teamMembers.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab("matrix")}
-            style={{
-              padding: "7px 16px",
-              borderRadius: 6,
-              fontSize: 13,
-              fontWeight: 600,
-              border: "none",
-              cursor: "pointer",
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 6,
-              background: activeTab === "matrix" ? "var(--brand-primary)" : "transparent",
-              color: activeTab === "matrix" ? "#ffffff" : "#475569",
-              boxShadow: activeTab === "matrix" ? "0 1px 2px rgba(2,132,199,0.2)" : "none",
-              transition: "all 0.15s ease",
-            }}
-          >
-            <ShieldCheck size={15} /> Matriks Batas Wewenang (SoD)
-          </button>
-        </div>
-
-        <div style={{ fontSize: 12.5, color: "#64748b" }}>
-          Perusahaan: <b style={{ color: "#0f172a" }}>Indico Export Indonesia</b>
-        </div>
-      </div>
-
-      {/* TAB 1: ANTRIAN PERSETUJUAN PENAWARAN (FULL-WIDTH CLEAN TABLE) */}
+      {/* 1. 3 TOP KPI METRIC CARDS (SERASI DENGAN DASHBOARD & PESANAN EKSPOR) */}
       {activeTab === "approvals" && (
-        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-          {/* 3 Top KPI Metric Cards */}
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+            gap: 14,
+          }}
+        >
           <div
             style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
-              gap: 14,
+              background: "#ffffff",
+              border: "1px solid #dce6f2",
+              borderRadius: 12,
+              padding: "14px 16px",
+              boxShadow: "inset 0 3px 0 0 #f59e0b, 0 2px 8px -2px rgba(15,41,66,0.06)",
+              overflow: "hidden",
+              display: "flex",
+              flexDirection: "column",
+              gap: 6,
+              cursor: "default",
             }}
           >
-            <div
-              style={{
-                background: "#ffffff",
-                border: "1px solid #dce6f2",
-                borderRadius: 12,
-                padding: "14px 16px",
-                boxShadow: "inset 0 3px 0 0 #f59e0b, 0 2px 8px -2px rgba(15,41,66,0.06)",
-                overflow: "hidden",
-                display: "flex",
-                flexDirection: "column",
-                gap: 6,
-                cursor: "default",
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-                <span style={{ fontSize: 12.5, color: "#64748b", fontWeight: 500, letterSpacing: "-0.01em" }}>
-                  Menunggu Otorisasi Direksi
-                </span>
-                <span
-                  style={{
-                    width: 28,
-                    height: 28,
-                    borderRadius: 7,
-                    background: "#fffbeb",
-                    border: "1px solid #fde68a",
-                    color: "#d97706",
-                    display: "inline-flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    flexShrink: 0,
-                  }}
-                >
-                  <ClipboardCheck size={14} />
-                </span>
-              </div>
-              <div
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+              <span style={{ fontSize: 12.5, color: "#64748b", fontWeight: 500, letterSpacing: "-0.01em" }}>
+                Menunggu Otorisasi Direksi
+              </span>
+              <span
                 style={{
-                  fontSize: 21,
-                  fontWeight: 700,
-                  color: "#0f172a",
-                  letterSpacing: "-0.025em",
-                  fontVariantNumeric: "tabular-nums",
-                  lineHeight: 1.2,
+                  width: 28,
+                  height: 28,
+                  borderRadius: 7,
+                  background: "#fffbeb",
+                  border: "1px solid #fde68a",
+                  color: "#d97706",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  flexShrink: 0,
                 }}
               >
-                {pendingCount} Penawaran
-              </div>
-              <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11.5, color: "#64748b" }}>
-                <span
-                  style={{
-                    background: "#fffbeb",
-                    color: "#b45309",
-                    border: "1px solid #fde68a",
-                    padding: "1.5px 6px",
-                    borderRadius: 5,
-                    fontWeight: 600,
-                    fontVariantNumeric: "tabular-nums",
-                  }}
-                >
-                  {formatMoney(totalOfferValue, "USD")}
-                </span>
-                <span>Nilai akumulasi</span>
-              </div>
+                <ClipboardCheck size={14} />
+              </span>
             </div>
-
             <div
               style={{
-                background: "#ffffff",
-                border: "1px solid #dce6f2",
-                borderRadius: 12,
-                padding: "14px 16px",
-                boxShadow: "inset 0 3px 0 0 #10b981, 0 2px 8px -2px rgba(15,41,66,0.06)",
-                overflow: "hidden",
-                display: "flex",
-                flexDirection: "column",
-                gap: 6,
-                cursor: "default",
+                fontSize: 21,
+                fontWeight: 700,
+                color: "#0f172a",
+                letterSpacing: "-0.025em",
+                fontVariantNumeric: "tabular-nums",
+                lineHeight: 1.2,
               }}
             >
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-                <span style={{ fontSize: 12.5, color: "#64748b", fontWeight: 500, letterSpacing: "-0.01em" }}>
-                  Rata-rata Margin Penawaran
-                </span>
-                <span
-                  style={{
-                    width: 28,
-                    height: 28,
-                    borderRadius: 7,
-                    background: "#ecfdf5",
-                    border: "1px solid #a7f3d0",
-                    color: "#059669",
-                    display: "inline-flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    flexShrink: 0,
-                  }}
-                >
-                  <TrendingUp size={14} />
-                </span>
-              </div>
-              <div
-                style={{
-                  fontSize: 21,
-                  fontWeight: 700,
-                  color: "#0f172a",
-                  letterSpacing: "-0.025em",
-                  fontVariantNumeric: "tabular-nums",
-                  lineHeight: 1.2,
-                }}
-              >
-                18.3%
-              </div>
-              <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11.5, color: "#64748b" }}>
-                <span
-                  style={{
-                    background: "#f1f5f9",
-                    color: "#475569",
-                    border: "1px solid #dce6f2",
-                    padding: "1.5px 6px",
-                    borderRadius: 5,
-                    fontWeight: 600,
-                  }}
-                >
-                  Min. 20%
-                </span>
-                <span>Target ambang standar</span>
-              </div>
+              {pendingCount} Penawaran
             </div>
-
-            <div
-              style={{
-                background: "#ffffff",
-                border: "1px solid #dce6f2",
-                borderRadius: 12,
-                padding: "14px 16px",
-                boxShadow: "inset 0 3px 0 0 #0d9488, 0 2px 8px -2px rgba(15,41,66,0.06)",
-                overflow: "hidden",
-                display: "flex",
-                flexDirection: "column",
-                gap: 6,
-                cursor: "default",
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-                <span style={{ fontSize: 12.5, color: "#64748b", fontWeight: 500, letterSpacing: "-0.01em" }}>
-                  Kepatuhan Sanksi Dagang
-                </span>
-                <span
-                  style={{
-                    width: 28,
-                    height: 28,
-                    borderRadius: 7,
-                    background: "#f0fdfa",
-                    border: "1px solid #99f6e4",
-                    color: "#0f766e",
-                    display: "inline-flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    flexShrink: 0,
-                  }}
-                >
-                  <ShieldCheck size={14} />
-                </span>
-              </div>
-              <div
+            <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11.5, color: "#64748b" }}>
+              <span
                 style={{
-                  fontSize: 21,
-                  fontWeight: 700,
-                  color: "#0f172a",
-                  letterSpacing: "-0.025em",
+                  background: "#fffbeb",
+                  color: "#b45309",
+                  border: "1px solid #fde68a",
+                  padding: "1.5px 6px",
+                  borderRadius: 5,
+                  fontWeight: 600,
                   fontVariantNumeric: "tabular-nums",
-                  lineHeight: 1.2,
                 }}
               >
-                100% Lolos
-              </div>
-              <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11.5, color: "#64748b" }}>
-                <span
-                  style={{
-                    background: "#f0fdfa",
-                    color: "#0f766e",
-                    border: "1px solid #99f6e4",
-                    padding: "1.5px 6px",
-                    borderRadius: 5,
-                    fontWeight: 600,
-                  }}
-                >
-                  Terverifikasi
-                </span>
-                <span>AI Sanctions Screening</span>
-              </div>
+                {formatMoney(totalOfferValue, "USD")}
+              </span>
+              <span>Nilai akumulasi</span>
             </div>
           </div>
 
-          {/* Filter & Search Toolbar */}
+          <div
+            style={{
+              background: "#ffffff",
+              border: "1px solid #dce6f2",
+              borderRadius: 12,
+              padding: "14px 16px",
+              boxShadow: "inset 0 3px 0 0 #10b981, 0 2px 8px -2px rgba(15,41,66,0.06)",
+              overflow: "hidden",
+              display: "flex",
+              flexDirection: "column",
+              gap: 6,
+              cursor: "default",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+              <span style={{ fontSize: 12.5, color: "#64748b", fontWeight: 500, letterSpacing: "-0.01em" }}>
+                Rata-rata Margin Penawaran
+              </span>
+              <span
+                style={{
+                  width: 28,
+                  height: 28,
+                  borderRadius: 7,
+                  background: "#ecfdf5",
+                  border: "1px solid #a7f3d0",
+                  color: "#059669",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  flexShrink: 0,
+                }}
+              >
+                <TrendingUp size={14} />
+              </span>
+            </div>
+            <div
+              style={{
+                fontSize: 21,
+                fontWeight: 700,
+                color: "#0f172a",
+                letterSpacing: "-0.025em",
+                fontVariantNumeric: "tabular-nums",
+                lineHeight: 1.2,
+              }}
+            >
+              18.3%
+            </div>
+            <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11.5, color: "#64748b" }}>
+              <span
+                style={{
+                  background: "#f1f5f9",
+                  color: "#475569",
+                  border: "1px solid #dce6f2",
+                  padding: "1.5px 6px",
+                  borderRadius: 5,
+                  fontWeight: 600,
+                }}
+              >
+                Min. 20%
+              </span>
+              <span>Target ambang standar</span>
+            </div>
+          </div>
+
+          <div
+            style={{
+              background: "#ffffff",
+              border: "1px solid #dce6f2",
+              borderRadius: 12,
+              padding: "14px 16px",
+              boxShadow: "inset 0 3px 0 0 #0d9488, 0 2px 8px -2px rgba(15,41,66,0.06)",
+              overflow: "hidden",
+              display: "flex",
+              flexDirection: "column",
+              gap: 6,
+              cursor: "default",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+              <span style={{ fontSize: 12.5, color: "#64748b", fontWeight: 500, letterSpacing: "-0.01em" }}>
+                Kepatuhan Sanksi Dagang
+              </span>
+              <span
+                style={{
+                  width: 28,
+                  height: 28,
+                  borderRadius: 7,
+                  background: "#f0fdfa",
+                  border: "1px solid #99f6e4",
+                  color: "#0f766e",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  flexShrink: 0,
+                }}
+              >
+                <ShieldCheck size={14} />
+              </span>
+            </div>
+            <div
+              style={{
+                fontSize: 21,
+                fontWeight: 700,
+                color: "#0f172a",
+                letterSpacing: "-0.025em",
+                fontVariantNumeric: "tabular-nums",
+                lineHeight: 1.2,
+              }}
+            >
+              100% Lolos
+            </div>
+            <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11.5, color: "#64748b" }}>
+              <span
+                style={{
+                  background: "#f0fdfa",
+                  color: "#0f766e",
+                  border: "1px solid #99f6e4",
+                  padding: "1.5px 6px",
+                  borderRadius: 5,
+                  fontWeight: 600,
+                }}
+              >
+                Terverifikasi
+              </span>
+              <span>AI Sanctions Screening</span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 2. CLEAN SUBNAVIGATION TABS BAR (IDENTIK DENGAN PESANAN EKSPOR) */}
+      <div className="space-tabs-pills">
+        <button
+          type="button"
+          className={`space-tab-pill ${activeTab === "approvals" ? "active" : ""}`}
+          onClick={() => setActiveTab("approvals")}
+        >
+          <ClipboardCheck size={14} />
+          <span>Antrian Otorisasi</span>
+          <span
+            style={{
+              fontSize: 11,
+              fontWeight: 700,
+              padding: "1px 6px",
+              borderRadius: 99,
+              background: activeTab === "approvals" ? "rgba(255,255,255,0.22)" : "#dce6f2",
+              color: activeTab === "approvals" ? "#ffffff" : "#475569",
+            }}
+          >
+            {queueItems.length}
+          </span>
+        </button>
+        <button
+          type="button"
+          className={`space-tab-pill ${activeTab === "team" ? "active" : ""}`}
+          onClick={() => setActiveTab("team")}
+        >
+          <Users size={14} />
+          <span>Kelola Tim &amp; Role RBAC</span>
+          <span
+            style={{
+              fontSize: 11,
+              fontWeight: 700,
+              padding: "1px 6px",
+              borderRadius: 99,
+              background: activeTab === "team" ? "rgba(255,255,255,0.22)" : "#dce6f2",
+              color: activeTab === "team" ? "#ffffff" : "#475569",
+            }}
+          >
+            {teamMembers.length}
+          </span>
+        </button>
+        <button
+          type="button"
+          className={`space-tab-pill ${activeTab === "matrix" ? "active" : ""}`}
+          onClick={() => setActiveTab("matrix")}
+        >
+          <ShieldCheck size={14} />
+          <span>Matriks Batas Wewenang (SoD)</span>
+        </button>
+      </div>
+
+      {/* TAB 1: ANTRIAN PERSETUJUAN PENAWARAN (1 KARTU TERPADU: FILTER + TABEL + FOOTER) */}
+      {activeTab === "approvals" && (
+        <div className="space-card-table-container" style={{ marginBottom: 48 }}>
+          {/* Integrated Filter & Search Header inside Table Card */}
           <div
             style={{
               display: "flex",
               justifyContent: "space-between",
               alignItems: "center",
               flexWrap: "wrap",
-              gap: 12,
+              gap: 10,
+              padding: "12px 14px",
               background: "#ffffff",
-              padding: "10px 14px",
-              borderRadius: 10,
-              border: "1px solid #dce6f2",
+              borderBottom: "1px solid #dce6f2",
             }}
           >
             {/* Filter Chips */}
@@ -2459,7 +2426,7 @@ export function ApprovalsView({
             </div>
 
             {/* Input Cari */}
-            <div style={{ position: "relative", width: 260 }}>
+            <div style={{ position: "relative", width: 250 }}>
               <Search
                 size={14}
                 style={{
@@ -2488,35 +2455,35 @@ export function ApprovalsView({
             </div>
           </div>
 
-          {/* Tabel Antrian Otorisasi (Proporsi Seimbang, 2 Baris Rapi, Tanpa Terpotong) */}
-          <div className="space-card-table-container">
-            <div className="space-table-wrap">
-              <table
-                className="space-table crm-orders-table"
-                style={{ width: "100%", minWidth: 840, tableLayout: "fixed" }}
-              >
-                <colgroup>
-                  <col style={{ width: "18%" }} />
-                  <col style={{ width: "21%" }} />
-                  <col style={{ width: "14%" }} />
-                  <col style={{ width: "14%" }} />
-                  <col style={{ width: "14%" }} />
-                  <col style={{ width: "8%" }} />
-                  <col style={{ width: "11%" }} />
-                </colgroup>
-                <thead>
-                  <tr>
-                    <th style={{ textAlign: "left" }}>No. PO</th>
-                    <th style={{ textAlign: "left" }}>Buyer &amp; Tujuan</th>
-                    <th style={{ textAlign: "left" }}>Pemohon</th>
-                    <th style={{ textAlign: "left" }}>Komoditas</th>
-                    <th style={{ textAlign: "right" }}>Nilai</th>
-                    <th style={{ textAlign: "center" }}>Margin</th>
-                    <th style={{ textAlign: "right" }}>Aksi</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredQueue.map((item) => (
+          <div className="space-table-wrap">
+            <table
+              className="space-table crm-orders-table"
+              style={{ width: "100%", minWidth: 840, tableLayout: "fixed" }}
+            >
+              <colgroup>
+                <col style={{ width: "16%" }} />
+                <col style={{ width: "22%" }} />
+                <col style={{ width: "14%" }} />
+                <col style={{ width: "17%" }} />
+                <col style={{ width: "13%" }} />
+                <col style={{ width: "8%" }} />
+                <col style={{ width: "10%" }} />
+              </colgroup>
+              <thead>
+                <tr>
+                  <th style={{ textAlign: "left" }}>No. PO</th>
+                  <th style={{ textAlign: "left" }}>Buyer &amp; Tujuan</th>
+                  <th style={{ textAlign: "left" }}>Pemohon</th>
+                  <th style={{ textAlign: "left" }}>Komoditas</th>
+                  <th style={{ textAlign: "left" }}>Nilai</th>
+                  <th style={{ textAlign: "center" }}>Margin</th>
+                  <th style={{ textAlign: "right" }}>Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredQueue.map((item) => {
+                  const cleanSalesPic = item.salesPic.replace(/\s*\(Sales\)\s*/i, "").trim();
+                  return (
                     <tr
                       key={item.id}
                       style={{
@@ -2617,7 +2584,7 @@ export function ApprovalsView({
                       <td>
                         <div style={{ display: "flex", flexDirection: "column", gap: 3, minWidth: 0 }}>
                           <span
-                            title={item.salesPic}
+                            title={cleanSalesPic}
                             style={{
                               fontSize: 12.5,
                               fontWeight: 600,
@@ -2627,7 +2594,7 @@ export function ApprovalsView({
                               textOverflow: "ellipsis",
                             }}
                           >
-                            {item.salesPic}
+                            {cleanSalesPic}
                           </span>
                           <span style={{ fontSize: 11, color: "#64748b", whiteSpace: "nowrap" }}>
                             Sales PIC
@@ -2665,8 +2632,8 @@ export function ApprovalsView({
                         </div>
                       </td>
 
-                      <td style={{ textAlign: "right" }}>
-                        <div style={{ display: "flex", flexDirection: "column", gap: 3, alignItems: "flex-end", minWidth: 0 }}>
+                      <td>
+                        <div style={{ display: "flex", flexDirection: "column", gap: 3, alignItems: "flex-start", minWidth: 0 }}>
                           <strong
                             style={{
                               fontSize: 13,
@@ -2745,10 +2712,28 @@ export function ApprovalsView({
                         </button>
                       </td>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              padding: "10px 14px",
+              background: "#ffffff",
+              borderTop: "1px solid #e2e8f0",
+              fontSize: 12,
+              color: "#64748b",
+            }}
+          >
+            <span>
+              Menampilkan <b style={{ color: "#0f172a" }}>{filteredQueue.length}</b> dari{" "}
+              <b style={{ color: "#0f172a" }}>{queueItems.length}</b> antrian otorisasi
+            </span>
           </div>
         </div>
       )}
