@@ -6322,12 +6322,12 @@ function ProformaInvoiceDoc({
         <table className="unlk-items-table">
           <thead>
             <tr>
-              <th style={{ width: "12%", border: "1.5px solid #64748b" }}>{isId ? "Kode HS" : "HS Code"}</th>
-              <th style={{ width: "38%", border: "1.5px solid #64748b" }}>{isId ? "Deskripsi Barang" : "Description of Goods"}</th>
-              <th style={{ width: "11%", border: "1.5px solid #64748b" }}>{isId ? "Kuantitas" : "Unit Quantity"}</th>
-              <th style={{ width: "7%", border: "1.5px solid #64748b" }}>{isId ? "Satuan" : "Unit Type"}</th>
-              <th style={{ width: "11%", border: "1.5px solid #64748b" }}>{isId ? "Harga Satuan" : "Unit Price"}</th>
-              <th style={{ width: "21%", border: "1.5px solid #64748b" }}>{isId ? "Total Harga" : "Amount"}</th>
+              <th style={{ width: "9.5%", border: "1.5px solid #64748b" }}>{isId ? "Kode HS" : "HS Code"}</th>
+              <th style={{ width: "40.5%", border: "1.5px solid #64748b" }}>{isId ? "Deskripsi Barang" : "Description of Goods"}</th>
+              <th style={{ width: "11.5%", border: "1.5px solid #64748b" }}>{isId ? "Kuantitas" : "Unit Quantity"}</th>
+              <th style={{ width: "10.5%", border: "1.5px solid #64748b" }}>{isId ? "Satuan" : "Unit Type"}</th>
+              <th style={{ width: "10.5%", border: "1.5px solid #64748b" }}>{isId ? "Harga Satuan" : "Unit Price"}</th>
+              <th style={{ width: "17.5%", border: "1.5px solid #64748b" }}>{isId ? "Total Harga" : "Amount"}</th>
             </tr>
           </thead>
           <tbody>
