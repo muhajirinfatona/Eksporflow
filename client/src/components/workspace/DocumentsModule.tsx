@@ -1417,8 +1417,8 @@ export function DocumentsModule({
         }
       `}</style>
 
-      {/* 1. Executive Document Selector Tabs (5 Documents - Compact & Clean) */}
-      <div className="doc-tabs-grid five-cols no-print" role="tablist">
+      {/* 1. Executive Document Selector Tabs (6 Documents — 3x2 Symmetrical Grid, Zero Truncation) */}
+      <div className="doc-tabs-grid six-docs no-print" role="tablist">
         {documents.map((doc) => {
           const isActive = selectedDocument === doc.type;
           return (
@@ -1442,10 +1442,10 @@ export function DocumentsModule({
         })}
       </div>
 
-      {/* 1.5 Compact Single-Row Executive Action Bar */}
+      {/* 1.5 Structured Two-Tier Executive Action Bar (Header + Primary Actions | Secondary Utility Strip) */}
       <div className="doc-action-bar no-print">
-        <div className="doc-action-controls-row">
-          {/* Left: Active Document Identity & Status */}
+        {/* Row 1: Active Document Identity & Primary Actions */}
+        <div className="doc-action-header-row">
           <div className="doc-active-name-wrap">
             <h2 className="doc-active-title">{selectedDocument}</h2>
             <span className="doc-active-ref">{getDocumentNumber(selectedDocument, isId)}</span>
@@ -1453,29 +1453,23 @@ export function DocumentsModule({
               {shipment.documentReviewed ? "✓ Terverifikasi" : "Draft"}
             </span>
             {latestSnapshotForDoc && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
                 <Lock size={11} className="text-emerald-600" />
                 Rev {latestSnapshotForDoc.revision} · {latestSnapshotForDoc.contentHashSha256.substring(0, 8)}
               </span>
             )}
           </div>
 
-          {/* Right: Streamlined Executive Actions */}
-          <div className="doc-actions-cluster">
-            {/* IncoDocs-style Create / Edit Document Data Button */}
+          <div className="doc-primary-actions">
+            {/* Create / Edit Document Data */}
             <button
               type="button"
-              className="doc-btn-ai-screen"
+              className="doc-btn-create"
               onClick={() => {
                 setCreatorInitialMode("wizard");
                 setShowCreator(true);
               }}
               title="Buat dokumen baru atau ubah data perusahaan, buyer & komoditas"
-              style={{
-                background: "#1D4ED8",
-                color: "#FFFFFF",
-                borderColor: "#1D4ED8",
-              }}
             >
               <Plus size={14} />
               <span>Buat Dokumen</span>
@@ -1524,109 +1518,6 @@ export function DocumentsModule({
               )}
             </div>
 
-            {/* Verify Button */}
-            {shipment.documentReviewed ? (
-              <button
-                type="button"
-                className="doc-btn-verified-status"
-                onClick={handleReopenReview}
-                title="Dokumen telah diverifikasi. Klik untuk membuka revisi."
-              >
-                <CheckCircle2 size={14} className="icon-check-green" />
-                <span>Terverifikasi</span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="doc-btn-verify-action"
-                onClick={handleVerifyDocument}
-                title="Verifikasi dokumen resmi ekspor"
-              >
-                <ShieldCheck size={14} />
-                <span>Verifikasi</span>
-              </button>
-            )}
-
-            {/* AI Screening */}
-            <button
-              type="button"
-              className="doc-btn-ai-screen"
-              onClick={() => setIsAiScreeningOpen(true)}
-              title="Pemeriksaan Kelengkapan & Validitas Dokumen"
-            >
-              <FileCheck2 size={14} className="text-slate-600" />
-              <span>Audit Dokumen</span>
-            </button>
-
-            {/* Fitur 3.3: Cap Scanned Copy untuk Penagihan TT */}
-            <button
-              type="button"
-              className={`doc-btn-ai-screen ${shipment.includeScannedCopyStamp ? "active font-bold text-red-500" : ""}`}
-              onClick={() => {
-                const next = !shipment.includeScannedCopyStamp;
-                trackedUpdate("includeScannedCopyStamp", next);
-                toast.success(
-                  next
-                    ? "Cap Digital 'Scanned Copy' Diaktifkan!"
-                    : "Cap Digital 'Scanned Copy' Dinonaktifkan."
-                );
-              }}
-              title="Aktifkan cap/watermark SCANNED COPY untuk penagihan TT"
-            >
-              <Stamp size={14} className={shipment.includeScannedCopyStamp ? "text-red-500" : ""} />
-              <span>{shipment.includeScannedCopyStamp ? "Scanned Copy ✓" : "Cap Scanned"}</span>
-            </button>
-
-            {/* Fitur 3.1: Validasi Silang B/L OCR Scrutiny */}
-            <button
-              type="button"
-              className="doc-btn-ai-screen"
-              onClick={() => navigate("scrutiny")}
-              title="Validasi Silang OCR Dokumen Pihak Ketiga (Draft B/L)"
-            >
-              <FileSearch size={14} />
-              <span>B/L Scrutiny</span>
-            </button>
-
-            {/* Fitur V2 Tahap 3: Snapshot Dokumen Immutable SHA-256 */}
-            <button
-              type="button"
-              className="doc-btn-ai-screen"
-              onClick={() => {
-                if (!currentShipmentId) {
-                  toast.warning("Simpan transaksi ke database terlebih dahulu untuk mengunci snapshot permanen.");
-                  return;
-                }
-                setIsSnapshotModalOpen(true);
-              }}
-              title="Kunci dokumen sebagai snapshot permanen immutable (SHA-256 hash)"
-            >
-              <Lock size={14} />
-              <span>Kunci Snapshot</span>
-            </button>
-
-            <button
-              type="button"
-              className="doc-btn-ai-screen"
-              onClick={() => setIsSnapshotHistoryOpen(true)}
-              title="Lihat riwayat snapshot terkunci dan audit trail integritas"
-            >
-              <History size={14} />
-              <span>Snapshots ({snapshotsList.length})</span>
-            </button>
-
-            {/* Setelan Drawer */}
-            <button
-              type="button"
-              className={`doc-btn-toggle-settings ${isSettingsOpen ? "active" : ""}`}
-              onClick={() => setIsSettingsOpen(!isSettingsOpen)}
-              title="Buka panel pengaturan data & kop surat"
-            >
-              <SlidersHorizontal size={14} />
-              <span>Setelan</span>
-              {isSettingsOpen ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
-            </button>
-
             {/* Print PDF */}
             <button
               type="button"
@@ -1638,7 +1529,7 @@ export function DocumentsModule({
               <span>Cetak</span>
             </button>
 
-            {/* Multi-Format Download Dropdown Menu */}
+            {/* Multi-Format Download Dropdown Menu (Primary Sapphire CTA) */}
             <div className="doc-download-dropdown-wrap" ref={downloadMenuRef}>
               <button
                 type="button"
@@ -1653,80 +1544,184 @@ export function DocumentsModule({
               </button>
 
               {isDownloadMenuOpen && (
-              <div className="doc-download-menu-panel" role="menu">
-                <div className="doc-download-menu-header">
-                  <span className="doc-download-menu-title">PILIH FORMAT FILE</span>
-                  <span className="doc-download-menu-subtitle">{selectedDocument}</span>
+                <div className="doc-download-menu-panel" role="menu">
+                  <div className="doc-download-menu-header">
+                    <span className="doc-download-menu-title">PILIH FORMAT FILE</span>
+                    <span className="doc-download-menu-subtitle">{selectedDocument}</span>
+                  </div>
+                  <div className="doc-download-menu-items">
+                    <button
+                      type="button"
+                      className="doc-download-item"
+                      onClick={() => handleExport("pdf")}
+                      role="menuitem"
+                    >
+                      <div className="doc-format-badge format-pdf">PDF</div>
+                      <div className="doc-format-info">
+                        <span className="doc-format-name">Dokumen PDF (.pdf)</span>
+                        <span className="doc-format-desc">Standar cetak resmi vector kualitas tinggi</span>
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      className="doc-download-item"
+                      onClick={() => handleExport("docx")}
+                      role="menuitem"
+                    >
+                      <div className="doc-format-badge format-docx">DOCX</div>
+                      <div className="doc-format-info">
+                        <span className="doc-format-name">Microsoft Word (.docx)</span>
+                        <span className="doc-format-desc">Dapat diedit untuk penyesuaian klausul kontrak</span>
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      className="doc-download-item"
+                      onClick={() => handleExport("xlsx")}
+                      role="menuitem"
+                    >
+                      <div className="doc-format-badge format-xlsx">XLSX</div>
+                      <div className="doc-format-info">
+                        <span className="doc-format-name">Microsoft Excel (.xlsx)</span>
+                        <span className="doc-format-desc">Spreadsheet rincian barang, finansial &amp; logistik</span>
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      className="doc-download-item"
+                      onClick={() => handleExport("html")}
+                      role="menuitem"
+                    >
+                      <div className="doc-format-badge format-html">HTML</div>
+                      <div className="doc-format-info">
+                        <span className="doc-format-name">Web Standalone (.html)</span>
+                        <span className="doc-format-desc">Tampilan web presisi buka langsung di browser</span>
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      className="doc-download-item"
+                      onClick={() => handleExport("txt")}
+                      role="menuitem"
+                    >
+                      <div className="doc-format-badge format-txt">TXT</div>
+                      <div className="doc-format-info">
+                        <span className="doc-format-name">Plain Text (.txt)</span>
+                        <span className="doc-format-desc">Format teks rapi untuk email &amp; integrasi ERP</span>
+                      </div>
+                    </button>
+                  </div>
                 </div>
-                <div className="doc-download-menu-items">
-                  <button
-                    type="button"
-                    className="doc-download-item"
-                    onClick={() => handleExport("pdf")}
-                    role="menuitem"
-                  >
-                    <div className="doc-format-badge format-pdf">PDF</div>
-                    <div className="doc-format-info">
-                      <span className="doc-format-name">Dokumen PDF (.pdf)</span>
-                      <span className="doc-format-desc">Standar cetak resmi vector kualitas tinggi</span>
-                    </div>
-                  </button>
-
-                  <button
-                    type="button"
-                    className="doc-download-item"
-                    onClick={() => handleExport("docx")}
-                    role="menuitem"
-                  >
-                    <div className="doc-format-badge format-docx">DOCX</div>
-                    <div className="doc-format-info">
-                      <span className="doc-format-name">Microsoft Word (.docx)</span>
-                      <span className="doc-format-desc">Dapat diedit untuk penyesuaian klausul kontrak</span>
-                    </div>
-                  </button>
-
-                  <button
-                    type="button"
-                    className="doc-download-item"
-                    onClick={() => handleExport("xlsx")}
-                    role="menuitem"
-                  >
-                    <div className="doc-format-badge format-xlsx">XLSX</div>
-                    <div className="doc-format-info">
-                      <span className="doc-format-name">Microsoft Excel (.xlsx)</span>
-                      <span className="doc-format-desc">Spreadsheet rincian barang, finansial & logistik</span>
-                    </div>
-                  </button>
-
-                  <button
-                    type="button"
-                    className="doc-download-item"
-                    onClick={() => handleExport("html")}
-                    role="menuitem"
-                  >
-                    <div className="doc-format-badge format-html">HTML</div>
-                    <div className="doc-format-info">
-                      <span className="doc-format-name">Web Standalone (.html)</span>
-                      <span className="doc-format-desc">Tampilan web presisi buka langsung di browser</span>
-                    </div>
-                  </button>
-
-                  <button
-                    type="button"
-                    className="doc-download-item"
-                    onClick={() => handleExport("txt")}
-                    role="menuitem"
-                  >
-                    <div className="doc-format-badge format-txt">TXT</div>
-                    <div className="doc-format-info">
-                      <span className="doc-format-name">Plain Text (.txt)</span>
-                      <span className="doc-format-desc">Format teks rapi untuk email & integrasi ERP</span>
-                    </div>
-                  </button>
-                </div>
-              </div>
-            )}
+              )}
             </div>
+          </div>
+        </div>
+
+        {/* Row 2: Calm Grouped Utility Bar (Verification & Compliance Left | Snapshot & Settings Right) */}
+        <div className="doc-action-utility-row">
+          <div className="doc-utility-group">
+            {shipment.documentReviewed ? (
+              <button
+                type="button"
+                className="doc-tool-btn verify verified"
+                onClick={handleReopenReview}
+                title="Dokumen telah diverifikasi. Klik untuk membuka revisi."
+              >
+                <CheckCircle2 size={13.5} />
+                <span>Terverifikasi</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="doc-tool-btn verify"
+                onClick={handleVerifyDocument}
+                title="Verifikasi dokumen resmi ekspor"
+              >
+                <ShieldCheck size={13.5} />
+                <span>Verifikasi</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              className="doc-tool-btn"
+              onClick={() => setIsAiScreeningOpen(true)}
+              title="Pemeriksaan Kelengkapan & Validitas Dokumen"
+            >
+              <FileCheck2 size={13.5} />
+              <span>Audit Dokumen</span>
+            </button>
+
+            <button
+              type="button"
+              className={`doc-tool-btn ${shipment.includeScannedCopyStamp ? "stamp-active" : ""}`}
+              onClick={() => {
+                const next = !shipment.includeScannedCopyStamp;
+                trackedUpdate("includeScannedCopyStamp", next);
+                toast.success(
+                  next
+                    ? "Cap Digital 'Scanned Copy' Diaktifkan!"
+                    : "Cap Digital 'Scanned Copy' Dinonaktifkan."
+                );
+              }}
+              title="Aktifkan cap/watermark SCANNED COPY untuk penagihan TT"
+            >
+              <Stamp size={13.5} />
+              <span>{shipment.includeScannedCopyStamp ? "Scanned Copy ✓" : "Cap Scanned"}</span>
+            </button>
+
+            <button
+              type="button"
+              className="doc-tool-btn"
+              onClick={() => navigate("scrutiny")}
+              title="Validasi Silang OCR Dokumen Pihak Ketiga (Draft B/L)"
+            >
+              <FileSearch size={13.5} />
+              <span>B/L Scrutiny</span>
+            </button>
+          </div>
+
+          <div className="doc-utility-group">
+            <button
+              type="button"
+              className="doc-tool-btn"
+              onClick={() => {
+                if (!currentShipmentId) {
+                  toast.warning("Simpan transaksi ke database terlebih dahulu untuk mengunci snapshot permanen.");
+                  return;
+                }
+                setIsSnapshotModalOpen(true);
+              }}
+              title="Kunci dokumen sebagai snapshot permanen immutable (SHA-256 hash)"
+            >
+              <Lock size={13.5} />
+              <span>Kunci Snapshot</span>
+            </button>
+
+            <button
+              type="button"
+              className="doc-tool-btn"
+              onClick={() => setIsSnapshotHistoryOpen(true)}
+              title="Lihat riwayat snapshot terkunci dan audit trail integritas"
+            >
+              <History size={13.5} />
+              <span>Snapshots ({snapshotsList.length})</span>
+            </button>
+
+            <button
+              type="button"
+              className={`doc-tool-btn ${isSettingsOpen ? "active" : ""}`}
+              onClick={() => setIsSettingsOpen(!isSettingsOpen)}
+              title="Buka panel pengaturan data & kop surat"
+            >
+              <SlidersHorizontal size={13.5} />
+              <span>Setelan</span>
+              {isSettingsOpen ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
+            </button>
           </div>
         </div>
       </div>

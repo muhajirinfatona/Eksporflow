@@ -5010,6 +5010,11 @@ textarea:focus-visible {
   grid-template-columns: repeat(5, 1fr);
 }
 
+.doc-tabs-grid.six-docs {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
 .doc-tab-card {
   position: relative;
   background: #ffffff;
@@ -6356,7 +6361,8 @@ textarea:focus-visible {
 
 @media (max-width: 1024px) {
   .doc-tabs-grid,
-  .doc-tabs-grid.five-cols {
+  .doc-tabs-grid.five-cols,
+  .doc-tabs-grid.six-docs {
     grid-template-columns: repeat(2, 1fr);
   }
   .doc-settings-columns {
@@ -6374,7 +6380,8 @@ textarea:focus-visible {
 
 @media (max-width: 640px) {
   .doc-tabs-grid,
-  .doc-tabs-grid.five-cols {
+  .doc-tabs-grid.five-cols,
+  .doc-tabs-grid.six-docs {
     grid-template-columns: 1fr;
   }
 }
@@ -23846,54 +23853,178 @@ body,
   color: #ffffff !important;
 }
 
-/* Documents Module (Dokumen Ekspor) — Clickable Sapphire Toolbar vs Non-Clickable Ref Pill */
+/* Documents Module (Dokumen Ekspor) — Clean 3x2 Selector & Calm Two-Tier Toolbar */
+.doc-tabs-grid.six-docs .doc-tab-card {
+  border-color: #dce6f2;
+  border-radius: 10px;
+  padding: 10px 13px;
+  box-shadow: 0 1px 3px rgba(15, 41, 66, 0.04);
+}
+.doc-tabs-grid.six-docs .doc-tab-card:hover {
+  border-color: #93c5fd;
+  background: #f8fbff;
+}
+.doc-tabs-grid.six-docs .doc-tab-card.active {
+  background: #eff6ff;
+  border-color: #2563eb;
+  box-shadow: 0 2px 10px rgba(37, 99, 235, 0.1);
+}
+.doc-tabs-grid.six-docs .doc-tab-name {
+  font-size: 13px;
+  font-weight: 600;
+}
+.doc-action-bar {
+  padding: 0 !important;
+  gap: 0 !important;
+  border: 1px solid #dce6f2 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 2px 8px -2px rgba(15, 41, 66, 0.05) !important;
+  overflow: visible !important;
+}
+.doc-action-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 11px 16px;
+  border-bottom: 1px solid #eef2f7;
+}
+.doc-primary-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.doc-action-utility-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 8px 16px;
+  background: #f8fafc;
+  border-radius: 0 0 11px 11px;
+}
+.doc-utility-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.doc-btn-create {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 33px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #93c5fd;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.doc-btn-create:hover {
+  background: #dbeafe;
+  border-color: #2563eb;
+  color: #1e40af;
+}
+.doc-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 500;
+  background: #ffffff;
+  color: #334155;
+  border: 1px solid #dce6f2;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+.doc-tool-btn:hover,
+.doc-tool-btn.active {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  color: #1d4ed8;
+}
+.doc-tool-btn.verify {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #047857;
+  font-weight: 600;
+}
+.doc-tool-btn.verify:hover {
+  background: #d1fae5;
+  border-color: #6ee7b7;
+  color: #065f46;
+}
+.doc-tool-btn.verify.verified {
+  background: #10b981;
+  border-color: #059669;
+  color: #ffffff;
+}
+.doc-tool-btn.stamp-active {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #b91c1c;
+  font-weight: 600;
+}
 .doc-active-ref {
   background: #f1f5f9 !important;
   color: #334155 !important;
   border: 1px solid #dce6f2 !important;
 }
-.doc-btn-ai-screen {
-  background: #eff6ff !important;
-  color: #1d4ed8 !important;
-  border: 1px solid #93c5fd !important;
-}
-.doc-btn-ai-screen:hover {
-  background: #dbeafe !important;
-  border-color: #2563eb !important;
-  color: #1e40af !important;
-}
-.doc-btn-ai-screen svg {
-  color: #1d4ed8 !important;
-}
-.doc-btn-review-trigger,
-.doc-btn-toggle-settings {
+.doc-btn-review-trigger {
+  height: 33px !important;
+  padding: 0 10px !important;
+  border-radius: 8px !important;
   background: #ffffff !important;
-  color: #1d4ed8 !important;
-  border-color: #93c5fd !important;
+  color: #334155 !important;
+  border: 1px solid #cbd5e1 !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
 }
 .doc-btn-review-trigger:hover,
-.doc-btn-review-trigger.active,
-.doc-btn-toggle-settings:hover,
-.doc-btn-toggle-settings.active {
+.doc-btn-review-trigger.active {
   background: #eff6ff !important;
-  border-color: #2563eb !important;
-  color: #1e40af !important;
+  border-color: #93c5fd !important;
+  color: #1d4ed8 !important;
 }
 .doc-btn-print {
-  background: linear-gradient(180deg, #1e40af 0%, #1e3a8a 100%) !important;
-  border-color: #1e3a8a !important;
-  color: #ffffff !important;
+  height: 33px !important;
+  padding: 0 12px !important;
+  border-radius: 8px !important;
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #0f172a !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
 }
 .doc-btn-print:hover {
-  background: linear-gradient(180deg, #1d4ed8 0%, #1e40af 100%) !important;
+  background: #eff6ff !important;
+  border-color: #93c5fd !important;
+  color: #1d4ed8 !important;
 }
 .doc-btn-download-trigger {
-  background: linear-gradient(180deg, #0d9488 0%, #0f766e 100%) !important;
-  border-color: #0f766e !important;
+  height: 33px !important;
+  padding: 0 14px !important;
+  border-radius: 8px !important;
+  background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%) !important;
+  border: 1px solid #1d4ed8 !important;
   color: #ffffff !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
 }
 .doc-btn-download-trigger:hover {
-  background: linear-gradient(180deg, #0f766e 0%, #115e59 100%) !important;
+  background: linear-gradient(180deg, #1d4ed8 0%, #1e40af 100%) !important;
 }
 .doc-ribbon-top-bar {
   background: linear-gradient(90deg, #0d223b 0%, #102b4c 100%) !important;
