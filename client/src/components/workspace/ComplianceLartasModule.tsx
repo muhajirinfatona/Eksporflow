@@ -190,12 +190,31 @@ export function ComplianceLartasModule({
     criticalAlerts.length > 0
       ? { bg: "#fffbeb", border: "#fde68a", color: "#b45309", text: `${criticalAlerts.length} Segera Habis` }
       : validPermitCount > 0
-        ? { bg: "#ecfdf5", border: "#a7f3d0", color: "#047857", text: `${validPermitCount}/4 Aktif` }
-        : { bg: "#f1f5f9", border: "#dce6f2", color: "#475569", text: "0/4 Terisi" };
+        ? { bg: "#f0fdfa", border: "#99f6e4", color: "#0f766e", text: `${validPermitCount}/4 Aktif` }
+        : { bg: "#fffbeb", border: "#fde68a", color: "#b45309", text: "0/4 Terisi" };
+
+  const permitCardTheme =
+    criticalAlerts.length > 0 || validPermitCount === 0
+      ? {
+          accent: "#f59e0b",
+          tint: "linear-gradient(180deg, rgba(245, 158, 11, 0.055) 0%, #ffffff 50%)",
+          iconBg: "#fffbeb",
+          iconBorder: "#fde68a",
+          iconColor: "#d97706",
+          helper: criticalAlerts.length > 0 ? "Perlu perpanjangan" : "Belum dilengkapi",
+        }
+      : {
+          accent: "#0d9488",
+          tint: "linear-gradient(180deg, rgba(13, 148, 136, 0.055) 0%, #ffffff 50%)",
+          iconBg: "#f0fdfa",
+          iconBorder: "#99f6e4",
+          iconColor: "#0f766e",
+          helper: "Semua izin aktif",
+        };
 
   return (
     <div className="module-stack" style={{ gap: 16, paddingBottom: 56 }}>
-      {/* 1. 3 Kartu KPI Simetris (Identik dengan Persetujuan) */}
+      {/* 1. 3 Kartu KPI Simetris dengan Palet Semantik Lembut & Bervariasi */}
       <div
         style={{
           display: "grid",
@@ -203,10 +222,12 @@ export function ComplianceLartasModule({
           gap: 14,
         }}
       >
-        {/* KPI 1: Status HS & Lartas */}
+        {/* KPI 1: Status HS & Lartas (Mint Emerald / Amber) */}
         <div
           style={{
-            background: "#ffffff",
+            background: hsVerification.lartasRequired
+              ? "linear-gradient(180deg, rgba(245, 158, 11, 0.055) 0%, #ffffff 50%)"
+              : "linear-gradient(180deg, rgba(16, 185, 129, 0.055) 0%, #ffffff 50%)",
             border: "1px solid #dce6f2",
             borderRadius: 12,
             padding: "14px 16px",
@@ -226,7 +247,7 @@ export function ComplianceLartasModule({
               style={{
                 width: 28,
                 height: 28,
-                borderRadius: 7,
+                borderRadius: 8,
                 background: hsVerification.lartasRequired ? "#fffbeb" : "#ecfdf5",
                 border: hsVerification.lartasRequired ? "1px solid #fde68a" : "1px solid #a7f3d0",
                 color: hsVerification.lartasRequired ? "#d97706" : "#059669",
@@ -253,9 +274,9 @@ export function ComplianceLartasModule({
           <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11.5, color: "#64748b" }}>
             <span
               style={{
-                background: "#f1f5f9",
-                color: "#334155",
-                border: "1px solid #dce6f2",
+                background: hsVerification.lartasRequired ? "#fffbeb" : "#ecfdf5",
+                color: hsVerification.lartasRequired ? "#b45309" : "#047857",
+                border: hsVerification.lartasRequired ? "1px solid #fde68a" : "1px solid #a7f3d0",
                 padding: "1.5px 6px",
                 borderRadius: 5,
                 fontWeight: 600,
@@ -270,14 +291,14 @@ export function ComplianceLartasModule({
           </div>
         </div>
 
-        {/* KPI 2: Pasar Tujuan Ekspor */}
+        {/* KPI 2: Pasar Tujuan Ekspor (Soft Indigo) */}
         <div
           style={{
-            background: "#ffffff",
+            background: "linear-gradient(180deg, rgba(99, 102, 241, 0.055) 0%, #ffffff 50%)",
             border: "1px solid #dce6f2",
             borderRadius: 12,
             padding: "14px 16px",
-            boxShadow: "inset 0 3px 0 0 #0d9488, 0 2px 8px -2px rgba(15,41,66,0.06)",
+            boxShadow: "inset 0 3px 0 0 #6366f1, 0 2px 8px -2px rgba(15,41,66,0.06)",
             overflow: "hidden",
             display: "flex",
             flexDirection: "column",
@@ -293,10 +314,10 @@ export function ComplianceLartasModule({
               style={{
                 width: 28,
                 height: 28,
-                borderRadius: 7,
-                background: "#f0fdfa",
-                border: "1px solid #99f6e4",
-                color: "#0f766e",
+                borderRadius: 8,
+                background: "#eef2ff",
+                border: "1px solid #c7d2fe",
+                color: "#4f46e5",
                 display: "inline-flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -323,9 +344,9 @@ export function ComplianceLartasModule({
           <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11.5, color: "#64748b" }}>
             <span
               style={{
-                background: "#f0fdfa",
-                color: "#0f766e",
-                border: "1px solid #99f6e4",
+                background: "#eef2ff",
+                color: "#4338ca",
+                border: "1px solid #c7d2fe",
                 padding: "1.5px 6px",
                 borderRadius: 5,
                 fontWeight: 600,
@@ -337,14 +358,14 @@ export function ComplianceLartasModule({
           </div>
         </div>
 
-        {/* KPI 3: Peringatan Izin */}
+        {/* KPI 3: Peringatan Izin (Amber untuk Perhatian/Kosong, Coastal Teal untuk Aktif) */}
         <div
           style={{
-            background: "#ffffff",
+            background: permitCardTheme.tint,
             border: "1px solid #dce6f2",
             borderRadius: 12,
             padding: "14px 16px",
-            boxShadow: `inset 0 3px 0 0 ${criticalAlerts.length > 0 ? "#f59e0b" : "#10b981"}, 0 2px 8px -2px rgba(15,41,66,0.06)`,
+            boxShadow: `inset 0 3px 0 0 ${permitCardTheme.accent}, 0 2px 8px -2px rgba(15,41,66,0.06)`,
             overflow: "hidden",
             display: "flex",
             flexDirection: "column",
@@ -360,10 +381,10 @@ export function ComplianceLartasModule({
               style={{
                 width: 28,
                 height: 28,
-                borderRadius: 7,
-                background: criticalAlerts.length > 0 ? "#fffbeb" : "#ecfdf5",
-                border: criticalAlerts.length > 0 ? "1px solid #fde68a" : "1px solid #a7f3d0",
-                color: criticalAlerts.length > 0 ? "#d97706" : "#059669",
+                borderRadius: 8,
+                background: permitCardTheme.iconBg,
+                border: `1px solid ${permitCardTheme.iconBorder}`,
+                color: permitCardTheme.iconColor,
                 display: "inline-flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -398,7 +419,7 @@ export function ComplianceLartasModule({
             >
               {permitSummaryBadge.text}
             </span>
-            <span>{criticalAlerts.length > 0 ? "Perlu perpanjangan" : "Tidak ada kedaluwarsa"}</span>
+            <span>{permitCardTheme.helper}</span>
           </div>
         </div>
       </div>
