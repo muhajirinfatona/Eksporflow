@@ -37,18 +37,17 @@ const SAMPLE_DATA: ExportDocData = {
   amountInWords: "UNITED STATES DOLLARS FORTY-TWO MILLION ONE HUNDRED THIRTY-NINE THOUSAND SIX HUNDRED NINETY-FOUR AND 12/100 CENTS",
 };
 
-const ALL_SIX_DOCS: DocumentType[] = [
+const ALL_FIVE_DOCS: DocumentType[] = [
   "Proforma Invoice",
   "Sales Contract",
   "Commercial Invoice",
   "Packing List",
-  "Certificate of Origin",
   "Shipping Instruction",
 ];
 
 describe("documentSetExport (PDF & ZIP bundling)", () => {
-  it("generates valid vector PDF blobs for all 6 export document types", async () => {
-    for (const docType of ALL_SIX_DOCS) {
+  it("generates valid vector PDF blobs for all 5 exporter-issued document types", async () => {
+    for (const docType of ALL_FIVE_DOCS) {
       const blob = exportToPdf(docType, SAMPLE_DATA, false);
       expect(blob.size).toBeGreaterThan(1500);
       const header = new TextDecoder().decode((await blob.arrayBuffer()).slice(0, 5));
@@ -56,10 +55,10 @@ describe("documentSetExport (PDF & ZIP bundling)", () => {
     }
   });
 
-  it("bundles all 6 documents into a single valid ZIP archive with PDF and Word folders", async () => {
-    const result = await exportDocumentSetToZip(ALL_SIX_DOCS, SAMPLE_DATA, false);
-    expect(result.docCount).toBe(6);
-    expect(result.fileCount).toBe(12);
+  it("bundles all 5 documents into a single valid ZIP archive with PDF and Word folders", async () => {
+    const result = await exportDocumentSetToZip(ALL_FIVE_DOCS, SAMPLE_DATA, false);
+    expect(result.docCount).toBe(5);
+    expect(result.fileCount).toBe(10);
     expect(result.filename).toMatch(/^Set_Dokumen_Ekspor_Hamburg_Roasters_B-V_\d{4}-\d{2}-\d{2}\.zip$/);
 
     const zip = await JSZip.loadAsync(await result.blob.arrayBuffer());
@@ -68,8 +67,8 @@ describe("documentSetExport (PDF & ZIP bundling)", () => {
     const pdfFiles = entries.filter((name) => name.startsWith("PDF/") && name.endsWith(".pdf"));
     const wordFiles = entries.filter((name) => name.startsWith("Word/") && name.endsWith(".docx"));
 
-    expect(pdfFiles).toHaveLength(6);
-    expect(wordFiles).toHaveLength(6);
+    expect(pdfFiles).toHaveLength(5);
+    expect(wordFiles).toHaveLength(5);
     expect(entries).toContain("DAFTAR_DOKUMEN.txt");
 
     // Verify first PDF and first DOCX inside ZIP have authentic binary headers

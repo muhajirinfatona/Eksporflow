@@ -184,7 +184,7 @@ export const NAV_GROUPS: { group: string; items: ScreenMeta[] }[] = [
         phase: "Operasional Ekspor",
         title: "Dokumen Ekspor",
         description:
-          "Penerbitan 6 dokumen ekspor resmi (PI, SC, CI, PL, SI, COO) berstandar internasional.",
+          "Penerbitan 5 dokumen ekspor resmi (PI, SC, CI, PL, SI) berstandar internasional.",
         icon: <FileText size={16} />,
       },
       {

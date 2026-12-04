@@ -64,7 +64,6 @@ import {
 import React, { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
-import { CertificateOfOriginDoc } from "./CertificateOfOriginDoc";
 import { SnapshotFinalizeModal, SnapshotHistoryModal } from "./SnapshotModals";
 import {
   calculateDocumentItems,
@@ -141,7 +140,6 @@ export function DocumentsModule({
     "Sales Contract",
     "Commercial Invoice",
     "Packing List",
-    "Certificate of Origin",
     "Shipping Instruction",
   ];
 
@@ -237,6 +235,12 @@ export function DocumentsModule({
       setViewMode((prev) => (prev === "empty" ? "set_list" : prev));
     }
   }, [docSetStorageKey, isDemo, hasDocumentData]);
+
+  useEffect(() => {
+    if (!ALL_DOC_TYPES.includes(selectedDocument)) {
+      setSelectedDocument("Proforma Invoice");
+    }
+  }, [selectedDocument]);
 
   const addDocsToSet = (typesToAdd: DocumentType[]) => {
     const today = formatShortDate();
@@ -1040,12 +1044,6 @@ export function DocumentsModule({
       icon: <ClipboardList size={18} />,
     },
     {
-      type: "Certificate of Origin",
-      code: "COO",
-      desc: "Surat Keterangan Asal (Format 12-Kotak UN/CEFACT / Form AK/D)",
-      icon: <Globe size={18} />,
-    },
-    {
       type: "Shipping Instruction",
       code: "SI",
       desc: "Instruksi pengapalan resmi ke forwarder / pelayaran untuk B/L",
@@ -1567,7 +1565,7 @@ export function DocumentsModule({
               lineHeight: 1.55,
             }}
           >
-            Kelola dan terbitkan 6 dokumen ekspor resmi (PI, SC, CI, PL, COO, SI) secara cepat di sini.
+            Kelola dan terbitkan 5 dokumen ekspor resmi (PI, SC, CI, PL, SI) secara cepat di sini.
           </p>
           <button
             type="button"
@@ -3055,25 +3053,6 @@ export function DocumentsModule({
             />
           )}
 
-          {selectedDocument === "Certificate of Origin" && (
-            <CertificateOfOriginDoc
-              shipment={shipment}
-              exporterName={exporterName}
-              exporterAddress={exporterAddress}
-              buyerName={buyerName}
-              buyerAddress={buyerAddress}
-              buyerCountry={buyerCountry}
-              pol={pol}
-              pod={pod}
-              vesselName={vesselName}
-              signatoryName={signatoryName}
-              signatoryRole={signatoryRole}
-              isId={isId}
-              onOpenSignatureModal={handleOpenSignatureModal}
-              update={trackedUpdate}
-            />
-          )}
-
           {/* Document Shapes Layer (MS Word Style: Text Box, Rounded, Pill, Callout, Banner) */}
           {shipment.docShapes && shipment.docShapes.length > 0 && (
             <div className="doc-shapes-layer my-2 flex flex-col gap-2 relative z-20">
@@ -3296,7 +3275,7 @@ export function DocumentsModule({
               </button>
             </div>
 
-            {/* Checklist 6 Dokumen */}
+            {/* Checklist 5 Dokumen */}
             <div
               style={{
                 padding: "4px 12px 12px",

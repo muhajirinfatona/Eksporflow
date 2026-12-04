@@ -125,7 +125,7 @@ const TRANSLATIONS: Record<SupportedLocale, Record<string, string>> = {
 
     "screen.documents.label": "Dokumen Ekspor",
     "screen.documents.title": "Dokumen Ekspor",
-    "screen.documents.desc": "Penerbitan 6 dokumen ekspor resmi (PI, SC, CI, PL, SI, COO) berstandar internasional.",
+    "screen.documents.desc": "Penerbitan 5 dokumen ekspor resmi (PI, SC, CI, PL, SI) berstandar internasional.",
 
     "screen.cargo.label": "Rencana Muatan",
     "screen.cargo.title": "Rencana Muatan Kontainer",
@@ -257,7 +257,7 @@ const TRANSLATIONS: Record<SupportedLocale, Record<string, string>> = {
 
     "screen.documents.label": "Export Documents",
     "screen.documents.title": "Export Documentation Desk",
-    "screen.documents.desc": "Issuance of 6 official export documents (PI, SC, CI, PL, SI, COO) under international standards.",
+    "screen.documents.desc": "Issuance of 5 official export documents (PI, SC, CI, PL, SI) under international standards.",
 
     "screen.cargo.label": "Container Stowage",
     "screen.cargo.title": "Container Load & Stowage Plan",
@@ -451,7 +451,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
             group: t("nav.group.operations", "Operasional Ekspor"),
             phase: t("nav.group.operations", "Operasional Ekspor"),
             title: t("screen.documents.title", "Dokumen Ekspor"),
-            description: t("screen.documents.desc", "Penerbitan 6 dokumen ekspor resmi (PI, SC, CI, PL, SI, COO) berstandar internasional."),
+            description: t("screen.documents.desc", "Penerbitan 5 dokumen ekspor resmi (PI, SC, CI, PL, SI) berstandar internasional."),
             icon: <FileText size={16} />,
           },
           {

@@ -71,13 +71,6 @@ const DOC_TEMPLATES: {
     icon: <ClipboardList size={18} />,
   },
   {
-    type: "Certificate of Origin",
-    code: "COO",
-    label: "Certificate of Origin",
-    desc: "Surat Keterangan Asal barang (Format UN/CEFACT / e-SKA).",
-    icon: <Globe size={18} />,
-  },
-  {
     type: "Shipping Instruction",
     code: "SI",
     label: "Shipping Instruction",
@@ -306,7 +299,7 @@ export function ExportDocCreator({
               }}
             >
               <FileCheck2 size={13} />
-              Standar UN/CEFACT · Input Sekali untuk 6 Dokumen
+              Standar UN/CEFACT · Input Sekali untuk 5 Dokumen
             </div>
             <h2
               style={{
@@ -328,7 +321,7 @@ export function ExportDocCreator({
               }}
             >
               Buat dokumen ekspor resmi secara langsung tanpa harus memulai dari PO atau penawaran.
-              Masukkan data perusahaan, buyer, dan komoditas sekali — otomatis terisi ke seluruh 6
+              Masukkan data perusahaan, buyer, dan komoditas sekali — otomatis terisi ke seluruh 5
               dokumen ekspor dan siap ekspor PDF/Word/Excel.
             </p>
           </div>
@@ -389,11 +382,11 @@ export function ExportDocCreator({
                 Pilih Jenis Dokumen untuk Memulai
               </h3>
               <p style={{ margin: "2px 0 0", fontSize: 12.5, color: "#64748B" }}>
-                Data yang Anda masukkan otomatis tersinkronisasi ke kelima dokumen lainnya.
+                Data yang Anda masukkan otomatis tersinkronisasi ke keempat dokumen lainnya.
               </p>
             </div>
             <span style={{ fontSize: 12, color: "#64748B", fontWeight: 500 }}>
-              6 Format Resmi Tersedia
+              5 Format Resmi Tersedia
             </span>
           </div>
 
