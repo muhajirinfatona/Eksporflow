@@ -6320,12 +6320,12 @@ function ProformaInvoiceDoc({
         <table className="unlk-items-table">
           <thead>
             <tr>
-              <th style={{ width: "11%", border: "1.5px solid #64748b" }}>{isId ? "Kode HS" : "HS Code"}</th>
-              <th style={{ width: "37%", border: "1.5px solid #64748b" }}>{isId ? "Deskripsi Barang" : "Description of Goods"}</th>
+              <th style={{ width: "12%", border: "1.5px solid #64748b" }}>{isId ? "Kode HS" : "HS Code"}</th>
+              <th style={{ width: "38%", border: "1.5px solid #64748b" }}>{isId ? "Deskripsi Barang" : "Description of Goods"}</th>
               <th style={{ width: "11%", border: "1.5px solid #64748b" }}>{isId ? "Kuantitas" : "Unit Quantity"}</th>
-              <th style={{ width: "8%", border: "1.5px solid #64748b" }}>{isId ? "Satuan" : "Unit Type"}</th>
-              <th style={{ width: "10%", border: "1.5px solid #64748b" }}>{isId ? "Harga Satuan" : "Unit Price"}</th>
-              <th style={{ width: "23%", border: "1.5px solid #64748b" }}>{isId ? "Total Harga" : "Amount"}</th>
+              <th style={{ width: "7%", border: "1.5px solid #64748b" }}>{isId ? "Satuan" : "Unit Type"}</th>
+              <th style={{ width: "11%", border: "1.5px solid #64748b" }}>{isId ? "Harga Satuan" : "Unit Price"}</th>
+              <th style={{ width: "21%", border: "1.5px solid #64748b" }}>{isId ? "Total Harga" : "Amount"}</th>
             </tr>
           </thead>
           <tbody>
@@ -7219,11 +7219,11 @@ function CommercialInvoiceDoc({
             <tr className="bg-slate-50 text-[11px]">
               <th style={{ width: "4%", border: "1.5px solid #64748b" }} className="text-center">No</th>
               <th style={{ width: "11%", border: "1.5px solid #64748b" }} className="text-center">{isId ? "Kode HS" : "HS Code"}</th>
-              <th style={{ width: "27%", border: "1.5px solid #64748b" }}>{isId ? "Uraian / Deskripsi Barang" : "Description of Goods"}</th>
-              <th style={{ width: "11%", border: "1.5px solid #64748b" }} className="text-center">{isId ? "Kemasan / Satuan" : "Packaging / Unit"}</th>
+              <th style={{ width: "25%", border: "1.5px solid #64748b" }}>{isId ? "Uraian / Deskripsi Barang" : "Description of Goods"}</th>
+              <th style={{ width: "10%", border: "1.5px solid #64748b" }} className="text-center">{isId ? "Kemasan / Satuan" : "Packaging / Unit"}</th>
               <th style={{ width: "8%", border: "1.5px solid #64748b" }} className="text-right">{isId ? "Kuantitas" : "Quantity"}</th>
-              <th style={{ width: "9%", border: "1.5px solid #64748b" }} className="text-right">{isId ? "Harga Satuan" : "Unit Price"}</th>
-              <th style={{ width: "18%", border: "1.5px solid #64748b" }} className="text-right">{isId ? "Jumlah Total" : "Amount"}</th>
+              <th style={{ width: "10%", border: "1.5px solid #64748b" }} className="text-right">{isId ? "Harga Satuan" : "Unit Price"}</th>
+              <th style={{ width: "20%", border: "1.5px solid #64748b" }} className="text-right">{isId ? "Jumlah Total" : "Amount"}</th>
               <th style={{ width: "12%", border: "1.5px solid #64748b" }} className="text-right">{isId ? "Berat Neto / Bruto" : "Net / Gross Wt"}</th>
             </tr>
           </thead>
