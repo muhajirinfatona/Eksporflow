@@ -2229,15 +2229,69 @@ export function DocumentsModule({
           <style>{`
         @media print {
           @page {
-            size: ${paperSpec.cssSize} ${shipment.documentOrientation ? shipment.documentOrientation.toLowerCase() : "portrait"};
-            margin: ${docMargins.top}mm ${docMargins.right}mm ${docMargins.bottom}mm ${docMargins.left}mm !important;
+            size: ${isLandscape ? `${paperSpec.heightMm}mm ${paperSpec.widthMm}mm` : `${paperSpec.widthMm}mm ${paperSpec.heightMm}mm`};
+            margin: ${docMargins.top}mm ${docMargins.right}mm ${docMargins.bottom}mm ${docMargins.left}mm;
+          }
+          html,
+          body,
+          #root,
+          .app-shell,
+          .main-content,
+          .page-wrap,
+          .doc-center-root,
+          .doc-paper-workspace-scroll,
+          .doc-paper-desk {
+            margin: 0 !important;
+            padding: 0 !important;
+            min-height: 0 !important;
+            height: auto !important;
           }
           .paper-document {
             width: 100% !important;
             max-width: 100% !important;
             padding: 0 !important;
+            margin: 0 !important;
             box-sizing: border-box !important;
+            ${isTradeDoc ? `display: flex !important; flex-direction: column !important; min-height: ${Math.max(180, (isLandscape ? paperSpec.widthMm : paperSpec.heightMm) - docMargins.top - docMargins.bottom - 6)}mm !important;` : ""}
           }
+          ${isTradeDoc ? `
+          html body .paper-document.doc-type-proforma-invoice,
+          html body .paper-document.doc-type-commercial-invoice,
+          html body .paper-document.doc-type-packing-list,
+          html body .paper-document.doc-type-shipping-instruction {
+            display: flex !important;
+            flex-direction: column !important;
+            min-height: ${Math.max(180, (isLandscape ? paperSpec.widthMm : paperSpec.heightMm) - docMargins.top - docMargins.bottom - 6)}mm !important;
+            padding: 0 !important;
+            margin: 0 !important;
+          }
+          html body .paper-document .unlk-doc-wrapper,
+          html body .paper-document .unlk-trade-form {
+            flex: 1 1 auto !important;
+            display: flex !important;
+            flex-direction: column !important;
+          }
+          html body .paper-document .unlk-row-50-50,
+          html body .paper-document .official-document-footer,
+          html body .paper-document .paper-letterhead-wrap,
+          html body .paper-document .doc-title-bar {
+            flex-shrink: 0 !important;
+          }
+          html body .paper-document .official-document-footer {
+            margin-top: 4px !important;
+            margin-bottom: 0 !important;
+            padding-top: 4px !important;
+            padding-bottom: 0 !important;
+          }
+          html body .paper-document table.unlk-items-table {
+            flex: 1 1 auto !important;
+            height: auto !important;
+          }
+          html body .paper-document table.unlk-items-table thead tr,
+          html body .paper-document table.unlk-items-table tfoot tr {
+            height: 1px !important;
+          }
+          ` : ""}
           .letterhead-logo-divider {
             display: block !important;
             visibility: visible !important;

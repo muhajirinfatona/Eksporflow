@@ -483,7 +483,110 @@ function renderUnlkTradePdf(docType: DocumentType, data: ExportDocData, isId: bo
       color: TEXT_BODY,
     },
   ];
-  const itemBodyH = Math.max(measureCellBlock(pdf, "", descLines, colWs[2], 2.4, 2.4), 34);
+  // Pre-measure Row 5 height so Line Items body stretches cleanly to fill the A4 sheet (no awkward bottom void)
+  const amountWordsLines: CellLine[] = isShippingInst
+    ? [
+        {
+          text: isId
+            ? "1. Terbitkan Set Lengkap (3/3) Asli Clean on Board Ocean B/L + 3 Salinan Non-Negotiable."
+            : "1. Issue Full Set (3/3) Original Clean on Board Ocean B/L + 3 Non-Negotiable Copies.",
+          size: 7.5,
+          color: TEXT_BODY,
+        },
+        {
+          text: isId
+            ? `2. Ketentuan Freight: ${data.incoterm === "FOB" ? "FREIGHT COLLECT" : "FREIGHT PREPAID"} (${data.incoterm} Makassar, Incoterms 2020).`
+            : `2. Freight Term: ${data.incoterm === "FOB" ? "FREIGHT COLLECT" : "FREIGHT PREPAID"} (${data.incoterm} Makassar, Incoterms 2020).`,
+          size: 7.5,
+          color: TEXT_BODY,
+        },
+        {
+          text: isId
+            ? "3. Kontainer: Bersih, Kering, Tidak Berbau, Standar Food-Grade 20ft GP Container."
+            : "3. Container: Clean, Dry, Odorless, Food-Grade 20ft GP Container.",
+          size: 7.5,
+          color: TEXT_BODY,
+        },
+        {
+          text: isId
+            ? "4. Kirim Draf B/L & Draf PEB untuk verifikasi sebelum penerbitan final."
+            : "4. Send Draft B/L & Draft PEB for verification prior to final issuance.",
+          size: 7.5,
+          color: TEXT_BODY,
+        },
+      ]
+    : [
+        { text: `Say: ${data.amountInWords}`, italic: true, size: 7.7, color: TEXT_DARK },
+        {
+          text: isId
+            ? `Total Muatan: ${formatNumber(data.bagsCount)} Karung Kertas Kraft Multiwall @ 20 kg Neto dalam Kontainer 1 x 20' FCL Food-Grade.`
+            : `Total Volume: ${formatNumber(data.bagsCount)} Multiwall Kraft Paper Bags @ 20 kg Net loaded in 1 x 20' FCL Food-Grade Container.`,
+          size: 7.4,
+          color: TEXT_BODY,
+        },
+        ...(isCommercialInv
+          ? [
+              {
+                text: isId
+                  ? "Pernyataan: Dengan ini kami menyatakan bahwa faktur ini menunjukkan harga sebenarnya dari barang yang diuraikan dan seluruh keterangan adalah benar serta tepat."
+                  : "Declaration: We hereby certify that this invoice shows the actual price of the goods described and that all particulars are true and correct.",
+                size: 7.3,
+                color: TEXT_MUTED,
+              },
+            ]
+          : []),
+      ];
+
+  const bankLines: CellLine[] = [
+    { text: `${isId ? "Nama Bank" : "Bank Name"}: ${data.bankName || "PT. Bank Mandiri (Persero) Tbk"}`, size: 7.5, color: TEXT_BODY },
+    {
+      text: `${isId ? "Alamat Bank" : "Bank Address"}: ${data.bankAddress || "Jl. Boulevard, Panakkukang, Makassar, South Sulawesi, Indonesia"}`,
+      size: 7.5,
+      color: TEXT_BODY,
+    },
+    { text: `${isId ? "Nama Rekening" : "Account Name"}: ${data.exporterName}`, size: 7.5, color: TEXT_BODY },
+    {
+      text: `${isId ? "Nomor Rekening" : "Account Number"}: ${data.bankAccountNo || "152-00-9876543-2"} (${data.currency} Account)`,
+      size: 7.5,
+      color: TEXT_BODY,
+    },
+    {
+      text: `${isId ? "Kode SWIFT" : "SWIFT Code"}: ${data.bankSwift || "BMRIIDJA"} | ${isId ? "Mata Uang" : "Currency"}: ${data.currency}`,
+      size: 7.5,
+      color: TEXT_BODY,
+    },
+  ];
+
+  const leftTopH = measureCellBlock(
+    pdf,
+    isShippingInst
+      ? isId ? "Instruksi Khusus Dokumen & Penanganan" : "Special Documentary & Handling Instructions"
+      : "Amount in Words",
+    amountWordsLines,
+    halfW
+  );
+  const leftBotH = isShippingInst
+    ? 0
+    : measureCellBlock(
+        pdf,
+        isId ? "Rincian Bank Penerima (Beneficiary Bank)" : "Beneficiary Bank Details",
+        bankLines,
+        halfW
+      );
+
+  const totalBarH = 8.5;
+  const placeDateH = 10.5;
+  const sigCompH = 10;
+  const sigBoxMinH = 28;
+  const rightMinH = totalBarH + placeDateH + sigCompH + sigBoxMinH;
+  const row5H = Math.max(leftTopH + leftBotH, rightMinH);
+
+  const f1HVal = !isPackingList && !isShippingInst ? 7 : 0;
+  const f2HVal = 7.4;
+  const bottomFooterReserve = 11.5;
+  const minItemBodyH = Math.max(measureCellBlock(pdf, "", descLines, colWs[2], 2.4, 2.4), 34);
+  const availableItemBodyH = pageH - bottomFooterReserve - y - f1HVal - f2HVal - row5H;
+  const itemBodyH = Math.max(minItemBodyH, availableItemBodyH);
 
   // Draw cell contents
   pdf.setFont("helvetica", "normal");
@@ -619,105 +722,7 @@ function renderUnlkTradePdf(docType: DocumentType, data: ExportDocData, isId: bo
   strokeLineCrisp(pdf, margin, y + f2H, margin + usableW, y + f2H);
   y += f2H;
 
-  // ROW 5: BOTTOM 50/50 SPLIT FOOTER
-  // Measure left column
-  const amountWordsLines: CellLine[] = isShippingInst
-    ? [
-        {
-          text: isId
-            ? "1. Terbitkan Set Lengkap (3/3) Asli Clean on Board Ocean B/L + 3 Salinan Non-Negotiable."
-            : "1. Issue Full Set (3/3) Original Clean on Board Ocean B/L + 3 Non-Negotiable Copies.",
-          size: 7.5,
-          color: TEXT_BODY,
-        },
-        {
-          text: isId
-            ? `2. Ketentuan Freight: ${data.incoterm === "FOB" ? "FREIGHT COLLECT" : "FREIGHT PREPAID"} (${data.incoterm} Makassar, Incoterms 2020).`
-            : `2. Freight Term: ${data.incoterm === "FOB" ? "FREIGHT COLLECT" : "FREIGHT PREPAID"} (${data.incoterm} Makassar, Incoterms 2020).`,
-          size: 7.5,
-          color: TEXT_BODY,
-        },
-        {
-          text: isId
-            ? "3. Kontainer: Bersih, Kering, Tidak Berbau, Standar Food-Grade 20ft GP Container."
-            : "3. Container: Clean, Dry, Odorless, Food-Grade 20ft GP Container.",
-          size: 7.5,
-          color: TEXT_BODY,
-        },
-        {
-          text: isId
-            ? "4. Kirim Draf B/L & Draf PEB untuk verifikasi sebelum penerbitan final."
-            : "4. Send Draft B/L & Draft PEB for verification prior to final issuance.",
-          size: 7.5,
-          color: TEXT_BODY,
-        },
-      ]
-    : [
-        { text: `Say: ${data.amountInWords}`, italic: true, size: 7.7, color: TEXT_DARK },
-        {
-          text: isId
-            ? `Total Muatan: ${formatNumber(data.bagsCount)} Karung Kertas Kraft Multiwall @ 20 kg Neto dalam Kontainer 1 x 20' FCL Food-Grade.`
-            : `Total Volume: ${formatNumber(data.bagsCount)} Multiwall Kraft Paper Bags @ 20 kg Net loaded in 1 x 20' FCL Food-Grade Container.`,
-          size: 7.4,
-          color: TEXT_BODY,
-        },
-        ...(isCommercialInv
-          ? [
-              {
-                text: isId
-                  ? "Pernyataan: Dengan ini kami menyatakan bahwa faktur ini menunjukkan harga sebenarnya dari barang yang diuraikan dan seluruh keterangan adalah benar serta tepat."
-                  : "Declaration: We hereby certify that this invoice shows the actual price of the goods described and that all particulars are true and correct.",
-                size: 7.3,
-                color: TEXT_MUTED,
-              },
-            ]
-          : []),
-      ];
-
-  const bankLines: CellLine[] = [
-    { text: `${isId ? "Nama Bank" : "Bank Name"}: ${data.bankName || "PT. Bank Mandiri (Persero) Tbk"}`, size: 7.5, color: TEXT_BODY },
-    {
-      text: `${isId ? "Alamat Bank" : "Bank Address"}: ${data.bankAddress || "Jl. Boulevard, Panakkukang, Makassar, South Sulawesi, Indonesia"}`,
-      size: 7.5,
-      color: TEXT_BODY,
-    },
-    { text: `${isId ? "Nama Rekening" : "Account Name"}: ${data.exporterName}`, size: 7.5, color: TEXT_BODY },
-    {
-      text: `${isId ? "Nomor Rekening" : "Account Number"}: ${data.bankAccountNo || "152-00-9876543-2"} (${data.currency} Account)`,
-      size: 7.5,
-      color: TEXT_BODY,
-    },
-    {
-      text: `${isId ? "Kode SWIFT" : "SWIFT Code"}: ${data.bankSwift || "BMRIIDJA"} | ${isId ? "Mata Uang" : "Currency"}: ${data.currency}`,
-      size: 7.5,
-      color: TEXT_BODY,
-    },
-  ];
-
-  const leftTopH = measureCellBlock(
-    pdf,
-    isShippingInst
-      ? isId ? "Instruksi Khusus Dokumen & Penanganan" : "Special Documentary & Handling Instructions"
-      : "Amount in Words",
-    amountWordsLines,
-    halfW
-  );
-  const leftBotH = isShippingInst
-    ? 0
-    : measureCellBlock(
-        pdf,
-        isId ? "Rincian Bank Penerima (Beneficiary Bank)" : "Beneficiary Bank Details",
-        bankLines,
-        halfW
-      );
-
-  const totalBarH = 8.5;
-  const placeDateH = 10.5;
-  const sigCompH = 10;
-  const sigBoxMinH = 28;
-  const rightMinH = totalBarH + placeDateH + sigCompH + sigBoxMinH;
-  const row5H = Math.max(leftTopH + leftBotH, rightMinH);
-
+  // ROW 5: BOTTOM 50/50 SPLIT FOOTER (pre-measured above)
   // Fill shaded TOTAL bar FIRST, before drawing ANY strokes (prevents missing top/bottom borders!)
   pdf.setFillColor(...SHADE_LIGHT);
   pdf.rect(midX, y, halfW, totalBarH, "F");

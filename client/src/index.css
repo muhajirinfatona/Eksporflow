@@ -6720,6 +6720,28 @@ textarea:focus-visible {
   margin: 0 auto;
 }
 
+.paper-document.doc-type-proforma-invoice,
+.paper-document.doc-type-commercial-invoice,
+.paper-document.doc-type-packing-list,
+.paper-document.doc-type-shipping-instruction {
+  display: flex;
+  flex-direction: column;
+}
+
+.paper-document.paper-a4.doc-type-proforma-invoice,
+.paper-document.paper-a4.doc-type-commercial-invoice,
+.paper-document.paper-a4.doc-type-packing-list,
+.paper-document.paper-a4.doc-type-shipping-instruction {
+  min-height: 1120px;
+}
+
+.paper-document.paper-landscape.paper-a4.doc-type-proforma-invoice,
+.paper-document.paper-landscape.paper-a4.doc-type-commercial-invoice,
+.paper-document.paper-landscape.paper-a4.doc-type-packing-list,
+.paper-document.paper-landscape.paper-a4.doc-type-shipping-instruction {
+  min-height: 778px;
+}
+
 .paper-letter,
 .paper-legal,
 .paper-folio {
@@ -7557,12 +7579,16 @@ textarea:focus-visible {
   width: 100%;
   box-sizing: border-box;
   color: #0f172a;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
 }
 
 .unlk-doc-wrapper .doc-title-bar {
   margin: 3px 0 0 0 !important;
   border-radius: 0 !important;
   background: #0f2942 !important;
+  flex-shrink: 0;
 }
 
 .paper-document .unlk-main-heading {
@@ -7586,6 +7612,9 @@ textarea:focus-visible {
   border: 1.5px solid #64748b !important;
   background: #ffffff;
   color: #0f172a;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
 }
 
 .unlk-row-50-50 {
@@ -7593,6 +7622,7 @@ textarea:focus-visible {
   grid-template-columns: 1fr 1fr !important;
   width: 100%;
   align-items: stretch;
+  flex-shrink: 0;
 }
 
 .unlk-col-stack {
@@ -7690,6 +7720,8 @@ textarea:focus-visible {
 .paper-document table.unlk-items-table {
   width: 100% !important;
   max-width: 100% !important;
+  flex: 1 1 auto !important;
+  height: auto !important;
   margin: 0 !important;
   box-sizing: border-box !important;
   border-collapse: collapse !important;
@@ -7701,6 +7733,11 @@ textarea:focus-visible {
   empty-cells: show !important;
   -webkit-print-color-adjust: exact !important;
   print-color-adjust: exact !important;
+}
+
+.paper-document table.unlk-items-table thead tr,
+.paper-document table.unlk-items-table tfoot tr {
+  height: 1px !important;
 }
 
 .paper-document table.unlk-items-table thead tr {
