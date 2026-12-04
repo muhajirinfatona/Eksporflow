@@ -10,7 +10,6 @@ import type { Shipment } from "@shared/shipment";
 import {
   AlertTriangle,
   ArrowRight,
-  BellRing,
   CheckCircle2,
   FileCheck2,
   FolderArchive,
@@ -18,7 +17,7 @@ import {
   Scale,
   ShieldCheck,
 } from "lucide-react";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
 interface ComplianceLartasModuleProps {
@@ -31,7 +30,7 @@ const INPUT_STYLE: React.CSSProperties = {
   width: "100%",
   height: 38,
   padding: "0 12px",
-  borderRadius: 10,
+  borderRadius: 9,
   border: "1px solid #d4dfee",
   background: "#ffffff",
   fontSize: 13,
@@ -40,9 +39,9 @@ const INPUT_STYLE: React.CSSProperties = {
   boxSizing: "border-box",
 };
 
-const COMPACT_INPUT_STYLE: React.CSSProperties = {
+const TABLE_INPUT_STYLE: React.CSSProperties = {
   width: "100%",
-  height: 35,
+  height: 36,
   padding: "0 10px",
   borderRadius: 8,
   border: "1px solid #d4dfee",
@@ -53,11 +52,39 @@ const COMPACT_INPUT_STYLE: React.CSSProperties = {
   boxSizing: "border-box",
 };
 
+const PERMIT_ROWS = [
+  {
+    numKey: "quarantineNumber",
+    expKey: "quarantineExpiry",
+    label: "Karantina / Phytosanitary",
+    placeholder: "KT-12/2026/MKS-991",
+  },
+  {
+    numKey: "cooNumber",
+    expKey: "cooExpiry",
+    label: "e-SKA / Certificate of Origin",
+    placeholder: "e-SKA-ID-00412",
+  },
+  {
+    numKey: "lartasLicenseNumber",
+    expKey: "lartasExpiry",
+    label: "Izin Lartas / PE / V-Legal",
+    placeholder: "SVLK-045/VL/2026",
+  },
+  {
+    numKey: "halalOrBpomNumber",
+    expKey: "halalOrBpomExpiry",
+    label: "Halal / BPOM / COA Lab",
+    placeholder: "BPJPH-ID31110023",
+  },
+] as const;
+
 export function ComplianceLartasModule({
   shipment,
   update,
   navigate,
 }: ComplianceLartasModuleProps) {
+  const [activeTab, setActiveTab] = useState<"verification" | "permits">("verification");
   const permits: ExportPermitRecord = shipment.exportPermits || {};
 
   const hsVerification = useMemo(
@@ -103,7 +130,7 @@ export function ComplianceLartasModule({
 
   return (
     <div className="module-stack" style={{ gap: 16, paddingBottom: 56 }}>
-      {/* 1. 3 Kartu KPI Simetris (Struktur & Tinggi Seragam) */}
+      {/* 1. 3 Kartu KPI Simetris (Identik dengan Persetujuan) */}
       <div
         style={{
           display: "grid",
@@ -178,7 +205,7 @@ export function ComplianceLartasModule({
           </div>
         </div>
 
-        {/* KPI 2: Negara Tujuan & Preferensi */}
+        {/* KPI 2: Pasar Tujuan Ekspor */}
         <div
           style={{
             background: "#ffffff",
@@ -245,7 +272,7 @@ export function ComplianceLartasModule({
           </div>
         </div>
 
-        {/* KPI 3: Masa Berlaku Izin */}
+        {/* KPI 3: Peringatan Izin */}
         <div
           style={{
             background: "#ffffff",
@@ -311,62 +338,118 @@ export function ComplianceLartasModule({
         </div>
       </div>
 
-      {/* Peringatan Dini Izin (Hanya muncul bila ada izin mendekati habis) */}
-      {criticalAlerts.length > 0 && (
-        <div
-          style={{
-            background: "#fffbeb",
-            border: "1px solid #fde68a",
-            borderRadius: 12,
-            padding: "10px 14px",
-            display: "flex",
-            flexWrap: "wrap",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 10,
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12.5, color: "#92400e" }}>
-            <BellRing size={15} style={{ color: "#d97706", flexShrink: 0 }} />
-            <span>
-              <b>Perlu Perhatian:</b>{" "}
-              {criticalAlerts.map((a) => `${a.label} (${a.statusLabel})`).join(" · ")}
-            </span>
-          </div>
-          <StatusPill tone="amber">{criticalAlerts.length} Izin</StatusPill>
-        </div>
-      )}
-
-      {/* 2. Grid Utama 2 Kolom Bersih (Tanpa Kotak Berlapis Ganda) */}
+      {/* 2. Baris Tab Sub-Navigasi + Aksi Cepat (Selalu Terlihat & Rapi) */}
       <div
         style={{
-          display: "grid",
-          gridTemplateColumns: "minmax(0, 1.15fr) minmax(0, 1fr)",
-          gap: 16,
-          alignItems: "stretch",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          flexWrap: "wrap",
+          gap: 12,
         }}
       >
-        {/* Panel Kiri: Verifikasi HS Code & Tarif FTA */}
-        <section
-          className="panel"
-          style={{
-            padding: "18px 20px",
-            display: "flex",
-            flexDirection: "column",
-            gap: 14,
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+        <div className="space-tabs-pills" style={{ margin: 0 }}>
+          <button
+            type="button"
+            className={`space-tab-pill ${activeTab === "verification" ? "active" : ""}`}
+            onClick={() => setActiveTab("verification")}
+          >
+            <Scale size={14} />
+            <span>Verifikasi HS Code &amp; Tarif</span>
+          </button>
+          <button
+            type="button"
+            className={`space-tab-pill ${activeTab === "permits" ? "active" : ""}`}
+            onClick={() => setActiveTab("permits")}
+          >
+            <ShieldCheck size={14} />
+            <span>Masa Berlaku Izin</span>
+            <span
+              style={{
+                fontSize: 11,
+                fontWeight: 700,
+                padding: "1px 6px",
+                borderRadius: 99,
+                background:
+                  activeTab === "permits"
+                    ? "rgba(255,255,255,0.22)"
+                    : criticalAlerts.length > 0
+                      ? "#fef3c7"
+                      : "#dce6f2",
+                color:
+                  activeTab === "permits"
+                    ? "#ffffff"
+                    : criticalAlerts.length > 0
+                      ? "#b45309"
+                      : "#475569",
+              }}
+            >
+              {criticalAlerts.length > 0 ? `${criticalAlerts.length} Perhatian` : "4"}
+            </span>
+          </button>
+        </div>
+
+        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <button
+            type="button"
+            className="btn-secondary"
+            style={{ padding: "7px 13px", fontSize: 12.5 }}
+            onClick={() => navigate("audit_vault")}
+          >
+            <FolderArchive size={13} />
+            <span>Audit Vault DJBC</span>
+          </button>
+          <button
+            type="button"
+            className="btn-primary"
+            style={{ padding: "7px 13px", fontSize: 12.5 }}
+            onClick={() => navigate("risk")}
+          >
+            <span>Risk Center H-7</span>
+            <ArrowRight size={13} />
+          </button>
+        </div>
+      </div>
+
+      {/* 3. TAB 1: VERIFIKASI HS CODE & TARIF (1 Kartu Terpadu Penuh, 4 Input 1 Baris, Ringkasan 2 Kolom Seimbang) */}
+      {activeTab === "verification" && (
+        <section className="panel" style={{ padding: 0, overflow: "hidden" }}>
+          {/* Header Kartu */}
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              flexWrap: "wrap",
+              gap: 10,
+              padding: "14px 20px",
+              borderBottom: "1px solid #e2ebf5",
+            }}
+          >
             <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: "#0f172a" }}>
               Verifikasi HS Code &amp; Tarif FTA
             </h3>
-            <StatusPill tone={hsVerification.alignmentTone}>
-              {hsVerification.alignmentStatus}
-            </StatusPill>
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <StatusPill tone={hsVerification.alignmentTone}>
+                {hsVerification.alignmentStatus}
+              </StatusPill>
+              <StatusPill tone={hsVerification.lartasRequired ? "amber" : "green"}>
+                {hsVerification.lartasStatus}
+              </StatusPill>
+            </div>
           </div>
 
-          {/* Form 2x2 Sejajar Sempurna */}
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 12 }}>
+          {/* Form 4 Kolom Sejajar Dalam 1 Baris */}
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "1.2fr 0.8fr 0.9fr 1.3fr",
+              gap: 12,
+              padding: "13px 20px",
+              borderBottom: "1px solid #e2ebf5",
+              background: "#fafcff",
+            }}
+          >
             <label style={{ display: "flex", flexDirection: "column", gap: 5, fontSize: 12, fontWeight: 500, color: "#475569" }}>
               <span>Komoditas</span>
               <input
@@ -384,7 +467,7 @@ export function ComplianceLartasModule({
                 style={{ ...INPUT_STYLE, fontFamily: "var(--font-mono)", fontVariantNumeric: "tabular-nums" }}
                 value={shipment.hsCode}
                 onChange={(e) => update("hsCode", e.target.value)}
-                placeholder="Contoh: 1702.90.91"
+                placeholder="1702.90.91"
               />
             </label>
             <label style={{ display: "flex", flexDirection: "column", gap: 5, fontSize: 12, fontWeight: 500, color: "#475569" }}>
@@ -394,7 +477,7 @@ export function ComplianceLartasModule({
                 style={INPUT_STYLE}
                 value={shipment.buyerCountry}
                 onChange={(e) => update("buyerCountry", e.target.value)}
-                placeholder="Contoh: Belanda / Jepang"
+                placeholder="Belanda / Jepang"
               />
             </label>
             <label style={{ display: "flex", flexDirection: "column", gap: 5, fontSize: 12, fontWeight: 500, color: "#475569" }}>
@@ -420,287 +503,271 @@ export function ComplianceLartasModule({
             </label>
           </div>
 
-          {/* Ringkasan Hasil Klasifikasi (Flat, Pemisah Hairline, Tanpa Nested Box Berlebih) */}
+          {/* Ringkasan 2 Kolom Seimbang (Flat Hairline, Tanpa Kotak Berlapis) */}
           <div
             style={{
-              borderTop: "1px solid #e2ebf5",
-              paddingTop: 14,
-              display: "flex",
-              flexDirection: "column",
-              gap: 11,
-              flex: 1,
+              display: "grid",
+              gridTemplateColumns: "1.6fr 1fr",
+              alignItems: "stretch",
             }}
           >
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-              <span style={{ fontSize: 13, fontWeight: 600, color: "#0f172a" }}>
-                Klasifikasi &amp; Status Lartas
-              </span>
-              <StatusPill tone={hsVerification.lartasRequired ? "amber" : "green"}>
-                {hsVerification.lartasStatus}
-              </StatusPill>
+            {/* Kiri: Hasil Klasifikasi & Tarif */}
+            <div style={{ padding: "14px 20px", borderRight: "1px solid #e2ebf5", display: "flex", flexDirection: "column" }}>
+              <div style={{ paddingBottom: 10, borderBottom: "1px solid #eef2f7" }}>
+                <div style={{ fontSize: 11.5, fontWeight: 600, color: "#64748b", marginBottom: 3 }}>
+                  Klasifikasi BTKI
+                </div>
+                <div style={{ fontSize: 12.5, color: "#0f172a", lineHeight: 1.45 }}>
+                  {hsVerification.summaryNote}
+                </div>
+              </div>
+
+              <div
+                style={{
+                  padding: "10px 0",
+                  borderBottom: hsVerification.alternativeHsCode ? "1px solid #eef2f7" : "none",
+                }}
+              >
+                <div style={{ fontSize: 11.5, fontWeight: 600, color: "#0f766e", marginBottom: 3 }}>
+                  Preferensi Tarif &amp; FTA
+                </div>
+                <div style={{ fontSize: 12.5, color: "#334155", lineHeight: 1.45 }}>
+                  {hsVerification.destinationDutyHint}
+                </div>
+              </div>
+
+              {hsVerification.alternativeHsCode && (
+                <div
+                  style={{
+                    paddingTop: 10,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 12,
+                  }}
+                >
+                  <div style={{ minWidth: 0 }}>
+                    <div
+                      style={{
+                        fontSize: 11.5,
+                        fontWeight: 600,
+                        color: "#047857",
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 5,
+                        marginBottom: 2,
+                      }}
+                    >
+                      <FileCheck2 size={13} />
+                      <span>Alternatif Legal: {hsVerification.alternativeHsCode}</span>
+                    </div>
+                    <div style={{ fontSize: 12.5, color: "#475569", lineHeight: 1.42 }}>
+                      {hsVerification.alternativeReason}
+                    </div>
+                  </div>
+                  {shipment.hsCode !== hsVerification.alternativeHsCode && (
+                    <button
+                      type="button"
+                      className="btn-secondary"
+                      style={{ padding: "6px 12px", fontSize: 12, flexShrink: 0 }}
+                      onClick={() => applyRecommendedHs(hsVerification.alternativeHsCode!)}
+                    >
+                      Pakai {hsVerification.alternativeHsCode}
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
 
-            <p style={{ margin: 0, fontSize: 12.5, color: "#475569", lineHeight: 1.5 }}>
-              {hsVerification.summaryNote}
-            </p>
-
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                gap: 4,
-                padding: "9px 12px",
-                borderRadius: 8,
-                background: "#f8fafc",
-                borderLeft: "3px solid #0d9488",
-              }}
-            >
-              <span style={{ fontSize: 11.5, fontWeight: 600, color: "#0f766e" }}>
-                Catatan Tarif &amp; Preferensi FTA
-              </span>
-              <span style={{ fontSize: 12, color: "#334155", lineHeight: 1.45 }}>
-                {hsVerification.destinationDutyHint}
-              </span>
-            </div>
-
-            {hsVerification.alternativeHsCode && (
+            {/* Kanan: Daftar Dokumen Kepatuhan Wajib */}
+            <div style={{ padding: "14px 20px", display: "flex", flexDirection: "column" }}>
               <div
                 style={{
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "space-between",
-                  gap: 10,
-                  padding: "9px 12px",
-                  borderRadius: 8,
-                  background: "#f8fafc",
-                  borderLeft: "3px solid #10b981",
+                  marginBottom: 10,
                 }}
               >
-                <div style={{ minWidth: 0 }}>
-                  <div style={{ fontSize: 12, fontWeight: 600, color: "#047857", display: "flex", alignItems: "center", gap: 5 }}>
-                    <FileCheck2 size={13} /> Alternatif Legal: {hsVerification.alternativeHsCode}
-                  </div>
-                  <div style={{ fontSize: 11.5, color: "#475569", marginTop: 2 }}>
-                    {hsVerification.alternativeReason}
-                  </div>
-                </div>
-                {shipment.hsCode !== hsVerification.alternativeHsCode && (
-                  <button
-                    type="button"
-                    className="btn-secondary"
-                    style={{ padding: "5px 10px", fontSize: 11.5, flexShrink: 0 }}
-                    onClick={() => applyRecommendedHs(hsVerification.alternativeHsCode!)}
-                  >
-                    Pakai {hsVerification.alternativeHsCode}
-                  </button>
-                )}
+                <span style={{ fontSize: 12.5, fontWeight: 600, color: "#0f172a" }}>
+                  Dokumen Kepatuhan Wajib
+                </span>
+                <span
+                  style={{
+                    fontSize: 11.5,
+                    fontWeight: 600,
+                    color: "#475569",
+                    background: "#f1f5f9",
+                    border: "1px solid #dce6f2",
+                    padding: "1.5px 7px",
+                    borderRadius: 5,
+                  }}
+                >
+                  {hsVerification.requiredPermits.length} Dokumen
+                </span>
               </div>
-            )}
 
-            {/* Dokumen Wajib */}
-            <div>
-              <div style={{ fontSize: 12, fontWeight: 600, color: "#475569", marginBottom: 7 }}>
-                Dokumen Kepatuhan Wajib
-              </div>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                {hsVerification.requiredPermits.map((doc) => (
-                  <span
+              <div style={{ display: "flex", flexDirection: "column" }}>
+                {hsVerification.requiredPermits.map((doc, idx, arr) => (
+                  <div
                     key={doc}
                     style={{
-                      display: "inline-flex",
+                      display: "flex",
                       alignItems: "center",
-                      gap: 5,
-                      fontSize: 12,
-                      color: "#334155",
-                      background: "#f8fafc",
-                      border: "1px solid #dce6f2",
-                      borderRadius: 6,
-                      padding: "4px 9px",
-                      cursor: "default",
+                      gap: 9,
+                      padding: "10px 0",
+                      borderBottom: idx < arr.length - 1 ? "1px solid #eef2f7" : "none",
+                      fontSize: 13,
+                      color: "#1e293b",
                     }}
                   >
-                    <CheckCircle2 size={12} style={{ color: "#10b981", flexShrink: 0 }} />
-                    {doc}
-                  </span>
+                    <CheckCircle2 size={15} style={{ color: "#10b981", flexShrink: 0 }} />
+                    <span>{doc}</span>
+                  </div>
                 ))}
               </div>
             </div>
-
-            {/* Footer Aksi Cepat */}
-            <div
-              style={{
-                marginTop: "auto",
-                borderTop: "1px solid #e2ebf5",
-                paddingTop: 12,
-                display: "flex",
-                alignItems: "center",
-                gap: 8,
-                flexWrap: "wrap",
-              }}
-            >
-              <button
-                type="button"
-                className="btn-primary"
-                style={{ padding: "7px 14px", fontSize: 12.5 }}
-                onClick={() => navigate("risk")}
-              >
-                <span>Buka Risk Center H-7</span>
-                <ArrowRight size={13} />
-              </button>
-              <button
-                type="button"
-                className="btn-secondary"
-                style={{ padding: "7px 14px", fontSize: 12.5 }}
-                onClick={() => navigate("audit_vault")}
-              >
-                <FolderArchive size={13} />
-                <span>Audit Vault DJBC</span>
-              </button>
-            </div>
           </div>
         </section>
+      )}
 
-        {/* Panel Kanan: Masa Berlaku Izin Ekspor (Daftar Flat Pemisah Hairline, Tanpa Kotak Abu-Abu Berulang) */}
-        <section className="panel" style={{ padding: "18px 20px" }}>
+      {/* 4. TAB 2: MASA BERLAKU IZIN EKSPOR (Tabel Terpadu 4 Kolom Bersih, Identik dengan Persetujuan) */}
+      {activeTab === "permits" && (
+        <div className="space-card-table-container">
           <div
             style={{
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
+              flexWrap: "wrap",
               gap: 10,
-              paddingBottom: 12,
-              borderBottom: "1px solid #e2ebf5",
+              padding: "13px 18px",
+              background: "#ffffff",
+              borderBottom: "1px solid #dce6f2",
             }}
           >
-            <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: "#0f172a" }}>
-              Masa Berlaku Izin Ekspor
-            </h3>
+            <div>
+              <div style={{ fontSize: 14.5, fontWeight: 700, color: "#0f172a" }}>
+                Masa Berlaku Izin Ekspor
+              </div>
+              <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>
+                Peringatan otomatis aktif saat masa berlaku tersisa ≤ 30 hari.
+              </div>
+            </div>
             <span
               style={{
-                fontSize: 11,
+                fontSize: 12,
                 fontWeight: 600,
-                color: "#475569",
-                background: "#f1f5f9",
-                border: "1px solid #dce6f2",
-                padding: "2px 8px",
+                padding: "4px 10px",
                 borderRadius: 6,
+                background: permitSummaryBadge.bg,
+                border: `1px solid ${permitSummaryBadge.border}`,
+                color: permitSummaryBadge.color,
                 cursor: "default",
               }}
             >
-              Alert ≤ 30 hari
+              {permitSummaryBadge.text}
             </span>
           </div>
 
-          <div style={{ display: "flex", flexDirection: "column" }}>
-            {(
-              [
-                {
-                  numKey: "quarantineNumber",
-                  expKey: "quarantineExpiry",
-                  label: "1. Karantina / Phytosanitary",
-                  placeholder: "KT-12/2026/MKS-991",
-                },
-                {
-                  numKey: "cooNumber",
-                  expKey: "cooExpiry",
-                  label: "2. e-SKA / Certificate of Origin",
-                  placeholder: "e-SKA-ID-00412",
-                },
-                {
-                  numKey: "lartasLicenseNumber",
-                  expKey: "lartasExpiry",
-                  label: "3. Izin Lartas / PE / V-Legal",
-                  placeholder: "SVLK-045/VL/2026",
-                },
-                {
-                  numKey: "halalOrBpomNumber",
-                  expKey: "halalOrBpomExpiry",
-                  label: "4. Halal / BPOM / COA Lab",
-                  placeholder: "BPJPH-ID31110023",
-                },
-              ] as const
-            ).map((item, idx, arr) => {
-              const statusItem = permitStatuses[idx];
-              const badgeStyle =
-                statusItem.severity === "valid"
-                  ? { bg: "#ecfdf5", border: "#a7f3d0", color: "#047857" }
-                  : statusItem.severity === "expiring_soon"
-                    ? { bg: "#fffbeb", border: "#fde68a", color: "#b45309" }
-                    : statusItem.severity === "expired"
-                      ? { bg: "#fef2f2", border: "#fecaca", color: "#b91c1c" }
-                      : { bg: "#f1f5f9", border: "#dce6f2", color: "#475569" };
+          <div style={{ width: "100%", overflowX: "auto" }}>
+            <table style={{ width: "100%", borderCollapse: "collapse", tableLayout: "fixed" }}>
+              <colgroup>
+                <col style={{ width: "28%" }} />
+                <col style={{ width: "31%" }} />
+                <col style={{ width: "21%" }} />
+                <col style={{ width: "20%" }} />
+              </colgroup>
+              <thead>
+                <tr style={{ background: "#f8fafc", borderBottom: "1px solid #dce6f2" }}>
+                  <th style={{ padding: "10px 18px", textAlign: "left", fontSize: 12, fontWeight: 600, color: "#64748b" }}>
+                    Jenis Izin
+                  </th>
+                  <th style={{ padding: "10px 12px", textAlign: "left", fontSize: 12, fontWeight: 600, color: "#64748b" }}>
+                    Nomor Sertifikat / SK
+                  </th>
+                  <th style={{ padding: "10px 12px", textAlign: "left", fontSize: 12, fontWeight: 600, color: "#64748b" }}>
+                    Berlaku Sampai
+                  </th>
+                  <th style={{ padding: "10px 18px", textAlign: "right", fontSize: 12, fontWeight: 600, color: "#64748b" }}>
+                    Status
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {PERMIT_ROWS.map((item, idx) => {
+                  const statusItem = permitStatuses[idx];
+                  const badgeStyle =
+                    statusItem.severity === "valid"
+                      ? { bg: "#ecfdf5", border: "#a7f3d0", color: "#047857" }
+                      : statusItem.severity === "expiring_soon"
+                        ? { bg: "#fffbeb", border: "#fde68a", color: "#b45309" }
+                        : statusItem.severity === "expired"
+                          ? { bg: "#fef2f2", border: "#fecaca", color: "#b91c1c" }
+                          : { bg: "#f1f5f9", border: "#dce6f2", color: "#475569" };
 
-              return (
-                <div
-                  key={item.numKey}
-                  style={{
-                    padding: idx === 0 ? "10px 0 11px" : idx === arr.length - 1 ? "11px 0 2px" : "11px 0",
-                    borderBottom: idx < arr.length - 1 ? "1px solid #eef2f7" : "none",
-                  }}
-                >
-                  <div
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                      gap: 8,
-                      marginBottom: 6,
-                    }}
-                  >
-                    <span style={{ fontSize: 13, fontWeight: 600, color: "#0f172a" }}>
-                      {item.label}
-                    </span>
-                    <span
+                  return (
+                    <tr
+                      key={item.numKey}
                       style={{
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: 4,
-                        fontSize: 11,
-                        fontWeight: 600,
-                        padding: "2px 8px",
-                        borderRadius: 5,
-                        background: badgeStyle.bg,
-                        border: `1px solid ${badgeStyle.border}`,
-                        color: badgeStyle.color,
-                        whiteSpace: "nowrap",
-                        cursor: "default",
+                        background: "#ffffff",
+                        borderBottom: idx < PERMIT_ROWS.length - 1 ? "1px solid #eef2f7" : "none",
                       }}
                     >
-                      {(statusItem.severity === "expired" || statusItem.severity === "expiring_soon") && (
-                        <AlertTriangle size={11} />
-                      )}
-                      {statusItem.severity === "valid" && <CheckCircle2 size={11} />}
-                      {statusItem.statusLabel}
-                    </span>
-                  </div>
-
-                  <div style={{ display: "grid", gridTemplateColumns: "1.15fr 1fr", gap: 8 }}>
-                    <label style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 11.5, color: "#64748b" }}>
-                      <span>No. Sertifikat</span>
-                      <input
-                        type="text"
-                        style={COMPACT_INPUT_STYLE}
-                        placeholder={item.placeholder}
-                        value={permits[item.numKey] || ""}
-                        onChange={(e) => updatePermitField(item.numKey, e.target.value)}
-                      />
-                    </label>
-                    <label style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 11.5, color: "#64748b" }}>
-                      <span>Berlaku Sampai</span>
-                      <input
-                        type="date"
-                        style={COMPACT_INPUT_STYLE}
-                        value={permits[item.expKey] || ""}
-                        onChange={(e) => updatePermitField(item.expKey, e.target.value)}
-                      />
-                    </label>
-                  </div>
-                </div>
-              );
-            })}
+                      <td style={{ padding: "12px 18px", verticalAlign: "middle" }}>
+                        <div style={{ fontSize: 13, fontWeight: 600, color: "#0f172a" }}>
+                          {idx + 1}. {item.label}
+                        </div>
+                      </td>
+                      <td style={{ padding: "12px 12px", verticalAlign: "middle" }}>
+                        <input
+                          type="text"
+                          style={TABLE_INPUT_STYLE}
+                          placeholder={item.placeholder}
+                          value={permits[item.numKey] || ""}
+                          onChange={(e) => updatePermitField(item.numKey, e.target.value)}
+                        />
+                      </td>
+                      <td style={{ padding: "12px 12px", verticalAlign: "middle" }}>
+                        <input
+                          type="date"
+                          style={TABLE_INPUT_STYLE}
+                          value={permits[item.expKey] || ""}
+                          onChange={(e) => updatePermitField(item.expKey, e.target.value)}
+                        />
+                      </td>
+                      <td style={{ padding: "12px 18px", textAlign: "right", verticalAlign: "middle" }}>
+                        <span
+                          style={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: 4,
+                            fontSize: 11.5,
+                            fontWeight: 600,
+                            padding: "3px 9px",
+                            borderRadius: 6,
+                            background: badgeStyle.bg,
+                            border: `1px solid ${badgeStyle.border}`,
+                            color: badgeStyle.color,
+                            whiteSpace: "nowrap",
+                            cursor: "default",
+                          }}
+                        >
+                          {(statusItem.severity === "expired" || statusItem.severity === "expiring_soon") && (
+                            <AlertTriangle size={12} />
+                          )}
+                          {statusItem.severity === "valid" && <CheckCircle2 size={12} />}
+                          {statusItem.statusLabel}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
-        </section>
-      </div>
+        </div>
+      )}
     </div>
   );
 }
