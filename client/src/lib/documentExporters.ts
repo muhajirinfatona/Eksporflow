@@ -238,15 +238,24 @@ export async function exportToDocx(
 
   // Parties Table (Seller & Buyer)
   const cellBorder = {
-    top: { style: BorderStyle.SINGLE, size: 1, color: "CBD5E1" },
-    bottom: { style: BorderStyle.SINGLE, size: 1, color: "CBD5E1" },
-    left: { style: BorderStyle.SINGLE, size: 1, color: "CBD5E1" },
-    right: { style: BorderStyle.SINGLE, size: 1, color: "CBD5E1" },
+    top: { style: BorderStyle.SINGLE, size: 6, color: "64748B" },
+    bottom: { style: BorderStyle.SINGLE, size: 6, color: "64748B" },
+    left: { style: BorderStyle.SINGLE, size: 6, color: "64748B" },
+    right: { style: BorderStyle.SINGLE, size: 6, color: "64748B" },
+  };
+  const tableGridBorders = {
+    top: { style: BorderStyle.SINGLE, size: 6, color: "64748B" },
+    bottom: { style: BorderStyle.SINGLE, size: 6, color: "64748B" },
+    left: { style: BorderStyle.SINGLE, size: 6, color: "64748B" },
+    right: { style: BorderStyle.SINGLE, size: 6, color: "64748B" },
+    insideHorizontal: { style: BorderStyle.SINGLE, size: 6, color: "64748B" },
+    insideVertical: { style: BorderStyle.SINGLE, size: 6, color: "64748B" },
   };
 
   children.push(
     new Table({
       width: { size: 100, type: WidthType.PERCENTAGE },
+      borders: tableGridBorders,
       rows: [
         new TableRow({
           children: [
@@ -450,10 +459,10 @@ export async function exportToDocx(
     // Format Tabel Barang untuk Invoice / Packing List
     const hasItems = data.lineItems && data.lineItems.length > 0;
     const tableHeaderBorder = {
-      top: { style: BorderStyle.SINGLE, size: 1, color: "0F2942" },
-      bottom: { style: BorderStyle.SINGLE, size: 1, color: "0F2942" },
-      left: { style: BorderStyle.NONE },
-      right: { style: BorderStyle.NONE },
+      top: { style: BorderStyle.SINGLE, size: 6, color: "0F2942" },
+      bottom: { style: BorderStyle.SINGLE, size: 6, color: "0F2942" },
+      left: { style: BorderStyle.SINGLE, size: 6, color: "64748B" },
+      right: { style: BorderStyle.SINGLE, size: 6, color: "64748B" },
     };
 
     const headerCells = [
@@ -522,6 +531,7 @@ export async function exportToDocx(
     children.push(
       new Table({
         width: { size: 100, type: WidthType.PERCENTAGE },
+        borders: tableGridBorders,
         rows: [
           new TableRow({ children: headerCells }),
           ...itemRows,

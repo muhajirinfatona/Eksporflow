@@ -448,6 +448,7 @@ function renderUnlkTradePdf(docType: DocumentType, data: ExportDocData, isId: bo
       pdf.text(ln, cx, startY + idx * 3.1, { align: "center" });
     });
   }
+  strokeLineCrisp(pdf, margin, y, margin + usableW, y);
   for (let i = 1; i < cols.length; i++) {
     strokeLineCrisp(pdf, colXs[i], y, colXs[i], y + thH);
   }
@@ -1116,6 +1117,7 @@ function renderCertificateOfOriginPdf(data: ExportDocData, isId: boolean): Blob 
     const sy = wrapped.length > 1 ? y + 3.4 : y + 5.4;
     wrapped.forEach((ln, idx) => pdf.text(ln, cx, sy + idx * 3, { align: "center" }));
   });
+  strokeLineCrisp(pdf, margin, y, margin + usableW, y);
   for (let i = 1; i < cooCols.length; i++) strokeLineCrisp(pdf, xs[i], y, xs[i], y + thH);
   strokeLineCrisp(pdf, margin, y + thH, margin + usableW, y + thH);
   y += thH;

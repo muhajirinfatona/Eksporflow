@@ -2264,8 +2264,8 @@ export function DocumentsModule({
           .paper-document table.unlk-items-table {
             border-collapse: collapse !important;
             table-layout: fixed !important;
-            width: calc(100% - 1.5px) !important;
-            max-width: calc(100% - 1.5px) !important;
+            width: 100% !important;
+            max-width: 100% !important;
             margin: 0 !important;
             box-sizing: border-box !important;
             border-top: 1.5px solid #64748b !important;
@@ -2300,14 +2300,32 @@ export function DocumentsModule({
           .paper-document table.unlk-items-table tr > th:first-child,
           .paper-document table.unlk-items-table tr > td:first-child,
           .paper-document table.unlk-items-table tbody tr > td:first-child,
-          .paper-document table.unlk-items-table tfoot tr > td:first-child {
+          .paper-document table.unlk-items-table tbody tr.unlk-item-main-row > td:first-child,
+          .paper-document table.unlk-items-table tbody tr.unlk-subtotal-row > td:first-child,
+          .paper-document table.unlk-items-table tbody tr.unlk-subtotal-row > td.unlk-subtotal-label:first-child,
+          .paper-document table.unlk-items-table tfoot tr > td:first-child,
+          .paper-document table.unlk-items-table tfoot tr.unlk-subtotal-row > td:first-child,
+          .paper-document table.unlk-items-table tfoot tr.unlk-subtotal-row > td.unlk-subtotal-label:first-child,
+          .paper-document table.unlk-items-table tfoot tr.unlk-consignment-total-row > td:first-child {
             border-left: none !important;
           }
           .paper-document table.unlk-items-table tr > th:last-child,
           .paper-document table.unlk-items-table tr > td:last-child,
           .paper-document table.unlk-items-table tbody tr > td:last-child,
-          .paper-document table.unlk-items-table tfoot tr > td:last-child {
+          .paper-document table.unlk-items-table tbody tr.unlk-item-main-row > td:last-child,
+          .paper-document table.unlk-items-table tbody tr.unlk-subtotal-row > td:last-child,
+          .paper-document table.unlk-items-table tfoot tr > td:last-child,
+          .paper-document table.unlk-items-table tfoot tr.unlk-subtotal-row > td:last-child,
+          .paper-document table.unlk-items-table tfoot tr.unlk-consignment-total-row > td:last-child {
             border-right: none !important;
+          }
+          .paper-document table.unlk-items-table th.unlk-col-no,
+          .paper-document table.unlk-items-table td.unlk-col-no {
+            white-space: nowrap !important;
+            word-break: keep-all !important;
+            overflow-wrap: normal !important;
+            padding-left: 2px !important;
+            padding-right: 2px !important;
           }
           .paper-document table.unlk-items-table thead th {
             font-size: ${isTradeDoc ? "8.8pt" : "9.2pt"} !important;
@@ -2363,7 +2381,8 @@ export function DocumentsModule({
           .paper-document table.unlk-items-table:has(+ .unlk-row-50-50) {
             border-bottom: none !important;
           }
-          .paper-document table.unlk-items-table:has(+ .unlk-row-50-50) tfoot tr:last-child td {
+          .paper-document table.unlk-items-table:has(+ .unlk-row-50-50) tfoot tr:last-child td,
+          .paper-document table.unlk-items-table:has(+ .unlk-row-50-50) tfoot tr.unlk-subtotal-row:last-child td.unlk-subtotal-label {
             border-bottom: none !important;
           }
           .paper-document table.unlk-items-table + .unlk-row-50-50 {
@@ -7320,7 +7339,7 @@ function CommercialInvoiceDoc({
         <table className="unlk-items-table font-sans">
           <thead>
             <tr className="bg-slate-50 text-[11px]">
-              <th style={{ width: "5%", border: "1.5px solid #64748b" }} className="text-center">No</th>
+              <th style={{ width: "5%", border: "1.5px solid #64748b" }} className="text-center unlk-col-no">No</th>
               <th style={{ width: "9%", border: "1.5px solid #64748b" }} className="text-center">{isId ? "Kode HS" : "HS Code"}</th>
               <th style={{ width: "25%", border: "1.5px solid #64748b" }}>{isId ? "Uraian / Deskripsi Barang" : "Description of Goods"}</th>
               <th style={{ width: "11%", border: "1.5px solid #64748b" }} className="text-center">{isId ? "Kemasan / Satuan" : "Packaging / Unit"}</th>
@@ -7333,7 +7352,7 @@ function CommercialInvoiceDoc({
           <tbody>
             {docLineItems.map((item, idx) => (
               <tr key={idx} className="unlk-item-main-row text-xs">
-                <td className="text-center font-mono text-xs tabular-nums text-slate-600" style={{ border: "1.5px solid #64748b" }}>
+                <td className="text-center font-mono text-xs tabular-nums text-slate-600 unlk-col-no" style={{ border: "1.5px solid #64748b" }}>
                   {idx + 1}
                 </td>
                 <td className="text-center font-mono font-bold text-xs tabular-nums text-slate-800" style={{ border: "1.5px solid #64748b" }}>
@@ -7686,20 +7705,20 @@ function PackingListDoc({
         <table className="unlk-items-table font-sans">
           <thead>
             <tr className="bg-slate-50 text-[11px]">
-              <th style={{ width: "4%", border: "1.5px solid #64748b" }} className="text-center">No</th>
-              <th style={{ width: "12%", border: "1.5px solid #64748b" }} className="text-center">{isId ? "Kode HS" : "HS Code"}</th>
-              <th style={{ width: "36%", border: "1.5px solid #64748b" }}>{isId ? "Uraian / Deskripsi Barang" : "Description of Goods"}</th>
-              <th style={{ width: "12%", border: "1.5px solid #64748b" }} className="text-center">{isId ? "Kemasan" : "Packaging"}</th>
-              <th style={{ width: "10%", border: "1.5px solid #64748b" }} className="text-right">{isId ? "Kuantitas" : "Quantity"}</th>
-              <th style={{ width: "12%", border: "1.5px solid #64748b" }} className="text-right">{isId ? "Berat Bersih" : "Net Weight"}</th>
-              <th style={{ width: "12%", border: "1.5px solid #64748b" }} className="text-right">{isId ? "Berat Kotor" : "Gross Weight"}</th>
-              <th style={{ width: "12%", border: "1.5px solid #64748b" }} className="text-right">{isId ? "Ukuran (CBM)" : "Meas. (CBM)"}</th>
+              <th style={{ width: "5%", border: "1.5px solid #64748b" }} className="text-center unlk-col-no">No</th>
+              <th style={{ width: "9%", border: "1.5px solid #64748b" }} className="text-center">{isId ? "Kode HS" : "HS Code"}</th>
+              <th style={{ width: "25%", border: "1.5px solid #64748b" }}>{isId ? "Uraian / Deskripsi Barang" : "Description of Goods"}</th>
+              <th style={{ width: "11%", border: "1.5px solid #64748b" }} className="text-center">{isId ? "Kemasan" : "Packaging"}</th>
+              <th style={{ width: "11%", border: "1.5px solid #64748b" }} className="text-right">{isId ? "Kuantitas" : "Quantity"}</th>
+              <th style={{ width: "13%", border: "1.5px solid #64748b" }} className="text-right">{isId ? "Berat Bersih" : "Net Weight"}</th>
+              <th style={{ width: "13%", border: "1.5px solid #64748b" }} className="text-right">{isId ? "Berat Kotor" : "Gross Weight"}</th>
+              <th style={{ width: "13%", border: "1.5px solid #64748b" }} className="text-right">{isId ? "Ukuran (CBM)" : "Meas. (CBM)"}</th>
             </tr>
           </thead>
           <tbody>
             {docLineItems.map((item, idx) => (
               <tr key={idx} className="unlk-item-main-row text-xs">
-                <td className="text-center font-mono text-xs tabular-nums text-slate-600" style={{ border: "1.5px solid #64748b" }}>
+                <td className="text-center font-mono text-xs tabular-nums text-slate-600 unlk-col-no" style={{ border: "1.5px solid #64748b" }}>
                   {idx + 1}
                 </td>
                 <td className="text-center font-mono font-bold text-xs tabular-nums text-slate-800" style={{ border: "1.5px solid #64748b" }}>
@@ -8044,19 +8063,19 @@ function ShippingInstructionDoc({
         <table className="unlk-items-table font-sans">
           <thead>
             <tr className="bg-slate-50 text-[11px]">
-              <th style={{ width: "4%", border: "1.5px solid #64748b" }} className="text-center">No</th>
-              <th style={{ width: "12%", border: "1.5px solid #64748b" }} className="text-center">{isId ? "Kode HS" : "HS Code"}</th>
-              <th style={{ width: "18%", border: "1.5px solid #64748b" }}>{isId ? "Tanda & Nomor Kemasan" : "Marks & Numbers"}</th>
-              <th style={{ width: "32%", border: "1.5px solid #64748b" }}>{isId ? "Uraian Barang (Pada B/L)" : "Description of Goods (On B/L)"}</th>
-              <th style={{ width: "11%", border: "1.5px solid #64748b" }} className="text-right">{isId ? "Jumlah Kemasan" : "No. of Pkgs"}</th>
-              <th style={{ width: "12%", border: "1.5px solid #64748b" }} className="text-right">{isId ? "Berat Kotor" : "Gross Wt"}</th>
-              <th style={{ width: "11%", border: "1.5px solid #64748b" }} className="text-right">{isId ? "Ukuran (CBM)" : "Meas. (CBM)"}</th>
+              <th style={{ width: "5%", border: "1.5px solid #64748b" }} className="text-center unlk-col-no">No</th>
+              <th style={{ width: "9%", border: "1.5px solid #64748b" }} className="text-center">{isId ? "Kode HS" : "HS Code"}</th>
+              <th style={{ width: "14%", border: "1.5px solid #64748b" }}>{isId ? "Tanda & Nomor Kemasan" : "Marks & Numbers"}</th>
+              <th style={{ width: "22%", border: "1.5px solid #64748b" }}>{isId ? "Uraian Barang (Pada B/L)" : "Description of Goods (On B/L)"}</th>
+              <th style={{ width: "17%", border: "1.5px solid #64748b" }} className="text-right">{isId ? "Jumlah Kemasan" : "No. of Pkgs"}</th>
+              <th style={{ width: "17%", border: "1.5px solid #64748b" }} className="text-right">{isId ? "Berat Kotor" : "Gross Wt"}</th>
+              <th style={{ width: "16%", border: "1.5px solid #64748b" }} className="text-right">{isId ? "Ukuran (CBM)" : "Meas. (CBM)"}</th>
             </tr>
           </thead>
           <tbody>
             {docLineItems.map((item, idx) => (
               <tr key={idx} className="unlk-item-main-row text-xs">
-                <td className="text-center font-mono text-xs tabular-nums text-slate-600" style={{ border: "1.5px solid #64748b" }}>
+                <td className="text-center font-mono text-xs tabular-nums text-slate-600 unlk-col-no" style={{ border: "1.5px solid #64748b" }}>
                   {idx + 1}
                 </td>
                 <td className="text-center font-mono font-bold text-xs tabular-nums text-slate-800" style={{ border: "1.5px solid #64748b" }}>
