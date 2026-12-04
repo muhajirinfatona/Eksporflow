@@ -416,7 +416,7 @@ export function DocumentsModule({
     ) {
       update("letterheadImage", DEFAULT_INDICO_LOGO);
       if (shipment.exporter === "THYNK UNLIMITED") {
-        update("letterheadLayout", "geometric");
+        update("letterheadLayout", "left");
         update("letterheadMode", "standard");
         update("letterheadDividerColor", "#005f73");
         update("letterheadDividerStyle", "single");

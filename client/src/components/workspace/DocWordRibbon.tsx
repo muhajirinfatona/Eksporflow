@@ -2080,135 +2080,6 @@ export function DocWordRibbon({
         </div>
 
         <div className="doc-ribbon-top-actions">
-          {/* Quick Letterhead Model Switcher Dropdown */}
-          <div className="relative" ref={letterheadMenuRef} style={{ position: "relative" }}>
-            <button
-              type="button"
-              onClick={() => setShowLetterheadMenu((prev) => !prev)}
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "6px",
-                padding: "3px 9px",
-                borderRadius: "5px",
-                background: "rgba(255, 255, 255, 0.08)",
-                color: "#f8fafc",
-                border: "1px solid rgba(255, 255, 255, 0.15)",
-                fontSize: "11px",
-                fontWeight: 500,
-                cursor: "pointer",
-                transition: "all 0.12s ease",
-              }}
-              title="Ganti Model Kop Surat Dokumen Ekspor"
-            >
-              <Layout size={11} className="opacity-70" />
-              <span>
-                {shipment.letterheadLayout === "geometric"
-                  ? `Kop Geometris (${GEOMETRIC_STYLES.find((s) => s.id === normalizeGeometricStyle(shipment.letterheadGeometricStyle))?.label || "Prisma"})`
-                  : "Kop Standar Resmi"}
-              </span>
-              <ChevronDown size={11} style={{ opacity: 0.7 }} />
-            </button>
-            {showLetterheadMenu && (
-              <div
-                style={{
-                  position: "absolute",
-                  right: 0,
-                  top: "calc(100% + 4px)",
-                  width: "290px",
-                  backgroundColor: "#ffffff",
-                  borderRadius: "8px",
-                  boxShadow: "0 10px 25px -5px rgba(0,0,0,0.2), 0 8px 10px -6px rgba(0,0,0,0.1)",
-                  border: "1px solid #e2e8f0",
-                  padding: "6px 0",
-                  zIndex: 9999,
-                  textAlign: "left",
-                }}
-              >
-                <div style={{ padding: "4px 12px", fontSize: "10px", fontWeight: 600, color: "#64748b", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                  <span>Desain Kop Geometris</span>
-                  <span style={{ fontSize: "9px", background: "#f1f5f9", color: "#475569", padding: "1px 5px", borderRadius: "3px", fontWeight: 600 }}>6 Varian</span>
-                </div>
-                {GEOMETRIC_STYLES.map((st) => {
-                  const isCur = shipment.letterheadLayout === "geometric" && (shipment.letterheadGeometricStyle || "teal-slant") === st.id;
-                  return (
-                    <button
-                      key={st.id}
-                      type="button"
-                      onClick={() => {
-                        applyGeometricPreset(st.id);
-                        setShowLetterheadMenu(false);
-                      }}
-                      style={{
-                        width: "100%",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        padding: "6px 12px",
-                        border: "none",
-                        background: isCur ? "#f8fafc" : "transparent",
-                        cursor: "pointer",
-                        textAlign: "left",
-                        borderLeft: isCur ? `3px solid ${st.primaryColor}` : "3px solid transparent",
-                      }}
-                    >
-                      <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                        <span
-                          style={{
-                            width: "8px",
-                            height: "8px",
-                            borderRadius: "50%",
-                            backgroundColor: st.primaryColor,
-                            display: "inline-block",
-                            flexShrink: 0,
-                          }}
-                        />
-                        <div>
-                          <div style={{ fontSize: "11px", fontWeight: isCur ? 600 : 500, color: isCur ? "#0f172a" : "#334155" }}>
-                            {st.label}
-                          </div>
-                          <div style={{ fontSize: "9px", color: "#64748b" }}>{st.positionDesc}</div>
-                        </div>
-                      </div>
-                      {isCur && <Check size={13} color="#0f172a" />}
-                    </button>
-                  );
-                })}
-
-                <div style={{ margin: "4px 0", borderTop: "1px solid #f1f5f9" }} />
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    applyIndicoPreset();
-                    setShowLetterheadMenu(false);
-                  }}
-                  style={{
-                    width: "100%",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    padding: "7px 12px",
-                    border: "none",
-                    background: shipment.letterheadLayout !== "geometric" ? "#f8fafc" : "transparent",
-                    cursor: "pointer",
-                    textAlign: "left",
-                    borderLeft: shipment.letterheadLayout !== "geometric" ? "3px solid #0f172a" : "3px solid transparent",
-                  }}
-                >
-                  <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                    <Building2 size={13} className="text-slate-600" />
-                    <div>
-                      <div style={{ fontSize: "11px", fontWeight: 600, color: "#1e293b" }}>Standar Resmi (Garis Ganda)</div>
-                      <div style={{ fontSize: "9.5px", color: "#64748b" }}>Format teks & pembatas garis ganda</div>
-                    </div>
-                  </div>
-                  {shipment.letterheadLayout !== "geometric" && <Check size={13} color="#0f172a" />}
-                </button>
-              </div>
-            )}
-          </div>
-
           {/* Toggle WYSIWYG Edit Mode */}
           <button
             type="button"
@@ -2718,171 +2589,6 @@ export function DocWordRibbon({
                       >
                         Bersihkan Riwayat
                       </button>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              <div className="doc-ribbon-divider" />
-
-              {/* Quick Template Switcher Group with Geometris Gallery */}
-              <div className="doc-ribbon-group group-kop-template relative" ref={geometricGalleryRef} style={{ position: "relative" }}>
-                <div className="doc-ribbon-row-top" style={{ gap: "4px" }}>
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      if (shipment.letterheadLayout !== "geometric") {
-                        applyGeometricPreset(shipment.letterheadGeometricStyle || "teal-slant");
-                      }
-                      captureAnchor(e.currentTarget, 350);
-                      setShowGeometricGallery((v) => !v);
-                    }}
-                    className={`doc-ribbon-btn-text ${shipment.letterheadLayout === "geometric" ? "active" : ""}`}
-                    style={{
-                      height: "22px",
-                      padding: "0 7px",
-                      fontSize: "11px",
-                      fontWeight: 700,
-                      color: shipment.letterheadLayout === "geometric" ? "#0f766e" : "#334155",
-                      background: shipment.letterheadLayout === "geometric" ? "#ccfbf1" : "#f1f5f9",
-                      border: shipment.letterheadLayout === "geometric" ? "1px solid #14b8a6" : "1px solid #cbd5e1",
-                      borderRadius: "4px",
-                      cursor: "pointer",
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "4px",
-                    }}
-                    title="Pilih Desain Kop Geometris"
-                  >
-                    <span>Geometris</span>
-                    <ChevronDown size={11} style={{ opacity: 0.7 }} />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      applyIndicoPreset();
-                      setShowGeometricGallery(false);
-                    }}
-                    className={`doc-ribbon-btn-text ${shipment.letterheadLayout !== "geometric" ? "active" : ""}`}
-                    style={{
-                      height: "22px",
-                      padding: "0 6px",
-                      fontSize: "11px",
-                      fontWeight: 500,
-                      color: shipment.letterheadLayout !== "geometric" ? "#0f172a" : "#64748b",
-                      background: shipment.letterheadLayout !== "geometric" ? "#f1f5f9" : "transparent",
-                      border: shipment.letterheadLayout !== "geometric" ? "1px solid #cbd5e1" : "1px solid transparent",
-                      borderRadius: "4px",
-                      cursor: "pointer",
-                    }}
-                    title="Kembali ke Kop Standar Resmi Garis Ganda"
-                  >
-                    Standar
-                  </button>
-                </div>
-                <span className="doc-ribbon-group-label">Model Kop</span>
-
-                {/* Popover Gallery of Geometric Designs */}
-                {showGeometricGallery && (
-                  <div
-                    ref={geometricPopoverRef}
-                    style={{
-                      position: "fixed",
-                      top: `${popoverAnchor.top}px`,
-                      left: `${popoverAnchor.left}px`,
-                      width: "410px",
-                      backgroundColor: "#ffffff",
-                      borderRadius: "10px",
-                      boxShadow: "0 14px 34px -4px rgba(0,0,0,0.25), 0 8px 14px -6px rgba(0,0,0,0.15)",
-                      border: "1px solid #cbd5e1",
-                      padding: "12px",
-                      zIndex: 99999,
-                      textAlign: "left",
-                    }}
-                  >
-                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "8px", borderBottom: "1px solid #f1f5f9", paddingBottom: "6px" }}>
-                      <div>
-                        <div style={{ fontSize: "12px", fontWeight: 700, color: "#0f766e" }}>Koleksi Kop Geometris Invoice</div>
-                        <div style={{ fontSize: "10px", color: "#64748b" }}>12 varian bentuk & posisi berbeda (konten & judul tersinkronisasi)</div>
-                      </div>
-                      <span style={{ fontSize: "10px", fontWeight: 700, color: "#0f766e", background: "#ccfbf1", padding: "2px 6px", borderRadius: "4px" }}>
-                        12 Model
-                      </span>
-                    </div>
-
-                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px", maxHeight: "370px", overflowY: "auto", paddingRight: "4px" }}>
-                      {GEOMETRIC_STYLES.map((st) => {
-                        const isSelected = shipment.letterheadLayout === "geometric" && normalizeGeometricStyle(shipment.letterheadGeometricStyle) === st.id;
-                        return (
-                          <div
-                            key={st.id}
-                            onClick={() => {
-                              applyGeometricPreset(st.id);
-                              setShowGeometricGallery(false);
-                            }}
-                            style={{
-                              padding: "7px",
-                              borderRadius: "8px",
-                              border: isSelected ? "2px solid #0f766e" : "1px solid #e2e8f0",
-                              background: isSelected ? "#f0fdfa" : "#ffffff",
-                              cursor: "pointer",
-                              transition: "all 0.15s ease",
-                            }}
-                            className="hover:border-teal-500 hover:shadow-xs group"
-                          >
-                            <div style={{ marginBottom: "6px" }}>
-                              <GeometricThumbnailPreview style={st.id} color={st.primaryColor} />
-                            </div>
-                            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                              <span style={{ fontSize: "11px", fontWeight: 700, color: isSelected ? "#0f766e" : "#1e293b" }}>
-                                {st.label}
-                              </span>
-                              {isSelected && <Check size={12} color="#0f766e" />}
-                            </div>
-                            <div style={{ fontSize: "9px", fontWeight: 600, color: isSelected ? "#0d9488" : "#475569", marginTop: "2px", lineHeight: 1.2 }}>
-                              {st.positionDesc}
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-
-                    {/* Color Accent Row */}
-                    <div style={{ marginTop: "10px", paddingTop: "8px", borderTop: "1px solid #f1f5f9", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                      <span style={{ fontSize: "10px", fontWeight: 600, color: "#475569" }}>Warna Aksen:</span>
-                      <div style={{ display: "flex", alignItems: "center", gap: "5px" }}>
-                        {[
-                          { color: "#005f73", title: "Teal (#005f73)" },
-                          { color: "#0f2942", title: "Navy (#0f2942)" },
-                          { color: "#1e3a8a", title: "Sapphire (#1e3a8a)" },
-                          { color: "#065f46", title: "Emerald (#065f46)" },
-                          { color: "#0f766e", title: "Ocean Teal (#0f766e)" },
-                          { color: "#4338ca", title: "Indigo (#4338ca)" },
-                          { color: "#831843", title: "Burgundy (#831843)" },
-                          { color: "#334155", title: "Graphite (#334155)" },
-                          { color: "#18181b", title: "Carbon (#18181b)" },
-                        ].map((c) => (
-                          <button
-                            key={c.color}
-                            type="button"
-                            onClick={() => {
-                              update("letterheadDividerColor", c.color);
-                              toast.success(`Warna aksen geometris diubah ke ${c.title}`);
-                            }}
-                            style={{
-                              width: "16px",
-                              height: "16px",
-                              borderRadius: "50%",
-                              backgroundColor: c.color,
-                              border: shipment.letterheadDividerColor === c.color ? "2px solid #ffffff" : "1px solid #cbd5e1",
-                              outline: shipment.letterheadDividerColor === c.color ? "2px solid #0f766e" : "none",
-                              cursor: "pointer",
-                            }}
-                            title={c.title}
-                          />
-                        ))}
-                      </div>
                     </div>
                   </div>
                 )}
@@ -3699,15 +3405,14 @@ export function DocWordRibbon({
                 <div className="doc-ribbon-row-top" style={{ gap: "4px", alignItems: "center" }}>
                   {/* Tata Letak Kop */}
                   <select
-                    value={shipment.letterheadLayout || "split"}
+                    value={shipment.letterheadLayout === "geometric" ? "left" : shipment.letterheadLayout || "split"}
                     onChange={(e) => {
                       update("letterheadLayout", e.target.value as any);
-                      toast.success(`Tata letak kop: ${e.target.value === "geometric" ? "Geometris Modern" : e.target.value === "left" ? "Grid Eksekutif" : e.target.value === "center" ? "Simetris" : "Split Korporat"}`);
+                      toast.success(`Tata letak kop: ${e.target.value === "left" ? "Grid Eksekutif" : e.target.value === "center" ? "Simetris" : "Split Korporat"}`);
                     }}
                     style={{ fontSize: "10.5px", height: "22px", padding: "1px 5px", fontWeight: 600, border: "1px solid #cbd5e1", borderRadius: "3px", background: "#f8fafc", color: "#1e293b", cursor: "pointer" }}
-                    title="Pilih Tata Letak Kop Surat (Geometris Modern, Grid Eksekutif, Split Korporat, Simetris)"
+                    title="Pilih Tata Letak Kop Surat (Grid Eksekutif, Split Korporat, Simetris)"
                   >
-                    <option value="geometric">Geometris Modern</option>
                     <option value="left">Grid Eksekutif</option>
                     <option value="split">Split Korporat</option>
                     <option value="center">Simetris (Tengah)</option>
@@ -7613,25 +7318,20 @@ export function DocWordRibbon({
                     <label className="block text-[11px] font-semibold text-slate-700 mb-2">
                       Tata Letak Kop Surat
                     </label>
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
                       {[
-                        { id: "geometric", label: "Geometris Modern", desc: "Varian poligon modern & invoice Pinterest" },
                         { id: "left", label: "Rata Kiri", desc: "Logo kiri, teks rata kiri" },
                         { id: "center", label: "Simetris Tengah", desc: "Teks terpusat di tengah" },
                         { id: "split", label: "Split Kiri-Kanan", desc: "Nama kiri, alamat kanan" },
                       ].map((ly) => {
-                        const active = (shipment.letterheadLayout || "left") === ly.id;
+                        const active = (shipment.letterheadLayout === "geometric" ? "left" : shipment.letterheadLayout || "left") === ly.id;
                         return (
                           <button
                             key={ly.id}
                             type="button"
                             onClick={() => {
-                              if (ly.id === "geometric") {
-                                applyGeometricPreset(shipment.letterheadGeometricStyle || "teal-slant");
-                              } else {
-                                update("letterheadLayout", ly.id as any);
-                                toast.success(`Tata letak kop: ${ly.label}`);
-                              }
+                              update("letterheadLayout", ly.id as any);
+                              toast.success(`Tata letak kop: ${ly.label}`);
                             }}
                             className={`p-2.5 rounded-xl border text-left transition-all ${
                               active
