@@ -411,48 +411,50 @@ export function ComplianceLartasModule({
         </div>
       </div>
 
-      {/* 3. TAB 1: VERIFIKASI HS CODE & TARIF (Kartu Modular Terpisah: Input Ringkas + 2 Kartu Hasil Seimbang) */}
+      {/* 3. TAB 1: VERIFIKASI HS CODE & TARIF (Layout Master-Detail Seimbang: Input Kiri | Hasil & Dokumen Kanan) */}
       {activeTab === "verification" && (
-        <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-          {/* Kartu A: Data Komoditas & Tujuan (Preset di Header Kanan, 3 Input Lega) */}
-          <section className="panel" style={{ padding: "13px 18px" }}>
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "minmax(310px, 0.92fr) minmax(0, 1.48fr)",
+            gap: 14,
+            alignItems: "stretch",
+          }}
+        >
+          {/* Kolom Kiri: Panel Input Parameter & Alternatif HS */}
+          <section
+            className="panel"
+            style={{
+              padding: "16px 18px",
+              display: "flex",
+              flexDirection: "column",
+              gap: 12,
+            }}
+          >
             <div
               style={{
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
-                flexWrap: "wrap",
-                gap: 10,
-                marginBottom: 10,
+                gap: 8,
+                paddingBottom: 10,
+                borderBottom: "1px solid #e2ebf5",
               }}
             >
-              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <h3 style={{ margin: 0, fontSize: 14.5, fontWeight: 700, color: "#0f172a" }}>
-                  Data Komoditas &amp; Tujuan
-                </h3>
-                <StatusPill tone={hsVerification.alignmentTone}>
-                  {hsVerification.alignmentStatus}
-                </StatusPill>
-              </div>
+              <h3 style={{ margin: 0, fontSize: 14.5, fontWeight: 700, color: "#0f172a" }}>
+                Parameter Verifikasi
+              </h3>
+              <StatusPill tone={hsVerification.alignmentTone}>
+                {hsVerification.alignmentStatus}
+              </StatusPill>
+            </div>
 
-              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <span style={{ fontSize: 12, color: "#64748b", fontWeight: 500 }}>Preset:</span>
+            <div style={{ display: "flex", flexDirection: "column", gap: 11 }}>
+              <label style={{ display: "flex", flexDirection: "column", gap: 5, fontSize: 12, fontWeight: 500, color: "#475569" }}>
+                <span>Preset Komoditas</span>
                 <select
                   aria-label="Preset Komoditas"
-                  style={{
-                    height: 34,
-                    minWidth: 280,
-                    maxWidth: 360,
-                    padding: "0 28px 0 10px",
-                    borderRadius: 8,
-                    border: "1px solid #d4dfee",
-                    background: "#ffffff",
-                    fontSize: 12.5,
-                    fontWeight: 500,
-                    color: "#0f172a",
-                    outline: "none",
-                    textOverflow: "ellipsis",
-                  }}
+                  style={{ ...INPUT_STYLE, paddingRight: 30, textOverflow: "ellipsis" }}
                   value={hsVerification.matchedEntry?.hsCode || ""}
                   onChange={(e) => {
                     const chosen = HS_REFERENCE_CATALOG.find((c) => c.hsCode === e.target.value);
@@ -469,16 +471,8 @@ export function ComplianceLartasModule({
                     </option>
                   ))}
                 </select>
-              </div>
-            </div>
+              </label>
 
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "1.35fr 0.85fr 1fr",
-                gap: 12,
-              }}
-            >
               <label style={{ display: "flex", flexDirection: "column", gap: 5, fontSize: 12, fontWeight: 500, color: "#475569" }}>
                 <span>Komoditas</span>
                 <input
@@ -489,55 +483,104 @@ export function ComplianceLartasModule({
                   placeholder="Contoh: Organic Coconut Sugar"
                 />
               </label>
-              <label style={{ display: "flex", flexDirection: "column", gap: 5, fontSize: 12, fontWeight: 500, color: "#475569" }}>
-                <span>HS Code (BTKI)</span>
-                <input
-                  type="text"
-                  style={{ ...INPUT_STYLE, fontFamily: "var(--font-mono)", fontVariantNumeric: "tabular-nums" }}
-                  value={shipment.hsCode}
-                  onChange={(e) => update("hsCode", e.target.value)}
-                  placeholder="1702.90.91"
-                />
-              </label>
-              <label style={{ display: "flex", flexDirection: "column", gap: 5, fontSize: 12, fontWeight: 500, color: "#475569" }}>
-                <span>Negara Tujuan</span>
-                <input
-                  type="text"
-                  style={INPUT_STYLE}
-                  value={shipment.buyerCountry}
-                  onChange={(e) => update("buyerCountry", e.target.value)}
-                  placeholder="Belanda / Jepang"
-                />
-              </label>
+
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+                <label style={{ display: "flex", flexDirection: "column", gap: 5, fontSize: 12, fontWeight: 500, color: "#475569" }}>
+                  <span>HS Code (BTKI)</span>
+                  <input
+                    type="text"
+                    style={{ ...INPUT_STYLE, fontFamily: "var(--font-mono)", fontVariantNumeric: "tabular-nums" }}
+                    value={shipment.hsCode}
+                    onChange={(e) => update("hsCode", e.target.value)}
+                    placeholder="1702.90.91"
+                  />
+                </label>
+                <label style={{ display: "flex", flexDirection: "column", gap: 5, fontSize: 12, fontWeight: 500, color: "#475569" }}>
+                  <span>Negara Tujuan</span>
+                  <input
+                    type="text"
+                    style={INPUT_STYLE}
+                    value={shipment.buyerCountry}
+                    onChange={(e) => update("buyerCountry", e.target.value)}
+                    placeholder="Belanda / Jepang"
+                  />
+                </label>
+              </div>
             </div>
+
+            {hsVerification.alternativeHsCode && (
+              <div
+                style={{
+                  marginTop: "auto",
+                  paddingTop: 12,
+                  borderTop: "1px solid #e2ebf5",
+                }}
+              >
+                <div
+                  style={{
+                    background: "#f8fafc",
+                    border: "1px solid #dce6f2",
+                    borderRadius: 10,
+                    padding: "10px 12px",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 5,
+                  }}
+                >
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: 8,
+                    }}
+                  >
+                    <span
+                      style={{
+                        fontSize: 12,
+                        fontWeight: 600,
+                        color: "#047857",
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 5,
+                      }}
+                    >
+                      <FileCheck2 size={13} />
+                      <span>Alternatif HS:</span>
+                      <span style={{ fontFamily: "var(--font-mono)", color: "#0f172a" }}>
+                        {hsVerification.alternativeHsCode}
+                      </span>
+                    </span>
+                    {shipment.hsCode !== hsVerification.alternativeHsCode && (
+                      <button
+                        type="button"
+                        className="btn-secondary"
+                        style={{ padding: "4px 10px", fontSize: 11.5, flexShrink: 0 }}
+                        onClick={() => applyRecommendedHs(hsVerification.alternativeHsCode!)}
+                      >
+                        Pakai
+                      </button>
+                    )}
+                  </div>
+                  <div style={{ fontSize: 11.5, color: "#64748b", lineHeight: 1.42 }}>
+                    {hsVerification.alternativeReason}
+                  </div>
+                </div>
+              </div>
+            )}
           </section>
 
-          {/* Baris Bawah: 2 Kartu Terpisah & Seimbang */}
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "1.35fr 1fr",
-              gap: 14,
-              alignItems: "stretch",
-            }}
-          >
-            {/* Kartu B: Klasifikasi & Tarif FTA (Format Spesifikasi Key-Value Rapi) */}
-            <section
-              className="panel"
-              style={{
-                padding: "14px 18px",
-                display: "flex",
-                flexDirection: "column",
-              }}
-            >
+          {/* Kolom Kanan: 2 Kartu Output Rapi (Klasifikasi & Tarif di Atas + Dokumen Wajib di Bawah) */}
+          <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+            {/* Kartu Kanan Atas: Klasifikasi & Tarif FTA (3 Blok Horizontal Sejajar) */}
+            <section className="panel" style={{ padding: "16px 18px" }}>
               <div
                 style={{
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "space-between",
                   gap: 10,
-                  paddingBottom: 10,
-                  borderBottom: "1px solid #e2ebf5",
+                  marginBottom: 12,
                 }}
               >
                 <h3 style={{ margin: 0, fontSize: 14.5, fontWeight: 700, color: "#0f172a" }}>
@@ -548,126 +591,78 @@ export function ComplianceLartasModule({
                 </StatusPill>
               </div>
 
-              <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
-                {/* Baris 1: Kategori BTKI */}
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "0.85fr 1fr 1.2fr",
+                  gap: 10,
+                }}
+              >
                 <div
                   style={{
-                    display: "grid",
-                    gridTemplateColumns: "104px 1fr",
-                    gap: 10,
-                    padding: "8px 0",
-                    borderBottom: "1px solid #eef2f7",
-                    alignItems: "baseline",
+                    background: "#f8fafc",
+                    border: "1px solid #e2ebf5",
+                    borderRadius: 10,
+                    padding: "11px 13px",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 5,
                   }}
                 >
-                  <span style={{ fontSize: 12, fontWeight: 500, color: "#64748b" }}>Kategori BTKI</span>
-                  <span style={{ fontSize: 12.5, fontWeight: 600, color: "#0f172a" }}>
+                  <span style={{ fontSize: 11.5, fontWeight: 600, color: "#64748b" }}>
+                    Kategori BTKI
+                  </span>
+                  <span style={{ fontSize: 13, fontWeight: 600, color: "#0f172a", lineHeight: 1.4 }}>
                     {hsVerification.matchedEntry?.category || "Klasifikasi Khusus / Manual"}
                   </span>
                 </div>
 
-                {/* Baris 2: Tarif MFN / Acuan */}
                 <div
                   style={{
-                    display: "grid",
-                    gridTemplateColumns: "104px 1fr",
-                    gap: 10,
-                    padding: "8px 0",
-                    borderBottom: "1px solid #eef2f7",
-                    alignItems: "baseline",
+                    background: "#f8fafc",
+                    border: "1px solid #e2ebf5",
+                    borderRadius: 10,
+                    padding: "11px 13px",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 5,
                   }}
                 >
-                  <span style={{ fontSize: 12, fontWeight: 500, color: "#64748b" }}>Tarif Acuan</span>
-                  <span style={{ fontSize: 12.5, color: "#1e293b", lineHeight: 1.42 }}>
+                  <span style={{ fontSize: 11.5, fontWeight: 600, color: "#64748b" }}>
+                    Tarif Acuan (MFN)
+                  </span>
+                  <span style={{ fontSize: 12.5, fontWeight: 500, color: "#1e293b", lineHeight: 1.45 }}>
                     {hsVerification.matchedEntry?.baseTariffNote || hsVerification.summaryNote}
                   </span>
                 </div>
 
-                {/* Baris 3: Skema Preferensi FTA */}
                 <div
                   style={{
-                    display: "grid",
-                    gridTemplateColumns: "104px 1fr",
-                    gap: 10,
-                    padding: "8px 0",
-                    borderBottom: hsVerification.alternativeHsCode ? "1px solid #eef2f7" : "none",
-                    alignItems: "baseline",
+                    background: "#f0fdfa",
+                    border: "1px solid #99f6e4",
+                    borderRadius: 10,
+                    padding: "11px 13px",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 5,
                   }}
                 >
-                  <span style={{ fontSize: 12, fontWeight: 500, color: "#0f766e" }}>Skema FTA</span>
-                  <span style={{ fontSize: 12.5, color: "#334155", lineHeight: 1.42 }}>
+                  <span style={{ fontSize: 11.5, fontWeight: 600, color: "#0f766e" }}>
+                    Preferensi FTA
+                  </span>
+                  <span style={{ fontSize: 12.5, fontWeight: 500, color: "#134e4a", lineHeight: 1.45 }}>
                     {hsVerification.matchedEntry?.ftaBenefitNote || hsVerification.destinationDutyHint}
                   </span>
                 </div>
-
-                {/* Baris 4: Alternatif Legal (jika tersedia) */}
-                {hsVerification.alternativeHsCode && (
-                  <div
-                    style={{
-                      display: "grid",
-                      gridTemplateColumns: "104px 1fr",
-                      gap: 10,
-                      paddingTop: 8,
-                      alignItems: "center",
-                    }}
-                  >
-                    <span
-                      style={{
-                        fontSize: 12,
-                        fontWeight: 500,
-                        color: "#047857",
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: 4,
-                      }}
-                    >
-                      <FileCheck2 size={13} />
-                      <span>Alternatif HS</span>
-                    </span>
-                    <div
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        gap: 10,
-                      }}
-                    >
-                      <div style={{ minWidth: 0 }}>
-                        <div
-                          style={{
-                            fontSize: 12.5,
-                            fontWeight: 600,
-                            color: "#0f172a",
-                            fontFamily: "var(--font-mono)",
-                          }}
-                        >
-                          {hsVerification.alternativeHsCode}
-                        </div>
-                        <div style={{ fontSize: 11.5, color: "#64748b", lineHeight: 1.38, marginTop: 1 }}>
-                          {hsVerification.alternativeReason}
-                        </div>
-                      </div>
-                      {shipment.hsCode !== hsVerification.alternativeHsCode && (
-                        <button
-                          type="button"
-                          className="btn-secondary"
-                          style={{ padding: "5px 11px", fontSize: 12, flexShrink: 0 }}
-                          onClick={() => applyRecommendedHs(hsVerification.alternativeHsCode!)}
-                        >
-                          Pakai
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                )}
               </div>
             </section>
 
-            {/* Kartu C: Dokumen Kepatuhan Wajib */}
+            {/* Kartu Kanan Bawah: Dokumen Kepatuhan Wajib */}
             <section
               className="panel"
               style={{
-                padding: "14px 18px",
+                padding: "16px 18px",
+                flex: 1,
                 display: "flex",
                 flexDirection: "column",
               }}
@@ -701,7 +696,7 @@ export function ComplianceLartasModule({
                 </span>
               </div>
 
-              <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
+              <div style={{ display: "flex", flexDirection: "column", flex: 1, justifyContent: "center" }}>
                 {hsVerification.requiredPermits.map((doc, idx, arr) => (
                   <div
                     key={doc}
@@ -709,14 +704,14 @@ export function ComplianceLartasModule({
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "space-between",
-                      gap: 10,
-                      padding: "12px 0",
+                      gap: 12,
+                      padding: "10px 0",
                       borderBottom: idx < arr.length - 1 ? "1px solid #eef2f7" : "none",
                     }}
                   >
                     <div style={{ display: "flex", alignItems: "center", gap: 9, minWidth: 0 }}>
                       <CheckCircle2 size={15} style={{ color: "#10b981", flexShrink: 0 }} />
-                      <span style={{ fontSize: 12.5, color: "#1e293b", lineHeight: 1.4 }}>
+                      <span style={{ fontSize: 13, color: "#1e293b", lineHeight: 1.4 }}>
                         {doc}
                       </span>
                     </div>
@@ -727,7 +722,7 @@ export function ComplianceLartasModule({
                         color: "#047857",
                         background: "#ecfdf5",
                         border: "1px solid #a7f3d0",
-                        padding: "2px 7px",
+                        padding: "2px 8px",
                         borderRadius: 5,
                         flexShrink: 0,
                         cursor: "default",
