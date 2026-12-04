@@ -411,187 +411,280 @@ export function ComplianceLartasModule({
         </div>
       </div>
 
-      {/* 3. TAB 1: VERIFIKASI HS CODE & TARIF (1 Kartu Terpadu Penuh, 4 Input 1 Baris, Ringkasan 2 Kolom Seimbang) */}
+      {/* 3. TAB 1: VERIFIKASI HS CODE & TARIF (Kartu Modular Terpisah: Input Ringkas + 2 Kartu Hasil Seimbang) */}
       {activeTab === "verification" && (
-        <section className="panel" style={{ padding: 0, overflow: "hidden" }}>
-          {/* Header Kartu */}
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              flexWrap: "wrap",
-              gap: 10,
-              padding: "14px 20px",
-              borderBottom: "1px solid #e2ebf5",
-            }}
-          >
-            <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: "#0f172a" }}>
-              Verifikasi HS Code &amp; Tarif FTA
-            </h3>
-            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <StatusPill tone={hsVerification.alignmentTone}>
-                {hsVerification.alignmentStatus}
-              </StatusPill>
-              <StatusPill tone={hsVerification.lartasRequired ? "amber" : "green"}>
-                {hsVerification.lartasStatus}
-              </StatusPill>
+        <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+          {/* Kartu A: Data Komoditas & Tujuan (Preset di Header Kanan, 3 Input Lega) */}
+          <section className="panel" style={{ padding: "13px 18px" }}>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                flexWrap: "wrap",
+                gap: 10,
+                marginBottom: 10,
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                <h3 style={{ margin: 0, fontSize: 14.5, fontWeight: 700, color: "#0f172a" }}>
+                  Data Komoditas &amp; Tujuan
+                </h3>
+                <StatusPill tone={hsVerification.alignmentTone}>
+                  {hsVerification.alignmentStatus}
+                </StatusPill>
+              </div>
+
+              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <span style={{ fontSize: 12, color: "#64748b", fontWeight: 500 }}>Preset:</span>
+                <select
+                  aria-label="Preset Komoditas"
+                  style={{
+                    height: 34,
+                    minWidth: 280,
+                    maxWidth: 360,
+                    padding: "0 28px 0 10px",
+                    borderRadius: 8,
+                    border: "1px solid #d4dfee",
+                    background: "#ffffff",
+                    fontSize: 12.5,
+                    fontWeight: 500,
+                    color: "#0f172a",
+                    outline: "none",
+                    textOverflow: "ellipsis",
+                  }}
+                  value={hsVerification.matchedEntry?.hsCode || ""}
+                  onChange={(e) => {
+                    const chosen = HS_REFERENCE_CATALOG.find((c) => c.hsCode === e.target.value);
+                    if (chosen) {
+                      update("product", chosen.title.split("(")[0].trim());
+                      update("hsCode", chosen.hsCode);
+                    }
+                  }}
+                >
+                  <option value="">Pilih komoditas referensi...</option>
+                  {HS_REFERENCE_CATALOG.map((entry) => (
+                    <option key={entry.hsCode} value={entry.hsCode}>
+                      {entry.hsCode} · {entry.category}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
-          </div>
 
-          {/* Form 4 Kolom Sejajar Dalam 1 Baris */}
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "1.35fr 0.85fr 1fr",
+                gap: 12,
+              }}
+            >
+              <label style={{ display: "flex", flexDirection: "column", gap: 5, fontSize: 12, fontWeight: 500, color: "#475569" }}>
+                <span>Komoditas</span>
+                <input
+                  type="text"
+                  style={INPUT_STYLE}
+                  value={shipment.product}
+                  onChange={(e) => update("product", e.target.value)}
+                  placeholder="Contoh: Organic Coconut Sugar"
+                />
+              </label>
+              <label style={{ display: "flex", flexDirection: "column", gap: 5, fontSize: 12, fontWeight: 500, color: "#475569" }}>
+                <span>HS Code (BTKI)</span>
+                <input
+                  type="text"
+                  style={{ ...INPUT_STYLE, fontFamily: "var(--font-mono)", fontVariantNumeric: "tabular-nums" }}
+                  value={shipment.hsCode}
+                  onChange={(e) => update("hsCode", e.target.value)}
+                  placeholder="1702.90.91"
+                />
+              </label>
+              <label style={{ display: "flex", flexDirection: "column", gap: 5, fontSize: 12, fontWeight: 500, color: "#475569" }}>
+                <span>Negara Tujuan</span>
+                <input
+                  type="text"
+                  style={INPUT_STYLE}
+                  value={shipment.buyerCountry}
+                  onChange={(e) => update("buyerCountry", e.target.value)}
+                  placeholder="Belanda / Jepang"
+                />
+              </label>
+            </div>
+          </section>
+
+          {/* Baris Bawah: 2 Kartu Terpisah & Seimbang */}
           <div
             style={{
               display: "grid",
-              gridTemplateColumns: "1.2fr 0.8fr 0.9fr 1.3fr",
-              gap: 12,
-              padding: "13px 20px",
-              borderBottom: "1px solid #e2ebf5",
-              background: "#fafcff",
-            }}
-          >
-            <label style={{ display: "flex", flexDirection: "column", gap: 5, fontSize: 12, fontWeight: 500, color: "#475569" }}>
-              <span>Komoditas</span>
-              <input
-                type="text"
-                style={INPUT_STYLE}
-                value={shipment.product}
-                onChange={(e) => update("product", e.target.value)}
-                placeholder="Contoh: Organic Coconut Sugar"
-              />
-            </label>
-            <label style={{ display: "flex", flexDirection: "column", gap: 5, fontSize: 12, fontWeight: 500, color: "#475569" }}>
-              <span>HS Code (BTKI)</span>
-              <input
-                type="text"
-                style={{ ...INPUT_STYLE, fontFamily: "var(--font-mono)", fontVariantNumeric: "tabular-nums" }}
-                value={shipment.hsCode}
-                onChange={(e) => update("hsCode", e.target.value)}
-                placeholder="1702.90.91"
-              />
-            </label>
-            <label style={{ display: "flex", flexDirection: "column", gap: 5, fontSize: 12, fontWeight: 500, color: "#475569" }}>
-              <span>Negara Tujuan</span>
-              <input
-                type="text"
-                style={INPUT_STYLE}
-                value={shipment.buyerCountry}
-                onChange={(e) => update("buyerCountry", e.target.value)}
-                placeholder="Belanda / Jepang"
-              />
-            </label>
-            <label style={{ display: "flex", flexDirection: "column", gap: 5, fontSize: 12, fontWeight: 500, color: "#475569" }}>
-              <span>Preset Komoditas</span>
-              <select
-                style={{ ...INPUT_STYLE, paddingRight: 30, textOverflow: "ellipsis" }}
-                value={hsVerification.matchedEntry?.hsCode || ""}
-                onChange={(e) => {
-                  const chosen = HS_REFERENCE_CATALOG.find((c) => c.hsCode === e.target.value);
-                  if (chosen) {
-                    update("product", chosen.title.split("(")[0].trim());
-                    update("hsCode", chosen.hsCode);
-                  }
-                }}
-              >
-                <option value="">Pilih komoditas referensi...</option>
-                {HS_REFERENCE_CATALOG.map((entry) => (
-                  <option key={entry.hsCode} value={entry.hsCode}>
-                    {entry.hsCode} · {entry.category}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-
-          {/* Ringkasan 2 Kolom Seimbang (Flat Hairline, Tanpa Kotak Berlapis) */}
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "1.6fr 1fr",
+              gridTemplateColumns: "1.35fr 1fr",
+              gap: 14,
               alignItems: "stretch",
             }}
           >
-            {/* Kiri: Hasil Klasifikasi & Tarif */}
-            <div style={{ padding: "14px 20px", borderRight: "1px solid #e2ebf5", display: "flex", flexDirection: "column" }}>
-              <div style={{ paddingBottom: 10, borderBottom: "1px solid #eef2f7" }}>
-                <div style={{ fontSize: 11.5, fontWeight: 600, color: "#64748b", marginBottom: 3 }}>
-                  Klasifikasi BTKI
-                </div>
-                <div style={{ fontSize: 12.5, color: "#0f172a", lineHeight: 1.45 }}>
-                  {hsVerification.summaryNote}
-                </div>
-              </div>
-
-              <div
-                style={{
-                  padding: "10px 0",
-                  borderBottom: hsVerification.alternativeHsCode ? "1px solid #eef2f7" : "none",
-                }}
-              >
-                <div style={{ fontSize: 11.5, fontWeight: 600, color: "#0f766e", marginBottom: 3 }}>
-                  Preferensi Tarif &amp; FTA
-                </div>
-                <div style={{ fontSize: 12.5, color: "#334155", lineHeight: 1.45 }}>
-                  {hsVerification.destinationDutyHint}
-                </div>
-              </div>
-
-              {hsVerification.alternativeHsCode && (
-                <div
-                  style={{
-                    paddingTop: 10,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    gap: 12,
-                  }}
-                >
-                  <div style={{ minWidth: 0 }}>
-                    <div
-                      style={{
-                        fontSize: 11.5,
-                        fontWeight: 600,
-                        color: "#047857",
-                        display: "flex",
-                        alignItems: "center",
-                        gap: 5,
-                        marginBottom: 2,
-                      }}
-                    >
-                      <FileCheck2 size={13} />
-                      <span>Alternatif Legal: {hsVerification.alternativeHsCode}</span>
-                    </div>
-                    <div style={{ fontSize: 12.5, color: "#475569", lineHeight: 1.42 }}>
-                      {hsVerification.alternativeReason}
-                    </div>
-                  </div>
-                  {shipment.hsCode !== hsVerification.alternativeHsCode && (
-                    <button
-                      type="button"
-                      className="btn-secondary"
-                      style={{ padding: "6px 12px", fontSize: 12, flexShrink: 0 }}
-                      onClick={() => applyRecommendedHs(hsVerification.alternativeHsCode!)}
-                    >
-                      Pakai {hsVerification.alternativeHsCode}
-                    </button>
-                  )}
-                </div>
-              )}
-            </div>
-
-            {/* Kanan: Daftar Dokumen Kepatuhan Wajib */}
-            <div style={{ padding: "14px 20px", display: "flex", flexDirection: "column" }}>
+            {/* Kartu B: Klasifikasi & Tarif FTA (Format Spesifikasi Key-Value Rapi) */}
+            <section
+              className="panel"
+              style={{
+                padding: "14px 18px",
+                display: "flex",
+                flexDirection: "column",
+              }}
+            >
               <div
                 style={{
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "space-between",
-                  marginBottom: 10,
+                  gap: 10,
+                  paddingBottom: 10,
+                  borderBottom: "1px solid #e2ebf5",
                 }}
               >
-                <span style={{ fontSize: 12.5, fontWeight: 600, color: "#0f172a" }}>
+                <h3 style={{ margin: 0, fontSize: 14.5, fontWeight: 700, color: "#0f172a" }}>
+                  Klasifikasi &amp; Tarif FTA
+                </h3>
+                <StatusPill tone={hsVerification.lartasRequired ? "amber" : "green"}>
+                  {hsVerification.lartasStatus}
+                </StatusPill>
+              </div>
+
+              <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
+                {/* Baris 1: Kategori BTKI */}
+                <div
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "104px 1fr",
+                    gap: 10,
+                    padding: "8px 0",
+                    borderBottom: "1px solid #eef2f7",
+                    alignItems: "baseline",
+                  }}
+                >
+                  <span style={{ fontSize: 12, fontWeight: 500, color: "#64748b" }}>Kategori BTKI</span>
+                  <span style={{ fontSize: 12.5, fontWeight: 600, color: "#0f172a" }}>
+                    {hsVerification.matchedEntry?.category || "Klasifikasi Khusus / Manual"}
+                  </span>
+                </div>
+
+                {/* Baris 2: Tarif MFN / Acuan */}
+                <div
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "104px 1fr",
+                    gap: 10,
+                    padding: "8px 0",
+                    borderBottom: "1px solid #eef2f7",
+                    alignItems: "baseline",
+                  }}
+                >
+                  <span style={{ fontSize: 12, fontWeight: 500, color: "#64748b" }}>Tarif Acuan</span>
+                  <span style={{ fontSize: 12.5, color: "#1e293b", lineHeight: 1.42 }}>
+                    {hsVerification.matchedEntry?.baseTariffNote || hsVerification.summaryNote}
+                  </span>
+                </div>
+
+                {/* Baris 3: Skema Preferensi FTA */}
+                <div
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "104px 1fr",
+                    gap: 10,
+                    padding: "8px 0",
+                    borderBottom: hsVerification.alternativeHsCode ? "1px solid #eef2f7" : "none",
+                    alignItems: "baseline",
+                  }}
+                >
+                  <span style={{ fontSize: 12, fontWeight: 500, color: "#0f766e" }}>Skema FTA</span>
+                  <span style={{ fontSize: 12.5, color: "#334155", lineHeight: 1.42 }}>
+                    {hsVerification.matchedEntry?.ftaBenefitNote || hsVerification.destinationDutyHint}
+                  </span>
+                </div>
+
+                {/* Baris 4: Alternatif Legal (jika tersedia) */}
+                {hsVerification.alternativeHsCode && (
+                  <div
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns: "104px 1fr",
+                      gap: 10,
+                      paddingTop: 8,
+                      alignItems: "center",
+                    }}
+                  >
+                    <span
+                      style={{
+                        fontSize: 12,
+                        fontWeight: 500,
+                        color: "#047857",
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 4,
+                      }}
+                    >
+                      <FileCheck2 size={13} />
+                      <span>Alternatif HS</span>
+                    </span>
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: 10,
+                      }}
+                    >
+                      <div style={{ minWidth: 0 }}>
+                        <div
+                          style={{
+                            fontSize: 12.5,
+                            fontWeight: 600,
+                            color: "#0f172a",
+                            fontFamily: "var(--font-mono)",
+                          }}
+                        >
+                          {hsVerification.alternativeHsCode}
+                        </div>
+                        <div style={{ fontSize: 11.5, color: "#64748b", lineHeight: 1.38, marginTop: 1 }}>
+                          {hsVerification.alternativeReason}
+                        </div>
+                      </div>
+                      {shipment.hsCode !== hsVerification.alternativeHsCode && (
+                        <button
+                          type="button"
+                          className="btn-secondary"
+                          style={{ padding: "5px 11px", fontSize: 12, flexShrink: 0 }}
+                          onClick={() => applyRecommendedHs(hsVerification.alternativeHsCode!)}
+                        >
+                          Pakai
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </section>
+
+            {/* Kartu C: Dokumen Kepatuhan Wajib */}
+            <section
+              className="panel"
+              style={{
+                padding: "14px 18px",
+                display: "flex",
+                flexDirection: "column",
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 10,
+                  paddingBottom: 10,
+                  borderBottom: "1px solid #e2ebf5",
+                }}
+              >
+                <h3 style={{ margin: 0, fontSize: 14.5, fontWeight: 700, color: "#0f172a" }}>
                   Dokumen Kepatuhan Wajib
-                </span>
+                </h3>
                 <span
                   style={{
                     fontSize: 11.5,
@@ -599,36 +692,55 @@ export function ComplianceLartasModule({
                     color: "#475569",
                     background: "#f1f5f9",
                     border: "1px solid #dce6f2",
-                    padding: "1.5px 7px",
-                    borderRadius: 5,
+                    padding: "2px 8px",
+                    borderRadius: 6,
+                    cursor: "default",
                   }}
                 >
                   {hsVerification.requiredPermits.length} Dokumen
                 </span>
               </div>
 
-              <div style={{ display: "flex", flexDirection: "column" }}>
+              <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
                 {hsVerification.requiredPermits.map((doc, idx, arr) => (
                   <div
                     key={doc}
                     style={{
                       display: "flex",
                       alignItems: "center",
-                      gap: 9,
-                      padding: "10px 0",
+                      justifyContent: "space-between",
+                      gap: 10,
+                      padding: "12px 0",
                       borderBottom: idx < arr.length - 1 ? "1px solid #eef2f7" : "none",
-                      fontSize: 13,
-                      color: "#1e293b",
                     }}
                   >
-                    <CheckCircle2 size={15} style={{ color: "#10b981", flexShrink: 0 }} />
-                    <span>{doc}</span>
+                    <div style={{ display: "flex", alignItems: "center", gap: 9, minWidth: 0 }}>
+                      <CheckCircle2 size={15} style={{ color: "#10b981", flexShrink: 0 }} />
+                      <span style={{ fontSize: 12.5, color: "#1e293b", lineHeight: 1.4 }}>
+                        {doc}
+                      </span>
+                    </div>
+                    <span
+                      style={{
+                        fontSize: 11,
+                        fontWeight: 600,
+                        color: "#047857",
+                        background: "#ecfdf5",
+                        border: "1px solid #a7f3d0",
+                        padding: "2px 7px",
+                        borderRadius: 5,
+                        flexShrink: 0,
+                        cursor: "default",
+                      }}
+                    >
+                      Wajib
+                    </span>
                   </div>
                 ))}
               </div>
-            </div>
+            </section>
           </div>
-        </section>
+        </div>
       )}
 
       {/* 4. TAB 2: MASA BERLAKU IZIN EKSPOR (Tabel Terpadu 4 Kolom Bersih, Identik dengan Persetujuan) */}
