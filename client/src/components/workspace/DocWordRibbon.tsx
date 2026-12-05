@@ -5204,7 +5204,6 @@ export function DocWordRibbon({
                         frameStyle: {
                           border: "1px solid transparent",
                           borderRadius: "2px",
-                          background: "#e2e8f0",
                         },
                       },
                       {
@@ -5223,6 +5222,8 @@ export function DocWordRibbon({
                         frameStyle: {
                           border: "3px double #0f2942",
                           borderRadius: "2px",
+                          padding: "1px",
+                          background: "#ffffff",
                         },
                       },
                       {
@@ -5266,9 +5267,31 @@ export function DocWordRibbon({
                           title={frame.label}
                         >
                           <div className="doc-ribbon-frame-preview" style={frame.frameStyle}>
-                            <svg width="14" height="10" viewBox="0 0 16 12" fill="none" aria-hidden="true">
-                              <circle cx="5" cy="4" r="1.4" fill="#64748b" />
-                              <path d="M2 10L6 6.2L9.2 8.8L11.5 6.8L14 10H2Z" fill="#94a3b8" />
+                            {/* Authentic Microsoft Word 365 Picture Styles Landscape Thumbnail */}
+                            <svg
+                              viewBox="0 0 40 28"
+                              width="100%"
+                              height="100%"
+                              preserveAspectRatio="none"
+                              style={{ display: "block" }}
+                              aria-hidden="true"
+                            >
+                              <defs>
+                                <linearGradient id={`pic-sky-${frame.id}`} x1="0" y1="0" x2="0" y2="1">
+                                  <stop offset="0%" stopColor="#60a5fa" />
+                                  <stop offset="65%" stopColor="#bfdbfe" />
+                                  <stop offset="100%" stopColor="#e0f2fe" />
+                                </linearGradient>
+                              </defs>
+                              <rect width="40" height="28" fill={`url(#pic-sky-${frame.id})`} />
+                              <circle cx="30" cy="7.5" r="2.6" fill="#fef08a" opacity="0.95" />
+                              <path
+                                d="M9 11.2 C9 9.2, 12.2 8.8, 13.4 10.4 C14.6 8.5, 18.2 8.8, 18.8 11 C20.4 11, 21.2 13.2, 19.4 14 L8.6 14 C7 14, 7.4 11.4, 9 11.2 Z"
+                                fill="#ffffff"
+                                opacity="0.94"
+                              />
+                              <path d="M0 28 L0 19 Q11 13.5 22 18.8 T40 16 L40 28 Z" fill="#4ade80" />
+                              <path d="M0 28 L0 21.5 Q14 17 27 21.2 T40 19.2 L40 28 Z" fill="#15803d" />
                             </svg>
                           </div>
                           <span className="doc-ribbon-frame-lbl">{frame.shortLabel}</span>

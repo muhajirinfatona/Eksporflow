@@ -16894,9 +16894,9 @@ table.unlk-items-table th.active-cell {
 }
 
 .doc-ribbon-frame-thumb {
-  width: 46px;
+  width: 48px;
   height: 50px;
-  padding: 5px 4px 4px;
+  padding: 4px 4px 4px;
   background: #ffffff;
   border: 1px solid rgba(15, 23, 42, 0.08);
   border-radius: 6px;
@@ -16932,9 +16932,9 @@ table.unlk-items-table th.active-cell {
 }
 
 .doc-ribbon-frame-preview {
-  width: 28px;
-  height: 20px;
-  background: #f1f5f9;
+  width: 34px;
+  height: 24px;
+  background: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
