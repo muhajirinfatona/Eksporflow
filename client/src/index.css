@@ -15847,24 +15847,21 @@ textarea:focus-visible {
   font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
-/* Unified Maritime-Navy Ribbon Tab Rail (Microsoft Word Identity, Quiet Craft) */
+/* Unified Soft Slate-Blue Ribbon Tab Rail (Natural Microsoft Word 365 Fluent Style) */
 .doc-ribbon-header-rail {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 4px 10px 0 8px;
-  min-height: 38px;
-  background: #0f2942;
-  border-bottom: 1px solid #0f2942;
+  padding: 0 10px 0 8px;
+  height: 38px;
+  background: #e9f0f8;
+  border-bottom: 1px solid #d4e0ee;
   border-radius: 9px 9px 0 0;
   flex-wrap: nowrap;
 }
 
 .doc-ribbon-header-rail.collapsed {
-  align-items: center;
-  padding-top: 4px;
-  padding-bottom: 4px;
   border-bottom: none;
   border-radius: 9px;
 }
@@ -15874,17 +15871,12 @@ textarea:focus-visible {
   align-items: center;
   gap: 8px;
   flex-shrink: 0;
-  padding-bottom: 5px;
-}
-
-.doc-ribbon-header-rail.collapsed .doc-ribbon-top-actions {
-  padding-bottom: 0;
 }
 
 .doc-ribbon-standard-meta {
   font-size: 10.5px;
   font-weight: 500;
-  color: #94a3b8;
+  color: #5b6d82;
   letter-spacing: 0.02em;
   white-space: nowrap;
   padding-right: 4px;
@@ -15896,10 +15888,10 @@ textarea:focus-visible {
   gap: 6px;
   height: 24px;
   padding: 0 9px;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(15, 41, 66, 0.14);
   border-radius: 6px;
-  color: #e2e8f0;
+  color: #334155;
   font-size: 11px;
   font-weight: 500;
   cursor: pointer;
@@ -15908,15 +15900,16 @@ textarea:focus-visible {
 }
 
 .doc-ribbon-mode-toggle:hover {
-  background: rgba(255, 255, 255, 0.18);
-  border-color: rgba(255, 255, 255, 0.28);
-  color: #ffffff;
+  background: #ffffff;
+  border-color: rgba(15, 41, 66, 0.24);
+  color: #0f172a;
 }
 
 .doc-ribbon-mode-toggle.active {
-  background: rgba(255, 255, 255, 0.14);
-  border-color: rgba(255, 255, 255, 0.24);
-  color: #ffffff;
+  background: #ffffff;
+  border-color: rgba(15, 41, 66, 0.16);
+  color: #0f172a;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
 .doc-mode-dot {
@@ -15927,7 +15920,7 @@ textarea:focus-visible {
 }
 
 .doc-mode-dot.on {
-  background: #22c55e;
+  background: #16a34a;
 }
 
 .doc-mode-dot.off {
@@ -15964,7 +15957,7 @@ textarea:focus-visible {
   height: 24px;
   background: transparent;
   border: 1px solid transparent;
-  color: #cbd5e1;
+  color: #475569;
   cursor: pointer;
   padding: 0;
   border-radius: 6px;
@@ -15972,14 +15965,15 @@ textarea:focus-visible {
 }
 
 .doc-ribbon-collapse-btn:hover {
-  background: rgba(255, 255, 255, 0.14);
-  color: #ffffff;
+  background: rgba(15, 41, 66, 0.08);
+  color: #0f172a;
 }
 
-/* --- A.2 Word Ribbon Tab Navigation (Connected White Active Tab on Navy Rail) --- */
+/* --- A.2 Word Ribbon Tab Navigation (Microsoft Word 365 Fluent Indicator) --- */
 .doc-ribbon-tab-nav {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
+  height: 100%;
   background: transparent;
   border-bottom: none;
   padding: 0;
@@ -15995,14 +15989,9 @@ textarea:focus-visible {
 .doc-ribbon-tab-sep {
   width: 1px;
   height: 14px;
-  background: rgba(255, 255, 255, 0.2);
-  margin: 0 6px 10px;
+  background: rgba(15, 41, 66, 0.16);
+  margin: 0 6px;
   flex-shrink: 0;
-}
-
-.doc-ribbon-header-rail.collapsed .doc-ribbon-tab-sep {
-  margin-bottom: 0;
-  align-self: center;
 }
 
 .doc-ribbon-tools-strip .doc-ribbon-tab-sep {
@@ -16014,55 +16003,63 @@ textarea:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  height: 32px;
-  padding: 0 11px;
+  height: 28px;
+  padding: 0 10px;
   font-size: 12px;
   font-weight: 500;
-  color: rgba(241, 245, 249, 0.82);
+  color: #3b4c61;
   background: transparent;
   border: none;
-  border-radius: 6px 6px 0 0;
+  border-radius: 6px;
   cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
   position: relative;
-  bottom: -1px;
   transition: color 140ms cubic-bezier(0.22, 1, 0.36, 1), background-color 140ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.doc-ribbon-header-rail.collapsed .doc-ribbon-tab-btn {
-  bottom: 0;
-  border-radius: 6px;
-  height: 28px;
 }
 
 .doc-ribbon-tab-btn svg {
   color: currentColor;
-  opacity: 0.78;
+  opacity: 0.72;
   flex-shrink: 0;
 }
 
 .doc-ribbon-tab-btn:hover {
-  color: #ffffff;
-  background: rgba(255, 255, 255, 0.1);
+  color: #0f172a;
+  background: rgba(15, 41, 66, 0.07);
 }
 
 .doc-ribbon-tab-btn.active {
-  color: #0f172a;
+  color: #0f2942;
   font-weight: 600;
-  background: #ffffff;
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.doc-ribbon-tab-btn.active::after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: -5px;
+  height: 2.5px;
+  border-radius: 2px 2px 0 0;
+  background: #1d4ed8;
+}
+
+.doc-ribbon-header-rail.collapsed .doc-ribbon-tab-btn.active::after {
+  display: none;
 }
 
 .doc-ribbon-tab-btn.active svg {
   opacity: 1;
-  color: #0f2942;
+  color: #1d4ed8;
 }
 
 .doc-ribbon-tab-btn.doc-ribbon-tab-table,
 .doc-ribbon-tab-btn.doc-ribbon-tab-picture,
 .doc-ribbon-tab-btn.doc-ribbon-tab-shape,
 .doc-ribbon-tab-btn.doc-ribbon-tab-line {
-  color: rgba(226, 232, 240, 0.76);
+  color: #4b5d73;
   font-weight: 500;
 }
 
@@ -16070,25 +16067,25 @@ textarea:focus-visible {
 .doc-ribbon-tab-btn.doc-ribbon-tab-picture:hover,
 .doc-ribbon-tab-btn.doc-ribbon-tab-shape:hover,
 .doc-ribbon-tab-btn.doc-ribbon-tab-line:hover {
-  color: #ffffff;
-  background: rgba(255, 255, 255, 0.1);
+  color: #0f172a;
+  background: rgba(15, 41, 66, 0.07);
 }
 
 .doc-ribbon-tab-btn.doc-ribbon-tab-table.highlighted,
 .doc-ribbon-tab-btn.doc-ribbon-tab-picture.highlighted,
 .doc-ribbon-tab-btn.doc-ribbon-tab-shape.highlighted,
 .doc-ribbon-tab-btn.doc-ribbon-tab-line.highlighted {
-  background: rgba(255, 255, 255, 0.16);
-  color: #ffffff;
+  background: rgba(29, 78, 216, 0.08);
+  color: #1e40af;
 }
 
 .doc-ribbon-tab-btn.doc-ribbon-tab-table.active,
 .doc-ribbon-tab-btn.doc-ribbon-tab-picture.active,
 .doc-ribbon-tab-btn.doc-ribbon-tab-shape.active,
 .doc-ribbon-tab-btn.doc-ribbon-tab-line.active {
-  color: #0f172a;
+  color: #0f2942;
   font-weight: 600;
-  background: #ffffff;
+  background: rgba(255, 255, 255, 0.72);
 }
 
 /* Table Column Resizer & Active Cell Highlighting (Word Table Experience) */
@@ -19604,22 +19601,22 @@ table.unlk-items-table th.active-cell {
   cursor: ns-resize;
 }
 
-/* Contextual tabs inherit the maritime-navy ribbon tab rail cleanly */
+/* Contextual tabs inherit the soft slate-blue Fluent ribbon rail cleanly */
 .doc-ribbon-tab-btn.doc-ribbon-tab-shape,
 .doc-ribbon-tab-btn.doc-ribbon-tab-line {
-  color: rgba(226, 232, 240, 0.76);
+  color: #4b5d73;
   font-weight: 500;
 }
 .doc-ribbon-tab-btn.doc-ribbon-tab-shape.highlighted,
 .doc-ribbon-tab-btn.doc-ribbon-tab-line.highlighted {
-  background: rgba(255, 255, 255, 0.16);
-  color: #ffffff;
+  background: rgba(29, 78, 216, 0.08);
+  color: #1e40af;
 }
 .doc-ribbon-tab-btn.doc-ribbon-tab-shape.active,
 .doc-ribbon-tab-btn.doc-ribbon-tab-line.active {
-  color: #0f172a;
+  color: #0f2942;
   font-weight: 600;
-  background: #ffffff;
+  background: rgba(255, 255, 255, 0.72);
   border-bottom: none;
 }
 
