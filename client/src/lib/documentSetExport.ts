@@ -1207,6 +1207,189 @@ function renderCertificateOfOriginPdf(data: ExportDocData, isId: boolean): Blob 
   return pdf.output("blob");
 }
 
+function renderIntroductionLetterPdf(data: ExportDocData, isId: boolean): Blob {
+  const { pdf, pageW, pageH, margin, usableW } = createPdfDoc(data);
+  const docNo = getDocumentNumber("Introduction Letter", isId);
+  const issueDate = data.issueDate || getFormattedIssueDate();
+  const unitPriceLabel = formatMoney(data.unitPricePerMT || 0, data.currency || "USD");
+  const totalLabel = formatMoney(data.totalAmount || 0, data.currency || "USD");
+  let y = margin + 4;
+
+  // Header Eksportir
+  pdf.setFont("helvetica", "bold");
+  pdf.setFontSize(13.5);
+  pdf.setTextColor(...NAVY);
+  pdf.text((data.exporterName || "EXPORTER").toUpperCase(), margin, y);
+  y += 5;
+  pdf.setFont("helvetica", "normal");
+  pdf.setFontSize(8.2);
+  pdf.setTextColor(...TEXT_MUTED);
+  pdf.text(data.exporterAddress || "Indonesia", margin, y);
+  y += 4;
+  pdf.text(
+    `Tel: ${data.exporterPhone || "+62 812-3456-7890"}  |  Email: ${data.exporterEmail || "official@indicoexport.com"}`,
+    margin,
+    y,
+  );
+  y += 4;
+  pdf.setDrawColor(...NAVY);
+  pdf.setLineWidth(0.7);
+  pdf.line(margin, y, pageW - margin, y);
+  pdf.setLineWidth(0.25);
+  pdf.line(margin, y + 1.2, pageW - margin, y + 1.2);
+
+  // Title Banner
+  y += 7;
+  pdf.setFillColor(...NAVY);
+  pdf.rect(margin, y, usableW, 8.5, "F");
+  pdf.setFont("helvetica", "bold");
+  pdf.setFontSize(11);
+  pdf.setTextColor(255, 255, 255);
+  pdf.text(
+    isId ? "SURAT PERKENALAN & PENAWARAN PASOKAN EKSPOR" : "COMPANY INTRODUCTION & EXPORT SUPPLY LETTER",
+    margin + usableW / 2,
+    y + 5.7,
+    { align: "center" },
+  );
+
+  // Ref & Date Row
+  y += 14;
+  pdf.setFont("helvetica", "bold");
+  pdf.setFontSize(8.5);
+  pdf.setTextColor(...TEXT_DARK);
+  pdf.text(`${isId ? "Nomor Surat" : "Reference No."}: ${docNo}`, margin, y);
+  pdf.text(`${isId ? "Tanggal" : "Date"}: ${issueDate}`, pageW - margin, y, { align: "right" });
+
+  // Recipient Block
+  y += 8;
+  pdf.setFont("helvetica", "bold");
+  pdf.setFontSize(8.5);
+  pdf.setTextColor(...TEXT_MUTED);
+  pdf.text(isId ? "KEPADA YTH:" : "TO:", margin, y);
+  y += 4.8;
+  pdf.setFontSize(9.5);
+  pdf.setTextColor(...TEXT_DARK);
+  pdf.text(data.buyerName || (isId ? "Calon Mitra Importir" : "Prospective Import Partner"), margin, y);
+  y += 4.5;
+  pdf.setFont("helvetica", "normal");
+  pdf.setFontSize(8.5);
+  pdf.setTextColor(...TEXT_BODY);
+  const recipientDetail = [data.buyerAddress, data.buyerCountry].filter(Boolean).join(", ") || data.pod;
+  pdf.text(recipientDetail, margin, y);
+  if (data.buyerPicName) {
+    y += 4.3;
+    pdf.text(`Attn: ${data.buyerPicName}${data.buyerPicRole ? ` (${data.buyerPicRole})` : ""}`, margin, y);
+  }
+
+  // Subject
+  y += 9;
+  pdf.setFillColor(...SHADE_LIGHT);
+  pdf.setDrawColor(...BORDER_SLATE);
+  pdf.setLineWidth(0.3);
+  pdf.rect(margin, y - 4, usableW, 8.5, "FD");
+  pdf.setFont("helvetica", "bold");
+  pdf.setFontSize(8.8);
+  pdf.setTextColor(...NAVY);
+  const subjectText = isId
+    ? `Perihal: Perkenalan Pemasok Ekspor Indonesia — ${data.productName} (HS ${data.hsCode})`
+    : `Subject: Export Supplier Introduction — ${data.productName} (HS ${data.hsCode})`;
+  pdf.text(subjectText, margin + 3, y + 1.5);
+
+  // Body Paragraphs
+  y += 12;
+  pdf.setFont("helvetica", "normal");
+  pdf.setFontSize(9);
+  pdf.setTextColor(...TEXT_BODY);
+  const opening = isId
+    ? `Dengan hormat,\n\nPerkenalkan, kami ${data.exporterName}, perusahaan eksportir resmi asal Indonesia yang berfokus pada pasokan komoditas ekspor ${data.productName} (HS Code: ${data.hsCode}) dengan standar mutu internasional dan kelengkapan dokumentasi kepabeanan.`
+    : `Dear ${data.buyerPicName || "Procurement Team"},\n\nWe are pleased to introduce ${data.exporterName}, an established Indonesian export supplier specializing in ${data.productName} (HS Code: ${data.hsCode}) with strict quality control and full export compliance documentation.`;
+  const openLines = pdf.splitTextToSize(opening, usableW);
+  pdf.text(openLines, margin, y);
+  y += openLines.length * 4.8 + 5;
+
+  // Supply Overview Table
+  pdf.setFont("helvetica", "bold");
+  pdf.setFontSize(9);
+  pdf.setTextColor(...NAVY);
+  pdf.text(isId ? "RINGKASAN KAPASITAS PASOKAN EKSPOR" : "EXPORT SUPPLY OVERVIEW", margin, y);
+  y += 4;
+
+  const rows: [string, string][] = [
+    [isId ? "Komoditas & HS Code" : "Commodity & HS Code", `${data.productName} (HS ${data.hsCode})`],
+    [
+      isId ? "Kapasitas / Volume Indikatif" : "Indicative Volume / Load",
+      `${formatNumber(data.bagsCount)} pcs/bags · Est. ${formatNumber(data.netWeightMT, 2)} MT`,
+    ],
+    [
+      isId ? "Skema Pengiriman" : "Delivery Basis (Incoterms)",
+      `${data.incoterm} ${data.pod} (POL: ${data.pol})`,
+    ],
+    [
+      isId ? "Estimasi Harga Indikatif" : "Indicative Commercial Value",
+      `${unitPriceLabel} / MT · Est. Total ${totalLabel}`,
+    ],
+    [
+      isId ? "Skema Pembayaran Standar" : "Standard Payment Terms",
+      data.paymentTerms || "30% Advance T/T, 70% against Scanned Copy of B/L",
+    ],
+    [
+      isId ? "Dukungan Dokumen Resmi" : "Export Documentation",
+      "Quotation, Proforma Invoice, Sales Contract, Commercial Invoice, Packing List, COO & B/L",
+    ],
+  ];
+
+  const col1W = 58;
+  const rowH = 8.2;
+  for (const [label, val] of rows) {
+    pdf.setDrawColor(...BORDER_SLATE);
+    pdf.setLineWidth(0.28);
+    pdf.setFillColor(...SHADE_LIGHT);
+    pdf.rect(margin, y, col1W, rowH, "FD");
+    pdf.setFillColor(255, 255, 255);
+    pdf.rect(margin + col1W, y, usableW - col1W, rowH, "FD");
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(8.2);
+    pdf.setTextColor(...TEXT_DARK);
+    pdf.text(label, margin + 2.5, y + 5.3);
+    pdf.setFont("helvetica", "normal");
+    pdf.setTextColor(...TEXT_BODY);
+    const clipped = pdf.splitTextToSize(val, usableW - col1W - 5)[0] || val;
+    pdf.text(clipped, margin + col1W + 2.5, y + 5.3);
+    y += rowH;
+  }
+
+  // Closing CTA
+  y += 9;
+  pdf.setFont("helvetica", "normal");
+  pdf.setFontSize(9);
+  pdf.setTextColor(...TEXT_BODY);
+  const closing = isId
+    ? "Kami sangat terbuka untuk berdiskusi mengenai spesifikasi target, jadwal pengiriman, serta pengiriman sampel evaluasi dan Certificate of Analysis (CoA). Apabila perusahaan Anda berminat, silakan balas surat ini agar kami dapat segera menerbitkan Surat Penawaran Resmi (Quotation)."
+    : "We would welcome the opportunity to discuss your target specifications, delivery schedule, and arrange evaluation samples along with our Certificate of Analysis (CoA). Should our offering align with your sourcing plan, kindly reply so we may issue our Official Export Quotation promptly.";
+  const closeLines = pdf.splitTextToSize(closing, usableW);
+  pdf.text(closeLines, margin, y);
+  y += closeLines.length * 4.8 + 12;
+
+  // Signatory
+  pdf.setFont("helvetica", "normal");
+  pdf.setFontSize(8.8);
+  pdf.setTextColor(...TEXT_MUTED);
+  pdf.text(isId ? "Hormat kami," : "Sincerely,", margin, y);
+  y += 16;
+  pdf.setFont("helvetica", "bold");
+  pdf.setFontSize(9.5);
+  pdf.setTextColor(...TEXT_DARK);
+  pdf.text(data.signatoryName || "Export Director", margin, y);
+  y += 4.6;
+  pdf.setFont("helvetica", "normal");
+  pdf.setFontSize(8.4);
+  pdf.setTextColor(...TEXT_MUTED);
+  pdf.text(`${data.signatoryRole || "Export Director"} · ${data.exporterName}`, margin, y);
+
+  drawFooterBar(pdf, pageW, pageH, margin, isId);
+  return pdf.output("blob");
+}
+
 /**
  * Menghasilkan file PDF vektor resmi (Blob `application/pdf`) secara langsung
  * tanpa membuka dialog cetak browser.
@@ -1216,6 +1399,9 @@ export function exportToPdf(
   data: ExportDocData,
   isId: boolean
 ): Blob {
+  if (docType === "Introduction Letter") {
+    return renderIntroductionLetterPdf(data, isId);
+  }
   if (docType === "Sales Contract") {
     return renderSalesContractPdf(data, isId);
   }

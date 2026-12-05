@@ -17,6 +17,7 @@ export type BuyerMailPresetId =
   | "tt_scanned_copy";
 
 export type BuyerAttachableDoc =
+  | "Introduction Letter"
   | "Quotation"
   | "Proforma Invoice"
   | "Sales Contract"
@@ -322,16 +323,25 @@ export async function buildBuyerPdfAttachment(
   options: { isId: boolean; markAsScannedCopy: boolean },
 ): Promise<{ blob: Blob; filename: string; source: "editor_canvas" | "vector_template" }> {
   const safeRef = (shipment.reference || "EXP").replace(/[^a-zA-Z0-9-_]/g, "_");
-  const prefix = options.markAsScannedCopy && docType !== "Quotation" ? "SCANNED_COPY_" : "";
+  const prefix =
+    options.markAsScannedCopy && docType !== "Quotation" && docType !== "Introduction Letter"
+      ? "SCANNED_COPY_"
+      : "";
   const docNo = getDocumentNumber(docType as DocumentType, options.isId).replace(/[^a-zA-Z0-9-_]/g, "_");
   const slug = docType.replace(/\s+/g, "_");
-  const filename = docType === "Quotation" ? `Quotation_${safeRef}.pdf` : `${prefix}${slug}_${docNo}.pdf`;
+  const filename =
+    docType === "Introduction Letter"
+      ? `Surat_Perkenalan_${safeRef}.pdf`
+      : docType === "Quotation"
+        ? `Quotation_${safeRef}.pdf`
+        : `${prefix}${slug}_${docNo}.pdf`;
 
   // 1. Cek apakah ada hasil edit Mode Edit / Snapshot dari menu Dokumen Ekspor
   const savedCanvas = getDocCanvasSnapshot(shipment.reference, docType as DocumentType);
   if (savedCanvas) {
     const canvasBlob = await renderSavedCanvasToPdfBlob(savedCanvas, {
-      markAsScannedCopy: options.markAsScannedCopy && docType !== "Quotation",
+      markAsScannedCopy:
+        options.markAsScannedCopy && docType !== "Quotation" && docType !== "Introduction Letter",
     });
     if (canvasBlob) {
       return { blob: canvasBlob, filename, source: "editor_canvas" };

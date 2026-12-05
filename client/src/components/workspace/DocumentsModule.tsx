@@ -137,6 +137,7 @@ export function DocumentsModule({
   isDemo?: boolean;
 }) {
   const ALL_DOC_TYPES: DocumentType[] = [
+    "Introduction Letter",
     "Quotation",
     "Proforma Invoice",
     "Sales Contract",
@@ -149,7 +150,7 @@ export function DocumentsModule({
     shipment.buyer?.trim() || shipment.product?.trim()
   );
   const currentShipmentId = activeShipmentId || shipment.id || null;
-  const docSetStorageKey = `eksporflow_doc_set_v1::${currentShipmentId || shipment.reference || "default"}`;
+  const docSetStorageKey = `eksporflow_doc_set_v2::${currentShipmentId || shipment.reference || "default"}`;
 
   const formatShortDate = (d = new Date()) =>
     d.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
@@ -1040,10 +1041,18 @@ export function DocumentsModule({
 
   const documents: {
     type: DocumentType;
+    label?: string;
     code: string;
     desc: string;
     icon: React.ReactNode;
   }[] = [
+    {
+      type: "Introduction Letter",
+      label: "Surat Perkenalan",
+      code: "INT",
+      desc: "Surat perkenalan perusahaan, kapasitas pasokan & penawaran awal ke buyer",
+      icon: <FileText size={18} />,
+    },
     {
       type: "Quotation",
       code: "QUO",
@@ -2031,7 +2040,7 @@ export function DocumentsModule({
                               {doc.code}
                             </span>
                             <span style={{ fontSize: 13.5, fontWeight: 600, color: "#0f172a" }}>
-                              {doc.type}
+                              {doc.label || doc.type}
                             </span>
                             <span
                               style={{
@@ -3016,6 +3025,33 @@ export function DocumentsModule({
           />
 
           {/* Render Specific Document Type */}
+          {selectedDocument === "Introduction Letter" && (
+            <IntroductionLetterDoc
+              shipment={shipment}
+              exporterName={exporterName}
+              buyerName={buyerName}
+              buyerAddress={buyerAddress}
+              buyerCountry={buyerCountry}
+              buyerPicName={buyerPicName}
+              buyerPicRole={buyerPicRole}
+              signatoryName={signatoryName}
+              signatoryRole={signatoryRole}
+              paymentTerms={paymentTerms}
+              pol={pol}
+              pod={pod}
+              incoterm={incoterm}
+              currency={currency}
+              productName={productName}
+              hsCode={hsCode}
+              bagsCount={bagsCount}
+              netWeightMT={netWeightMT}
+              unitPricePerMT={unitPricePerMT}
+              totalAmount={totalAmount}
+              isId={isId}
+              onOpenSignatureModal={handleOpenSignatureModal}
+            />
+          )}
+
           {(selectedDocument === "Quotation" || selectedDocument === "Proforma Invoice") && (
             <ProformaInvoiceDoc
               isQuotation={selectedDocument === "Quotation"}
@@ -6360,6 +6396,236 @@ function getBuyerBrandMark(buyerName: string): string {
     return `${words[0]} ${words[1]}`.toUpperCase();
   }
   return (words.slice(0, 2).join(" ") || "AL BARAKAH").toUpperCase();
+}
+
+// --------------------------------------------------------------------------
+// --------------------------------------------------------------------------
+// 0. INTRODUCTION LETTER (SURAT PERKENALAN EKSPOR) — FORMAL 1-PAGE FORMAT
+// --------------------------------------------------------------------------
+function IntroductionLetterDoc({
+  shipment,
+  exporterName,
+  buyerName,
+  buyerAddress,
+  buyerCountry,
+  buyerPicName,
+  buyerPicRole,
+  signatoryName,
+  signatoryRole,
+  paymentTerms,
+  pol,
+  pod,
+  incoterm,
+  currency,
+  productName,
+  hsCode,
+  bagsCount,
+  netWeightMT,
+  unitPricePerMT,
+  totalAmount,
+  isId = false,
+  onOpenSignatureModal,
+}: {
+  shipment: Shipment;
+  exporterName: string;
+  buyerName: string;
+  buyerAddress: string;
+  buyerCountry: string;
+  buyerPicName?: string;
+  buyerPicRole?: string;
+  signatoryName?: string;
+  signatoryRole?: string;
+  paymentTerms?: string;
+  pol: string;
+  pod: string;
+  incoterm: string;
+  currency: string;
+  productName: string;
+  hsCode: string;
+  bagsCount: number;
+  netWeightMT: number;
+  unitPricePerMT: number;
+  totalAmount: number;
+  isId?: boolean;
+  onOpenSignatureModal?: (party?: "seller" | "buyer") => void;
+}) {
+  const sigFull = signatoryName || "Muhajirin Fatona";
+  const sigRoleText = signatoryRole || (isId ? "Direktur Ekspor" : "Export Director");
+  const fullBuyerAddress =
+    buyerCountry && !buyerAddress.toLowerCase().includes(buyerCountry.toLowerCase())
+      ? `${buyerAddress ? `${buyerAddress}, ` : ""}${buyerCountry}`
+      : buyerAddress || pod;
+  const issueDate = new Date().toLocaleDateString(isId ? "id-ID" : "en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+  const docNo = getDocumentNumber("Introduction Letter", isId);
+  const unitPriceLabel = formatMoney(unitPricePerMT || shipment.unitPrice || 0, currency);
+  const totalLabel = formatMoney(totalAmount || 0, currency);
+
+  return (
+    <div className="doc-content-wrapper unlk-doc-wrapper">
+      <DocTitleBanner
+        title={
+          isId
+            ? "SURAT PERKENALAN & PENAWARAN PASOKAN EKSPOR"
+            : "COMPANY INTRODUCTION & EXPORT SUPPLY LETTER"
+        }
+        themeColor={
+          shipment?.letterheadLayout === "geometric" ? shipment?.letterheadDividerColor : undefined
+        }
+      />
+
+      <div style={{ padding: "12px 4px 4px", display: "flex", flexDirection: "column", gap: "12px", color: "#1e293b", lineHeight: 1.55 }}>
+        {/* Ref & Date */}
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "9.5pt", borderBottom: "1px solid #cbd5e1", paddingBottom: "6px" }}>
+          <div>
+            <strong>{isId ? "No. Surat:" : "Ref. No.:"}</strong> {docNo}
+          </div>
+          <div>
+            <strong>{isId ? "Tanggal:" : "Date:"}</strong> {issueDate}
+          </div>
+        </div>
+
+        {/* Recipient */}
+        <div style={{ fontSize: "9.5pt" }}>
+          <div style={{ fontSize: "8pt", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.04em", color: "#64748b" }}>
+            {isId ? "Kepada Yth." : "To:"}
+          </div>
+          <div style={{ fontWeight: 700, color: "#0f172a", fontSize: "10.5pt", marginTop: "2px" }}>
+            {buyerName || (isId ? "Calon Mitra Importir" : "Prospective Import Partner")}
+          </div>
+          <div>{fullBuyerAddress}</div>
+          {buyerPicName && (
+            <div>
+              <strong>Attn:</strong> {buyerPicName}
+              {buyerPicRole ? ` (${buyerPicRole})` : ""}
+            </div>
+          )}
+        </div>
+
+        {/* Subject Box */}
+        <div style={{ background: "#f8fafc", border: "1px solid #cbd5e1", borderLeft: "3px solid #0f2942", padding: "7px 10px", fontSize: "9.5pt", fontWeight: 700, color: "#0f2942" }}>
+          {isId
+            ? `Perihal: Perkenalan Pemasok Ekspor Indonesia — ${productName} (HS Code: ${hsCode})`
+            : `Subject: Indonesian Export Supplier Introduction — ${productName} (HS Code: ${hsCode})`}
+        </div>
+
+        {/* Opening */}
+        <div style={{ fontSize: "9.5pt" }}>
+          <p style={{ margin: "0 0 8px" }}>
+            {isId
+              ? `Dengan hormat${buyerPicName ? ` Bapak/Ibu ${buyerPicName}` : ""},`
+              : `Dear ${buyerPicName || "Procurement & Sourcing Team"},`}
+          </p>
+          <p style={{ margin: 0 }}>
+            {isId
+              ? `Perkenalkan, kami ${exporterName}, perusahaan eksportir resmi dari Indonesia yang menyediakan pasokan komoditas ${productName} (HS Code: ${hsCode}) berstandar ekspor internasional dengan pengendalian mutu ketat dan kelengkapan dokumen kepabeanan.`
+              : `We are pleased to introduce ${exporterName}, an established Indonesian export supplier offering ${productName} (HS Code: ${hsCode}) produced under strict quality assurance and backed by complete international export documentation.`}
+          </p>
+        </div>
+
+        {/* Supply Overview Table */}
+        <div>
+          <div style={{ fontSize: "8.5pt", fontWeight: 700, color: "#0f2942", letterSpacing: "0.04em", textTransform: "uppercase", marginBottom: "5px" }}>
+            {isId ? "Ringkasan Kapasitas Pasokan Ekspor" : "Export Supply Overview"}
+          </div>
+          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "9pt" }}>
+            <tbody>
+              <tr>
+                <td style={{ width: "36%", border: "1px solid #cbd5e1", background: "#f8fafc", padding: "6px 8px", fontWeight: 600 }}>
+                  {isId ? "Komoditas & HS Code" : "Commodity & HS Code"}
+                </td>
+                <td style={{ border: "1px solid #cbd5e1", padding: "6px 8px" }}>
+                  <strong>{productName}</strong> (HS {hsCode})
+                </td>
+              </tr>
+              <tr>
+                <td style={{ border: "1px solid #cbd5e1", background: "#f8fafc", padding: "6px 8px", fontWeight: 600 }}>
+                  {isId ? "Volume & Kapasitas Muatan" : "Indicative Volume & Load"}
+                </td>
+                <td style={{ border: "1px solid #cbd5e1", padding: "6px 8px" }}>
+                  {formatNumber(bagsCount)} {shipment.unit || "pcs"} · Est. {formatNumber(netWeightMT, 2)} MT ({shipment.containerType || "40HC"})
+                </td>
+              </tr>
+              <tr>
+                <td style={{ border: "1px solid #cbd5e1", background: "#f8fafc", padding: "6px 8px", fontWeight: 600 }}>
+                  {isId ? "Skema Pengiriman" : "Delivery Terms (Incoterms)"}
+                </td>
+                <td style={{ border: "1px solid #cbd5e1", padding: "6px 8px" }}>
+                  {incoterm} {pod} (POL: {pol})
+                </td>
+              </tr>
+              <tr>
+                <td style={{ border: "1px solid #cbd5e1", background: "#f8fafc", padding: "6px 8px", fontWeight: 600 }}>
+                  {isId ? "Estimasi Harga Indikatif" : "Indicative Commercial Value"}
+                </td>
+                <td style={{ border: "1px solid #cbd5e1", padding: "6px 8px" }}>
+                  {unitPriceLabel} / MT · Est. Total <strong>{totalLabel}</strong>
+                </td>
+              </tr>
+              <tr>
+                <td style={{ border: "1px solid #cbd5e1", background: "#f8fafc", padding: "6px 8px", fontWeight: 600 }}>
+                  {isId ? "Skema Pembayaran" : "Standard Payment Terms"}
+                </td>
+                <td style={{ border: "1px solid #cbd5e1", padding: "6px 8px" }}>
+                  {paymentTerms || "30% Advance T/T, 70% against Scanned Copy of B/L"}
+                </td>
+              </tr>
+              <tr>
+                <td style={{ border: "1px solid #cbd5e1", background: "#f8fafc", padding: "6px 8px", fontWeight: 600 }}>
+                  {isId ? "Dokumen Pendukung" : "Export Documentation"}
+                </td>
+                <td style={{ border: "1px solid #cbd5e1", padding: "6px 8px" }}>
+                  Quotation, Proforma Invoice, Sales Contract, Commercial Invoice, Packing List, COO &amp; B/L
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        {/* Closing */}
+        <div style={{ fontSize: "9.5pt" }}>
+          <p style={{ margin: 0 }}>
+            {isId
+              ? "Kami siap berdiskusi mengenai spesifikasi teknis, jadwal pengiriman, serta pengiriman sampel evaluasi dan Certificate of Analysis (CoA). Apabila perusahaan Anda berminat, silakan hubungi kami kembali agar kami dapat segera menerbitkan Surat Penawaran Resmi (Quotation)."
+              : "We would welcome the opportunity to discuss your technical specifications, delivery schedule, and arrange product samples together with our Certificate of Analysis (CoA). Should our offering align with your sourcing requirements, please reply so we may promptly issue our Official Export Quotation."}
+          </p>
+        </div>
+
+        {/* Signatory */}
+        <div style={{ marginTop: "8px", display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
+          <div
+            style={{ cursor: onOpenSignatureModal ? "pointer" : "default" }}
+            onClick={() => onOpenSignatureModal?.("seller")}
+            title={isId ? "Klik untuk atur tanda tangan digital" : "Click to configure digital signature"}
+          >
+            <div style={{ fontSize: "9pt", color: "#475569", marginBottom: "6px" }}>
+              {isId ? "Hormat kami," : "Sincerely,"}
+            </div>
+            {shipment.sellerSignatureImage ? (
+              <img
+                src={shipment.sellerSignatureImage}
+                alt="Signature"
+                style={{ height: `${shipment.sellerSignatureHeight || 46}px`, objectFit: "contain", marginBottom: "4px" }}
+              />
+            ) : (
+              <div style={{ height: "42px" }} />
+            )}
+            <div style={{ fontWeight: 700, fontSize: "9.8pt", color: "#0f172a" }}>{sigFull}</div>
+            <div style={{ fontSize: "8.6pt", color: "#475569" }}>
+              {sigRoleText} · {exporterName}
+            </div>
+          </div>
+          <div style={{ fontSize: "8pt", color: "#64748b", textAlign: "right" }}>
+            <div>{exporterName}</div>
+            <div>{shipment.exporterContact || "+62 812-3456-7890"}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 // --------------------------------------------------------------------------

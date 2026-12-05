@@ -9,6 +9,7 @@ import type {
 
 export type Incoterm = "EXW" | "FCA" | "FOB" | "CFR" | "CIF" | "DAP" | "DDP";
 export type DocumentType =
+  | "Introduction Letter"
   | "Quotation"
   | "Proforma Invoice"
   | "Sales Contract"

@@ -71,7 +71,7 @@ const PRESETS: PresetMeta[] = [
     stage: "Pra-Transaksi",
     label: "Perkenalan",
     shortDesc: "Surat perkenalan & balasan inquiry",
-    defaultDocs: [],
+    defaultDocs: ["Introduction Letter"],
     defaultScannedCopy: false,
     defaultNonPhysicalNote: false,
   },
@@ -123,6 +123,7 @@ const PRESETS: PresetMeta[] = [
 ];
 
 const ALL_ATTACHABLE_DOCS: BuyerAttachableDoc[] = [
+  "Introduction Letter",
   "Quotation",
   "Proforma Invoice",
   "Sales Contract",
@@ -130,6 +131,10 @@ const ALL_ATTACHABLE_DOCS: BuyerAttachableDoc[] = [
   "Packing List",
   "Shipping Instruction",
 ];
+
+function getAttachableDocLabel(doc: BuyerAttachableDoc): string {
+  return doc === "Introduction Letter" ? "Surat Perkenalan" : doc;
+}
 
 function getOutboxStorageKey(ref: string): string {
   return `eksporflow:buyer-outbox:${ref || "default"}`;
@@ -1052,8 +1057,8 @@ export function BuyerCorrespondenceModule({
                         checked={checked}
                         onChange={() => toggleDocAttachment(doc)}
                       />
-                      <span className="buyer-doc-item-name" title={doc}>
-                        {doc}
+                      <span className="buyer-doc-item-name" title={getAttachableDocLabel(doc)}>
+                        {getAttachableDocLabel(doc)}
                       </span>
                       {badge?.hasCustomEdit && (
                         <span
@@ -1268,7 +1273,7 @@ export function BuyerCorrespondenceModule({
                 <dt>Lampiran</dt>
                 <dd>
                   {totalAttachmentCount > 0
-                    ? `${totalAttachmentCount} file (${[...selectedDocs, ...uploadedFiles.map((f) => f.filename)].slice(0, 2).join(", ")}${totalAttachmentCount > 2 ? ` +${totalAttachmentCount - 2}` : ""})`
+                    ? `${totalAttachmentCount} file (${[...selectedDocs.map(getAttachableDocLabel), ...uploadedFiles.map((f) => f.filename)].slice(0, 2).join(", ")}${totalAttachmentCount > 2 ? ` +${totalAttachmentCount - 2}` : ""})`
                     : "Tanpa lampiran"}
                 </dd>
               </div>
@@ -1346,7 +1351,9 @@ export function BuyerCorrespondenceModule({
                       <span key={doc} className="buyer-inbox-att-pill">
                         <Paperclip size={11} />
                         <span>
-                          {markAsScannedCopy && doc !== "Quotation" ? `SCANNED_COPY_${doc}.pdf` : `${doc}.pdf`}
+                          {markAsScannedCopy && doc !== "Quotation" && doc !== "Introduction Letter"
+                            ? `SCANNED_COPY_${doc}.pdf`
+                            : `${getAttachableDocLabel(doc)}.pdf`}
                         </span>
                       </span>
                     ))}
