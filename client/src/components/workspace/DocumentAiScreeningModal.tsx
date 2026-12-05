@@ -138,22 +138,22 @@ export function DocumentAiScreeningModal({
       }}
     >
       <div className="doc-screening-modal-container">
-        {/* 1. Clean Light Header */}
+        {/* 1. Compact Light Header */}
         <div className="doc-screening-modal-header">
           <div className="doc-audit-header-left">
             <div className="doc-audit-header-icon" aria-hidden="true">
-              <ShieldCheck size={17} />
+              <ShieldCheck size={16} />
             </div>
             <div className="doc-audit-header-copy">
               <div className="doc-audit-title-row">
                 <h3 id="doc-audit-modal-title" className="screening-modal-title">
-                  Audit Kepatuhan Dokumen
+                  Audit Dokumen
                 </h3>
                 <span className="doc-audit-doc-chip">{selectedDocument}</span>
+                <span className="screening-timestamp">
+                  · Dipindai {report.screenedAt} ({report.isEditedManual ? "Hasil edit" : "Data asli"})
+                </span>
               </div>
-              <span className="screening-timestamp">
-                Dipindai {report.screenedAt} · {report.isEditedManual ? "Naskah hasil edit pengguna" : "Data transaksi asli"}
-              </span>
             </div>
           </div>
 
@@ -180,18 +180,18 @@ export function DocumentAiScreeningModal({
           </div>
         </div>
 
-        {/* 2. Compact Score & Status Summary Band */}
+        {/* 2. Compact Score & Status Summary */}
         <div className={`screening-score-banner status-${report.status}`}>
           <div className="doc-audit-gauge" aria-label={`Skor kepatuhan ${report.score} dari 100`}>
-            <svg width="52" height="52" viewBox="0 0 52 52" className="doc-audit-gauge-svg">
-              <circle cx="26" cy="26" r={radius} fill="none" stroke="#e2e8f0" strokeWidth="4" />
+            <svg width="44" height="44" viewBox="0 0 52 52" className="doc-audit-gauge-svg">
+              <circle cx="26" cy="26" r={radius} fill="none" stroke="#e2e8f0" strokeWidth="4.5" />
               <circle
                 cx="26"
                 cy="26"
                 r={radius}
                 fill="none"
                 stroke={statusMeta.ringColor}
-                strokeWidth="4"
+                strokeWidth="4.5"
                 strokeLinecap="round"
                 strokeDasharray={circumference}
                 strokeDashoffset={strokeDashoffset}
@@ -208,38 +208,9 @@ export function DocumentAiScreeningModal({
             </div>
             <p className="score-summary-text">{report.summary}</p>
           </div>
-
-          <div className="score-stats-grid" role="group" aria-label="Ringkasan temuan">
-            <button
-              type="button"
-              className={`stat-pill error ${filterSeverity === "error" ? "is-selected" : ""}`}
-              onClick={() => setFilterSeverity(filterSeverity === "error" ? "all" : "error")}
-            >
-              <span className="stat-val">{report.errorCount}</span>
-              <span className="stat-lbl">Kritis</span>
-            </button>
-            <span className="doc-audit-stat-divider" aria-hidden="true" />
-            <button
-              type="button"
-              className={`stat-pill warning ${filterSeverity === "warning" ? "is-selected" : ""}`}
-              onClick={() => setFilterSeverity(filterSeverity === "warning" ? "all" : "warning")}
-            >
-              <span className="stat-val">{report.warningCount}</span>
-              <span className="stat-lbl">Peringatan</span>
-            </button>
-            <span className="doc-audit-stat-divider" aria-hidden="true" />
-            <button
-              type="button"
-              className={`stat-pill pass ${filterSeverity === "pass" ? "is-selected" : ""}`}
-              onClick={() => setFilterSeverity(filterSeverity === "pass" ? "all" : "pass")}
-            >
-              <span className="stat-val">{report.passedCount}</span>
-              <span className="stat-lbl">Valid</span>
-            </button>
-          </div>
         </div>
 
-        {/* 3. Clean Underline Filter Tabs */}
+        {/* 3. Clean Underline Filter Tabs (Single Source of Counts) */}
         <div className="screening-filter-strip" role="tablist" aria-label="Filter hasil audit">
           <button
             type="button"
@@ -258,7 +229,7 @@ export function DocumentAiScreeningModal({
             className={`filter-btn error ${filterSeverity === "error" ? "active" : ""}`}
             onClick={() => setFilterSeverity("error")}
           >
-            <span>Kesalahan Kritis</span>
+            <span>Kritis</span>
             <span className="filter-count">{report.errorCount}</span>
           </button>
           <button
@@ -268,7 +239,7 @@ export function DocumentAiScreeningModal({
             className={`filter-btn warning ${filterSeverity === "warning" ? "active" : ""}`}
             onClick={() => setFilterSeverity("warning")}
           >
-            <span>Peringatan &amp; Ejaan</span>
+            <span>Peringatan</span>
             <span className="filter-count">{report.warningCount}</span>
           </button>
           <button
@@ -278,39 +249,40 @@ export function DocumentAiScreeningModal({
             className={`filter-btn pass ${filterSeverity === "pass" ? "active" : ""}`}
             onClick={() => setFilterSeverity("pass")}
           >
-            <span>Terverifikasi Valid</span>
+            <span>Valid</span>
             <span className="filter-count">{report.passedCount}</span>
           </button>
         </div>
 
-        {/* 4. Severity-Sorted Findings List */}
+        {/* 4. Unified Clean Checklist Findings List */}
         <div className="screening-findings-list">
           {filteredFindings.length === 0 ? (
             <div className="screening-empty-state">
-              <CheckCircle2 size={24} className="doc-audit-icon is-pass" />
+              <CheckCircle2 size={22} className="doc-audit-icon is-pass" />
               <p className="doc-audit-empty-title">Tidak ada temuan pada kategori ini</p>
               <p className="doc-audit-empty-sub">Seluruh bagian yang diperiksa telah memenuhi standar ekspor.</p>
             </div>
           ) : (
-            filteredFindings.map((finding) => {
-              const isActionable = finding.severity !== "pass";
-              const categoryLabel = CATEGORY_LABELS[finding.category] || "Umum";
-              return (
-                <div
-                  key={finding.id}
-                  className={`finding-card severity-${finding.severity} ${isActionable ? "is-actionable" : "is-compact"}`}
-                >
-                  <div className="finding-icon-col">{renderSeverityIcon(finding.severity)}</div>
+            <div className="doc-audit-checklist">
+              {filteredFindings.map((finding) => {
+                const isActionable = finding.severity !== "pass";
+                const categoryLabel = CATEGORY_LABELS[finding.category] || "Umum";
+                return (
+                  <div
+                    key={finding.id}
+                    className={`finding-card severity-${finding.severity} ${isActionable ? "is-actionable" : "is-compact"}`}
+                  >
+                    <div className="finding-icon-col">{renderSeverityIcon(finding.severity)}</div>
 
-                  <div className="finding-body-col">
-                    <div className="finding-header">
-                      <div className="finding-title-group">
-                        <h4 className="finding-title">{finding.title}</h4>
-                        <span className="finding-location">{finding.location}</span>
-                      </div>
+                    <div className="finding-body-col">
+                      <div className="finding-header">
+                        <div className="finding-title-group">
+                          <h4 className="finding-title">{finding.title}</h4>
+                          <span className="finding-location">
+                            {categoryLabel} · {finding.location}
+                          </span>
+                        </div>
 
-                      <div className="finding-tags">
-                        <span className="finding-category-tag">{categoryLabel}</span>
                         <span className={`finding-severity-tag severity-${finding.severity}`}>
                           {finding.severity === "error" && "Kritis"}
                           {finding.severity === "warning" && "Peringatan"}
@@ -318,20 +290,20 @@ export function DocumentAiScreeningModal({
                           {finding.severity === "info" && "Info"}
                         </span>
                       </div>
+
+                      <p className="finding-desc">{finding.description}</p>
+
+                      {isActionable && finding.recommendation && (
+                        <p className="finding-recommendation-box">
+                          <span className="rec-label">Saran:</span>
+                          <span className="rec-text">{finding.recommendation}</span>
+                        </p>
+                      )}
                     </div>
-
-                    <p className="finding-desc">{finding.description}</p>
-
-                    {isActionable && finding.recommendation && (
-                      <div className="finding-recommendation-box">
-                        <span className="rec-label">Rekomendasi:</span>
-                        <span className="rec-text">{finding.recommendation}</span>
-                      </div>
-                    )}
                   </div>
-                </div>
-              );
-            })
+                );
+              })}
+            </div>
           )}
         </div>
 
