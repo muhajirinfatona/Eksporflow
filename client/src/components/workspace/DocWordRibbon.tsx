@@ -5199,14 +5199,17 @@ export function DocWordRibbon({
                     {[
                       {
                         id: "none",
-                        label: "Polos Standar",
+                        shortLabel: "Polos",
+                        label: "Polos (Tanpa Bingkai)",
                         frameStyle: {
-                          border: "1px solid #cbd5e1",
+                          border: "1px solid transparent",
                           borderRadius: "2px",
+                          background: "#e2e8f0",
                         },
                       },
                       {
                         id: "solid",
+                        shortLabel: "Tegas",
                         label: "Bingkai Tegas",
                         frameStyle: {
                           border: "2px solid #0f2942",
@@ -5215,6 +5218,7 @@ export function DocWordRibbon({
                       },
                       {
                         id: "double",
+                        shortLabel: "Ganda",
                         label: "Bingkai Ganda",
                         frameStyle: {
                           border: "3px double #0f2942",
@@ -5223,6 +5227,7 @@ export function DocWordRibbon({
                       },
                       {
                         id: "rounded",
+                        shortLabel: "Tumpul",
                         label: "Sudut Membulat",
                         frameStyle: {
                           border: "1.5px solid #334155",
@@ -5231,6 +5236,7 @@ export function DocWordRibbon({
                       },
                       {
                         id: "oval",
+                        shortLabel: "Oval",
                         label: "Bingkai Oval",
                         frameStyle: {
                           border: "1.5px solid #334155",
@@ -5239,6 +5245,7 @@ export function DocWordRibbon({
                       },
                       {
                         id: "dashed",
+                        shortLabel: "Putus",
                         label: "Garis Putus",
                         frameStyle: {
                           border: "1.5px dashed #475569",
@@ -5258,23 +5265,13 @@ export function DocWordRibbon({
                           }}
                           title={frame.label}
                         >
-                          <div
-                            style={{
-                              width: "100%",
-                              height: "100%",
-                              background: "#f8fafc",
-                              display: "flex",
-                              alignItems: "center",
-                              justifyContent: "center",
-                              overflow: "hidden",
-                              ...frame.frameStyle,
-                            }}
-                          >
-                            <svg width="16" height="12" viewBox="0 0 16 12" fill="none" aria-hidden="true">
-                              <circle cx="5" cy="4" r="1.4" fill="#94a3b8" />
-                              <path d="M2 10L6 6.2L9.2 8.8L11.5 6.8L14 10H2Z" fill="#cbd5e1" />
+                          <div className="doc-ribbon-frame-preview" style={frame.frameStyle}>
+                            <svg width="14" height="10" viewBox="0 0 16 12" fill="none" aria-hidden="true">
+                              <circle cx="5" cy="4" r="1.4" fill="#64748b" />
+                              <path d="M2 10L6 6.2L9.2 8.8L11.5 6.8L14 10H2Z" fill="#94a3b8" />
                             </svg>
                           </div>
+                          <span className="doc-ribbon-frame-lbl">{frame.shortLabel}</span>
                         </button>
                       );
                     })}
