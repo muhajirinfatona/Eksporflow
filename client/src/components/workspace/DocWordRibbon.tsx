@@ -295,6 +295,98 @@ function ShapeGlyph({ type, size = 13 }: { type: string; size?: number }) {
   }
 }
 
+/** Authentic Microsoft Word Wrap Text vector icons (monochrome ink + navy arch object). */
+function WrapTextGlyph({ mode }: { mode: "inline" | "square" | "tight" | "through" | "topBottom" | "behind" | "front" }) {
+  const line = "#64748b";
+  const obj = "#0f2942";
+  const objSoft = "#cbd5e1";
+
+  switch (mode) {
+    case "inline":
+      return (
+        <svg width="20" height="16" viewBox="0 0 20 16" fill="none" aria-hidden="true">
+          <line x1="1.5" y1="2.5" x2="18.5" y2="2.5" stroke={line} strokeWidth="1.2" strokeLinecap="round" />
+          <path d="M5.5 11.5C5.5 7.8 7.5 5.2 10 5.2C12.5 5.2 14.5 7.8 14.5 11.5H5.5Z" fill={obj} />
+          <line x1="1.5" y1="11.5" x2="4" y2="11.5" stroke={line} strokeWidth="1.2" strokeLinecap="round" />
+          <line x1="16" y1="11.5" x2="18.5" y2="11.5" stroke={line} strokeWidth="1.2" strokeLinecap="round" />
+          <line x1="1.5" y1="14" x2="18.5" y2="14" stroke={line} strokeWidth="1.2" strokeLinecap="round" />
+        </svg>
+      );
+    case "square":
+      return (
+        <svg width="20" height="16" viewBox="0 0 20 16" fill="none" aria-hidden="true">
+          <line x1="1.5" y1="2.2" x2="18.5" y2="2.2" stroke={line} strokeWidth="1.2" strokeLinecap="round" />
+          <line x1="1.5" y1="5.1" x2="4.5" y2="5.1" stroke={line} strokeWidth="1.2" strokeLinecap="round" />
+          <line x1="15.5" y1="5.1" x2="18.5" y2="5.1" stroke={line} strokeWidth="1.2" strokeLinecap="round" />
+          <line x1="1.5" y1="8" x2="4.5" y2="8" stroke={line} strokeWidth="1.2" strokeLinecap="round" />
+          <line x1="15.5" y1="8" x2="18.5" y2="8" stroke={line} strokeWidth="1.2" strokeLinecap="round" />
+          <line x1="1.5" y1="10.9" x2="4.5" y2="10.9" stroke={line} strokeWidth="1.2" strokeLinecap="round" />
+          <line x1="15.5" y1="10.9" x2="18.5" y2="10.9" stroke={line} strokeWidth="1.2" strokeLinecap="round" />
+          <line x1="1.5" y1="13.8" x2="18.5" y2="13.8" stroke={line} strokeWidth="1.2" strokeLinecap="round" />
+          <path d="M6.2 11.2C6.2 7.5 7.8 5 10 5C12.2 5 13.8 7.5 13.8 11.2H6.2Z" fill={obj} />
+        </svg>
+      );
+    case "tight":
+      return (
+        <svg width="20" height="16" viewBox="0 0 20 16" fill="none" aria-hidden="true">
+          <line x1="1.5" y1="2.2" x2="18.5" y2="2.2" stroke={line} strokeWidth="1.2" strokeLinecap="round" />
+          <line x1="1.5" y1="5.1" x2="6.2" y2="5.1" stroke={line} strokeWidth="1.2" strokeLinecap="round" />
+          <line x1="13.8" y1="5.1" x2="18.5" y2="5.1" stroke={line} strokeWidth="1.2" strokeLinecap="round" />
+          <line x1="1.5" y1="8" x2="5" y2="8" stroke={line} strokeWidth="1.2" strokeLinecap="round" />
+          <line x1="15" y1="8" x2="18.5" y2="8" stroke={line} strokeWidth="1.2" strokeLinecap="round" />
+          <line x1="1.5" y1="10.9" x2="4.4" y2="10.9" stroke={line} strokeWidth="1.2" strokeLinecap="round" />
+          <line x1="15.6" y1="10.9" x2="18.5" y2="10.9" stroke={line} strokeWidth="1.2" strokeLinecap="round" />
+          <line x1="1.5" y1="13.8" x2="18.5" y2="13.8" stroke={line} strokeWidth="1.2" strokeLinecap="round" />
+          <path d="M6.2 11.2C6.2 7.5 7.8 5 10 5C12.2 5 13.8 7.5 13.8 11.2H6.2Z" fill={obj} />
+        </svg>
+      );
+    case "through":
+      return (
+        <svg width="20" height="16" viewBox="0 0 20 16" fill="none" aria-hidden="true">
+          <line x1="1.5" y1="2.2" x2="18.5" y2="2.2" stroke={line} strokeWidth="1.2" strokeLinecap="round" />
+          <line x1="1.5" y1="5.1" x2="7" y2="5.1" stroke={line} strokeWidth="1.2" strokeLinecap="round" />
+          <line x1="13" y1="5.1" x2="18.5" y2="5.1" stroke={line} strokeWidth="1.2" strokeLinecap="round" />
+          <line x1="1.5" y1="8" x2="6" y2="8" stroke={line} strokeWidth="1.2" strokeLinecap="round" />
+          <line x1="14" y1="8" x2="18.5" y2="8" stroke={line} strokeWidth="1.2" strokeLinecap="round" />
+          <line x1="1.5" y1="10.9" x2="5.2" y2="10.9" stroke={line} strokeWidth="1.2" strokeLinecap="round" />
+          <line x1="14.8" y1="10.9" x2="18.5" y2="10.9" stroke={line} strokeWidth="1.2" strokeLinecap="round" />
+          <line x1="1.5" y1="13.8" x2="18.5" y2="13.8" stroke={line} strokeWidth="1.2" strokeLinecap="round" />
+          <path d="M6.5 11.2C6.5 8 8 5.2 10 5.2C12 5.2 13.5 8 13.5 11.2C12.3 10.2 11.2 9.8 10 9.8C8.8 9.8 7.7 10.2 6.5 11.2Z" fill={obj} />
+        </svg>
+      );
+    case "topBottom":
+      return (
+        <svg width="20" height="16" viewBox="0 0 20 16" fill="none" aria-hidden="true">
+          <line x1="1.5" y1="2.2" x2="18.5" y2="2.2" stroke={line} strokeWidth="1.2" strokeLinecap="round" />
+          <path d="M5.8 11.2C5.8 7.4 7.6 4.8 10 4.8C12.4 4.8 14.2 7.4 14.2 11.2H5.8Z" fill={obj} />
+          <line x1="1.5" y1="13.8" x2="18.5" y2="13.8" stroke={line} strokeWidth="1.2" strokeLinecap="round" />
+        </svg>
+      );
+    case "behind":
+      return (
+        <svg width="20" height="16" viewBox="0 0 20 16" fill="none" aria-hidden="true">
+          <path d="M5.8 11.4C5.8 7.4 7.6 4.6 10 4.6C12.4 4.6 14.2 7.4 14.2 11.4H5.8Z" fill={objSoft} />
+          <line x1="1.5" y1="2.2" x2="18.5" y2="2.2" stroke={line} strokeWidth="1.2" strokeLinecap="round" />
+          <line x1="1.5" y1="5.1" x2="18.5" y2="5.1" stroke={obj} strokeWidth="1.2" strokeLinecap="round" />
+          <line x1="1.5" y1="8" x2="18.5" y2="8" stroke={obj} strokeWidth="1.2" strokeLinecap="round" />
+          <line x1="1.5" y1="10.9" x2="18.5" y2="10.9" stroke={obj} strokeWidth="1.2" strokeLinecap="round" />
+          <line x1="1.5" y1="13.8" x2="18.5" y2="13.8" stroke={line} strokeWidth="1.2" strokeLinecap="round" />
+        </svg>
+      );
+    case "front":
+      return (
+        <svg width="20" height="16" viewBox="0 0 20 16" fill="none" aria-hidden="true">
+          <line x1="1.5" y1="2.2" x2="18.5" y2="2.2" stroke={line} strokeWidth="1.2" strokeLinecap="round" />
+          <line x1="1.5" y1="5.1" x2="18.5" y2="5.1" stroke={line} strokeWidth="1.2" strokeLinecap="round" />
+          <line x1="1.5" y1="8" x2="18.5" y2="8" stroke={line} strokeWidth="1.2" strokeLinecap="round" />
+          <line x1="1.5" y1="10.9" x2="18.5" y2="10.9" stroke={line} strokeWidth="1.2" strokeLinecap="round" />
+          <line x1="1.5" y1="13.8" x2="18.5" y2="13.8" stroke={line} strokeWidth="1.2" strokeLinecap="round" />
+          <path d="M5.6 11.5C5.6 7.3 7.5 4.4 10 4.4C12.5 4.4 14.4 7.3 14.4 11.5H5.6Z" fill={obj} stroke="#ffffff" strokeWidth="1.1" />
+        </svg>
+      );
+  }
+}
+
 export function DocWordRibbon({
   shipment,
   update,
@@ -5449,10 +5541,11 @@ export function DocWordRibbon({
                                 }}
                                 style={{
                                   width: "100%",
-                                  padding: "6px 12px",
+                                  padding: "6px 10px",
                                   display: "flex",
                                   alignItems: "center",
                                   justifyContent: "space-between",
+                                  gap: "8px",
                                   background: isCurrent ? "#eef2f6" : "transparent",
                                   color: isCurrent ? "#0f2942" : "#334155",
                                   fontWeight: isCurrent ? 600 : 500,
@@ -5462,8 +5555,25 @@ export function DocWordRibbon({
                                   textAlign: "left",
                                 }}
                               >
-                                <span>{item.label}</span>
-                                {isCurrent && <Check size={12} style={{ color: "#0f2942" }} />}
+                                <span style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>
+                                  <span
+                                    style={{
+                                      width: "24px",
+                                      height: "20px",
+                                      borderRadius: "4px",
+                                      border: "1px solid rgba(15, 23, 42, 0.08)",
+                                      background: "#ffffff",
+                                      display: "inline-flex",
+                                      alignItems: "center",
+                                      justifyContent: "center",
+                                      flexShrink: 0,
+                                    }}
+                                  >
+                                    <WrapTextGlyph mode={item.id} />
+                                  </span>
+                                  <span>{item.label}</span>
+                                </span>
+                                {isCurrent && <Check size={12} style={{ color: "#0f2942", flexShrink: 0 }} />}
                               </button>
                             </React.Fragment>
                           );
@@ -5480,16 +5590,23 @@ export function DocWordRibbon({
                           }}
                           style={{
                             width: "100%",
-                            padding: "5px 12px",
+                            padding: "6px 10px",
                             fontSize: "11px",
+                            fontWeight: 500,
                             color: "#475569",
                             background: "transparent",
                             border: "none",
                             textAlign: "left",
                             cursor: "pointer",
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "8px",
                           }}
                         >
-                          Ikuti Teks (Reset X/Y)
+                          <span style={{ width: "24px", display: "inline-flex", justifyContent: "center", flexShrink: 0 }}>
+                            <Move size={12} strokeWidth={1.75} style={{ color: "#64748b" }} />
+                          </span>
+                          <span>Ikuti Teks (Reset X/Y)</span>
                         </button>
                         <button
                           type="button"
@@ -5500,7 +5617,7 @@ export function DocWordRibbon({
                           }}
                           style={{
                             width: "100%",
-                            padding: "6px 12px",
+                            padding: "6px 10px",
                             fontSize: "11px",
                             fontWeight: 500,
                             color: "#0f172a",
@@ -5508,9 +5625,15 @@ export function DocWordRibbon({
                             border: "none",
                             textAlign: "left",
                             cursor: "pointer",
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "8px",
                           }}
                         >
-                          Opsi Tata Letak Lainnya
+                          <span style={{ width: "24px", display: "inline-flex", justifyContent: "center", flexShrink: 0 }}>
+                            <SlidersHorizontal size={12} strokeWidth={1.75} style={{ color: "#475569" }} />
+                          </span>
+                          <span>Opsi Tata Letak Lainnya</span>
                         </button>
                       </div>
                     )}
