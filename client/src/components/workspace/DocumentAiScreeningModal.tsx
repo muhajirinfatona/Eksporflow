@@ -7,6 +7,7 @@ import {
   ChevronDown,
   Info,
   RefreshCw,
+  Wrench,
   X,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -15,6 +16,7 @@ import {
   screenExportDocument,
   type DocumentScreeningReport,
   type ScreeningFinding,
+  type ScreeningFixAction,
   type ScreeningSeverity,
 } from "@/lib/documentAiScreening";
 
@@ -42,10 +44,32 @@ function readCurrentPaperText(): string {
   return paperEl ? paperEl.textContent || "" : "";
 }
 
+function replaceTypoInPaperDom(patternSource: string, replacement: string): number {
+  if (typeof document === "undefined") return 0;
+  const paperEl = document.querySelector(".paper-document");
+  if (!paperEl) return 0;
+  const regex = new RegExp(patternSource, "gi");
+  const walker = document.createTreeWalker(paperEl, NodeFilter.SHOW_TEXT);
+  let replacedCount = 0;
+  let node = walker.nextNode();
+  while (node) {
+    const val = node.nodeValue || "";
+    if (regex.test(val)) {
+      regex.lastIndex = 0;
+      node.nodeValue = val.replace(regex, replacement);
+      replacedCount++;
+    }
+    regex.lastIndex = 0;
+    node = walker.nextNode();
+  }
+  return replacedCount;
+}
+
 export function DocumentAiScreeningModal({
   isOpen,
   onClose,
   shipment,
+  update,
   selectedDocument,
   isId = false,
   onOpenMasterData,
@@ -111,6 +135,76 @@ export function DocumentAiScreeningModal({
     }, 350);
   };
 
+  const handleExecuteFix = (action: ScreeningFixAction) => {
+    if (action.type === "open_master_data") {
+      if (onOpenMasterData) {
+        onOpenMasterData();
+      } else {
+        onClose();
+        toast.info("Buka tombol 'Data Master' di atas dokumen untuk melengkapi data transaksi.");
+      }
+      return;
+    }
+
+    if (action.type === "enable_edit_mode") {
+      if (onEnableEditMode) {
+        onEnableEditMode();
+      } else {
+        onClose();
+        toast.info("Aktifkan 'Mode Edit' di ribbon atas untuk menyunting naskah dokumen.");
+      }
+      return;
+    }
+
+    if (action.type === "update_field") {
+      const entries = Object.entries(action.updates) as [keyof Shipment, Shipment[keyof Shipment]][];
+      for (const [key, value] of entries) {
+        update(key, value);
+      }
+      const nextShipment: Shipment = { ...shipment, ...action.updates };
+      const nextReport = screenExportDocument(
+        nextShipment,
+        selectedDocument,
+        readCurrentPaperText(),
+        isId,
+      );
+      setReport(nextReport);
+      setExpandedId(null);
+      toast.success("Perbaikan diterapkan", {
+        description: action.successMessage,
+      });
+      return;
+    }
+
+    if (action.type === "replace_typo") {
+      const count = replaceTypoInPaperDom(action.pattern, action.replacement);
+      if (count > 0) {
+        update("docEditorContentVersion", (shipment.docEditorContentVersion || 0) + 1);
+        const nextReport = screenExportDocument(
+          shipment,
+          selectedDocument,
+          readCurrentPaperText(),
+          isId,
+        );
+        setReport(nextReport);
+        setExpandedId(null);
+        toast.success("Ejaan diperbaiki", {
+          description: action.successMessage,
+        });
+      } else if (onEnableEditMode) {
+        onEnableEditMode();
+      }
+    }
+  };
+
+  const handleSecondaryAction = (type: "open_master_data" | "enable_edit_mode") => {
+    if (type === "open_master_data" && onOpenMasterData) {
+      onOpenMasterData();
+    } else if (type === "enable_edit_mode" && onEnableEditMode) {
+      onEnableEditMode();
+    }
+  };
+
   // Ring progress SVG (radius 20, circumference ~125.66)
   const radius = 20;
   const circumference = 2 * Math.PI * radius;
@@ -136,22 +230,15 @@ export function DocumentAiScreeningModal({
     }
   };
 
-  const getFixAction = (finding: ScreeningFinding): { label: string; onClick: () => void } | null => {
-    if (finding.severity === "pass") return null;
-    if (finding.category === "commercial" || finding.category === "banking" || finding.category === "logistics") {
-      return onOpenMasterData ? { label: "Perbaiki di Data Master", onClick: onOpenMasterData } : null;
-    }
-    if (finding.category === "legal" || finding.category === "spelling" || finding.category === "structure") {
-      return onEnableEditMode ? { label: "Edit Naskah Dokumen", onClick: onEnableEditMode } : null;
-    }
-    return null;
-  };
-
   const renderFindingRow = (finding: ScreeningFinding) => {
     const isActionable = finding.severity !== "pass";
     const isExpanded = expandedId === finding.id;
     const previewLine = isActionable ? finding.location : finding.description;
-    const fixAction = getFixAction(finding);
+    const isAutoFix =
+      finding.fixAction?.type === "update_field" || finding.fixAction?.type === "replace_typo";
+    const canShowSecondary =
+      (finding.secondaryAction?.type === "open_master_data" && Boolean(onOpenMasterData)) ||
+      (finding.secondaryAction?.type === "enable_edit_mode" && Boolean(onEnableEditMode));
 
     return (
       <div
@@ -190,22 +277,38 @@ export function DocumentAiScreeningModal({
             {!isActionable && (
               <p className="finding-detail-meta">{finding.location}</p>
             )}
-            <p className="finding-desc">{finding.description}</p>
+            <p className="finding-desc">
+              {isActionable ? finding.description : finding.recommendation}
+            </p>
             {isActionable && finding.recommendation && (
               <div className="finding-recommendation-box">
                 <p className="rec-line">
                   <span className="rec-label">Saran:</span>
                   <span className="rec-text">{finding.recommendation}</span>
                 </p>
-                {fixAction && (
-                  <button
-                    type="button"
-                    className="finding-fix-btn"
-                    onClick={fixAction.onClick}
-                  >
-                    <span>{fixAction.label}</span>
-                    <ArrowRight size={13} />
-                  </button>
+                {(finding.fixAction || canShowSecondary) && (
+                  <div className="finding-action-row">
+                    {finding.fixAction && (
+                      <button
+                        type="button"
+                        className={`finding-fix-btn ${isAutoFix ? "is-autofix" : ""}`}
+                        onClick={() => handleExecuteFix(finding.fixAction!)}
+                      >
+                        {isAutoFix ? <Wrench size={12.5} /> : null}
+                        <span>{finding.fixAction.label}</span>
+                        {!isAutoFix ? <ArrowRight size={13} /> : null}
+                      </button>
+                    )}
+                    {canShowSecondary && finding.secondaryAction && (
+                      <button
+                        type="button"
+                        className="finding-fix-secondary-btn"
+                        onClick={() => handleSecondaryAction(finding.secondaryAction!.type)}
+                      >
+                        <span>{finding.secondaryAction.label}</span>
+                      </button>
+                    )}
+                  </div>
                 )}
               </div>
             )}

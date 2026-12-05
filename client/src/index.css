@@ -19314,11 +19314,18 @@ table.unlk-items-table th.active-cell {
   color: #334155;
 }
 
+.finding-action-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .finding-fix-btn {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 4px 10px;
+  padding: 5px 11px;
   background: #ffffff;
   border: 1px solid #d5dde7;
   border-radius: 6px;
@@ -19327,12 +19334,43 @@ table.unlk-items-table th.active-cell {
   font-size: 11.5px;
   font-weight: 500;
   cursor: pointer;
-  transition: background-color 0.14s ease, border-color 0.14s ease;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
 }
 
 .finding-fix-btn:hover {
   background: #eef4fb;
   border-color: #93c5fd;
+}
+
+.finding-fix-btn.is-autofix {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  color: #ffffff;
+}
+
+.finding-fix-btn.is-autofix:hover {
+  background: #1e40af;
+  border-color: #1e40af;
+}
+
+.finding-fix-secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 8px;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  box-shadow: none;
+  color: #475569;
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.finding-fix-secondary-btn:hover {
+  background: rgba(15, 23, 42, 0.05);
+  color: #0f172a;
 }
 
 /* Modal Footer */

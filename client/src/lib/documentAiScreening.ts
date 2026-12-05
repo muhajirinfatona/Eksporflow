@@ -10,6 +10,29 @@ export type ScreeningCategory =
   | "spelling"
   | "structure";
 
+export type ScreeningFixAction =
+  | {
+      type: "update_field";
+      label: string;
+      updates: Partial<Shipment>;
+      successMessage: string;
+    }
+  | {
+      type: "replace_typo";
+      label: string;
+      pattern: string;
+      replacement: string;
+      successMessage: string;
+    }
+  | {
+      type: "open_master_data";
+      label: string;
+    }
+  | {
+      type: "enable_edit_mode";
+      label: string;
+    };
+
 export interface ScreeningFinding {
   id: string;
   category: ScreeningCategory;
@@ -18,9 +41,9 @@ export interface ScreeningFinding {
   location: string;
   description: string;
   recommendation: string;
-  suggestedFix?: {
-    field?: keyof Shipment;
-    value?: any;
+  fixAction?: ScreeningFixAction;
+  secondaryAction?: {
+    type: "open_master_data" | "enable_edit_mode";
     label: string;
   };
 }
@@ -37,158 +60,387 @@ export interface DocumentScreeningReport {
   screenedAt: string;
 }
 
-// Common export document contract typos and their corrections
 const TYPO_PATTERNS = [
-  { regex: /\btelegrafic\b/i, correct: "telegraphic", desc: "Ejaan keliru 'telegrafic' dalam naskah bahasa Inggris" },
-  { regex: /\bcomodity\b/i, correct: "commodity", desc: "Ejaan keliru 'comodity' (kurang huruf m)" },
-  { regex: /\binco[\s-]terms\b/i, correct: "Incoterms 2020", desc: "Format Incoterms sebaiknya merujuk ke standar ICC 'Incoterms 2020'" },
-  { regex: /\bagreemnt\b|\bagrement\b/i, correct: "agreement", desc: "Ejaan keliru pada kata 'agreement'" },
-  { regex: /\barbitation\b/i, correct: "arbitration", desc: "Ejaan keliru 'arbitation' pada klausul penyelesaian sengketa" },
-  { regex: /\bdiscrepency\b/i, correct: "discrepancy", desc: "Ejaan keliru 'discrepency' pada klausul klaim buyer" },
-  { regex: /\bquantiy\b|\bquntity\b/i, correct: "quantity", desc: "Ejaan keliru pada kata 'quantity'" },
-  { regex: /\breciept\b/i, correct: "receipt", desc: "Ejaan keliru 'reciept' (aturan i-before-e)" },
-  { regex: /\binsurence\b/i, correct: "insurance", desc: "Ejaan keliru pada kata 'insurance'" },
-  { regex: /\bpaymnt\b/i, correct: "payment", desc: "Ejaan keliru pada kata 'payment'" },
-  { regex: /\bkomoditi\b/i, correct: "komoditas", desc: "Standar baku KBBI adalah 'komoditas' bukan 'komoditi'" },
-  { regex: /\bkwitansi\b/i, correct: "kuitansi", desc: "Standar baku KBBI adalah 'kuitansi' bukan 'kwitansi'" },
-  { regex: /\banalisa\b/i, correct: "analisis", desc: "Standar baku KBBI pada Certificate of Analysis adalah 'analisis'" },
+  { regex: /\btelegrafic\b/i, source: "\\btelegrafic\\b", correct: "telegraphic", desc: "Ejaan keliru 'telegrafic' dalam naskah bahasa Inggris." },
+  { regex: /\bcomodity\b/i, source: "\\bcomodity\\b", correct: "commodity", desc: "Ejaan keliru 'comodity' (kurang huruf 'm')." },
+  { regex: /\binco[\s-]terms\b/i, source: "\\binco[\\s-]terms\\b", correct: "Incoterms 2020", desc: "Format penulisan sebaiknya merujuk standar resmi ICC 'Incoterms 2020'." },
+  { regex: /\bagreemnt\b|\bagrement\b/i, source: "\\bagreemnt\\b|\\bagrement\\b", correct: "agreement", desc: "Ejaan keliru pada kata 'agreement'." },
+  { regex: /\barbitation\b/i, source: "\\barbitation\\b", correct: "arbitration", desc: "Ejaan keliru 'arbitation' pada klausul penyelesaian sengketa." },
+  { regex: /\bdiscrepency\b/i, source: "\\bdiscrepency\\b", correct: "discrepancy", desc: "Ejaan keliru 'discrepency' pada klausul klaim buyer." },
+  { regex: /\bquantiy\b|\bquntity\b/i, source: "\\bquantiy\\b|\\bquntity\\b", correct: "quantity", desc: "Ejaan keliru pada kata 'quantity'." },
+  { regex: /\breciept\b/i, source: "\\breciept\\b", correct: "receipt", desc: "Ejaan keliru 'reciept' (ejaan benar: 'receipt')." },
+  { regex: /\binsurence\b/i, source: "\\binsurence\\b", correct: "insurance", desc: "Ejaan keliru pada kata 'insurance'." },
+  { regex: /\bpaymnt\b/i, source: "\\bpaymnt\\b", correct: "payment", desc: "Ejaan keliru pada kata 'payment'." },
+  { regex: /\bkomoditi\b/i, source: "\\bkomoditi\\b", correct: "komoditas", desc: "Bentuk baku KBBI adalah 'komoditas', bukan 'komoditi'." },
+  { regex: /\bkwitansi\b/i, source: "\\bkwitansi\\b", correct: "kuitansi", desc: "Bentuk baku KBBI adalah 'kuitansi', bukan 'kwitansi'." },
+  { regex: /\banalisa\b/i, source: "\\banalisa\\b", correct: "analisis", desc: "Bentuk baku KBBI adalah 'analisis', bukan 'analisa'." },
 ];
 
+const ARBITRATION_CLAUSE_ID =
+  "Arbitrase & Penyelesaian Sengketa: Setiap perselisihan yang timbul dari kontrak ini diselesaikan secara musyawarah, atau jika tidak tercapai, melalui Badan Arbitrase Nasional Indonesia (BANI Jakarta) atau ICC International Court of Arbitration sesuai ketentuan Incoterms 2020.";
+const ARBITRATION_CLAUSE_EN =
+  "Arbitration & Dispute Resolution: Any dispute arising out of or in connection with this contract shall be settled amicably, failing which it shall be finally resolved by arbitration under the Rules of BANI (Indonesian National Board of Arbitration) or ICC Arbitration.";
+
+const FORCE_MAJEURE_CLAUSE_ID =
+  "Keadaan Kahar (Force Majeure): Kedua pihak dibebaskan dari tanggung jawab keterlambatan akibat bencana alam, perang, embargo pemerintah, atau pemogokan pelabuhan sesuai ICC Force Majeure Clause 2020.";
+const FORCE_MAJEURE_CLAUSE_EN =
+  "Force Majeure: Neither party shall be liable for delay or non-performance caused by natural disasters, war, government embargo, or port strikes in accordance with the ICC Force Majeure Clause 2020.";
+
+function appendSpecialTerm(existing: string | undefined, clause: string): string {
+  const base = (existing || "").trim();
+  return base ? `${base}\n\n${clause}` : clause;
+}
+
 /**
- * AI Advisor: Menjalankan screening kepatuhan hukum, finansial, logistik,
- * dan deteksi kesalahan penulisan/typo pada dokumen ekspor sebelum & sesudah diedit.
+ * Menjalankan audit kepatuhan kontekstual sesuai jenis dokumen ekspor (PI, SC, CI, PL, SI)
+ * berbasis data transaksi aktual, lengkap dengan aksi perbaikan langsung.
  */
 export function screenExportDocument(
   shipment: Shipment,
   docType: DocumentType,
   currentTextOrHtml: string = "",
-  isId: boolean = false
+  isId: boolean = false,
 ): DocumentScreeningReport {
   const findings: ScreeningFinding[] = [];
   const textContent = currentTextOrHtml.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
   const isEditedManual = Boolean(shipment.docEditorMode && currentTextOrHtml.length > 50);
 
-  // 1. COMMERCIAL & FINANCIAL CHECKS
-  const netWeightMT = (shipment.quantity * (shipment.cartonWeight || 10)) / 1000 || 18;
-  const unitPrice = shipment.unitPrice || 2200;
-  const expectedTotal = netWeightMT * unitPrice;
+  const isFinancialDoc =
+    docType === "Proforma Invoice" ||
+    docType === "Commercial Invoice" ||
+    docType === "Sales Contract";
+  const isSalesContract = docType === "Sales Contract";
+  const isCargoDoc =
+    docType === "Packing List" ||
+    docType === "Shipping Instruction" ||
+    docType === "Bill of Lading";
+  const isShippingDoc =
+    docType === "Shipping Instruction" || docType === "Bill of Lading";
 
-  // Cek kalkulasi kemasan / koli
-  const bagsCount = shipment.cartonQty || 900;
-  const weightPerBag = shipment.cartonWeight || 20;
-  const calculatedKgs = bagsCount * weightPerBag;
-  const expectedKgs = netWeightMT * 1000;
+  // Hitung nilai & kuantitas aktual dari lineItems atau field utama
+  const activeLineItems = Array.isArray(shipment.lineItems) && shipment.lineItems.length > 0
+    ? shipment.lineItems
+    : [];
+  const totalQty = activeLineItems.length > 0
+    ? activeLineItems.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0)
+    : Number(shipment.quantity) || 0;
+  const totalContractValue = activeLineItems.length > 0
+    ? activeLineItems.reduce(
+        (sum, item) => sum + (Number(item.quantity) || 0) * (Number(item.unitPrice) || 0),
+        0,
+      )
+    : (Number(shipment.quantity) || 0) * (Number(shipment.unitPrice) || 0);
 
-  if (Math.abs(calculatedKgs - expectedKgs) > 1) {
+  const currency = shipment.currency || "USD";
+  const unitLabel = shipment.unit || "carton";
+  const cartonQty = Number(shipment.cartonQty) || 0;
+  const cartonWeight = Number(shipment.cartonWeight) || 0;
+  const totalNetKg = cartonQty * cartonWeight;
+
+  // ------------------------------------------------------------------
+  // 1. KEMASAN, KUANTITAS & KALKULASI NILAI
+  // ------------------------------------------------------------------
+  if (cartonQty <= 0 || cartonWeight <= 0) {
+    findings.push({
+      id: "err-packaging-missing",
+      category: "commercial",
+      severity: "error",
+      title: "Data kemasan atau berat per kemasan belum lengkap",
+      location: "Spesifikasi Kemasan",
+      description: `Jumlah kemasan (${cartonQty}) atau berat per kemasan (${cartonWeight} kg) bernilai nol sehingga berat bersih tidak dapat dihitung.`,
+      recommendation: "Lengkapi jumlah koli dan berat per kemasan di Data Master transaksi.",
+      fixAction: {
+        type: "open_master_data",
+        label: "Lengkapi di Data Master",
+      },
+    });
+  } else if (totalQty > 0 && unitLabel.toLowerCase().includes("carton") && Math.abs(cartonQty - totalQty) > 0) {
     findings.push({
       id: "err-packaging-math",
       category: "commercial",
       severity: "error",
-      title: "Kalkulasi kemasan dan berat bersih tidak cocok",
+      title: "Jumlah kemasan tidak sinkron dengan kuantitas order",
       location: "Spesifikasi Kemasan",
-      description: `Total ${bagsCount.toLocaleString("id-ID")} karung @ ${weightPerBag} kg menghasilkan ${calculatedKgs.toLocaleString("id-ID")} kg, berbeda dengan berat kontrak ${expectedKgs.toLocaleString("id-ID")} kg.`,
-      recommendation: "Sesuaikan jumlah karung atau berat per karung agar cocok dengan berat netto kontrak.",
+      description: `Tercatat ${cartonQty.toLocaleString("id-ID")} kemasan, berbeda dengan kuantitas order ${totalQty.toLocaleString("id-ID")} ${unitLabel}.`,
+      recommendation: `Samakan jumlah kemasan menjadi ${totalQty.toLocaleString("id-ID")} agar Packing List dan Invoice konsisten.`,
+      fixAction: {
+        type: "update_field",
+        label: `Sinkronkan ke ${totalQty.toLocaleString("id-ID")} kemasan`,
+        updates: { cartonQty: totalQty },
+        successMessage: `Jumlah kemasan disinkronkan menjadi ${totalQty.toLocaleString("id-ID")}.`,
+      },
+      secondaryAction: {
+        type: "open_master_data",
+        label: "Ubah di Data Master",
+      },
     });
   } else {
+    const netMt = (totalNetKg / 1000).toLocaleString("id-ID", { maximumFractionDigits: 2 });
     findings.push({
       id: "pass-packaging-math",
       category: "commercial",
       severity: "pass",
       title: "Kalkulasi kemasan & berat bersih",
       location: "Spesifikasi Kemasan",
-      description: `${bagsCount.toLocaleString("id-ID")} karung @ ${weightPerBag} kg = ${(calculatedKgs / 1000).toFixed(0)} MT`,
-      recommendation: "Spesifikasi kemasan sudah sinkron dengan berat bersih.",
+      description: `${cartonQty.toLocaleString("id-ID")} kemasan @ ${cartonWeight} kg = ${totalNetKg.toLocaleString("id-ID")} kg (${netMt} MT)`,
+      recommendation: "Spesifikasi kemasan sudah sinkron.",
     });
   }
 
-  // Cek Tare Weight & Kelayakan Berat Kotor vs Bersih
-  const cartonGrossKgs = (shipment.cartonWeight || 20) * (shipment.cartonQty || 900);
-  const totalNetKgs = expectedKgs;
-  if (cartonGrossKgs > 0 && totalNetKgs > 0 && cartonGrossKgs < totalNetKgs) {
-    findings.push({
-      id: "err-gross-le-net",
-      category: "commercial",
-      severity: "error",
-      title: "Berat kotor lebih kecil dari berat bersih",
-      location: "Spesifikasi Bobot",
-      description: `Berat kotor (${cartonGrossKgs.toLocaleString("id-ID")} kg) tidak boleh lebih kecil dari berat bersih (${totalNetKgs.toLocaleString("id-ID")} kg).`,
-      recommendation: "Tambahkan bobot kemasan (karung, kardus, atau palet) pada data berat kotor.",
-    });
+  if (isFinancialDoc) {
+    if (totalContractValue <= 0 || totalQty <= 0) {
+      findings.push({
+        id: "err-commercial-total",
+        category: "commercial",
+        severity: "error",
+        title: "Nilai transaksi atau kuantitas barang masih nol",
+        location: "Rincian Harga & Barang",
+        description: "Harga satuan atau jumlah barang belum diisi sehingga total nilai faktur bernilai 0.",
+        recommendation: "Isi kuantitas dan harga satuan pada Data Master sebelum menerbitkan dokumen komersial.",
+        fixAction: {
+          type: "open_master_data",
+          label: "Isi Harga di Data Master",
+        },
+      });
+    } else {
+      const formattedTotal = totalContractValue.toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      });
+      const detailSummary =
+        activeLineItems.length > 1
+          ? `${activeLineItems.length} item (${totalQty.toLocaleString("id-ID")} ${unitLabel}) = ${currency} ${formattedTotal}`
+          : `${totalQty.toLocaleString("id-ID")} ${unitLabel} × ${currency} ${(Number(shipment.unitPrice) || 0).toLocaleString("en-US", { minimumFractionDigits: 2 })} = ${currency} ${formattedTotal}`;
+      findings.push({
+        id: "pass-commercial-total",
+        category: "commercial",
+        severity: "pass",
+        title: docType === "Sales Contract" ? "Kalkulasi nilai kontrak" : "Kalkulasi nilai faktur",
+        location: "Rincian Barang & Harga",
+        description: detailSummary,
+        recommendation: "Perhitungan nilai transaksi sudah akurat.",
+      });
+    }
   }
 
-  // Cek Total Nilai Finansial
-  findings.push({
-    id: "pass-commercial-total",
-    category: "commercial",
-    severity: "pass",
-    title: "Kalkulasi nilai kontrak",
-    location: "Pasal 2 · Kuantitas & Harga",
-    description: `${netWeightMT} MT × ${shipment.currency || "USD"} ${unitPrice.toLocaleString("en-US", { minimumFractionDigits: 2 })} = ${shipment.currency || "USD"} ${expectedTotal.toLocaleString("en-US", { minimumFractionDigits: 2 })}`,
-    recommendation: "Perhitungan nilai kontrak sudah akurat.",
-  });
+  // ------------------------------------------------------------------
+  // 2. PERBANKAN & SYARAT PEMBAYARAN (PI, CI, SC)
+  // ------------------------------------------------------------------
+  if (isFinancialDoc) {
+    const rawSwift = (shipment.bankSwift || "").trim().toUpperCase();
+    const rawAccount = (shipment.bankAccountNo || "").trim();
+    const validSwift = /^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$/.test(rawSwift);
 
-  // 2. BANKING & PAYMENT TERMS COMPLIANCE
-  const swiftCode = "BMRIIDJA";
-  const validSwift = /^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$/.test(swiftCode);
-  if (!validSwift) {
-    findings.push({
-      id: "err-swift-invalid",
-      category: "banking",
-      severity: "error",
-      title: "Format kode SWIFT bank tidak valid",
-      location: "Data Perbankan",
-      description: `Kode SWIFT '${swiftCode}' tidak memenuhi format ISO 9362 (8 atau 11 karakter alfanumerik).`,
-      recommendation: "Periksa kembali kode SWIFT bank eksportir agar sesuai jaringan perbankan internasional.",
-    });
-  } else {
-    findings.push({
-      id: "pass-swift-valid",
-      category: "banking",
-      severity: "pass",
-      title: "Kode SWIFT bank valid",
-      location: "Data Perbankan",
-      description: `Kode SWIFT ${swiftCode} memenuhi standar ISO 9362 untuk transfer T/T.`,
-      recommendation: "Data perbankan siap digunakan untuk instruksi pembayaran.",
-    });
+    if (!rawSwift || !rawAccount) {
+      findings.push({
+        id: "warn-bank-incomplete",
+        category: "banking",
+        severity: "warning",
+        title: "Rekening bank & kode SWIFT perusahaan belum diisi",
+        location: "Data Perbankan",
+        description:
+          "Nomor rekening atau kode SWIFT perusahaan belum tersimpan di transaksi ini (dokumen masih memakai rekening contoh). Pastikan rekening asli terisi sebelum dikirim ke buyer.",
+        recommendation: "Masukkan nama bank, nomor rekening, dan kode SWIFT resmi perusahaan Anda di Data Master.",
+        fixAction: {
+          type: "open_master_data",
+          label: "Isi Rekening di Data Master",
+        },
+      });
+    } else if (!validSwift) {
+      findings.push({
+        id: "err-swift-invalid",
+        category: "banking",
+        severity: "error",
+        title: "Format kode SWIFT bank tidak valid",
+        location: "Data Perbankan",
+        description: `Kode SWIFT '${rawSwift}' tidak memenuhi standar internasional ISO 9362 (8 atau 11 karakter alfanumerik).`,
+        recommendation: "Perbaiki kode SWIFT bank eksportir di Data Master agar transfer T/T tidak ditolak bank koresponden.",
+        fixAction: {
+          type: "open_master_data",
+          label: "Perbaiki di Data Master",
+        },
+      });
+    } else {
+      findings.push({
+        id: "pass-swift-valid",
+        category: "banking",
+        severity: "pass",
+        title: "Rekening & kode SWIFT bank valid",
+        location: "Data Perbankan",
+        description: `${shipment.bankName || "Bank Eksportir"} · SWIFT ${rawSwift} · No. Rek ${rawAccount}`,
+        recommendation: "Data perbankan memenuhi standar ISO 9362.",
+      });
+    }
+
+    const paymentText = (shipment.paymentTerms || "").trim();
+    const paymentLower = paymentText.toLowerCase();
+    const hasProtection =
+      paymentLower.includes("advance") ||
+      paymentLower.includes("dp") ||
+      paymentLower.includes("down payment") ||
+      paymentLower.includes("uang muka") ||
+      paymentLower.includes("l/c") ||
+      paymentLower.includes("letter of credit");
+
+    if (!paymentText || !hasProtection) {
+      findings.push({
+        id: "warn-no-advance-payment",
+        category: "banking",
+        severity: "warning",
+        title: "Syarat pembayaran belum mencantumkan DP atau L/C",
+        location: "Syarat Pembayaran",
+        description:
+          paymentText
+            ? `Syarat pembayaran '${paymentText}' belum mencantumkan uang muka (DP) atau jaminan L/C sehingga risiko modal produksi ditanggung penuh eksportir.`
+            : "Ketentuan pembayaran masih kosong.",
+        recommendation: "Terapkan skema aman seperti 30%–50% DP (T/T) di muka dan pelunasan terhadap salinan B/L.",
+        fixAction: {
+          type: "update_field",
+          label: "Terapkan 30% DP + 70% Copy B/L",
+          updates: {
+            paymentTerms: "30% Advance Payment (T/T), 70% against Scanned Copy of B/L",
+          },
+          successMessage: "Syarat pembayaran diperbarui ke 30% DP + 70% against Copy of B/L.",
+        },
+        secondaryAction: {
+          type: "open_master_data",
+          label: "Atur Manual di Data Master",
+        },
+      });
+    } else {
+      findings.push({
+        id: "pass-advance-payment",
+        category: "banking",
+        severity: "pass",
+        title: "Ketentuan pembayaran aman (DP / L/C)",
+        location: "Syarat Pembayaran",
+        description: paymentText,
+        recommendation: "Skema pembayaran melindungi arus kas eksportir.",
+      });
+    }
   }
 
-  // Cek Struktur Pembayaran Ekspor Aman (Minimal ada Down Payment)
-  const paymentText = (shipment.paymentTerms || "50% Advance Payment, 50% against Copy of B/L").toLowerCase();
-  const hasAdvance = paymentText.includes("advance") || paymentText.includes("dp") || paymentText.includes("down payment") || paymentText.includes("uang muka");
-  if (!hasAdvance) {
-    findings.push({
-      id: "warn-no-advance-payment",
-      category: "banking",
-      severity: "warning",
-      title: "Belum ada ketentuan uang muka (DP)",
-      location: "Syarat Pembayaran",
-      description: "Syarat pembayaran belum mencantumkan uang muka sehingga risiko produksi dan kontainer ditanggung penuh eksportir.",
-      recommendation: "Pertimbangkan uang muka minimal 30%–50% sebelum barang dimuat ke kapal.",
-    });
-  } else {
-    findings.push({
-      id: "pass-advance-payment",
-      category: "banking",
-      severity: "pass",
-      title: "Ketentuan uang muka (DP) tersedia",
-      location: "Syarat Pembayaran",
-      description: "Klausul Advance Payment tercantum untuk mengamankan arus kas sebelum pengapalan.",
-      recommendation: "Pertahankan skema DP dan pelunasan terhadap salinan B/L.",
-    });
+  // ------------------------------------------------------------------
+  // 3. DIMENSI, CBM & LOGISTIK PENGAPALAN (PL, SI, BL, dan Incoterms)
+  // ------------------------------------------------------------------
+  if (isCargoDoc) {
+    const l = Number(shipment.cartonLength) || 0;
+    const w = Number(shipment.cartonWidth) || 0;
+    const h = Number(shipment.cartonHeight) || 0;
+    if (l <= 0 || w <= 0 || h <= 0) {
+      findings.push({
+        id: "err-cbm-dimensions",
+        category: "logistics",
+        severity: "error",
+        title: "Dimensi kemasan (P × L × T) belum lengkap",
+        location: "Volume & CBM Kargo",
+        description: "Dimensi kemasan diperlukan untuk menghitung total kubikasi (CBM) pada Packing List dan Shipping Instruction.",
+        recommendation: "Isi ukuran kemasan dalam cm agar kalkulasi CBM akurat.",
+        fixAction: {
+          type: "update_field",
+          label: "Isi Dimensi Standar (40×30×25 cm)",
+          updates: { cartonLength: 40, cartonWidth: 30, cartonHeight: 25 },
+          successMessage: "Dimensi kemasan standar (40×30×25 cm) diterapkan.",
+        },
+        secondaryAction: {
+          type: "open_master_data",
+          label: "Isi Ukuran Asli di Data Master",
+        },
+      });
+    } else {
+      const totalCbm = ((l * w * h) / 1_000_000) * cartonQty;
+      findings.push({
+        id: "pass-cbm-dimensions",
+        category: "logistics",
+        severity: "pass",
+        title: "Dimensi kemasan & kubikasi CBM terhitung",
+        location: "Volume & CBM Kargo",
+        description: `${l}×${w}×${h} cm · Total volume ${totalCbm.toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 3 })} CBM`,
+        recommendation: "Data dimensi dan volume sudah lengkap.",
+      });
+    }
+
+    if (!(shipment.packageType || "").trim()) {
+      findings.push({
+        id: "warn-package-type",
+        category: "logistics",
+        severity: "warning",
+        title: "Jenis kemasan belum dicantumkan",
+        location: "Spesifikasi Kemasan",
+        description: "Jenis kemasan (mis. Carton box, PP Woven Bag, Drum) wajib jelas pada Packing List dan manifes pelayaran.",
+        recommendation: "Tetapkan jenis kemasan standar untuk kargo ini.",
+        fixAction: {
+          type: "update_field",
+          label: "Setel ke 'Carton box'",
+          updates: { packageType: "Carton box" },
+          successMessage: "Jenis kemasan diatur ke 'Carton box'.",
+        },
+        secondaryAction: {
+          type: "open_master_data",
+          label: "Ubah di Data Master",
+        },
+      });
+    }
   }
 
-  // 3. LOGISTICS & INCOTERMS CONSISTENCY
+  // Incoterms & Named Place (semua dokumen kecuali PL murni jika tidak perlu, tetap berguna di PI/CI/SC/SI)
   const incoterm = (shipment.incoterm || "FOB").toUpperCase();
-  const pol = shipment.namedPlace || "Makassar New Port, South Sulawesi, Indonesia";
-  if (incoterm === "FOB" && !pol.toLowerCase().includes("indonesia") && !pol.toLowerCase().includes("makassar")) {
+  const namedPlace = (shipment.namedPlace || "").trim();
+  const isIndonesiaPort =
+    /indonesia|makassar|tanjung\s*priok|jakarta|surabaya|perak|belawan|semarang|emas|panjang|palembang|pontianak|balikpapan|bitung/i.test(
+      namedPlace,
+    );
+
+  if (!namedPlace) {
+    findings.push({
+      id: "err-named-place-empty",
+      category: "logistics",
+      severity: "error",
+      title: `Lokasi penyerahan (Named Place) untuk ${incoterm} kosong`,
+      location: "Ketentuan Pengapalan",
+      description: `Incoterms ${incoterm} wajib mencantumkan nama pelabuhan/tempat penyerahan secara spesifik.`,
+      recommendation:
+        incoterm === "FOB" || incoterm === "FCA" || incoterm === "EXW"
+          ? "Isi pelabuhan muat asal di Indonesia (mis. Makassar New Port, Indonesia)."
+          : `Isi pelabuhan tujuan sesuai destinasi (${shipment.destination || "Port of Destination"}).`,
+      fixAction: {
+        type: "update_field",
+        label:
+          incoterm === "FOB" || incoterm === "FCA" || incoterm === "EXW"
+            ? "Isi Makassar New Port, Indonesia"
+            : `Isi ${shipment.destination || "Port of Destination"}`,
+        updates: {
+          namedPlace:
+            incoterm === "FOB" || incoterm === "FCA" || incoterm === "EXW"
+              ? "Makassar New Port, Indonesia"
+              : shipment.destination || "Port of Destination",
+        },
+        successMessage: "Lokasi penyerahan (Named Place) telah dilengkapi.",
+      },
+      secondaryAction: {
+        type: "open_master_data",
+        label: "Ubah di Data Master",
+      },
+    });
+  } else if (incoterm === "FOB" && !isIndonesiaPort) {
     findings.push({
       id: "warn-incoterm-named-place",
       category: "logistics",
       severity: "warning",
-      title: "Named Place pada Incoterms FOB kurang tepat",
+      title: "Named Place pada Incoterms FOB mengarah ke luar negeri",
       location: "Ketentuan Pengapalan",
-      description: "Pada FOB, lokasi penyerahan (named place) harus mencantumkan pelabuhan muat di negara asal, bukan pelabuhan tujuan.",
-      recommendation: "Ubah lokasi penyerahan menjadi Pelabuhan Muat Indonesia (Incoterms 2020).",
+      description: `Tertulis '${namedPlace}'. Pada FOB, lokasi penyerahan wajib merupakan pelabuhan muat di negara asal (Indonesia), bukan pelabuhan bongkar.`,
+      recommendation: "Ubah Named Place ke pelabuhan muat di Indonesia agar sesuai ICC Incoterms 2020.",
+      fixAction: {
+        type: "update_field",
+        label: "Ubah ke Makassar New Port, Indonesia",
+        updates: { namedPlace: "Makassar New Port, Indonesia" },
+        successMessage: "Named Place FOB disesuaikan ke Makassar New Port, Indonesia.",
+      },
+      secondaryAction: {
+        type: "open_master_data",
+        label: "Pilih Pelabuhan di Data Master",
+      },
     });
   } else {
     findings.push({
@@ -197,59 +449,137 @@ export function screenExportDocument(
       severity: "pass",
       title: `Incoterms ${incoterm} sesuai`,
       location: "Ketentuan Pengapalan",
-      description: `Ketentuan penyerahan ${incoterm} selaras dengan pembagian risiko dan dokumen ekspor.`,
-      recommendation: "Ketentuan logistik sudah sesuai standar Incoterms 2020.",
+      description: `${incoterm} ${namedPlace} (Incoterms 2020)`,
+      recommendation: "Ketentuan pengapalan sudah sesuai standar Incoterms 2020.",
     });
   }
 
-  // Cek Tanggal Pengiriman vs Tanggal Terbit
-  const shipmentDate = new Date("2026-11-25");
-  const contractDate = new Date("2026-11-02");
-  if (shipmentDate < contractDate) {
-    findings.push({
-      id: "err-shipment-date",
-      category: "logistics",
-      severity: "error",
-      title: "Tanggal pengapalan mendahului tanggal kontrak",
-      location: "Jadwal Pengapalan",
-      description: "Batas pengapalan tercatat lebih awal daripada tanggal penandatanganan kontrak.",
-      recommendation: "Atur jadwal pengapalan minimal 14–30 hari setelah kontrak ditandatangani.",
-    });
+  // Detail Pengapalan Khusus Shipping Instruction / B/L
+  if (isShippingDoc) {
+    const missingShippingFields: string[] = [];
+    if (!(shipment.bookingNumber || "").trim()) missingShippingFields.push("No. Booking");
+    if (!(shipment.containerNumber || "").trim()) missingShippingFields.push("No. Kontainer");
+    if (!(shipment.sealNumber || "").trim()) missingShippingFields.push("No. Segel (Seal)");
+    if (!(shipment.vesselName || "").trim()) missingShippingFields.push("Nama Kapal (Vessel)");
+
+    if (missingShippingFields.length > 0) {
+      findings.push({
+        id: "warn-shipping-details",
+        category: "logistics",
+        severity: "warning",
+        title: "Detail pengapalan (Booking / Kontainer / Seal) belum lengkap",
+        location: "Instruksi Pengapalan (SI)",
+        description: `Field berikut belum diisi: ${missingShippingFields.join(", ")}. Forwarder membutuhkan data ini untuk menerbitkan draf B/L dan VGM.`,
+        recommendation: "Lengkapi data booking, kontainer, segel, dan kapal pada Data Master sebelum mengirim SI ke forwarder.",
+        fixAction: {
+          type: "open_master_data",
+          label: "Lengkapi di Data Master",
+        },
+      });
+    } else {
+      findings.push({
+        id: "pass-shipping-details",
+        category: "logistics",
+        severity: "pass",
+        title: "Identitas kapal, kontainer & segel lengkap",
+        location: "Instruksi Pengapalan (SI)",
+        description: `${shipment.vesselName} · Kontainer ${shipment.containerNumber} · Seal ${shipment.sealNumber}`,
+        recommendation: "Data operasional siap diteruskan ke pelayaran.",
+      });
+    }
   }
 
-  // 4. LEGAL & DISPUTE CLAUSE
-  const hasArbitration = textContent.toLowerCase().includes("arbitration") || textContent.toLowerCase().includes("arbitrase") || textContent.toLowerCase().includes("bani") || textContent.toLowerCase().includes("icc");
-  const hasForceMajeure = textContent.toLowerCase().includes("force majeure") || textContent.toLowerCase().includes("keadaan kahar");
+  // ------------------------------------------------------------------
+  // 4. KLAUSUL HUKUM (KHUSUS SALES CONTRACT)
+  // ------------------------------------------------------------------
+  if (isSalesContract) {
+    const combinedLegalText = `${textContent} ${shipment.contractSpecialTerms || ""}`.toLowerCase();
+    const hasArbitration =
+      combinedLegalText.includes("arbitration") ||
+      combinedLegalText.includes("arbitrase") ||
+      combinedLegalText.includes("bani");
+    const hasForceMajeure =
+      combinedLegalText.includes("force majeure") ||
+      combinedLegalText.includes("keadaan kahar");
 
-  if (!hasArbitration) {
-    findings.push({
-      id: "warn-missing-arbitration",
-      category: "legal",
-      severity: "warning",
-      title: "Klausul Arbitrase belum tercantum",
-      location: "Pasal 6 · Arbitrase",
-      description: "Belum terdapat klausul penyelesaian sengketa (BANI Jakarta atau ICC Arbitration) untuk menghindari proses hukum di pengadilan negara pembeli.",
-      recommendation: "Tambahkan klausul arbitrase standar BANI atau ICC pada bagian syarat dan ketentuan.",
-    });
+    if (!hasArbitration) {
+      const clause = isId ? ARBITRATION_CLAUSE_ID : ARBITRATION_CLAUSE_EN;
+      findings.push({
+        id: "warn-missing-arbitration",
+        category: "legal",
+        severity: "warning",
+        title: "Klausul Arbitrase belum tercantum",
+        location: "Pasal 6 · Arbitrase",
+        description:
+          "Belum ditemukan klausul penyelesaian sengketa (BANI Jakarta atau ICC Arbitration) pada naskah Sales Contract.",
+        recommendation: "Sisipkan klausul arbitrase standar BANI/ICC agar sengketa tidak harus melalui pengadilan negara pembeli.",
+        fixAction: {
+          type: "update_field",
+          label: "Sisipkan Klausul Arbitrase",
+          updates: {
+            contractSpecialTerms: appendSpecialTerm(shipment.contractSpecialTerms, clause),
+          },
+          successMessage: "Klausul Arbitrase standar BANI/ICC berhasil disisipkan ke Sales Contract.",
+        },
+        secondaryAction: {
+          type: "enable_edit_mode",
+          label: "Edit Naskah Manual",
+        },
+      });
+    } else {
+      findings.push({
+        id: "pass-arbitration",
+        category: "legal",
+        severity: "pass",
+        title: "Klausul Arbitrase & penyelesaian sengketa tercantum",
+        location: "Pasal 6 · Arbitrase",
+        description: "Klausul arbitrase internasional (BANI / ICC) sudah melindungi Sales Contract.",
+        recommendation: "Klausul hukum sengketa sudah sesuai.",
+      });
+    }
+
+    if (!hasForceMajeure) {
+      const clause = isId ? FORCE_MAJEURE_CLAUSE_ID : FORCE_MAJEURE_CLAUSE_EN;
+      findings.push({
+        id: "warn-missing-force-majeure",
+        category: "legal",
+        severity: "warning",
+        title: "Klausul Force Majeure belum tercantum",
+        location: "Pasal 6 · Force Majeure",
+        description:
+          "Belum ditemukan klausul pembebasan tanggung jawab untuk keadaan kahar (bencana alam, embargo, pemogokan pelabuhan) pada Sales Contract.",
+        recommendation: "Sisipkan klausul Force Majeure standar ICC 2020 pada kontrak.",
+        fixAction: {
+          type: "update_field",
+          label: "Sisipkan Klausul Force Majeure",
+          updates: {
+            contractSpecialTerms: appendSpecialTerm(shipment.contractSpecialTerms, clause),
+          },
+          successMessage: "Klausul Force Majeure (ICC 2020) berhasil disisipkan ke Sales Contract.",
+        },
+        secondaryAction: {
+          type: "enable_edit_mode",
+          label: "Edit Naskah Manual",
+        },
+      });
+    } else {
+      findings.push({
+        id: "pass-force-majeure",
+        category: "legal",
+        severity: "pass",
+        title: "Klausul Force Majeure tercantum",
+        location: "Pasal 6 · Force Majeure",
+        description: "Klausul pembebasan tanggung jawab keadaan kahar (ICC 2020) tersedia pada kontrak.",
+        recommendation: "Perlindungan keadaan kahar sudah aktif.",
+      });
+    }
   }
 
-  if (!hasForceMajeure) {
-    findings.push({
-      id: "warn-missing-force-majeure",
-      category: "legal",
-      severity: "warning",
-      title: "Klausul Force Majeure belum tercantum",
-      location: "Pasal 6 · Force Majeure",
-      description: "Belum terdapat klausul pembebasan tanggung jawab untuk keadaan kahar seperti bencana alam, embargo, atau pemogokan pelabuhan.",
-      recommendation: "Tambahkan klausul Force Majeure mengacu pada ICC Force Majeure Clause 2020.",
-    });
-  }
-
-  // 5. TYPO & SPELLING DETECTION (BEFORE & AFTER EDITING)
-  let typoFoundCount = 0;
+  // ------------------------------------------------------------------
+  // 5. DETEKSI TYPO & KEUTUHAN IDENTITAS BUYER (SEMUA DOKUMEN)
+  // ------------------------------------------------------------------
   for (const typo of TYPO_PATTERNS) {
     if (typo.regex.test(textContent)) {
-      typoFoundCount++;
       findings.push({
         id: `typo-${typo.correct}`,
         category: "spelling",
@@ -257,14 +587,25 @@ export function screenExportDocument(
         title: `Perbaikan ejaan: gunakan '${typo.correct}'`,
         location: isEditedManual ? "Naskah hasil edit" : "Naskah dokumen",
         description: typo.desc,
-        recommendation: `Ganti kata tersebut menjadi '${typo.correct}'.`,
+        recommendation: `Ganti kata yang keliru menjadi '${typo.correct}' agar dokumen terlihat profesional.`,
+        fixAction: {
+          type: "replace_typo",
+          label: `Perbaiki ke '${typo.correct}'`,
+          pattern: typo.source,
+          replacement: typo.correct,
+          successMessage: `Ejaan diperbaiki otomatis menjadi '${typo.correct}'.`,
+        },
+        secondaryAction: {
+          type: "enable_edit_mode",
+          label: "Edit Naskah Manual",
+        },
       });
     }
   }
 
-  // Cek apakah ada teks hasil edit yang menghapus nomor kontrak atau nama buyer
-  if (isEditedManual) {
-    const hasBuyerInEdit = textContent.toLowerCase().includes(shipment.buyer.toLowerCase().slice(0, 8));
+  if (isEditedManual && (shipment.buyer || "").trim().length >= 3) {
+    const buyerNeedle = shipment.buyer.trim().toLowerCase().slice(0, 8);
+    const hasBuyerInEdit = textContent.toLowerCase().includes(buyerNeedle);
     if (!hasBuyerInEdit) {
       findings.push({
         id: "err-buyer-name-missing",
@@ -273,12 +614,18 @@ export function screenExportDocument(
         title: "Nama buyer tidak ditemukan pada naskah",
         location: "Identitas Pembeli",
         description: `Nama buyer '${shipment.buyer}' tidak terbaca pada naskah dokumen hasil edit.`,
-        recommendation: "Pastikan nama lengkap badan hukum buyer tetap tercantum.",
+        recommendation: "Kembalikan nama lengkap badan hukum buyer agar dokumen tetap sah secara hukum.",
+        fixAction: {
+          type: "enable_edit_mode",
+          label: "Edit Naskah Dokumen",
+        },
       });
     }
   }
 
-  // Hitung Skor & Status
+  // ------------------------------------------------------------------
+  // 6. SKOR & RINGKASAN AKHIR
+  // ------------------------------------------------------------------
   const errorCount = findings.filter((f) => f.severity === "error").length;
   const warningCount = findings.filter((f) => f.severity === "warning").length;
   const passedCount = findings.filter((f) => f.severity === "pass").length;
@@ -295,11 +642,11 @@ export function screenExportDocument(
 
   let summary = "";
   if (status === "verified") {
-    summary = "Seluruh pemeriksaan kepatuhan terpenuhi. Dokumen siap diterbitkan.";
+    summary = `Seluruh pemeriksaan kepatuhan untuk ${docType} terpenuhi. Dokumen siap diterbitkan.`;
   } else if (status === "warning") {
-    summary = `Ditemukan ${warningCount} peringatan minor. Dokumen dapat diterbitkan setelah ditinjau.`;
+    summary = `Ditemukan ${warningCount} hal yang perlu ditinjau pada ${docType}. Gunakan tombol perbaikan di bawah bila perlu.`;
   } else {
-    summary = `Ditemukan ${errorCount} kesalahan kritis yang perlu diperbaiki sebelum terbit.`;
+    summary = `Ditemukan ${errorCount} kesalahan kritis pada ${docType} yang perlu diperbaiki sebelum terbit.`;
   }
 
   return {
@@ -311,6 +658,10 @@ export function screenExportDocument(
     passedCount,
     findings,
     isEditedManual,
-    screenedAt: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
+    screenedAt: new Date().toLocaleTimeString("id-ID", {
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+    }),
   };
 }
