@@ -2796,10 +2796,10 @@ export function DocumentsModule({
               type="button"
               className="doc-tool-btn"
               onClick={() => navigate("buyer_outbox")}
-              title="Kirim penawaran (Quotation), PI tagihan DP, atau salinan digital dokumen ke email buyer"
+              title="Buka halaman Korespondensi untuk mengirim dokumen ke email buyer"
             >
               <Mail size={13.5} />
-              <span>Kirim ke Buyer</span>
+              <span>Korespondensi</span>
             </button>
           </div>
 

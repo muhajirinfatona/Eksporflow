@@ -51,8 +51,8 @@ const PRESETS: PresetMeta[] = [
   {
     id: "quotation",
     stage: "Pra-Transaksi",
-    label: "Penawaran (Quotation)",
-    shortDesc: "Kirim penawaran harga ekspor, spesifikasi & syarat bayar ke prospek buyer",
+    label: "Penawaran",
+    shortDesc: "Quotation resmi",
     defaultDocs: ["Quotation"],
     defaultScannedCopy: false,
     defaultNonPhysicalNote: false,
@@ -60,8 +60,8 @@ const PRESETS: PresetMeta[] = [
   {
     id: "pre_tx_followup",
     stage: "Pra-Transaksi",
-    label: "Follow-Up & Sampel",
-    shortDesc: "Tindak lanjut inquiry, pengiriman sampel, atau negosiasi harga awal",
+    label: "Follow-Up",
+    shortDesc: "Negosiasi & sampel",
     defaultDocs: ["Quotation"],
     defaultScannedCopy: false,
     defaultNonPhysicalNote: false,
@@ -70,7 +70,7 @@ const PRESETS: PresetMeta[] = [
     id: "pi_dp_billing",
     stage: "Penagihan & Dokumen",
     label: "Tagihan DP (PI)",
-    shortDesc: "Kirim Proforma Invoice PDF + rincian DP & rekening SWIFT ke buyer",
+    shortDesc: "Proforma Invoice",
     defaultDocs: ["Proforma Invoice"],
     defaultScannedCopy: false,
     defaultNonPhysicalNote: true,
@@ -78,8 +78,8 @@ const PRESETS: PresetMeta[] = [
   {
     id: "sc_review",
     stage: "Penagihan & Dokumen",
-    label: "Tinjauan Kontrak (SC)",
-    shortDesc: "Kirim salinan elektronik Sales Contract untuk persetujuan & tanda tangan",
+    label: "Kontrak (SC)",
+    shortDesc: "Sales Contract",
     defaultDocs: ["Sales Contract"],
     defaultScannedCopy: false,
     defaultNonPhysicalNote: true,
@@ -87,8 +87,8 @@ const PRESETS: PresetMeta[] = [
   {
     id: "tt_scanned_copy",
     stage: "Penagihan & Dokumen",
-    label: "Pelunasan T/T (Scan Copy)",
-    shortDesc: "Kirim salinan digital CI, PL & Scan B/L sebelum pengiriman dokumen fisik asli",
+    label: "Scan Copy (T/T)",
+    shortDesc: "Pelunasan CI, PL & B/L",
     defaultDocs: ["Commercial Invoice", "Packing List"],
     defaultScannedCopy: true,
     defaultNonPhysicalNote: true,
@@ -249,6 +249,7 @@ export function BuyerCorrespondenceModule({
   const [subject, setSubject] = useState<string>("");
   const [bodyText, setBodyText] = useState<string>("");
   const [isSending, setIsSending] = useState<boolean>(false);
+  const [rightTab, setRightTab] = useState<"preview" | "history">("preview");
   const [lastFallbackNotice, setLastFallbackNotice] = useState<string | null>(null);
   const [outboxLog, setOutboxLog] = useState<BuyerOutboxLogItem[]>(() =>
     readOutboxLog(shipment.reference),
@@ -523,62 +524,57 @@ export function BuyerCorrespondenceModule({
 
   return (
     <div className="buyer-outbox-root">
-      {/* 1. Stage & Purpose Selector */}
-      <section className="buyer-outbox-presets-card">
-        <div className="buyer-outbox-presets-head">
-          <div>
-            <h3 className="buyer-outbox-section-title">Pilih Jenis Korespondensi &amp; Paket Salinan Digital</h3>
-            <p className="buyer-outbox-section-sub">
-              Gabungkan penawaran pra-transaksi (Quotation), penagihan DP (PI), kontrak elektronik (SC), dan salinan pindaian (CI/PL/B/L) dalam satu layar pengiriman.
-            </p>
-          </div>
+      {/* 1. Sleek Single-Row Template & Language Bar */}
+      <div className="buyer-outbox-topbar">
+        <div className="buyer-outbox-tabs" role="tablist" aria-label="Jenis korespondensi">
+          {PRESETS.map((preset, idx) => {
+            const isActive = preset.id === presetId;
+            return (
+              <React.Fragment key={preset.id}>
+                {idx === 2 && <span className="buyer-tab-sep" aria-hidden="true" />}
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  className={`buyer-tab-btn ${isActive ? "active" : ""}`}
+                  onClick={() => handleSelectPreset(preset)}
+                >
+                  {preset.label}
+                </button>
+              </React.Fragment>
+            );
+          })}
+        </div>
+
+        <div className="buyer-outbox-topbar-right">
           <div className="buyer-outbox-lang-switch" role="group" aria-label="Bahasa surat">
             <button
               type="button"
               className={lang === "en" ? "active" : ""}
               onClick={() => setLang("en")}
             >
-              English
+              EN
             </button>
             <button
               type="button"
               className={lang === "id" ? "active" : ""}
               onClick={() => setLang("id")}
             >
-              Indonesia
+              ID
             </button>
           </div>
         </div>
+      </div>
 
-        <div className="buyer-outbox-preset-grid" role="tablist" aria-label="Template email buyer">
-          {PRESETS.map((preset) => {
-            const isActive = preset.id === presetId;
-            return (
-              <button
-                key={preset.id}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                className={`buyer-preset-tile ${isActive ? "active" : ""}`}
-                onClick={() => handleSelectPreset(preset)}
-              >
-                <span className="buyer-preset-stage">{preset.stage}</span>
-                <span className="buyer-preset-label">{preset.label}</span>
-                <span className="buyer-preset-desc">{preset.shortDesc}</span>
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* 2. Main 2-Column Workspace */}
+      {/* 2. Clean 2-Column Workspace */}
       <div className="buyer-outbox-grid">
         {/* LEFT COLUMN: Composer & Attachments */}
         <section className="buyer-outbox-card">
           <div className="buyer-outbox-card-head">
             <div className="buyer-outbox-card-title-wrap">
-              <Mail size={16} className="text-blue-700" />
-              <h4>Penyusun Email &amp; Lampiran</h4>
+              <Mail size={15} className="text-slate-500" />
+              <h4>Tulis Email</h4>
+              <span className="buyer-stage-pill">{activePreset.stage}</span>
             </div>
             <button
               type="button"
@@ -586,45 +582,45 @@ export function BuyerCorrespondenceModule({
               onClick={resetTemplate}
               title="Muat ulang teks dari data transaksi aktif"
             >
-              <RotateCcw size={12.5} />
-              <span>Reset Template</span>
+              <RotateCcw size={12} />
+              <span>Reset</span>
             </button>
           </div>
 
           <div className="buyer-form-grid">
             <label className="buyer-field">
-              <span>Kepada (Email Buyer) *</span>
+              <span>Kepada</span>
               <input
                 type="email"
                 value={toEmail}
                 onChange={(e) => setToEmail(e.target.value)}
-                placeholder="procurement@buyer-company.com"
+                placeholder="email@buyer.com"
               />
             </label>
 
             <label className="buyer-field">
-              <span>Balas ke (Reply-To Email Anda)</span>
+              <span>Balas ke</span>
               <input
                 type="email"
                 value={replyToEmail}
                 onChange={(e) => setReplyToEmail(e.target.value)}
-                placeholder="export@perusahaananda.com"
+                placeholder="export@perusahaan.com"
               />
             </label>
 
             <label className="buyer-field">
-              <span>CC (Opsional, pisahkan koma)</span>
+              <span>CC</span>
               <input
                 type="text"
                 value={ccEmail}
                 onChange={(e) => setCcEmail(e.target.value)}
-                placeholder="finance@perusahaananda.com"
+                placeholder="Opsional"
               />
             </label>
 
             {(presetId === "pi_dp_billing" || presetId === "tt_scanned_copy") && (
               <label className="buyer-field">
-                <span>Persentase Uang Muka (DP %)</span>
+                <span>Uang Muka (DP)</span>
                 <div className="buyer-dp-inline">
                   {[20, 30, 50].map((pct) => (
                     <button
@@ -645,6 +641,7 @@ export function BuyerCorrespondenceModule({
                       setDpPercent(Math.max(0, Math.min(100, Number(e.target.value) || 0)))
                     }
                     className="buyer-dp-num"
+                    aria-label="Persentase DP kustom"
                   />
                 </div>
               </label>
@@ -652,40 +649,35 @@ export function BuyerCorrespondenceModule({
           </div>
 
           <label className="buyer-field">
-            <span>Subjek Email *</span>
+            <span>Subjek</span>
             <input
               type="text"
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
-              placeholder="Subjek email untuk buyer"
+              placeholder="Subjek email"
             />
           </label>
 
           <label className="buyer-field">
-            <span>Isi Surat</span>
+            <span>Pesan</span>
             <textarea
-              rows={11}
+              rows={9}
               value={bodyText}
               onChange={(e) => setBodyText(e.target.value)}
             />
           </label>
 
-          {/* Attachments Builder */}
+          {/* Compact Attachments Box */}
           <div className="buyer-attachments-box">
             <div className="buyer-attachments-head">
-              <div>
-                <span className="buyer-attachments-title">Lampiran PDF Otomatis dari EksporFlow</span>
-                <span className="buyer-attachments-sub">
-                  Pilih salinan digital yang ikut dilampirkan (dokumen resmi asli tetap dikirim fisik via kurir)
-                </span>
-              </div>
+              <span className="buyer-attachments-title">Lampiran PDF</span>
               <button
                 type="button"
                 className="buyer-upload-btn"
                 onClick={() => fileInputRef.current?.click()}
               >
-                <Upload size={13} />
-                <span>Unggah Scan B/L / File</span>
+                <Upload size={12.5} />
+                <span>Unggah File</span>
               </button>
               <input
                 ref={fileInputRef}
@@ -714,8 +706,8 @@ export function BuyerCorrespondenceModule({
                       type="button"
                       className="buyer-doc-chip-dl"
                       onClick={() => handlePreviewSinglePdf(doc)}
-                      title={`Unduh pratinjau PDF ${doc}`}
-                      aria-label={`Unduh pratinjau PDF ${doc}`}
+                      title={`Unduh ${doc}.pdf`}
+                      aria-label={`Unduh ${doc}.pdf`}
                     >
                       <Download size={12} />
                     </button>
@@ -732,7 +724,7 @@ export function BuyerCorrespondenceModule({
                       <Paperclip size={12} />
                       <span>{file.filename}</span>
                       <span className="buyer-uploaded-size">
-                        ({(file.sizeBytes / 1024).toFixed(0)} KB)
+                        {(file.sizeBytes / 1024).toFixed(0)} KB
                       </span>
                     </span>
                     <button
@@ -757,7 +749,7 @@ export function BuyerCorrespondenceModule({
                   checked={markAsScannedCopy}
                   onChange={(e) => setMarkAsScannedCopy(e.target.checked)}
                 />
-                <span>Tandai file lampiran sebagai <b>SCANNED COPY</b> (untuk penagihan T/T)</span>
+                <span>Cap SCANNED COPY</span>
               </label>
               <label className="buyer-option-toggle">
                 <input
@@ -765,65 +757,34 @@ export function BuyerCorrespondenceModule({
                   checked={includeNonPhysicalNotice}
                   onChange={(e) => setIncludeNonPhysicalNotice(e.target.checked)}
                 />
-                <span>Sertakan catatan <b>Salinan Elektronik Non-Fisik</b> (dokumen asli dikirim via kurir)</span>
+                <span>Catatan salinan non-fisik</span>
               </label>
             </div>
           </div>
         </section>
 
-        {/* RIGHT COLUMN: Readiness, Live Preview & Outbox */}
+        {/* RIGHT COLUMN: Send Action + Tabbed Preview/History */}
         <div className="buyer-outbox-side">
-          {/* Pre-send Check */}
-          <section className="buyer-outbox-card">
-            <div className="buyer-outbox-card-head">
-              <div className="buyer-outbox-card-title-wrap">
-                <ShieldCheck size={16} className="text-emerald-700" />
-                <h4>Kesiapan Pengiriman</h4>
-              </div>
-              <button
-                type="button"
-                className="buyer-ghost-link"
-                onClick={() => navigate("documents")}
-              >
-                <FileText size={12.5} />
-                <span>Buka Dokumen</span>
-              </button>
+          <section className="buyer-outbox-card buyer-send-card">
+            <div className="buyer-readiness-line">
+              {emailIsValid ? (
+                <CheckCircle2 size={15} className="text-emerald-600 shrink-0" />
+              ) : (
+                <AlertCircle size={15} className="text-amber-600 shrink-0" />
+              )}
+              <span>
+                {emailIsValid
+                  ? `Siap kirim ke ${toEmail.trim()} · ${totalAttachmentCount} lampiran`
+                  : "Isi alamat email buyer di kolom Kepada"}
+              </span>
             </div>
 
-            <div className="buyer-check-list">
-              <div className="buyer-check-row">
-                {emailIsValid ? (
-                  <CheckCircle2 size={15} className="text-emerald-600 shrink-0" />
-                ) : (
-                  <AlertCircle size={15} className="text-amber-600 shrink-0" />
-                )}
-                <span>
-                  {emailIsValid
-                    ? `Email penerima valid (${toEmail.trim()})`
-                    : "Isi alamat email buyer yang valid di kolom Kepada"}
-                </span>
+            {!hasBankReady && (presetId === "pi_dp_billing" || presetId === "tt_scanned_copy") && (
+              <div className="buyer-readiness-sub">
+                <ShieldCheck size={13} className="text-slate-400 shrink-0" />
+                <span>Periksa rekening bank &amp; SWIFT sebelum mengirim tagihan.</span>
               </div>
-              <div className="buyer-check-row">
-                {hasBankReady ? (
-                  <CheckCircle2 size={15} className="text-emerald-600 shrink-0" />
-                ) : (
-                  <AlertCircle size={15} className="text-amber-600 shrink-0" />
-                )}
-                <span>
-                  {hasBankReady
-                    ? `Rekening & SWIFT siap (${shipment.bankSwift})`
-                    : "Menggunakan data bank bawaan — pastikan rekening resmi sudah benar"}
-                </span>
-              </div>
-              <div className="buyer-check-row">
-                <CheckCircle2 size={15} className="text-emerald-600 shrink-0" />
-                <span>
-                  {totalAttachmentCount > 0
-                    ? `${totalAttachmentCount} file salinan digital siap dilampirkan`
-                    : "Email teks saja (tanpa lampiran PDF)"}
-                </span>
-              </div>
-            </div>
+            )}
 
             {lastFallbackNotice && (
               <div className="buyer-fallback-banner">
@@ -835,12 +796,12 @@ export function BuyerCorrespondenceModule({
                     rel="noreferrer"
                     className="buyer-fallback-link primary"
                   >
-                    <ExternalLink size={12.5} />
-                    <span>Buka di Gmail Web</span>
+                    <ExternalLink size={12} />
+                    <span>Buka Gmail</span>
                   </a>
                   <a href={mailtoUrl} className="buyer-fallback-link">
-                    <Mail size={12.5} />
-                    <span>Aplikasi Email</span>
+                    <Mail size={12} />
+                    <span>Email Lokal</span>
                   </a>
                 </div>
               </div>
@@ -854,7 +815,7 @@ export function BuyerCorrespondenceModule({
                 onClick={handleSendEmail}
               >
                 <Send size={14} />
-                <span>{isSending ? "Menyiapkan & Mengirim..." : "Kirim Email ke Buyer"}</span>
+                <span>{isSending ? "Mengirim..." : "Kirim Email"}</span>
               </button>
 
               <div className="buyer-send-secondary-row">
@@ -864,86 +825,101 @@ export function BuyerCorrespondenceModule({
                   rel="noreferrer"
                   className="buyer-secondary-btn"
                 >
-                  <ExternalLink size={13} />
-                  <span>Gmail Web</span>
+                  <ExternalLink size={12.5} />
+                  <span>Gmail</span>
                 </a>
                 <button type="button" className="buyer-secondary-btn" onClick={handleCopyBody}>
-                  <Copy size={13} />
-                  <span>Salin Teks</span>
+                  <Copy size={12.5} />
+                  <span>Salin</span>
+                </button>
+                <button
+                  type="button"
+                  className="buyer-secondary-btn"
+                  onClick={() => navigate("documents")}
+                >
+                  <FileText size={12.5} />
+                  <span>Dokumen</span>
                 </button>
               </div>
             </div>
           </section>
 
-          {/* Inbox Preview */}
-          <section className="buyer-outbox-card">
-            <div className="buyer-outbox-card-head">
-              <h4>Pratinjau di Inbox Buyer</h4>
-              <span className="buyer-preview-badge">{activePreset.stage}</span>
+          {/* Tabbed Preview / Outbox History */}
+          <section className="buyer-outbox-card buyer-preview-card">
+            <div className="buyer-side-tabs" role="tablist">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={rightTab === "preview"}
+                className={`buyer-side-tab ${rightTab === "preview" ? "active" : ""}`}
+                onClick={() => setRightTab("preview")}
+              >
+                Pratinjau
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={rightTab === "history"}
+                className={`buyer-side-tab ${rightTab === "history" ? "active" : ""}`}
+                onClick={() => setRightTab("history")}
+              >
+                <span>Riwayat</span>
+                <span className="buyer-side-tab-count">{outboxLog.length}</span>
+              </button>
             </div>
-            <div className="buyer-inbox-preview">
-              <div className="buyer-inbox-meta">
-                <div><b>Dari:</b> {shipment.exporter || "Eksportir"}</div>
-                <div><b>Kepada:</b> {toEmail.trim() || "(belum diisi)"}</div>
-                {replyToEmail.trim() && <div><b>Balas ke:</b> {replyToEmail.trim()}</div>}
-                <div><b>Subjek:</b> {subject || "—"}</div>
-              </div>
-              <pre className="buyer-inbox-body">{bodyText}</pre>
-              {totalAttachmentCount > 0 && (
-                <div className="buyer-inbox-atts">
-                  {selectedDocs.map((doc) => (
-                    <span key={doc} className="buyer-inbox-att-pill">
-                      <Paperclip size={11} />
-                      <span>
-                        {markAsScannedCopy && doc !== "Quotation" ? `SCANNED_COPY_${doc}.pdf` : `${doc}.pdf`}
+
+            {rightTab === "preview" ? (
+              <div className="buyer-inbox-preview">
+                <div className="buyer-inbox-meta">
+                  <div><b>Kepada:</b> {toEmail.trim() || "—"}</div>
+                  <div><b>Subjek:</b> {subject || "—"}</div>
+                </div>
+                <pre className="buyer-inbox-body">{bodyText}</pre>
+                {totalAttachmentCount > 0 && (
+                  <div className="buyer-inbox-atts">
+                    {selectedDocs.map((doc) => (
+                      <span key={doc} className="buyer-inbox-att-pill">
+                        <Paperclip size={11} />
+                        <span>
+                          {markAsScannedCopy && doc !== "Quotation" ? `SCANNED_COPY_${doc}.pdf` : `${doc}.pdf`}
+                        </span>
                       </span>
-                    </span>
-                  ))}
-                  {uploadedFiles.map((file) => (
-                    <span key={file.id} className="buyer-inbox-att-pill">
-                      <Paperclip size={11} />
-                      <span>{file.filename}</span>
-                    </span>
-                  ))}
-                </div>
-              )}
-              {includeNonPhysicalNotice && (
-                <div className="buyer-inbox-disclaimer">
-                  <b>Electronic Copy Notice:</b> Lampiran merupakan salinan digital non-fisik. Dokumen asli resmi akan dikirim via kurir internasional atau Telex Release setelah pembayaran dikonfirmasi.
-                </div>
-              )}
-            </div>
-          </section>
-
-          {/* Outbox History */}
-          <section className="buyer-outbox-card">
-            <div className="buyer-outbox-card-head">
-              <div className="buyer-outbox-card-title-wrap">
-                <Clock size={15} className="text-slate-500" />
-                <h4>Riwayat Pengiriman ({outboxLog.length})</h4>
+                    ))}
+                    {uploadedFiles.map((file) => (
+                      <span key={file.id} className="buyer-inbox-att-pill">
+                        <Paperclip size={11} />
+                        <span>{file.filename}</span>
+                      </span>
+                    ))}
+                  </div>
+                )}
+                {includeNonPhysicalNotice && (
+                  <div className="buyer-inbox-disclaimer">
+                    Salinan digital non-fisik — dokumen asli dikirim via kurir atau Telex Release.
+                  </div>
+                )}
               </div>
-            </div>
-
-            {outboxLog.length === 0 ? (
-              <p className="buyer-outbox-empty">
-                Belum ada riwayat pengiriman email untuk transaksi {shipment.reference || "ini"}.
-              </p>
+            ) : outboxLog.length === 0 ? (
+              <div className="buyer-outbox-empty-box">
+                <Clock size={18} className="text-slate-400" />
+                <p className="buyer-outbox-empty">Belum ada pengiriman tercatat.</p>
+              </div>
             ) : (
               <div className="buyer-outbox-history">
-                {outboxLog.slice(0, 6).map((item) => (
+                {outboxLog.slice(0, 8).map((item) => (
                   <div key={item.id} className="buyer-outbox-log-row">
                     <div className="buyer-log-top">
                       <span className="buyer-log-preset">{item.presetLabel}</span>
                       <span className={`buyer-log-status ${item.mode}`}>
-                        {item.mode === "resend" ? "Terkirim" : "Siap via Email"}
+                        {item.mode === "resend" ? "Terkirim" : "Disiapkan"}
                       </span>
                     </div>
                     <div className="buyer-log-to">
-                      Ke: {item.to} · {item.sentAt}
+                      {item.to} · {item.sentAt}
                     </div>
                     {item.attachments.length > 0 && (
                       <div className="buyer-log-atts">
-                        Lampiran: {item.attachments.join(", ")}
+                        {item.attachments.join(", ")}
                       </div>
                     )}
                   </div>
