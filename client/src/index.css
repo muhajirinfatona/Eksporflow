@@ -15847,21 +15847,24 @@ textarea:focus-visible {
   font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
-/* Unified top tab & status rail (replaces heavy dark AI banner) */
+/* Unified Maritime-Navy Ribbon Tab Rail (Microsoft Word Identity, Quiet Craft) */
 .doc-ribbon-header-rail {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
   gap: 12px;
-  padding: 0 12px 0 8px;
-  min-height: 36px;
-  background: #f8fafc;
-  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  padding: 4px 10px 0 8px;
+  min-height: 38px;
+  background: #0f2942;
+  border-bottom: 1px solid #0f2942;
   border-radius: 9px 9px 0 0;
   flex-wrap: nowrap;
 }
 
 .doc-ribbon-header-rail.collapsed {
+  align-items: center;
+  padding-top: 4px;
+  padding-bottom: 4px;
   border-bottom: none;
   border-radius: 9px;
 }
@@ -15871,14 +15874,18 @@ textarea:focus-visible {
   align-items: center;
   gap: 8px;
   flex-shrink: 0;
-  padding: 4px 0;
+  padding-bottom: 5px;
+}
+
+.doc-ribbon-header-rail.collapsed .doc-ribbon-top-actions {
+  padding-bottom: 0;
 }
 
 .doc-ribbon-standard-meta {
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 500;
-  color: #64748b;
-  letter-spacing: 0.01em;
+  color: #94a3b8;
+  letter-spacing: 0.02em;
   white-space: nowrap;
   padding-right: 4px;
 }
@@ -15888,11 +15895,11 @@ textarea:focus-visible {
   align-items: center;
   gap: 6px;
   height: 24px;
-  padding: 0 8px;
-  background: #ffffff;
-  border: 1px solid rgba(15, 23, 42, 0.12);
+  padding: 0 9px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 6px;
-  color: #475569;
+  color: #e2e8f0;
   font-size: 11px;
   font-weight: 500;
   cursor: pointer;
@@ -15901,15 +15908,15 @@ textarea:focus-visible {
 }
 
 .doc-ribbon-mode-toggle:hover {
-  background: #f1f5f9;
-  border-color: rgba(15, 23, 42, 0.2);
-  color: #0f172a;
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #ffffff;
 }
 
 .doc-ribbon-mode-toggle.active {
-  background: #ffffff;
-  border-color: rgba(15, 23, 42, 0.16);
-  color: #0f172a;
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
 }
 
 .doc-mode-dot {
@@ -15920,7 +15927,7 @@ textarea:focus-visible {
 }
 
 .doc-mode-dot.on {
-  background: #16a34a;
+  background: #22c55e;
 }
 
 .doc-mode-dot.off {
@@ -15957,7 +15964,7 @@ textarea:focus-visible {
   height: 24px;
   background: transparent;
   border: 1px solid transparent;
-  color: #64748b;
+  color: #cbd5e1;
   cursor: pointer;
   padding: 0;
   border-radius: 6px;
@@ -15965,14 +15972,14 @@ textarea:focus-visible {
 }
 
 .doc-ribbon-collapse-btn:hover {
-  background: rgba(15, 23, 42, 0.06);
-  color: #0f172a;
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
 }
 
-/* --- A.2 Word Ribbon Tab Navigation (One Neutral Ramp + Maritime Navy Underline) --- */
+/* --- A.2 Word Ribbon Tab Navigation (Connected White Active Tab on Navy Rail) --- */
 .doc-ribbon-tab-nav {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   background: transparent;
   border-bottom: none;
   padding: 0;
@@ -15988,45 +15995,62 @@ textarea:focus-visible {
 .doc-ribbon-tab-sep {
   width: 1px;
   height: 14px;
-  background: rgba(15, 23, 42, 0.12);
-  margin: 0 6px;
+  background: rgba(255, 255, 255, 0.2);
+  margin: 0 6px 10px;
   flex-shrink: 0;
+}
+
+.doc-ribbon-header-rail.collapsed .doc-ribbon-tab-sep {
+  margin-bottom: 0;
+  align-self: center;
+}
+
+.doc-ribbon-tools-strip .doc-ribbon-tab-sep {
+  background: rgba(15, 23, 42, 0.12);
+  margin: 0 4px;
 }
 
 .doc-ribbon-tab-btn {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  height: 36px;
-  padding: 0 10px;
+  height: 32px;
+  padding: 0 11px;
   font-size: 12px;
   font-weight: 500;
-  color: #475569;
+  color: rgba(241, 245, 249, 0.82);
   background: transparent;
   border: none;
-  border-bottom: 2px solid transparent;
+  border-radius: 6px 6px 0 0;
   cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
-  transition: color 140ms cubic-bezier(0.22, 1, 0.36, 1), background-color 140ms cubic-bezier(0.22, 1, 0.36, 1), border-color 140ms cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+  bottom: -1px;
+  transition: color 140ms cubic-bezier(0.22, 1, 0.36, 1), background-color 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.doc-ribbon-header-rail.collapsed .doc-ribbon-tab-btn {
+  bottom: 0;
+  border-radius: 6px;
+  height: 28px;
 }
 
 .doc-ribbon-tab-btn svg {
   color: currentColor;
-  opacity: 0.72;
+  opacity: 0.78;
   flex-shrink: 0;
 }
 
 .doc-ribbon-tab-btn:hover {
-  color: #0f172a;
-  background: rgba(15, 23, 42, 0.035);
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.1);
 }
 
 .doc-ribbon-tab-btn.active {
   color: #0f172a;
   font-weight: 600;
-  background: transparent;
-  border-bottom-color: #0f2942;
+  background: #ffffff;
 }
 
 .doc-ribbon-tab-btn.active svg {
@@ -16038,16 +16062,24 @@ textarea:focus-visible {
 .doc-ribbon-tab-btn.doc-ribbon-tab-picture,
 .doc-ribbon-tab-btn.doc-ribbon-tab-shape,
 .doc-ribbon-tab-btn.doc-ribbon-tab-line {
-  color: #64748b;
+  color: rgba(226, 232, 240, 0.76);
   font-weight: 500;
+}
+
+.doc-ribbon-tab-btn.doc-ribbon-tab-table:hover,
+.doc-ribbon-tab-btn.doc-ribbon-tab-picture:hover,
+.doc-ribbon-tab-btn.doc-ribbon-tab-shape:hover,
+.doc-ribbon-tab-btn.doc-ribbon-tab-line:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.1);
 }
 
 .doc-ribbon-tab-btn.doc-ribbon-tab-table.highlighted,
 .doc-ribbon-tab-btn.doc-ribbon-tab-picture.highlighted,
 .doc-ribbon-tab-btn.doc-ribbon-tab-shape.highlighted,
 .doc-ribbon-tab-btn.doc-ribbon-tab-line.highlighted {
-  background: rgba(15, 41, 66, 0.05);
-  color: #0f2942;
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
 }
 
 .doc-ribbon-tab-btn.doc-ribbon-tab-table.active,
@@ -16056,8 +16088,7 @@ textarea:focus-visible {
 .doc-ribbon-tab-btn.doc-ribbon-tab-line.active {
   color: #0f172a;
   font-weight: 600;
-  background: transparent;
-  border-bottom-color: #0f2942;
+  background: #ffffff;
 }
 
 /* Table Column Resizer & Active Cell Highlighting (Word Table Experience) */
@@ -19573,23 +19604,23 @@ table.unlk-items-table th.active-cell {
   cursor: ns-resize;
 }
 
-/* Contextual tabs inherit the unified neutral ribbon tab ramp (no rainbow tabs) */
+/* Contextual tabs inherit the maritime-navy ribbon tab rail cleanly */
 .doc-ribbon-tab-btn.doc-ribbon-tab-shape,
 .doc-ribbon-tab-btn.doc-ribbon-tab-line {
-  color: #64748b;
+  color: rgba(226, 232, 240, 0.76);
   font-weight: 500;
 }
 .doc-ribbon-tab-btn.doc-ribbon-tab-shape.highlighted,
 .doc-ribbon-tab-btn.doc-ribbon-tab-line.highlighted {
-  background: rgba(15, 41, 66, 0.05);
-  color: #0f2942;
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
 }
 .doc-ribbon-tab-btn.doc-ribbon-tab-shape.active,
 .doc-ribbon-tab-btn.doc-ribbon-tab-line.active {
   color: #0f172a;
   font-weight: 600;
-  background: transparent;
-  border-bottom: 2px solid #0f2942;
+  background: #ffffff;
+  border-bottom: none;
 }
 
 /* ============================================================
