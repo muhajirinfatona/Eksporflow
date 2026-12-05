@@ -3735,26 +3735,6 @@ export function DocWordRibbon({
                     <Table size={12} strokeWidth={1.75} />
                     <span>Gabung Tabel</span>
                   </button>
-                  <button
-                    type="button"
-                    className={`doc-ribbon-ctrl-btn ${shipment.docShowRuler !== false ? "active" : ""}`}
-                    onClick={toggleRuler}
-                    title="Tampilkan / Sembunyikan Penggaris"
-                  >
-                    <Ruler size={12} strokeWidth={1.75} />
-                    <span>Penggaris</span>
-                  </button>
-                  {onOpenBusinessCardOcr && (
-                    <button
-                      type="button"
-                      className="doc-ribbon-ctrl-btn"
-                      onClick={onOpenBusinessCardOcr}
-                      title="Scan Kartu Nama Buyer (OCR)"
-                    >
-                      <CreditCard size={12} strokeWidth={1.75} />
-                      <span>Scan Kartu</span>
-                    </button>
-                  )}
                 </div>
 
                 <span className="doc-ribbon-group-label">Tabel</span>
@@ -3831,6 +3811,41 @@ export function DocWordRibbon({
                     </div>
                   </div>
                 )}
+              </div>
+
+              <div className="doc-ribbon-divider" />
+
+              {/* Stacked Quick Tools Group on Home Tab */}
+              <div className="doc-ribbon-group group-tools">
+                <div className="doc-ribbon-row-top">
+                  <button
+                    type="button"
+                    className={`doc-ribbon-ctrl-btn ${shipment.docShowRuler !== false ? "active" : ""}`}
+                    style={{ width: "100%", justifyContent: "flex-start" }}
+                    onClick={toggleRuler}
+                    title="Tampilkan / Sembunyikan Penggaris"
+                  >
+                    <Ruler size={12} strokeWidth={1.75} />
+                    <span>Penggaris</span>
+                  </button>
+                </div>
+
+                {onOpenBusinessCardOcr && (
+                  <div className="doc-ribbon-row-bottom">
+                    <button
+                      type="button"
+                      className="doc-ribbon-ctrl-btn"
+                      style={{ width: "100%", justifyContent: "flex-start" }}
+                      onClick={onOpenBusinessCardOcr}
+                      title="Scan Kartu Nama Buyer (OCR)"
+                    >
+                      <CreditCard size={12} strokeWidth={1.75} />
+                      <span>Scan Kartu</span>
+                    </button>
+                  </div>
+                )}
+
+                <span className="doc-ribbon-group-label">Alat</span>
               </div>
             </>
           )}
