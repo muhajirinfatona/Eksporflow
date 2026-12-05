@@ -188,6 +188,16 @@ export const NAV_GROUPS: { group: string; items: ScreenMeta[] }[] = [
         icon: <FileText size={16} />,
       },
       {
+        id: "buyer_outbox",
+        label: "Kirim ke Buyer",
+        group: "Operasional Ekspor",
+        phase: "Operasional Ekspor",
+        title: "Korespondensi & Kirim ke Buyer",
+        description:
+          "Kirim surat penawaran (Quotation), tagihan DP (PI), dan salinan digital dokumen (Scanned Copy CI/PL/B/L) ke email buyer.",
+        icon: <Mail size={16} />,
+      },
+      {
         id: "cargo",
         label: "Rencana Muatan",
         group: "Operasional Ekspor",

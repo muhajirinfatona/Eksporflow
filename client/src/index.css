@@ -19450,6 +19450,684 @@ table.unlk-items-table th.active-cell {
   background: #1e40af;
 }
 
+/* ==========================================================================
+   BUYER CORRESPONDENCE & DIGITAL DOCUMENT OUTBOX (Kirim ke Buyer)
+   ========================================================================== */
+.buyer-outbox-root {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.buyer-outbox-presets-card,
+.buyer-outbox-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 18px 20px;
+}
+
+.buyer-outbox-presets-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.buyer-outbox-section-title {
+  margin: 0 0 4px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.buyer-outbox-section-sub {
+  margin: 0;
+  font-size: 12.5px;
+  color: #64748b;
+  line-height: 1.45;
+}
+
+.buyer-outbox-lang-switch {
+  display: inline-flex;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 2px;
+  flex-shrink: 0;
+}
+
+.buyer-outbox-lang-switch button {
+  padding: 5px 11px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  box-shadow: none;
+  font-size: 12px;
+  font-weight: 500;
+  color: #475569;
+  cursor: pointer;
+}
+
+.buyer-outbox-lang-switch button.active {
+  background: #ffffff;
+  color: #0f172a;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+.buyer-outbox-preset-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 1120px) {
+  .buyer-outbox-preset-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.buyer-preset-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 12px 13px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  box-shadow: none;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.buyer-preset-tile:hover {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+.buyer-preset-tile.active {
+  background: #eef4fb;
+  border-color: #1d4ed8;
+}
+
+.buyer-preset-stage {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.buyer-preset-tile.active .buyer-preset-stage {
+  color: #1d4ed8;
+}
+
+.buyer-preset-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #0f172a;
+  line-height: 1.3;
+}
+
+.buyer-preset-desc {
+  font-size: 11.5px;
+  color: #64748b;
+  line-height: 1.4;
+}
+
+.buyer-outbox-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.95fr);
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 1024px) {
+  .buyer-outbox-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.buyer-outbox-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.buyer-outbox-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.buyer-outbox-card-head h4 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.buyer-outbox-card-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.buyer-ghost-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  background: transparent;
+  border: 1px solid #e2e8f0;
+  border-radius: 7px;
+  box-shadow: none;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #475569;
+  cursor: pointer;
+}
+
+.buyer-ghost-link:hover {
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+.buyer-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+@media (max-width: 640px) {
+  .buyer-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.buyer-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 12px;
+}
+
+.buyer-form-grid .buyer-field {
+  margin-bottom: 0;
+}
+
+.buyer-field > span {
+  font-size: 12px;
+  font-weight: 500;
+  color: #334155;
+}
+
+.buyer-field input[type="text"],
+.buyer-field input[type="email"],
+.buyer-field input[type="number"],
+.buyer-field textarea {
+  width: 100%;
+  padding: 8px 11px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 12.5px;
+  color: #0f172a;
+  font-family: inherit;
+  line-height: 1.5;
+  box-sizing: border-box;
+}
+
+.buyer-field input:focus,
+.buyer-field textarea:focus {
+  outline: none;
+  border-color: #1d4ed8;
+  box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.12);
+}
+
+.buyer-dp-inline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.buyer-dp-chip {
+  height: 34px;
+  padding: 0 10px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  box-shadow: none;
+  font-size: 12px;
+  font-weight: 500;
+  color: #334155;
+  cursor: pointer;
+}
+
+.buyer-dp-chip.active {
+  background: #eef4fb;
+  border-color: #1d4ed8;
+  color: #1d4ed8;
+  font-weight: 600;
+}
+
+.buyer-dp-num {
+  width: 68px !important;
+  text-align: center;
+}
+
+.buyer-attachments-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.buyer-attachments-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.buyer-attachments-title {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.buyer-attachments-sub {
+  display: block;
+  font-size: 11.5px;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+.buyer-upload-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  box-shadow: none;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #334155;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.buyer-upload-btn:hover {
+  border-color: #94a3b8;
+  color: #0f172a;
+}
+
+.buyer-doc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.buyer-doc-chip {
+  display: inline-flex;
+  align-items: center;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  overflow: hidden;
+}
+
+.buyer-doc-chip.selected {
+  border-color: #1d4ed8;
+  background: #eef4fb;
+}
+
+.buyer-doc-chip-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #0f172a;
+  cursor: pointer;
+}
+
+.buyer-doc-chip-dl {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 7px;
+  border: none;
+  border-left: 1px solid #e2e8f0;
+  background: transparent;
+  box-shadow: none;
+  color: #475569;
+  cursor: pointer;
+}
+
+.buyer-doc-chip-dl:hover {
+  background: rgba(15, 23, 42, 0.05);
+  color: #1d4ed8;
+}
+
+.buyer-uploaded-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.buyer-uploaded-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 7px;
+  font-size: 12px;
+}
+
+.buyer-uploaded-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #0f172a;
+}
+
+.buyer-uploaded-size {
+  color: #64748b;
+  font-size: 11px;
+}
+
+.buyer-uploaded-rm {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  color: #94a3b8;
+  cursor: pointer;
+  padding: 2px;
+}
+
+.buyer-uploaded-rm:hover {
+  color: #dc2626;
+}
+
+.buyer-options-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.buyer-option-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #334155;
+  cursor: pointer;
+}
+
+.buyer-check-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.buyer-check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12.5px;
+  color: #334155;
+  line-height: 1.4;
+}
+
+.buyer-fallback-banner {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+}
+
+.buyer-fallback-banner p {
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: #92400e;
+  line-height: 1.45;
+}
+
+.buyer-fallback-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.buyer-fallback-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 500;
+  text-decoration: none;
+  background: #ffffff;
+  border: 1px solid #d5dde7;
+  color: #334155;
+}
+
+.buyer-fallback-link.primary {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  color: #ffffff;
+}
+
+.buyer-send-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.buyer-send-primary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 38px;
+  width: 100%;
+  background: #1d4ed8;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  box-shadow: none;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.14s ease;
+}
+
+.buyer-send-primary-btn:hover:not(:disabled) {
+  background: #1e40af;
+}
+
+.buyer-send-primary-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.buyer-send-secondary-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.buyer-secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  box-shadow: none;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.buyer-secondary-btn:hover {
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+.buyer-preview-badge {
+  font-size: 11px;
+  font-weight: 500;
+  color: #475569;
+  background: #f1f5f9;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.buyer-inbox-preview {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.buyer-inbox-meta {
+  font-size: 11.5px;
+  color: #475569;
+  line-height: 1.5;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.buyer-inbox-body {
+  margin: 0;
+  font-family: inherit;
+  font-size: 12px;
+  color: #1e293b;
+  white-space: pre-wrap;
+  line-height: 1.55;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.buyer-inbox-atts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.buyer-inbox-att-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 11px;
+  color: #334155;
+}
+
+.buyer-inbox-disclaimer {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 11px;
+  line-height: 1.45;
+  color: #92400e;
+}
+
+.buyer-outbox-empty {
+  margin: 0;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.buyer-outbox-history {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.buyer-outbox-log-row {
+  padding: 10px 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.buyer-log-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.buyer-log-preset {
+  font-size: 12px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.buyer-log-status {
+  font-size: 10.5px;
+  font-weight: 500;
+  padding: 1px 7px;
+  border-radius: 999px;
+}
+
+.buyer-log-status.resend {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.buyer-log-status.client_fallback {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.buyer-log-to {
+  font-size: 11.5px;
+  color: #475569;
+}
+
+.buyer-log-atts {
+  font-size: 11px;
+  color: #64748b;
+}
+
 /* --- Business Card OCR Modal Styles --- */
 .business-card-ocr-overlay {
   position: fixed;

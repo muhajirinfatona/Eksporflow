@@ -17,6 +17,7 @@ import {
   Landmark,
   Layers,
   LayoutGrid,
+  Mail,
   Package,
   PlusCircle,
   Scale,
@@ -126,6 +127,10 @@ const TRANSLATIONS: Record<SupportedLocale, Record<string, string>> = {
     "screen.documents.label": "Dokumen Ekspor",
     "screen.documents.title": "Dokumen Ekspor",
     "screen.documents.desc": "Penerbitan 5 dokumen ekspor resmi (PI, SC, CI, PL, SI) berstandar internasional.",
+
+    "screen.buyer_outbox.label": "Kirim ke Buyer",
+    "screen.buyer_outbox.title": "Korespondensi & Kirim ke Buyer",
+    "screen.buyer_outbox.desc": "Kirim surat penawaran (Quotation), tagihan DP (PI), dan salinan digital dokumen (Scanned Copy CI/PL/B/L) ke email buyer.",
 
     "screen.cargo.label": "Rencana Muatan",
     "screen.cargo.title": "Rencana Muatan Kontainer",
@@ -258,6 +263,10 @@ const TRANSLATIONS: Record<SupportedLocale, Record<string, string>> = {
     "screen.documents.label": "Export Documents",
     "screen.documents.title": "Export Documentation Desk",
     "screen.documents.desc": "Issuance of 5 official export documents (PI, SC, CI, PL, SI) under international standards.",
+
+    "screen.buyer_outbox.label": "Send to Buyer",
+    "screen.buyer_outbox.title": "Buyer Correspondence & Outbox",
+    "screen.buyer_outbox.desc": "Send export quotations, DP Proforma Invoices, and non-physical scanned document copies directly to buyer email.",
 
     "screen.cargo.label": "Container Stowage",
     "screen.cargo.title": "Container Load & Stowage Plan",
@@ -453,6 +462,18 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
             title: t("screen.documents.title", "Dokumen Ekspor"),
             description: t("screen.documents.desc", "Penerbitan 5 dokumen ekspor resmi (PI, SC, CI, PL, SI) berstandar internasional."),
             icon: <FileText size={16} />,
+          },
+          {
+            id: "buyer_outbox",
+            label: t("screen.buyer_outbox.label", "Kirim ke Buyer"),
+            group: t("nav.group.operations", "Operasional Ekspor"),
+            phase: t("nav.group.operations", "Operasional Ekspor"),
+            title: t("screen.buyer_outbox.title", "Korespondensi & Kirim ke Buyer"),
+            description: t(
+              "screen.buyer_outbox.desc",
+              "Kirim surat penawaran (Quotation), tagihan DP (PI), dan salinan digital dokumen (Scanned Copy CI/PL/B/L) ke email buyer.",
+            ),
+            icon: <Mail size={16} />,
           },
           {
             id: "cargo",

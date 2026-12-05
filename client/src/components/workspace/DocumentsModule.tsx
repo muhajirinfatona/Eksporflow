@@ -2791,6 +2791,16 @@ export function DocumentsModule({
               <FileSearch size={13.5} />
               <span>B/L Scrutiny</span>
             </button>
+
+            <button
+              type="button"
+              className="doc-tool-btn"
+              onClick={() => navigate("buyer_outbox")}
+              title="Kirim penawaran (Quotation), PI tagihan DP, atau salinan digital dokumen ke email buyer"
+            >
+              <Mail size={13.5} />
+              <span>Kirim ke Buyer</span>
+            </button>
           </div>
 
           <div className="doc-utility-group">

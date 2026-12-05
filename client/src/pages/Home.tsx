@@ -4,6 +4,7 @@ import { ComplianceLartasModule } from "@/components/workspace/ComplianceLartasM
 import { ContainerModule } from "@/components/workspace/ContainerModule";
 import { DocumentScrutinyModule } from "@/components/workspace/DocumentScrutinyModule";
 import { DocumentsModule } from "@/components/workspace/DocumentsModule";
+import { BuyerCorrespondenceModule } from "@/components/workspace/BuyerCorrespondenceModule";
 import { OperationsModule } from "@/components/workspace/OperationsModule";
 import { PreTransactionModule } from "@/components/workspace/PreTransactionModule";
 import { PricingModule } from "@/components/workspace/PricingModule";
@@ -422,6 +423,9 @@ export default function Home() {
           effectiveApprovalStatus={flow.effectiveApprovalStatus}
           isDemo={Boolean(user?.isDemo)}
         />
+      )}
+      {screen === "buyer_outbox" && (
+        <BuyerCorrespondenceModule shipment={shipment} update={update} navigate={navigate} />
       )}
       {screen === "cargo" && (
         <ContainerModule

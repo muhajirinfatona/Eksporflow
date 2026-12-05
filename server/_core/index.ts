@@ -12,6 +12,7 @@ import { serveStatic, setupVite } from "./vite";
 import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./cookies";
 import { sdk } from "./sdk";
+import { sendBuyerDocumentEmail } from "../emailService";
 
 async function startServer() {
   const app = express();
@@ -35,6 +36,61 @@ async function startServer() {
     const cookieOptions = getSessionCookieOptions(req);
     res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });
     res.json({ success: true });
+  });
+  app.post("/api/send-buyer-email", async (req, res) => {
+    try {
+      const body = req.body || {};
+      const to = typeof body.to === "string" ? body.to.trim() : "";
+      const subject = typeof body.subject === "string" ? body.subject.trim() : "";
+      const bodyText = typeof body.bodyText === "string" ? body.bodyText : "";
+      if (!to || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) {
+        res.status(400).json({ delivered: false, error: "Alamat email buyer tidak valid." });
+        return;
+      }
+      if (!subject || !bodyText.trim()) {
+        res.status(400).json({ delivered: false, error: "Subjek dan isi email wajib diisi." });
+        return;
+      }
+      const attachments = Array.isArray(body.attachments)
+        ? body.attachments
+            .filter(
+              (a: any) =>
+                a &&
+                typeof a.filename === "string" &&
+                typeof a.contentBase64 === "string" &&
+                a.contentBase64.length > 0 &&
+                a.contentBase64.length <= 16 * 1024 * 1024,
+            )
+            .slice(0, 8)
+        : [];
+      const cc = Array.isArray(body.cc)
+        ? body.cc
+            .filter((e: unknown): e is string => typeof e === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.trim()))
+            .map((e: string) => e.trim())
+        : undefined;
+      const replyTo =
+        typeof body.replyTo === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.replyTo.trim())
+          ? body.replyTo.trim()
+          : undefined;
+
+      const result = await sendBuyerDocumentEmail({
+        to,
+        cc,
+        replyTo,
+        senderName: typeof body.senderName === "string" ? body.senderName : undefined,
+        subject,
+        bodyText,
+        reference: typeof body.reference === "string" ? body.reference : undefined,
+        categoryLabel: typeof body.categoryLabel === "string" ? body.categoryLabel : undefined,
+        nonPhysicalDisclaimer: Boolean(body.nonPhysicalDisclaimer),
+        attachments,
+      });
+
+      res.status(result.delivered ? 200 : result.fallbackRequired ? 200 : 502).json(result);
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : "Unexpected error";
+      res.status(500).json({ delivered: false, error: msg });
+    }
   });
   registerOAuthRoutes(app);
   registerDevAuthRoutes(app);

@@ -11,6 +11,7 @@ export type ScreenId =
   | "approvals"
   | "compliance"
   | "documents"
+  | "buyer_outbox"
   | "cargo"
   | "tracking"
   | "shipment"
