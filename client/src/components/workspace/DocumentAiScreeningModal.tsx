@@ -3,6 +3,7 @@ import {
   AlertCircle,
   AlertTriangle,
   CheckCircle2,
+  ChevronDown,
   Info,
   RefreshCw,
   ShieldCheck,
@@ -32,15 +33,6 @@ const SEVERITY_ORDER: Record<ScreeningSeverity, number> = {
   pass: 3,
 };
 
-const CATEGORY_LABELS: Record<string, string> = {
-  commercial: "Komersial",
-  banking: "Perbankan",
-  logistics: "Logistik",
-  legal: "Legal",
-  spelling: "Ejaan",
-  structure: "Struktur",
-};
-
 function readCurrentPaperText(): string {
   if (typeof document === "undefined") return "";
   const paperEl = document.querySelector(".paper-document");
@@ -55,6 +47,7 @@ export function DocumentAiScreeningModal({
   isId = false,
 }: DocumentAiScreeningModalProps) {
   const [filterSeverity, setFilterSeverity] = useState<"all" | "error" | "warning" | "pass">("all");
+  const [expandedId, setExpandedId] = useState<string | null>(null);
   const [report, setReport] = useState<DocumentScreeningReport>(() =>
     screenExportDocument(shipment, selectedDocument, readCurrentPaperText(), isId),
   );
@@ -64,6 +57,7 @@ export function DocumentAiScreeningModal({
   useEffect(() => {
     if (!isOpen) return;
     setFilterSeverity("all");
+    setExpandedId(null);
     setReport(screenExportDocument(shipment, selectedDocument, readCurrentPaperText(), isId));
   }, [isOpen, shipment, selectedDocument, isId]);
 
@@ -95,6 +89,7 @@ export function DocumentAiScreeningModal({
     setTimeout(() => {
       const newReport = screenExportDocument(shipment, selectedDocument, readCurrentPaperText(), isId);
       setReport(newReport);
+      setExpandedId(null);
       setIsRescreening(false);
       toast.success("Pemindaian selesai", {
         description: `Skor kepatuhan dokumen: ${newReport.score}/100.`,
@@ -109,7 +104,7 @@ export function DocumentAiScreeningModal({
 
   const statusMeta =
     report.status === "verified"
-      ? { label: "Lolos verifikasi ICC", ringColor: "#16a34a" }
+      ? { label: "Lolos verifikasi", ringColor: "#16a34a" }
       : report.status === "warning"
         ? { label: "Peringatan minor · Bisa diterbitkan", ringColor: "#d97706" }
         : { label: "Perlu koreksi sebelum terbit", ringColor: "#dc2626" };
@@ -117,13 +112,13 @@ export function DocumentAiScreeningModal({
   const renderSeverityIcon = (severity: ScreeningSeverity) => {
     switch (severity) {
       case "error":
-        return <AlertCircle size={15} className="doc-audit-icon is-error" />;
+        return <AlertCircle size={16} className="doc-audit-icon is-error" />;
       case "warning":
-        return <AlertTriangle size={15} className="doc-audit-icon is-warning" />;
+        return <AlertTriangle size={16} className="doc-audit-icon is-warning" />;
       case "pass":
-        return <CheckCircle2 size={15} className="doc-audit-icon is-pass" />;
+        return <CheckCircle2 size={16} className="doc-audit-icon is-pass" />;
       default:
-        return <Info size={15} className="doc-audit-icon is-info" />;
+        return <Info size={16} className="doc-audit-icon is-info" />;
     }
   };
 
@@ -138,11 +133,11 @@ export function DocumentAiScreeningModal({
       }}
     >
       <div className="doc-screening-modal-container">
-        {/* 1. Compact Light Header */}
+        {/* 1. Airy Light Header */}
         <div className="doc-screening-modal-header">
           <div className="doc-audit-header-left">
             <div className="doc-audit-header-icon" aria-hidden="true">
-              <ShieldCheck size={16} />
+              <ShieldCheck size={17} />
             </div>
             <div className="doc-audit-header-copy">
               <div className="doc-audit-title-row">
@@ -150,10 +145,10 @@ export function DocumentAiScreeningModal({
                   Audit Dokumen
                 </h3>
                 <span className="doc-audit-doc-chip">{selectedDocument}</span>
-                <span className="screening-timestamp">
-                  · Dipindai {report.screenedAt} ({report.isEditedManual ? "Hasil edit" : "Data asli"})
-                </span>
               </div>
+              <span className="screening-timestamp">
+                Dipindai {report.screenedAt} · {report.isEditedManual ? "Naskah hasil edit" : "Data transaksi asli"}
+              </span>
             </div>
           </div>
 
@@ -180,10 +175,10 @@ export function DocumentAiScreeningModal({
           </div>
         </div>
 
-        {/* 2. Compact Score & Status Summary */}
+        {/* 2. Calm Score & Status Summary */}
         <div className={`screening-score-banner status-${report.status}`}>
           <div className="doc-audit-gauge" aria-label={`Skor kepatuhan ${report.score} dari 100`}>
-            <svg width="44" height="44" viewBox="0 0 52 52" className="doc-audit-gauge-svg">
+            <svg width="46" height="46" viewBox="0 0 52 52" className="doc-audit-gauge-svg">
               <circle cx="26" cy="26" r={radius} fill="none" stroke="#e2e8f0" strokeWidth="4.5" />
               <circle
                 cx="26"
@@ -210,7 +205,7 @@ export function DocumentAiScreeningModal({
           </div>
         </div>
 
-        {/* 3. Clean Underline Filter Tabs (Single Source of Counts) */}
+        {/* 3. Spacious Underline Filter Tabs */}
         <div className="screening-filter-strip" role="tablist" aria-label="Filter hasil audit">
           <button
             type="button"
@@ -254,11 +249,11 @@ export function DocumentAiScreeningModal({
           </button>
         </div>
 
-        {/* 4. Unified Clean Checklist Findings List */}
+        {/* 4. Spacious Expandable Checklist */}
         <div className="screening-findings-list">
           {filteredFindings.length === 0 ? (
             <div className="screening-empty-state">
-              <CheckCircle2 size={22} className="doc-audit-icon is-pass" />
+              <CheckCircle2 size={24} className="doc-audit-icon is-pass" />
               <p className="doc-audit-empty-title">Tidak ada temuan pada kategori ini</p>
               <p className="doc-audit-empty-sub">Seluruh bagian yang diperiksa telah memenuhi standar ekspor.</p>
             </div>
@@ -266,40 +261,55 @@ export function DocumentAiScreeningModal({
             <div className="doc-audit-checklist">
               {filteredFindings.map((finding) => {
                 const isActionable = finding.severity !== "pass";
-                const categoryLabel = CATEGORY_LABELS[finding.category] || "Umum";
+                const isExpanded = expandedId === finding.id;
+                const previewLine = isActionable ? finding.location : finding.description;
+
                 return (
                   <div
                     key={finding.id}
-                    className={`finding-card severity-${finding.severity} ${isActionable ? "is-actionable" : "is-compact"}`}
+                    className={`finding-card severity-${finding.severity} ${isExpanded ? "is-expanded" : ""}`}
                   >
-                    <div className="finding-icon-col">{renderSeverityIcon(finding.severity)}</div>
+                    <button
+                      type="button"
+                      className="finding-row-trigger"
+                      aria-expanded={isExpanded}
+                      onClick={() => setExpandedId(isExpanded ? null : finding.id)}
+                    >
+                      <span className="finding-icon-col">{renderSeverityIcon(finding.severity)}</span>
 
-                    <div className="finding-body-col">
-                      <div className="finding-header">
-                        <div className="finding-title-group">
-                          <h4 className="finding-title">{finding.title}</h4>
-                          <span className="finding-location">
-                            {categoryLabel} · {finding.location}
-                          </span>
-                        </div>
+                      <span className="finding-main-copy">
+                        <span className="finding-title">{finding.title}</span>
+                        <span className="finding-subtitle">{previewLine}</span>
+                      </span>
 
+                      <span className="finding-right-meta">
                         <span className={`finding-severity-tag severity-${finding.severity}`}>
                           {finding.severity === "error" && "Kritis"}
                           {finding.severity === "warning" && "Peringatan"}
                           {finding.severity === "pass" && "Valid"}
                           {finding.severity === "info" && "Info"}
                         </span>
+                        <ChevronDown
+                          size={15}
+                          className={`finding-chevron ${isExpanded ? "is-open" : ""}`}
+                        />
+                      </span>
+                    </button>
+
+                    {isExpanded && (
+                      <div className="finding-detail-panel">
+                        {!isActionable && (
+                          <p className="finding-detail-meta">{finding.location}</p>
+                        )}
+                        <p className="finding-desc">{finding.description}</p>
+                        {isActionable && finding.recommendation && (
+                          <p className="finding-recommendation-box">
+                            <span className="rec-label">Saran:</span>
+                            <span className="rec-text">{finding.recommendation}</span>
+                          </p>
+                        )}
                       </div>
-
-                      <p className="finding-desc">{finding.description}</p>
-
-                      {isActionable && finding.recommendation && (
-                        <p className="finding-recommendation-box">
-                          <span className="rec-label">Saran:</span>
-                          <span className="rec-text">{finding.recommendation}</span>
-                        </p>
-                      )}
-                    </div>
+                    )}
                   </div>
                 );
               })}
@@ -307,10 +317,10 @@ export function DocumentAiScreeningModal({
           )}
         </div>
 
-        {/* 5. Crisp Single-Row Footer */}
+        {/* 5. Calm Single-Row Footer */}
         <div className="doc-screening-modal-footer">
           <span className="screening-footer-note">
-            Mengacu pada standar ICC UCP 600, Incoterms 2020 &amp; validasi perbankan ekspor.
+            Standar ICC UCP 600 · Incoterms 2020 · Validasi perbankan
           </span>
           <button
             type="button"

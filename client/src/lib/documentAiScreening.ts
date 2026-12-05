@@ -84,20 +84,20 @@ export function screenExportDocument(
       id: "err-packaging-math",
       category: "commercial",
       severity: "error",
-      title: "Ketidaksesuaian Kalkulasi Jumlah Kemasan & Berat",
-      location: isId ? "Pasal 2: Kuantitas & Kemasan" : "Article 2: Quantity & Packing",
-      description: `Total ${bagsCount} karung @ ${weightPerBag} kg menghasilkan ${calculatedKgs.toLocaleString()} kg, tidak sinkron dengan berat kontrak ${expectedKgs.toLocaleString()} kg.`,
-      recommendation: "Sesuaikan jumlah kemasan karung atau berat per karung agar tepat sesuai berat netto kontrak.",
+      title: "Kalkulasi kemasan dan berat bersih tidak cocok",
+      location: "Spesifikasi Kemasan",
+      description: `Total ${bagsCount.toLocaleString("id-ID")} karung @ ${weightPerBag} kg menghasilkan ${calculatedKgs.toLocaleString("id-ID")} kg, berbeda dengan berat kontrak ${expectedKgs.toLocaleString("id-ID")} kg.`,
+      recommendation: "Sesuaikan jumlah karung atau berat per karung agar cocok dengan berat netto kontrak.",
     });
   } else {
     findings.push({
       id: "pass-packaging-math",
       category: "commercial",
       severity: "pass",
-      title: "Kalkulasi Kemasan & Berat Bersih Sinkron",
+      title: "Kalkulasi kemasan & berat bersih",
       location: "Spesifikasi Kemasan",
-      description: `${bagsCount.toLocaleString()} karung @ ${weightPerBag} kg = ${(calculatedKgs / 1000).toFixed(0)} MT (Sesuai 100%).`,
-      recommendation: "Pertahankan spesifikasi packing ini.",
+      description: `${bagsCount.toLocaleString("id-ID")} karung @ ${weightPerBag} kg = ${(calculatedKgs / 1000).toFixed(0)} MT`,
+      recommendation: "Spesifikasi kemasan sudah sinkron dengan berat bersih.",
     });
   }
 
@@ -109,10 +109,10 @@ export function screenExportDocument(
       id: "err-gross-le-net",
       category: "commercial",
       severity: "error",
-      title: "Berat Kotor Lebih Kecil dari Berat Bersih (Tare Weight Negatif)",
-      location: isId ? "Spesifikasi Bobot Kargo" : "Cargo Weight Specification",
-      description: `Berat kotor kargo (${cartonGrossKgs.toLocaleString()} kg) tidak boleh lebih kecil dari berat bersih (${totalNetKgs.toLocaleString()} kg). Tare weight kemasan wajib bernilai positif.`,
-      recommendation: "Koreksi data berat kotor dengan menyertakan bobot karung, kardus, atau pallet pembungkus.",
+      title: "Berat kotor lebih kecil dari berat bersih",
+      location: "Spesifikasi Bobot",
+      description: `Berat kotor (${cartonGrossKgs.toLocaleString("id-ID")} kg) tidak boleh lebih kecil dari berat bersih (${totalNetKgs.toLocaleString("id-ID")} kg).`,
+      recommendation: "Tambahkan bobot kemasan (karung, kardus, atau palet) pada data berat kotor.",
     });
   }
 
@@ -121,10 +121,10 @@ export function screenExportDocument(
     id: "pass-commercial-total",
     category: "commercial",
     severity: "pass",
-    title: "Kalkulasi Nilai Kontrak Terverifikasi",
-    location: isId ? "Pasal 2: Kuantitas, Kemasan & Harga" : "Article 2: Quantity, Packing & Price",
-    description: `Perhitungan ${netWeightMT} MT × ${shipment.currency || "USD"} ${unitPrice.toLocaleString("en-US", { minimumFractionDigits: 2 })} = ${shipment.currency || "USD"} ${expectedTotal.toLocaleString("en-US", { minimumFractionDigits: 2 })} matematis akurat.`,
-    recommendation: "Formula harga telah terverifikasi standar ICC.",
+    title: "Kalkulasi nilai kontrak",
+    location: "Pasal 2 · Kuantitas & Harga",
+    description: `${netWeightMT} MT × ${shipment.currency || "USD"} ${unitPrice.toLocaleString("en-US", { minimumFractionDigits: 2 })} = ${shipment.currency || "USD"} ${expectedTotal.toLocaleString("en-US", { minimumFractionDigits: 2 })}`,
+    recommendation: "Perhitungan nilai kontrak sudah akurat.",
   });
 
   // 2. BANKING & PAYMENT TERMS COMPLIANCE
@@ -135,20 +135,20 @@ export function screenExportDocument(
       id: "err-swift-invalid",
       category: "banking",
       severity: "error",
-      title: "Format SWIFT/BIC Code Bank Tidak Valid",
-      location: isId ? "Pasal 3: Syarat Pembayaran & Rekening" : "Article 3: Terms of Payment",
-      description: `Kode SWIFT '${swiftCode}' tidak memenuhi format internasional ISO 9362 (8 atau 11 karakter alfanumerik).`,
-      recommendation: "Pastikan kode SWIFT bank eksportir terdaftar resmi pada jaringan SWIFT global.",
+      title: "Format kode SWIFT bank tidak valid",
+      location: "Data Perbankan",
+      description: `Kode SWIFT '${swiftCode}' tidak memenuhi format ISO 9362 (8 atau 11 karakter alfanumerik).`,
+      recommendation: "Periksa kembali kode SWIFT bank eksportir agar sesuai jaringan perbankan internasional.",
     });
   } else {
     findings.push({
       id: "pass-swift-valid",
       category: "banking",
       severity: "pass",
-      title: "Kode SWIFT Bank Valid Internasional",
+      title: "Kode SWIFT bank valid",
       location: "Data Perbankan",
-      description: `SWIFT '${swiftCode}' terverifikasi memenuhi standar ISO 9362 untuk transfer T/T luar negeri.`,
-      recommendation: "Data perbankan siap untuk instruksi Telegraphic Transfer dari buyer.",
+      description: `Kode SWIFT ${swiftCode} memenuhi standar ISO 9362 untuk transfer T/T.`,
+      recommendation: "Data perbankan siap digunakan untuk instruksi pembayaran.",
     });
   }
 
@@ -160,20 +160,20 @@ export function screenExportDocument(
       id: "warn-no-advance-payment",
       category: "banking",
       severity: "warning",
-      title: "Risiko Pembayaran: Tidak Ada Uang Muka (Advance Payment)",
-      location: isId ? "Pasal 3: Ketentuan Pembayaran" : "Article 3: Payment Terms",
-      description: "Syarat pembayaran tidak mencantumkan Down Payment (DP). Eksportir menanggung risiko produksi dan biaya kontainer sebelum menerima kepastian dana.",
-      recommendation: "Sangat disarankan meminta minimal 30% - 50% Advance Payment sebelum kontainer dimuat ke kapal.",
+      title: "Belum ada ketentuan uang muka (DP)",
+      location: "Syarat Pembayaran",
+      description: "Syarat pembayaran belum mencantumkan uang muka sehingga risiko produksi dan kontainer ditanggung penuh eksportir.",
+      recommendation: "Pertimbangkan uang muka minimal 30%–50% sebelum barang dimuat ke kapal.",
     });
   } else {
     findings.push({
       id: "pass-advance-payment",
       category: "banking",
       severity: "pass",
-      title: "Protokol Pembayaran Aman (Ada DP / Uang Muka)",
-      location: "Ketentuan Pembayaran",
-      description: "Terdapat klausul Advance Payment yang mengamankan arus kas eksportir dari risiko gagal bayar.",
-      recommendation: "Pertahankan klausul pelunasan against scanned B/L.",
+      title: "Ketentuan uang muka (DP) tersedia",
+      location: "Syarat Pembayaran",
+      description: "Klausul Advance Payment tercantum untuk mengamankan arus kas sebelum pengapalan.",
+      recommendation: "Pertahankan skema DP dan pelunasan terhadap salinan B/L.",
     });
   }
 
@@ -185,20 +185,20 @@ export function screenExportDocument(
       id: "warn-incoterm-named-place",
       category: "logistics",
       severity: "warning",
-      title: "Named Place Incoterms FOB Tidak Tepat",
-      location: isId ? "Pasal 4: Ketentuan Pengapalan" : "Article 4: Shipment Terms",
-      description: `Pada Incoterms FOB, tempat yang disebutkan (named place) wajib merupakan Pelabuhan Muat di negara asal (Port of Loading), bukan pelabuhan tujuan.`,
-      recommendation: "Ubah tempat penyerahan menjadi 'Pelabuhan Makassar, Indonesia (Incoterms 2020)'.",
+      title: "Named Place pada Incoterms FOB kurang tepat",
+      location: "Ketentuan Pengapalan",
+      description: "Pada FOB, lokasi penyerahan (named place) harus mencantumkan pelabuhan muat di negara asal, bukan pelabuhan tujuan.",
+      recommendation: "Ubah lokasi penyerahan menjadi Pelabuhan Muat Indonesia (Incoterms 2020).",
     });
   } else {
     findings.push({
       id: "pass-incoterm-consistency",
       category: "logistics",
       severity: "pass",
-      title: `Kesesuaian Incoterms ${incoterm} Terverifikasi`,
+      title: `Incoterms ${incoterm} sesuai`,
       location: "Ketentuan Pengapalan",
-      description: `Ketentuan penyerahan barang ${incoterm} sinkron dengan pembagian risiko dan dokumen pabean ekspor.`,
-      recommendation: "Ketentuan logistik telah sesuai standar Incoterms 2020.",
+      description: `Ketentuan penyerahan ${incoterm} selaras dengan pembagian risiko dan dokumen ekspor.`,
+      recommendation: "Ketentuan logistik sudah sesuai standar Incoterms 2020.",
     });
   }
 
@@ -210,10 +210,10 @@ export function screenExportDocument(
       id: "err-shipment-date",
       category: "logistics",
       severity: "error",
-      title: "Tanggal Pengapalan Mendahului Tanggal Kontrak",
-      location: isId ? "Pasal 4: Jadwal Pengapalan" : "Article 4: Shipment Schedule",
-      description: "Latest Shipment Date tidak logis karena terjadi sebelum tanggal penandatanganan Sales Contract.",
-      recommendation: "Atur tanggal pengapalan paling cepat 14-30 hari setelah penandatanganan kontrak dan penerimaan DP.",
+      title: "Tanggal pengapalan mendahului tanggal kontrak",
+      location: "Jadwal Pengapalan",
+      description: "Batas pengapalan tercatat lebih awal daripada tanggal penandatanganan kontrak.",
+      recommendation: "Atur jadwal pengapalan minimal 14–30 hari setelah kontrak ditandatangani.",
     });
   }
 
@@ -226,10 +226,10 @@ export function screenExportDocument(
       id: "warn-missing-arbitration",
       category: "legal",
       severity: "warning",
-      title: "Klausul Arbitrase / Penyelesaian Sengketa Belum Tercantum",
-      location: isId ? "Pasal 6: Arbitrase" : "Article 6: Arbitration",
-      description: "Tidak ditemukan klausul penyelesaian perselisihan resmi (BANI Jakarta atau ICC Arbitration). Tanpa klausul ini, sengketa harus melalui pengadilan negeri negara pembeli yang berbiaya tinggi.",
-      recommendation: "Cantumkan klausul arbitrase standar BANI/ICC untuk perlindungan hukum ekspor internasional.",
+      title: "Klausul Arbitrase belum tercantum",
+      location: "Pasal 6 · Arbitrase",
+      description: "Belum terdapat klausul penyelesaian sengketa (BANI Jakarta atau ICC Arbitration) untuk menghindari proses hukum di pengadilan negara pembeli.",
+      recommendation: "Tambahkan klausul arbitrase standar BANI atau ICC pada bagian syarat dan ketentuan.",
     });
   }
 
@@ -238,10 +238,10 @@ export function screenExportDocument(
       id: "warn-missing-force-majeure",
       category: "legal",
       severity: "warning",
-      title: "Klausul Force Majeure Belum Tercantum",
-      location: isId ? "Pasal 6: Force Majeure" : "Article 6: Force Majeure",
-      description: "Tidak ditemukan klausul pembebasan tanggung jawab saat terjadi bencana alam, perang, embargo pemerintah, atau pemogokan pelabuhan.",
-      recommendation: "Tambahkan klausul Force Majeure standar ICC Force Majeure Clause 2020.",
+      title: "Klausul Force Majeure belum tercantum",
+      location: "Pasal 6 · Force Majeure",
+      description: "Belum terdapat klausul pembebasan tanggung jawab untuk keadaan kahar seperti bencana alam, embargo, atau pemogokan pelabuhan.",
+      recommendation: "Tambahkan klausul Force Majeure mengacu pada ICC Force Majeure Clause 2020.",
     });
   }
 
@@ -254,10 +254,10 @@ export function screenExportDocument(
         id: `typo-${typo.correct}`,
         category: "spelling",
         severity: "warning",
-        title: `Deteksi Typo / Ejaan: Gunakan '${typo.correct}'`,
-        location: isEditedManual ? "Teks Hasil Edit Pengguna" : "Naskah Dokumen",
+        title: `Perbaikan ejaan: gunakan '${typo.correct}'`,
+        location: isEditedManual ? "Naskah hasil edit" : "Naskah dokumen",
         description: typo.desc,
-        recommendation: `Ganti kata tersebut menjadi '${typo.correct}' agar dokumen ekspor tampak profesional di hadapan buyer internasional.`,
+        recommendation: `Ganti kata tersebut menjadi '${typo.correct}'.`,
       });
     }
   }
@@ -270,10 +270,10 @@ export function screenExportDocument(
         id: "err-buyer-name-missing",
         category: "structure",
         severity: "error",
-        title: "Nama Buyer Tidak Ditemukan dalam Naskah Hasil Edit",
-        location: "Pihak Pembeli (The Buyer)",
-        description: `Nama buyer '${shipment.buyer}' tampaknya terhapus saat melakukan pengetikan manual di dokumen.`,
-        recommendation: "Kembalikan nama lengkap badan hukum buyer agar kontrak mengikat secara legal.",
+        title: "Nama buyer tidak ditemukan pada naskah",
+        location: "Identitas Pembeli",
+        description: `Nama buyer '${shipment.buyer}' tidak terbaca pada naskah dokumen hasil edit.`,
+        recommendation: "Pastikan nama lengkap badan hukum buyer tetap tercantum.",
       });
     }
   }
@@ -295,11 +295,11 @@ export function screenExportDocument(
 
   let summary = "";
   if (status === "verified") {
-    summary = "Dokumen 100% lolos screening AI Advisor. Seluruh data kalkulasi, syarat bayar, perbankan, dan klausul hukum memenuhi standar ekspor internasional ICC.";
+    summary = "Seluruh pemeriksaan kepatuhan terpenuhi. Dokumen siap diterbitkan.";
   } else if (status === "warning") {
-    summary = `Ditemukan ${warningCount} peringatan minor (ejaan kata atau rekomendasi klausul perlindungan ekspor). Dokumen dapat diterbitkan setelah telaah cepat.`;
+    summary = `Ditemukan ${warningCount} peringatan minor. Dokumen dapat diterbitkan setelah ditinjau.`;
   } else {
-    summary = `Perhatian: Ditemukan ${errorCount} kesalahan kritis yang wajib diperbaiki sebelum dokumen diterbitkan dan dikirim ke buyer.`;
+    summary = `Ditemukan ${errorCount} kesalahan kritis yang perlu diperbaiki sebelum terbit.`;
   }
 
   return {
