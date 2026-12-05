@@ -2843,20 +2843,19 @@ export function DocumentsModule({
       {/* 3. Executive Desk Paper Preview */}
       <div className="doc-paper-workspace-scroll">
         <div className="doc-paper-desk">
-        {/* Word-like Horizontal Ruler (Penggaris Word) */}
-        {shipment.docShowRuler !== false && (
-          <div className="no-print">
+          {/* Word-like Horizontal Ruler (Penggaris Word) */}
+          {shipment.docShowRuler !== false && (
             <WordRuler
               paperWidthMm={paperWidthMm}
               leftMarginMm={docMargins.left}
               rightMarginMm={docMargins.right}
+              isLandscape={shipment.documentOrientation === "Landscape"}
               onClose={() => {
                 trackedUpdate("docShowRuler", false);
                 toast.info("Penggaris disembunyikan. Anda dapat menampilkannya kembali lewat tombol 'Penggaris' di toolbar atas.");
               }}
             />
-          </div>
-        )}
+          )}
 
         <div
           key={editorKey}
@@ -3556,19 +3555,21 @@ function WordRuler({
   paperWidthMm,
   leftMarginMm,
   rightMarginMm,
-  onClose,
+  isLandscape = false,
 }: {
   paperWidthMm: number;
   leftMarginMm: number;
   rightMarginMm: number;
+  isLandscape?: boolean;
   onClose?: () => void;
 }) {
   const printableMm = Math.max(10, paperWidthMm - leftMarginMm - rightMarginMm);
-  const totalCm = Math.max(5, Math.floor(paperWidthMm / 10));
+  const printableCm = Math.max(5, Math.round(printableMm / 10));
 
   return (
     <div
       className="doc-word-ruler-container no-print"
+      style={{ maxWidth: isLandscape ? "1100px" : "820px" }}
       title={`Margin Kiri: ${(leftMarginMm / 10).toFixed(2)} cm · Area Cetak: ${(printableMm / 10).toFixed(2)} cm · Margin Kanan: ${(rightMarginMm / 10).toFixed(2)} cm`}
     >
       <div className="doc-ruler-track">
@@ -3578,7 +3579,11 @@ function WordRuler({
           style={{ width: `${(leftMarginMm / paperWidthMm) * 100}%` }}
           title={`Margin Kiri: ${(leftMarginMm / 10).toFixed(2)} cm`}
         >
-          <div className="doc-ruler-marker-triangle marker-left">▼</div>
+          <span className="doc-ruler-marker-triangle marker-left" aria-hidden="true">
+            <svg width="8" height="7" viewBox="0 0 8 7" fill="none">
+              <path d="M1 1H7L4 6L1 1Z" fill="currentColor" />
+            </svg>
+          </span>
         </div>
 
         {/* Printable White Zone */}
@@ -3587,8 +3592,9 @@ function WordRuler({
           style={{ width: `${(printableMm / paperWidthMm) * 100}%` }}
         >
           <div className="doc-ruler-ticks">
-            {Array.from({ length: totalCm }).map((_, i) => (
+            {Array.from({ length: printableCm }).map((_, i) => (
               <div key={i} className="doc-ruler-cm-mark">
+                <span className="doc-ruler-half-tick" />
                 <span className="doc-ruler-cm-number">{i + 1}</span>
               </div>
             ))}
@@ -3601,7 +3607,11 @@ function WordRuler({
           style={{ width: `${(rightMarginMm / paperWidthMm) * 100}%` }}
           title={`Margin Kanan: ${(rightMarginMm / 10).toFixed(2)} cm`}
         >
-          <div className="doc-ruler-marker-triangle marker-right">▲</div>
+          <span className="doc-ruler-marker-triangle marker-right" aria-hidden="true">
+            <svg width="8" height="7" viewBox="0 0 8 7" fill="none">
+              <path d="M4 1L7 6H1L4 1Z" fill="currentColor" />
+            </svg>
+          </span>
         </div>
       </div>
     </div>
