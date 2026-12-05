@@ -649,7 +649,7 @@ export function DocumentScrutinyModule({
                   <b className="mono-code">{shipment.bankAccountNo || "152-00-9876543-2"}</b>
                 </div>
                 <div>
-                  Email Buyer: <b>{shipment.buyerEmail || "(Belum diisi di Pra-Transaksi/Buyer)"}</b>
+                  Email Buyer: <b>{shipment.buyerEmail || "(Belum diisi di Korespondensi)"}</b>
                 </div>
               </div>
 

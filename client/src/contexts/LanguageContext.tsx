@@ -5,7 +5,6 @@ import {
   BookOpen,
   Bot,
   Box,
-  Briefcase,
   Building2,
   Calculator,
   CheckCircle2,
@@ -130,7 +129,7 @@ const TRANSLATIONS: Record<SupportedLocale, Record<string, string>> = {
 
     "screen.buyer_outbox.label": "Korespondensi",
     "screen.buyer_outbox.title": "Korespondensi",
-    "screen.buyer_outbox.desc": "Kirim penawaran, tagihan DP, dan salinan dokumen digital ke email buyer.",
+    "screen.buyer_outbox.desc": "Inquiry, penawaran, negosiasi, tagihan DP, dan salinan dokumen ke email buyer.",
 
     "screen.cargo.label": "Rencana Muatan",
     "screen.cargo.title": "Rencana Muatan Kontainer",
@@ -266,7 +265,7 @@ const TRANSLATIONS: Record<SupportedLocale, Record<string, string>> = {
 
     "screen.buyer_outbox.label": "Correspondence",
     "screen.buyer_outbox.title": "Correspondence",
-    "screen.buyer_outbox.desc": "Send quotations, DP invoices, and digital document copies directly to buyers.",
+    "screen.buyer_outbox.desc": "Inquiries, quotations, negotiation, DP invoices, and document copies to buyers.",
 
     "screen.cargo.label": "Container Stowage",
     "screen.cargo.title": "Container Load & Stowage Plan",
@@ -396,13 +395,16 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
         group: t("nav.group.sales", "Penjualan"),
         items: [
           {
-            id: "pre_transaction",
-            label: t("screen.pre_transaction.label", "Pra-Transaksi & Buyer"),
+            id: "buyer_outbox",
+            label: t("screen.buyer_outbox.label", "Korespondensi"),
             group: t("nav.group.sales", "Penjualan"),
             phase: t("nav.group.sales", "Penjualan"),
-            title: t("screen.pre_transaction.title", "Akuisisi Buyer & Pra-Transaksi"),
-            description: t("screen.pre_transaction.desc", "Penyusunan penawaran harga (Quotation), surat minat (Inquiry), dan verifikasi buyer."),
-            icon: <Briefcase size={16} />,
+            title: t("screen.buyer_outbox.title", "Korespondensi"),
+            description: t(
+              "screen.buyer_outbox.desc",
+              "Inquiry, penawaran, negosiasi, tagihan DP, dan salinan dokumen ke email buyer.",
+            ),
+            icon: <Mail size={16} />,
           },
           {
             id: "po_intake",
@@ -462,18 +464,6 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
             title: t("screen.documents.title", "Dokumen Ekspor"),
             description: t("screen.documents.desc", "Penerbitan 5 dokumen ekspor resmi (PI, SC, CI, PL, SI) berstandar internasional."),
             icon: <FileText size={16} />,
-          },
-          {
-            id: "buyer_outbox",
-            label: t("screen.buyer_outbox.label", "Korespondensi"),
-            group: t("nav.group.operations", "Operasional Ekspor"),
-            phase: t("nav.group.operations", "Operasional Ekspor"),
-            title: t("screen.buyer_outbox.title", "Korespondensi"),
-            description: t(
-              "screen.buyer_outbox.desc",
-              "Kirim penawaran, tagihan DP, dan salinan dokumen digital ke email buyer.",
-            ),
-            icon: <Mail size={16} />,
           },
           {
             id: "cargo",

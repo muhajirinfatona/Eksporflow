@@ -6,7 +6,6 @@ import { DocumentScrutinyModule } from "@/components/workspace/DocumentScrutinyM
 import { DocumentsModule } from "@/components/workspace/DocumentsModule";
 import { BuyerCorrespondenceModule } from "@/components/workspace/BuyerCorrespondenceModule";
 import { OperationsModule } from "@/components/workspace/OperationsModule";
-import { PreTransactionModule } from "@/components/workspace/PreTransactionModule";
 import { PricingModule } from "@/components/workspace/PricingModule";
 import { RiskModule } from "@/components/workspace/RiskModule";
 import { TrackingModule } from "@/components/workspace/TrackingModule";
@@ -38,6 +37,8 @@ import { useCallback, useEffect, useState } from "react";
 function readScreenFromUrl(): ScreenId {
   try {
     const raw = new URLSearchParams(window.location.search).get("screen");
+    // Menu Pra-Transaksi & Buyer sudah digabung ke Korespondensi.
+    if (raw === "pre_transaction") return "buyer_outbox";
     if (raw && ALL_SCREENS.some((item) => item.id === raw)) {
       return raw as ScreenId;
     }
@@ -126,7 +127,9 @@ export default function Home() {
     updateLineItems,
   });
 
-  const navigate = useCallback((next: ScreenId) => {
+  const navigate = useCallback((target: ScreenId) => {
+    // Menu Pra-Transaksi & Buyer sudah digabung ke Korespondensi.
+    const next: ScreenId = target === "pre_transaction" ? "buyer_outbox" : target;
     setScreen(next);
     try {
       const url = new URL(window.location.href);
@@ -323,15 +326,6 @@ export default function Home() {
       )}
       {screen === "readiness" && (
         <ReadinessView shipment={shipment} update={update} navigate={navigate} flow={flow} />
-      )}
-      {screen === "pre_transaction" && (
-        <PreTransactionModule
-          shipment={shipment}
-          update={update}
-          pricing={pricing}
-          navigate={navigate}
-          isDemo={Boolean(user?.isDemo)}
-        />
       )}
       {screen === "transactions" && (
         <TransactionsModule

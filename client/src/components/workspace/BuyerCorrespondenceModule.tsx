@@ -12,15 +12,18 @@ import {
   Download,
   ExternalLink,
   FileText,
+  Loader2,
   Mail,
   Paperclip,
   RotateCcw,
   Send,
   ShieldCheck,
+  Sparkles,
   Trash2,
   Upload,
 } from "lucide-react";
 import { toast } from "sonner";
+import { BANK_DETAILS_PLACEHOLDER } from "@shared/buyerEmailPrompt";
 import {
   blobToBase64,
   buildBuyerPdfAttachment,
@@ -49,6 +52,15 @@ interface PresetMeta {
 
 const PRESETS: PresetMeta[] = [
   {
+    id: "inquiry",
+    stage: "Pra-Transaksi",
+    label: "Inquiry",
+    shortDesc: "Surat perkenalan & minat",
+    defaultDocs: [],
+    defaultScannedCopy: false,
+    defaultNonPhysicalNote: false,
+  },
+  {
     id: "quotation",
     stage: "Pra-Transaksi",
     label: "Penawaran",
@@ -58,10 +70,10 @@ const PRESETS: PresetMeta[] = [
     defaultNonPhysicalNote: false,
   },
   {
-    id: "pre_tx_followup",
+    id: "negotiation",
     stage: "Pra-Transaksi",
-    label: "Follow-Up",
-    shortDesc: "Negosiasi & sampel",
+    label: "Negosiasi",
+    shortDesc: "Tindak lanjut harga & sampel",
     defaultDocs: ["Quotation"],
     defaultScannedCopy: false,
     defaultNonPhysicalNote: false,
@@ -129,14 +141,25 @@ function saveOutboxLog(ref: string, items: BuyerOutboxLogItem[]) {
   }
 }
 
+function formatBankDetailsBlock(shipment: Shipment, lang: "en" | "id"): string {
+  const exporter = shipment.exporter || "PT Nusantara Ekspor Mandiri";
+  const bankName = shipment.bankName || "PT. Bank Mandiri (Persero) Tbk";
+  const bankSwift = shipment.bankSwift || "BMRIIDJA";
+  const bankAcc = shipment.bankAccountNo || "152-00-9876543-2";
+  return lang === "id"
+    ? `REKENING PEMBAYARAN (T/T):\n• Bank: ${bankName}\n• SWIFT Code: ${bankSwift}\n• Atas Nama: ${exporter}\n• No. Rekening: ${bankAcc}`
+    : `REMITTANCE BANK DETAILS (T/T):\n• Bank: ${bankName}\n• SWIFT / BIC: ${bankSwift}\n• Beneficiary: ${exporter}\n• Account No.: ${bankAcc}`;
+}
+
 function buildTemplateContent(params: {
   presetId: BuyerMailPresetId;
   lang: "en" | "id";
   shipment: Shipment;
   totalValue: number;
   dpPercent: number;
+  variation?: number;
 }): { subject: string; body: string } {
-  const { presetId, lang, shipment, totalValue, dpPercent } = params;
+  const { presetId, lang, shipment, totalValue, dpPercent, variation = 0 } = params;
   const isId = lang === "id";
   const exporter = shipment.exporter || "PT Nusantara Ekspor Mandiri";
   const buyerCompany =
@@ -158,9 +181,44 @@ function buildTemplateContent(params: {
   const bankAcc = shipment.bankAccountNo || "152-00-9876543-2";
   const signatory = shipment.signatoryName || "Export Director";
   const blNo = shipment.blNumber || "DRAFT-BL";
+  const containerType = shipment.containerType || "40HC";
   const customNote = shipment.preTransactionData?.customNotes?.trim();
 
+  if (presetId === "inquiry") {
+    if (variation === 1) {
+      return isId
+        ? {
+            subject: `Perkenalan Pemasok Ekspor Indonesia — ${product} (${hsCode})`,
+            body: `Yth. ${buyerPic} (${buyerCompany}),\n\nPerkenalkan, kami ${exporter}, eksportir langsung dari Indonesia untuk komoditas ${product} (HS Code: ${hsCode}).\n\nKami siap mendukung kebutuhan pasokan perusahaan Anda menuju ${port} dengan kapasitas hingga ${qtyLabel} (${containerType}) dan estimasi harga indikatif ${unitPriceLabel}/${shipment.unit} (${incoterm}).\n\nApakah tim pengadaan Anda sedang menjajaki pemasok baru untuk periode ini? Kami dapat segera mengirimkan profil perusahaan, spesifikasi mutu (CoA), dan sampel produk.\n\nHormat kami,\n${signatory}\n${exporter}`,
+          }
+        : {
+            subject: `Indonesian Export Supplier Introduction — ${product} (HS ${hsCode})`,
+            body: `Dear ${buyerPic},\n\nGreetings from ${exporter}, an Indonesian direct exporter specializing in ${product} (HS Code: ${hsCode}).\n\nWe can support regular shipments to ${port} at ${qtyLabel} (${containerType}) with indicative pricing around ${unitPriceLabel}/${shipment.unit} (${incoterm}).\n\nShould your sourcing team be evaluating reliable Indonesian suppliers this quarter, we would be pleased to share our product specifications (CoA), company profile, and evaluation samples.\n\nBest regards,\n${signatory}\n${exporter}`,
+          };
+    }
+    return isId
+      ? {
+          subject: `Surat Minat & Perkenalan Pasokan Ekspor — ${product} [${ref}]`,
+          body: `Yth. ${buyerPic} (${buyerCompany}),\n\nMelalui surat ini kami dari ${exporter} bermaksud memperkenalkan lini produk ekspor kami, ${product} (HS Code: ${hsCode}), untuk kebutuhan pasokan perusahaan Anda.\n\nRINGKASAN KAPASITAS PASOKAN:\n• Komoditas: ${product}\n• Kapasitas / Volume: ${qtyLabel} (${containerType})\n• Skema Pengiriman: ${incoterm} ${port}\n• Estimasi Harga Indikatif: ${unitPriceLabel} / ${shipment.unit}${customNote ? `\n\nCatatan:\n${customNote}` : ""}\n\nApabila Anda berminat, silakan sampaikan spesifikasi target dan jadwal kebutuhan agar kami dapat menyiapkan penawaran harga resmi (Quotation) beserta sampel produk.\n\nHormat kami,\n${signatory}\n${exporter}`,
+        }
+      : {
+          subject: `Export Supply Inquiry & Introduction — ${product} [${ref}]`,
+          body: `Dear ${buyerPic},\n\nWe are pleased to introduce ${exporter}, an export supplier from Indonesia offering ${product} (HS Code: ${hsCode}) for your commercial sourcing needs.\n\nSUPPLY OVERVIEW:\n• Product: ${product}\n• Capacity / Volume: ${qtyLabel} (${containerType})\n• Delivery Basis: ${incoterm} ${port}\n• Indicative Unit Price: ${unitPriceLabel} / ${shipment.unit}${customNote ? `\n\nNotes:\n${customNote}` : ""}\n\nIf this aligns with your procurement plan, please share your target specifications and delivery window so we can prepare a formal quotation and arrange samples.\n\nBest regards,\n${signatory}\n${exporter}`,
+        };
+  }
+
   if (presetId === "quotation") {
+    if (variation === 1) {
+      return isId
+        ? {
+            subject: `Penawaran Komersial ${incoterm} ${port} — ${product} (${totalLabel})`,
+            body: `Yth. ${buyerPic},\n\nSesuai komunikasi kita, terlampir Quotation resmi untuk ${product} (${qtyLabel}) dengan total nilai ${totalLabel} (${incoterm} ${port}, harga satuan ${unitPriceLabel}/${shipment.unit}).\n\nSkema pembayaran yang kami tawarkan adalah ${shipment.paymentTerms || `${dpPercent}% DP (T/T), ${100 - dpPercent}% against Copy of B/L`}, berlaku 14 hari kalender. Mohon konfirmasi apabila sudah sesuai agar kami dapat segera menerbitkan Proforma Invoice.\n\nHormat kami,\n${signatory}\n${exporter}`,
+          }
+        : {
+            subject: `Commercial Offer (${incoterm} ${port}) — ${product} (${totalLabel})`,
+            body: `Dear ${buyerPic},\n\nAttached is our formal Export Quotation for ${product} (${qtyLabel}) at ${unitPriceLabel}/${shipment.unit}, totaling ${totalLabel} on ${incoterm} ${port} terms.\n\nPayment terms are ${shipment.paymentTerms || `${dpPercent}% Advance T/T, ${100 - dpPercent}% against Copy of B/L`}, valid for 14 calendar days. Please let us know if you would like to proceed with a Purchase Order so we can issue the Proforma Invoice.\n\nBest regards,\n${signatory}\n${exporter}`,
+          };
+    }
     return isId
       ? {
           subject: `Penawaran Harga Ekspor (${incoterm}) — ${product} [${ref}]`,
@@ -172,19 +230,41 @@ function buildTemplateContent(params: {
         };
   }
 
-  if (presetId === "pre_tx_followup") {
+  if (presetId === "negotiation" || presetId === "pre_tx_followup") {
+    if (variation === 1) {
+      return isId
+        ? {
+            subject: `Finalisasi Harga & Jadwal Pengiriman — ${product} [${ref}]`,
+            body: `Yth. ${buyerPic},\n\nMenindaklanjuti diskusi penawaran ${product} (${qtyLabel}, ${incoterm} ${port}, total ${totalLabel}), kami terbuka untuk menyelaraskan detail akhir mengenai harga satuan, kemasan, maupun jadwal muat kontainer ${containerType}.\n\nMohon sampaikan target harga atau kebutuhan sampel dari tim Anda agar kita dapat mencapai kesepakatan dan mengunci jadwal pengapalan terdekat.\n\nHormat kami,\n${signatory}\n${exporter}`,
+          }
+        : {
+            subject: `Finalizing Terms & Shipment Schedule — ${product} [${ref}]`,
+            body: `Dear ${buyerPic},\n\nFollowing up on our quotation for ${product} (${qtyLabel}, ${incoterm} ${port}, total ${totalLabel}), we would be happy to align on final pricing, packaging specifications, or ${containerType} loading schedules.\n\nPlease share your target terms or sample requests so we can finalize the agreement and secure the earliest vessel space.\n\nBest regards,\n${signatory}\n${exporter}`,
+          };
+    }
     return isId
       ? {
-          subject: `Tindak Lanjut Penawaran & Pengiriman Sampel — ${product} [${ref}]`,
-          body: `Yth. ${buyerPic} (${buyerCompany}),\n\nKami ingin menindaklanjuti penawaran harga ${product} (${incoterm} ${port}, total ${totalLabel}) yang sebelumnya kami sampaikan.\n\nJika tim Anda memerlukan sampel produk, spesifikasi mutu (CoA), atau penyesuaian skema harga/volume kontainer (${shipment.containerType || "40HC"}), silakan beri tahu kami agar dapat segera kami siapkan.\n\nKami menantikan kabar baik dari Anda.\n\nHormat kami,\n${signatory}\n${exporter}`,
+          subject: `Negosiasi Harga, Sampel & Tindak Lanjut — ${product} [${ref}]`,
+          body: `Yth. ${buyerPic} (${buyerCompany}),\n\nKami ingin menindaklanjuti penawaran harga ${product} (${qtyLabel}, ${incoterm} ${port}, total ${totalLabel}) yang sebelumnya kami sampaikan.\n\nPOIN YANG DAPAT DISESUAIKAN:\n• Optimasi muatan kontainer (${containerType}) dan spesifikasi kemasan\n• Pengiriman sampel evaluasi & Certificate of Analysis (CoA)\n• Skema pembayaran (${shipment.paymentTerms || `${dpPercent}% DP T/T, ${100 - dpPercent}% against B/L copy`})\n\nSilakan sampaikan masukan atau target penyesuaian dari tim Anda agar kita dapat segera memfinalisasi pesanan.\n\nHormat kami,\n${signatory}\n${exporter}`,
         }
       : {
-          subject: `Follow-Up: Export Offer & Product Sample — ${product} [${ref}]`,
-          body: `Dear ${buyerPic},\n\nI hope this message finds you well. We are following up on our quotation for ${product} (${qtyLabel}, ${incoterm} ${port}, total ${totalLabel}).\n\nPlease let us know if your team requires product samples, Certificate of Analysis (CoA), or any adjustment on container volume (${shipment.containerType || "40HC"}) and payment terms. We would be glad to discuss and finalize the best arrangement for your shipment.\n\nLooking forward to your feedback.\n\nBest regards,\n${signatory}\n${exporter}`,
+          subject: `Negotiation & Follow-Up: Terms & Samples — ${product} [${ref}]`,
+          body: `Dear ${buyerPic},\n\nWe are following up on our quotation for ${product} (${qtyLabel}, ${incoterm} ${port}, total ${totalLabel}) and would be glad to discuss your feedback.\n\nAREAS WE CAN ALIGN ON:\n• Container load optimization (${containerType}) and packaging format\n• Product sample dispatch & Certificate of Analysis (CoA)\n• Payment terms (${shipment.paymentTerms || `${dpPercent}% Advance T/T, ${100 - dpPercent}% against B/L copy`})\n\nPlease let us know your target adjustments so we can finalize the best arrangement for your shipment.\n\nBest regards,\n${signatory}\n${exporter}`,
         };
   }
 
   if (presetId === "pi_dp_billing") {
+    if (variation === 1) {
+      return isId
+        ? {
+            subject: `Tagihan DP ${dpPercent}% (${formatMoney(dpAmount, currency)}) — Proforma Invoice ${ref}`,
+            body: `Yth. ${buyerPic},\n\nTerlampir Proforma Invoice untuk pesanan ${product} (${qtyLabel}, ${incoterm} ${port}). Total nilai pesanan adalah ${totalLabel}, dengan uang muka DP ${dpPercent}% sebesar ${formatMoney(dpAmount, currency)} dan sisa ${formatMoney(balanceAmount, currency)} saat salinan dokumen pengapalan terbit.\n\n${formatBankDetailsBlock(shipment, "id")}\n\nMohon kirimkan salinan SWIFT setelah transfer dilakukan agar produksi dan booking kontainer segera kami proses.\n\nHormat kami,\n${signatory}\n${exporter}`,
+          }
+        : {
+            subject: `Down Payment Request (${dpPercent}% · ${formatMoney(dpAmount, currency)}) — PI Ref ${ref}`,
+            body: `Dear ${buyerPic},\n\nAttached is our Proforma Invoice for ${product} (${qtyLabel}, ${incoterm} ${port}). Total order value is ${totalLabel}, with ${dpPercent}% down payment of ${formatMoney(dpAmount, currency)} due now and the ${100 - dpPercent}% balance (${formatMoney(balanceAmount, currency)}) payable upon shipping document copies.\n\n${formatBankDetailsBlock(shipment, "en")}\n\nPlease send the SWIFT remittance copy once processed so we can immediately initiate production and container booking.\n\nBest regards,\n${signatory}\n${exporter}`,
+          };
+    }
     return isId
       ? {
           subject: `Proforma Invoice & Penagihan Uang Muka (DP ${dpPercent}%) — ${ref}`,
@@ -197,6 +277,17 @@ function buildTemplateContent(params: {
   }
 
   if (presetId === "sc_review") {
+    if (variation === 1) {
+      return isId
+        ? {
+            subject: `Persetujuan Sales Contract (${ref}) — ${product}`,
+            body: `Yth. ${buyerPic},\n\nKami kirimkan salinan elektronik Sales Contract untuk pesanan ${product} (${qtyLabel}, ${incoterm} ${port}, nilai ${totalLabel}).\n\nMohon review poin spesifikasi, jadwal pengiriman, dan ketentuan pembayaran. Jika sudah disetujui, mohon kirimkan kembali salinan yang telah ditandatangani dan distempel.\n\nHormat kami,\n${signatory}\n${exporter}`,
+          }
+        : {
+            subject: `Sales Contract Review & Sign-Off (${ref}) — ${product}`,
+            body: `Dear ${buyerPic},\n\nAttached is the electronic Sales Contract for ${product} (${qtyLabel}, ${incoterm} ${port}, total ${totalLabel}).\n\nPlease review the commercial terms and shipment schedule, and return a countersigned and stamped copy once approved so we can lock in the production slot.\n\nBest regards,\n${signatory}\n${exporter}`,
+          };
+    }
     return isId
       ? {
           subject: `Salinan Elektronik Sales Contract untuk Persetujuan — ${ref}`,
@@ -209,6 +300,17 @@ function buildTemplateContent(params: {
   }
 
   // tt_scanned_copy
+  if (variation === 1) {
+    return isId
+      ? {
+          subject: `Salinan Dokumen Pengapalan & Pelunasan ${formatMoney(balanceAmount, currency)} — B/L ${blNo}`,
+          body: `Yth. ${buyerPic},\n\nKargo ${product} (${qtyLabel}) telah dimuat dengan B/L ${blNo}. Terlampir SCANNED COPY Commercial Invoice & Packing List untuk proses pelunasan sisa ${100 - dpPercent}% sebesar ${formatMoney(balanceAmount, currency)} dari total ${totalLabel}.\n\n${formatBankDetailsBlock(shipment, "id")}\n\nDokumen fisik asli akan segera kami kirim melalui kurir internasional (DHL/FedEx) atau Telex Release setelah bukti SWIFT diterima.\n\nHormat kami,\n${signatory}\n${exporter}`,
+        }
+      : {
+          subject: `Scanned Shipping Copies & Balance Settlement (${formatMoney(balanceAmount, currency)}) — B/L ${blNo}`,
+          body: `Dear ${buyerPic},\n\nYour shipment of ${product} (${qtyLabel}) has been loaded under B/L ${blNo}. Attached are the SCANNED COPIES of Commercial Invoice and Packing List for the ${100 - dpPercent}% balance settlement of ${formatMoney(balanceAmount, currency)} (total ${totalLabel}).\n\n${formatBankDetailsBlock(shipment, "en")}\n\nOriginal physical documents will be dispatched by international courier (DHL/FedEx) or processed via Telex Release upon receipt of your SWIFT confirmation.\n\nBest regards,\n${signatory}\n${exporter}`,
+        };
+  }
   return isId
     ? {
         subject: `SCANNED COPY Dokumen Pengapalan & Tagihan Pelunasan T/T — ${ref} (B/L ${blNo})`,
@@ -249,6 +351,8 @@ export function BuyerCorrespondenceModule({
   const [subject, setSubject] = useState<string>("");
   const [bodyText, setBodyText] = useState<string>("");
   const [isSending, setIsSending] = useState<boolean>(false);
+  const [isGeneratingAi, setIsGeneratingAi] = useState<boolean>(false);
+  const [aiDraftCount, setAiDraftCount] = useState<number>(0);
   const [rightTab, setRightTab] = useState<"preview" | "history">("preview");
   const [lastFallbackNotice, setLastFallbackNotice] = useState<string | null>(null);
   const [outboxLog, setOutboxLog] = useState<BuyerOutboxLogItem[]>(() =>
@@ -260,6 +364,19 @@ export function BuyerCorrespondenceModule({
     () => PRESETS.find((p) => p.id === presetId) || PRESETS[0],
     [presetId],
   );
+
+  const currency = shipment.currency || "USD";
+  const buyerCompany =
+    shipment.buyer || shipment.preTransactionData?.prospectCompany || "Buyer Ekspor";
+  const buyerCountry =
+    shipment.buyerCountry || shipment.preTransactionData?.prospectCountry || "";
+  const incoterm = shipment.incoterm || "CIF";
+  const destinationPort = shipment.destination || shipment.namedPlace || "Port of Destination";
+  const qtyLabel = `${formatNumber(shipment.quantity)} ${shipment.unit}`;
+  const totalLabel = formatMoney(totalValue, currency);
+  const dpAmount = (totalValue * dpPercent) / 100;
+  const balanceAmount = Math.max(0, totalValue - dpAmount);
+  const isBillingPreset = presetId === "pi_dp_billing" || presetId === "tt_scanned_copy";
 
   // Isi ulang subject & body setiap kali preset, bahasa, atau persentase DP berubah
   useEffect(() => {
@@ -522,6 +639,102 @@ export function BuyerCorrespondenceModule({
     toast.info("Template subjek & isi email dikembalikan ke data transaksi terkini.");
   };
 
+  const handleGenerateAi = async () => {
+    if (isGeneratingAi) return;
+    setIsGeneratingAi(true);
+    try {
+      const purposeMap: Record<BuyerMailPresetId, string> = {
+        inquiry: "Initial export supplier introduction and commercial inquiry to prospective overseas buyer",
+        quotation: "Formal export price quotation offer attached as PDF",
+        negotiation: "Commercial negotiation follow-up covering price alignment, samples, container load, and terms",
+        pre_tx_followup: "Pre-transaction follow-up and sample coordination",
+        pi_dp_billing: `Proforma Invoice and ${dpPercent}% Down Payment (T/T) request`,
+        sc_review: "Electronic Sales Contract copy for review, approval, and countersignature",
+        tt_scanned_copy: `Scanned copy shipping documents (CI, PL, B/L) for ${100 - dpPercent}% T/T balance settlement prior to courier dispatch of originals`,
+      };
+
+      const safeContext = JSON.stringify({
+        exporter: shipment.exporter || "PT Nusantara Ekspor Mandiri",
+        signatory: shipment.signatoryName || "Export Director",
+        buyerCompany,
+        buyerPic: shipment.buyerPicName || `${buyerCompany} Team`,
+        buyerCountry,
+        reference: shipment.reference || "EXP-001",
+        product: shipment.product || "Export Commodity",
+        hsCode: shipment.hsCode || "",
+        quantity: qtyLabel,
+        unitPrice: `${formatMoney(shipment.unitPrice, currency)} / ${shipment.unit}`,
+        totalValue: totalLabel,
+        incoterm: `${incoterm} ${destinationPort}`,
+        containerType: shipment.containerType || "40HC",
+        paymentTerms: shipment.paymentTerms || `${dpPercent}% DP T/T, ${100 - dpPercent}% against Copy of B/L`,
+        dpPercent: isBillingPreset ? dpPercent : undefined,
+        dpAmount: isBillingPreset ? formatMoney(dpAmount, currency) : undefined,
+        balanceAmount: isBillingPreset ? formatMoney(balanceAmount, currency) : undefined,
+        blNumber: presetId === "tt_scanned_copy" ? shipment.blNumber || "DRAFT-BL" : undefined,
+        attachments: [...selectedDocs, ...uploadedFiles.map((f) => f.filename)],
+        includeBankDetailsPlaceholder: isBillingPreset,
+      });
+
+      const response = await fetch("/api/draft-buyer-email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          purpose: purposeMap[presetId] || activePreset.label,
+          lang,
+          context: safeContext,
+        }),
+      });
+
+      const ct = response.headers.get("content-type") || "";
+      if (response.ok && ct.includes("application/json")) {
+        const data = (await response.json()) as { subject?: string; body?: string };
+        if (data.subject && data.body) {
+          const bankBlock = formatBankDetailsBlock(shipment, lang);
+          const hydratedBody = data.body.includes(BANK_DETAILS_PLACEHOLDER)
+            ? data.body.replace(BANK_DETAILS_PLACEHOLDER, bankBlock)
+            : data.body;
+          setSubject(data.subject.trim());
+          setBodyText(hydratedBody.trim());
+          setAiDraftCount((c) => c + 1);
+          toast.success("Pesan berhasil di-generate dengan AI.");
+          return;
+        }
+      }
+
+      // Fallback cerdas berbasis data transaksi aktif (berganti gaya setiap klik)
+      const nextVariation = (aiDraftCount + 1) % 2;
+      const smartDraft = buildTemplateContent({
+        presetId,
+        lang,
+        shipment,
+        totalValue,
+        dpPercent,
+        variation: nextVariation,
+      });
+      setSubject(smartDraft.subject);
+      setBodyText(smartDraft.body);
+      setAiDraftCount((c) => c + 1);
+      toast.success("Draf pesan otomatis disiapkan dari data transaksi.");
+    } catch {
+      const nextVariation = (aiDraftCount + 1) % 2;
+      const smartDraft = buildTemplateContent({
+        presetId,
+        lang,
+        shipment,
+        totalValue,
+        dpPercent,
+        variation: nextVariation,
+      });
+      setSubject(smartDraft.subject);
+      setBodyText(smartDraft.body);
+      setAiDraftCount((c) => c + 1);
+      toast.success("Draf pesan otomatis disiapkan dari data transaksi.");
+    } finally {
+      setIsGeneratingAi(false);
+    }
+  };
+
   return (
     <div className="buyer-outbox-root">
       {/* 1. Sleek Single-Row Template & Language Bar */}
@@ -531,7 +744,7 @@ export function BuyerCorrespondenceModule({
             const isActive = preset.id === presetId;
             return (
               <React.Fragment key={preset.id}>
-                {idx === 2 && <span className="buyer-tab-sep" aria-hidden="true" />}
+                {idx === 3 && <span className="buyer-tab-sep" aria-hidden="true" />}
                 <button
                   type="button"
                   role="tab"
@@ -568,7 +781,7 @@ export function BuyerCorrespondenceModule({
 
       {/* 2. Clean 2-Column Workspace */}
       <div className="buyer-outbox-grid">
-        {/* LEFT COLUMN: Composer & Attachments */}
+        {/* LEFT COLUMN: Composer, Attachments & Send Bar */}
         <section className="buyer-outbox-card">
           <div className="buyer-outbox-card-head">
             <div className="buyer-outbox-card-title-wrap">
@@ -580,7 +793,7 @@ export function BuyerCorrespondenceModule({
               type="button"
               className="buyer-ghost-link"
               onClick={resetTemplate}
-              title="Muat ulang teks dari data transaksi aktif"
+              title="Muat ulang teks standar dari data transaksi"
             >
               <RotateCcw size={12} />
               <span>Reset</span>
@@ -618,7 +831,7 @@ export function BuyerCorrespondenceModule({
               />
             </label>
 
-            {(presetId === "pi_dp_billing" || presetId === "tt_scanned_copy") && (
+            {isBillingPreset && (
               <label className="buyer-field">
                 <span>Uang Muka (DP)</span>
                 <div className="buyer-dp-inline">
@@ -658,19 +871,44 @@ export function BuyerCorrespondenceModule({
             />
           </label>
 
-          <label className="buyer-field">
-            <span>Pesan</span>
+          <div className="buyer-field">
+            <div className="buyer-field-label-row">
+              <label htmlFor="buyer-correspondence-body" className="buyer-field-label">
+                Pesan
+              </label>
+              <button
+                type="button"
+                className="buyer-ai-gen-btn"
+                onClick={handleGenerateAi}
+                disabled={isGeneratingAi}
+                title="Buat draf subjek & pesan otomatis dengan AI berdasarkan data transaksi"
+              >
+                {isGeneratingAi ? (
+                  <Loader2 size={12.5} className="animate-spin" />
+                ) : (
+                  <Sparkles size={12.5} />
+                )}
+                <span>{isGeneratingAi ? "Menyusun..." : "Generate AI"}</span>
+              </button>
+            </div>
             <textarea
-              rows={9}
+              id="buyer-correspondence-body"
+              rows={8}
               value={bodyText}
               onChange={(e) => setBodyText(e.target.value)}
+              placeholder="Tulis pesan manual atau klik Generate AI untuk membuat draf otomatis..."
             />
-          </label>
+          </div>
 
-          {/* Compact Attachments Box */}
+          {/* Symmetric 3x2 Attachments Box */}
           <div className="buyer-attachments-box">
             <div className="buyer-attachments-head">
-              <span className="buyer-attachments-title">Lampiran PDF</span>
+              <div className="buyer-attachments-title-wrap">
+                <span className="buyer-attachments-title">Lampiran PDF</span>
+                <span className="buyer-attachments-count">
+                  {totalAttachmentCount > 0 ? `${totalAttachmentCount} dipilih` : "Opsional"}
+                </span>
+              </div>
               <button
                 type="button"
                 className="buyer-upload-btn"
@@ -689,22 +927,24 @@ export function BuyerCorrespondenceModule({
               />
             </div>
 
-            <div className="buyer-doc-chips">
+            <div className="buyer-doc-grid">
               {ALL_ATTACHABLE_DOCS.map((doc) => {
                 const checked = selectedDocs.includes(doc);
                 return (
-                  <div key={doc} className={`buyer-doc-chip ${checked ? "selected" : ""}`}>
-                    <label className="buyer-doc-chip-check">
+                  <div key={doc} className={`buyer-doc-item ${checked ? "selected" : ""}`}>
+                    <label className="buyer-doc-item-check">
                       <input
                         type="checkbox"
                         checked={checked}
                         onChange={() => toggleDocAttachment(doc)}
                       />
-                      <span>{doc}</span>
+                      <span className="buyer-doc-item-name" title={doc}>
+                        {doc}
+                      </span>
                     </label>
                     <button
                       type="button"
-                      className="buyer-doc-chip-dl"
+                      className="buyer-doc-item-dl"
                       onClick={() => handlePreviewSinglePdf(doc)}
                       title={`Unduh ${doc}.pdf`}
                       aria-label={`Unduh ${doc}.pdf`}
@@ -761,25 +1001,23 @@ export function BuyerCorrespondenceModule({
               </label>
             </div>
           </div>
-        </section>
 
-        {/* RIGHT COLUMN: Send Action + Tabbed Preview/History */}
-        <div className="buyer-outbox-side">
-          <section className="buyer-outbox-card buyer-send-card">
+          {/* Send Action Footer directly below Attachments */}
+          <div className="buyer-send-footer">
             <div className="buyer-readiness-line">
               {emailIsValid ? (
-                <CheckCircle2 size={15} className="text-emerald-600 shrink-0" />
+                <CheckCircle2 size={14} className="text-emerald-600 shrink-0" />
               ) : (
-                <AlertCircle size={15} className="text-amber-600 shrink-0" />
+                <AlertCircle size={14} className="text-amber-600 shrink-0" />
               )}
               <span>
                 {emailIsValid
                   ? `Siap kirim ke ${toEmail.trim()} · ${totalAttachmentCount} lampiran`
-                  : "Isi alamat email buyer di kolom Kepada"}
+                  : "Isi alamat email buyer di kolom Kepada untuk mengirim"}
               </span>
             </div>
 
-            {!hasBankReady && (presetId === "pi_dp_billing" || presetId === "tt_scanned_copy") && (
+            {!hasBankReady && isBillingPreset && (
               <div className="buyer-readiness-sub">
                 <ShieldCheck size={13} className="text-slate-400 shrink-0" />
                 <span>Periksa rekening bank &amp; SWIFT sebelum mengirim tagihan.</span>
@@ -807,7 +1045,7 @@ export function BuyerCorrespondenceModule({
               </div>
             )}
 
-            <div className="buyer-send-actions">
+            <div className="buyer-send-bar">
               <button
                 type="button"
                 className="buyer-send-primary-btn"
@@ -818,7 +1056,7 @@ export function BuyerCorrespondenceModule({
                 <span>{isSending ? "Mengirim..." : "Kirim Email"}</span>
               </button>
 
-              <div className="buyer-send-secondary-row">
+              <div className="buyer-send-bar-secondary">
                 <a
                   href={gmailComposeUrl}
                   target="_blank"
@@ -842,6 +1080,65 @@ export function BuyerCorrespondenceModule({
                 </button>
               </div>
             </div>
+          </div>
+        </section>
+
+        {/* RIGHT COLUMN: Transaction Summary + Tabbed Preview/History */}
+        <div className="buyer-outbox-side">
+          <section className="buyer-outbox-card buyer-summary-card">
+            <div className="buyer-summary-head">
+              <h4>Ringkasan</h4>
+              <span className={`buyer-summary-badge ${emailIsValid ? "ready" : "warn"}`}>
+                {emailIsValid ? "Siap Kirim" : "Perlu Email"}
+              </span>
+            </div>
+
+            <dl className="buyer-summary-list">
+              <div className="buyer-summary-row">
+                <dt>Buyer</dt>
+                <dd>
+                  {buyerCompany}
+                  {buyerCountry ? <span className="buyer-summary-muted"> · {buyerCountry}</span> : null}
+                </dd>
+              </div>
+              <div className="buyer-summary-row">
+                <dt>Produk</dt>
+                <dd>
+                  {shipment.product || "—"}
+                  <span className="buyer-summary-muted"> · {qtyLabel}</span>
+                </dd>
+              </div>
+              <div className="buyer-summary-row">
+                <dt>Tujuan</dt>
+                <dd>
+                  {incoterm} {destinationPort}
+                </dd>
+              </div>
+              <div className="buyer-summary-row">
+                <dt>Total Nilai</dt>
+                <dd className="buyer-summary-amount">{totalLabel}</dd>
+              </div>
+              {isBillingPreset && (
+                <div className="buyer-summary-split">
+                  <div className="buyer-summary-split-cell">
+                    <span>DP ({dpPercent}%)</span>
+                    <strong>{formatMoney(dpAmount, currency)}</strong>
+                  </div>
+                  <div className="buyer-summary-split-cell">
+                    <span>Sisa ({100 - dpPercent}%)</span>
+                    <strong>{formatMoney(balanceAmount, currency)}</strong>
+                  </div>
+                </div>
+              )}
+              <div className="buyer-summary-row">
+                <dt>Lampiran</dt>
+                <dd>
+                  {totalAttachmentCount > 0
+                    ? `${totalAttachmentCount} file (${[...selectedDocs, ...uploadedFiles.map((f) => f.filename)].slice(0, 2).join(", ")}${totalAttachmentCount > 2 ? ` +${totalAttachmentCount - 2}` : ""})`
+                    : "Tanpa lampiran"}
+                </dd>
+              </div>
+            </dl>
           </section>
 
           {/* Tabbed Preview / Outbox History */}

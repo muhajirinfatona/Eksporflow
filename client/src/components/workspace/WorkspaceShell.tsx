@@ -20,7 +20,6 @@ import {
   BookOpen,
   Bot,
   Box,
-  Briefcase,
   Building2,
   Calculator,
   Calendar,
@@ -115,14 +114,14 @@ export const NAV_GROUPS: { group: string; items: ScreenMeta[] }[] = [
     group: "Penjualan",
     items: [
       {
-        id: "pre_transaction",
-        label: "Pra-Transaksi & Buyer",
+        id: "buyer_outbox",
+        label: "Korespondensi",
         group: "Penjualan",
         phase: "Penjualan",
-        title: "Akuisisi Buyer & Pra-Transaksi",
+        title: "Korespondensi",
         description:
-          "Penyusunan penawaran harga (Quotation), surat minat (Inquiry), dan verifikasi buyer.",
-        icon: <Briefcase size={16} />,
+          "Inquiry, penawaran, negosiasi, tagihan DP, dan salinan dokumen ke email buyer.",
+        icon: <Mail size={16} />,
       },
       {
         id: "po_intake",
@@ -186,16 +185,6 @@ export const NAV_GROUPS: { group: string; items: ScreenMeta[] }[] = [
         description:
           "Penerbitan 5 dokumen ekspor resmi (PI, SC, CI, PL, SI) berstandar internasional.",
         icon: <FileText size={16} />,
-      },
-      {
-        id: "buyer_outbox",
-        label: "Korespondensi",
-        group: "Operasional Ekspor",
-        phase: "Operasional Ekspor",
-        title: "Korespondensi",
-        description:
-          "Kirim penawaran, tagihan DP, dan salinan dokumen digital ke email buyer.",
-        icon: <Mail size={16} />,
       },
       {
         id: "cargo",

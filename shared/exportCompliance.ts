@@ -683,7 +683,7 @@ export function buildOnboarding30Days(
       phase: "Fase 2 · Buyer & Pra-Transaksi",
       daysWindow: "Hari 4–7",
       title: "Siapkan Database Buyer & Surat Penawaran",
-      detail: "Catat data buyer tujuan & buat Inquiry/Quotation Letter pada modul Pra-Transaksi.",
+      detail: "Catat data buyer tujuan & kirim Inquiry/Quotation lewat menu Korespondensi.",
       targetScreen: "pre_transaction",
     },
     {

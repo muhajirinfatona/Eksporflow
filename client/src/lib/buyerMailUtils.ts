@@ -7,7 +7,9 @@ import { getDocumentNumber, type ExportDocData } from "./documentExporters";
 import { exportToPdf } from "./documentSetExport";
 
 export type BuyerMailPresetId =
+  | "inquiry"
   | "quotation"
+  | "negotiation"
   | "pre_tx_followup"
   | "pi_dp_billing"
   | "sc_review"

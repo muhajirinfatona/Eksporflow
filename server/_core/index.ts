@@ -13,6 +13,13 @@ import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./cookies";
 import { sdk } from "./sdk";
 import { sendBuyerDocumentEmail } from "../emailService";
+import { invokeLLM } from "./llm";
+import {
+  buildBuyerEmailSystemPrompt,
+  buildBuyerEmailUserPrompt,
+  parseBuyerEmailDraft,
+  sanitizeDraftRequest,
+} from "@shared/buyerEmailPrompt";
 
 async function startServer() {
   const app = express();
@@ -36,6 +43,33 @@ async function startServer() {
     const cookieOptions = getSessionCookieOptions(req);
     res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });
     res.json({ success: true });
+  });
+  app.post("/api/draft-buyer-email", async (req, res) => {
+    const draftReq = sanitizeDraftRequest(req.body);
+    if (!draftReq) {
+      res.status(400).json({ error: "Permintaan generate tidak valid." });
+      return;
+    }
+    try {
+      const result = await invokeLLM({
+        model: "gpt-5-mini",
+        maxTokens: 900,
+        messages: [
+          { role: "system", content: buildBuyerEmailSystemPrompt(draftReq.lang) },
+          { role: "user", content: buildBuyerEmailUserPrompt(draftReq) },
+        ],
+      });
+      const raw = result.choices?.[0]?.message?.content;
+      const draft = typeof raw === "string" ? parseBuyerEmailDraft(raw) : null;
+      if (!draft) {
+        res.status(502).json({ error: "AI tidak menghasilkan draf yang valid." });
+        return;
+      }
+      res.json({ ...draft, provider: "server_llm" });
+    } catch (error) {
+      console.error("draft-buyer-email failed", error);
+      res.status(503).json({ error: "AI belum tersedia di server ini." });
+    }
   });
   app.post("/api/send-buyer-email", async (req, res) => {
     try {

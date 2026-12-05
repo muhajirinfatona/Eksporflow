@@ -19709,6 +19709,46 @@ table.unlk-items-table th.active-cell {
   text-align: center;
 }
 
+.buyer-field-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.buyer-field-label {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #475569;
+}
+
+.buyer-ai-gen-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 10px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 6px;
+  box-shadow: none;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #1d4ed8;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.buyer-ai-gen-btn:hover:not(:disabled) {
+  background: #dbeafe;
+  border-color: #93c5fd;
+}
+
+.buyer-ai-gen-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
 .buyer-attachments-box {
   background: #f8fafc;
   border: 1px solid #e2e8f0;
@@ -19726,10 +19766,25 @@ table.unlk-items-table th.active-cell {
   gap: 12px;
 }
 
+.buyer-attachments-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .buyer-attachments-title {
   font-size: 12px;
   font-weight: 600;
   color: #0f172a;
+}
+
+.buyer-attachments-count {
+  font-size: 11px;
+  font-weight: 500;
+  color: #64748b;
+  background: #e2e8f0;
+  padding: 1px 7px;
+  border-radius: 999px;
 }
 
 .buyer-upload-btn {
@@ -19754,52 +19809,83 @@ table.unlk-items-table th.active-cell {
   color: #0f172a;
 }
 
-.buyer-doc-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+.buyer-doc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
 }
 
-.buyer-doc-chip {
-  display: inline-flex;
-  align-items: center;
+@media (max-width: 520px) {
+  .buyer-doc-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.buyer-doc-item {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
   background: #ffffff;
   border: 1px solid #cbd5e1;
-  border-radius: 6px;
+  border-radius: 7px;
   overflow: hidden;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
 }
 
-.buyer-doc-chip.selected {
+.buyer-doc-item:hover {
+  border-color: #94a3b8;
+}
+
+.buyer-doc-item.selected {
   border-color: #1d4ed8;
   background: #eef4fb;
 }
 
-.buyer-doc-chip-check {
-  display: inline-flex;
+.buyer-doc-item-check {
+  display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 8px;
+  gap: 7px;
+  padding: 6px 8px;
+  min-width: 0;
+  flex: 1;
   font-size: 11.5px;
   font-weight: 500;
   color: #0f172a;
   cursor: pointer;
 }
 
-.buyer-doc-chip-dl {
+.buyer-doc-item-check input {
+  flex-shrink: 0;
+  margin: 0;
+}
+
+.buyer-doc-item-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.buyer-doc-item-dl {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 4px 7px;
+  width: 28px;
+  flex-shrink: 0;
   border: none;
   border-left: 1px solid #e2e8f0;
   background: transparent;
   box-shadow: none;
-  color: #475569;
+  color: #64748b;
   cursor: pointer;
 }
 
-.buyer-doc-chip-dl:hover {
-  background: rgba(15, 23, 42, 0.05);
+.buyer-doc-item.selected .buyer-doc-item-dl {
+  border-left-color: #bfdbfe;
+  color: #1d4ed8;
+}
+
+.buyer-doc-item-dl:hover {
+  background: rgba(29, 78, 216, 0.08);
   color: #1d4ed8;
 }
 
@@ -19862,19 +19948,23 @@ table.unlk-items-table th.active-cell {
   cursor: pointer;
 }
 
-.buyer-send-card {
+/* Send Action Footer below Attachments */
+.buyer-send-footer {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid #e2e8f0;
 }
 
 .buyer-readiness-line {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 12.5px;
+  gap: 7px;
+  font-size: 12px;
   font-weight: 500;
-  color: #0f172a;
+  color: #334155;
 }
 
 .buyer-readiness-sub {
@@ -19925,10 +20015,11 @@ table.unlk-items-table th.active-cell {
   color: #ffffff;
 }
 
-.buyer-send-actions {
+.buyer-send-bar {
   display: flex;
-  flex-direction: column;
+  align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
 .buyer-send-primary-btn {
@@ -19937,7 +20028,8 @@ table.unlk-items-table th.active-cell {
   justify-content: center;
   gap: 7px;
   height: 36px;
-  width: 100%;
+  padding: 0 20px;
+  flex: 1 1 180px;
   background: #1d4ed8;
   color: #ffffff;
   border: none;
@@ -19958,9 +20050,9 @@ table.unlk-items-table th.active-cell {
   cursor: not-allowed;
 }
 
-.buyer-send-secondary-row {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
+.buyer-send-bar-secondary {
+  display: inline-flex;
+  align-items: center;
   gap: 6px;
 }
 
@@ -19969,20 +20061,138 @@ table.unlk-items-table th.active-cell {
   align-items: center;
   justify-content: center;
   gap: 5px;
-  height: 32px;
+  height: 36px;
+  padding: 0 12px;
   background: #ffffff;
   border: 1px solid #cbd5e1;
-  border-radius: 7px;
+  border-radius: 8px;
   box-shadow: none;
   color: #334155;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 500;
   text-decoration: none;
   cursor: pointer;
+  white-space: nowrap;
 }
 
 .buyer-secondary-btn:hover {
   background: #f8fafc;
+  color: #0f172a;
+}
+
+/* Right Column: Summary Card */
+.buyer-summary-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.buyer-summary-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.buyer-summary-head h4 {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.buyer-summary-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.buyer-summary-badge.ready {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.buyer-summary-badge.warn {
+  background: #fffbeb;
+  color: #b45309;
+}
+
+.buyer-summary-list {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.buyer-summary-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.buyer-summary-row:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.buyer-summary-row dt {
+  color: #64748b;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+.buyer-summary-row dd {
+  margin: 0;
+  color: #0f172a;
+  font-weight: 500;
+  text-align: right;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.buyer-summary-muted {
+  color: #64748b;
+  font-weight: 400;
+}
+
+.buyer-summary-amount {
+  font-weight: 700 !important;
+  font-variant-numeric: tabular-nums;
+  color: #0f172a;
+}
+
+.buyer-summary-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 8px 10px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+
+.buyer-summary-split-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.buyer-summary-split-cell span {
+  font-size: 11px;
+  color: #64748b;
+}
+
+.buyer-summary-split-cell strong {
+  font-size: 12.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
   color: #0f172a;
 }
 
@@ -20045,12 +20255,13 @@ table.unlk-items-table th.active-cell {
 
 .buyer-inbox-body {
   margin: 0;
+  padding: 2px 2px 4px 0;
   font-family: inherit;
   font-size: 12px;
   color: #1e293b;
   white-space: pre-wrap;
   line-height: 1.55;
-  max-height: 290px;
+  max-height: 260px;
   overflow-y: auto;
 }
 

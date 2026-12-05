@@ -1073,7 +1073,7 @@ Banner **"Konflik versi terdeteksi"** muncul saat sistem mendeteksi pembaruan da
   ) {
     return `### Verifikasi Legalitas & Anti-Fraud Buyer
 
-1. Buka menu **Penjualan > Pra-Transaksi & Buyer**.
+1. Buka menu **Penjualan > Korespondensi**.
 2. Evaluasi 5 kriteria verifikasi untuk **${shipment.buyer || "Buyer"}**:
    - Nomor Registrasi Bisnis / VAT / EORI valid.
    - Domain email resmi perusahaan (bukan email gratisan).
