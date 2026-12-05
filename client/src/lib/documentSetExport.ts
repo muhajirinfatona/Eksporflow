@@ -213,6 +213,7 @@ function renderUnlkTradePdf(docType: DocumentType, data: ExportDocData, isId: bo
   const isPackingList = docType === "Packing List";
   const isShippingInst = docType === "Shipping Instruction";
   const isCommercialInv = docType === "Commercial Invoice";
+  const isQuotation = docType === "Quotation";
 
   let y = margin;
 
@@ -223,7 +224,12 @@ function renderUnlkTradePdf(docType: DocumentType, data: ExportDocData, isId: bo
   pdf.setFont("helvetica", "bold");
   pdf.setFontSize(12);
   pdf.setTextColor(255, 255, 255);
-  pdf.text(docType.toUpperCase(), margin + usableW / 2, y + 6, { align: "center" });
+  const bannerTitle = isQuotation
+    ? isId
+      ? "SURAT PENAWARAN HARGA EKSPOR (QUOTATION)"
+      : "OFFICIAL EXPORT QUOTATION"
+    : docType.toUpperCase();
+  pdf.text(bannerTitle, margin + usableW / 2, y + 6, { align: "center" });
   y += bannerH;
 
   const gridTopY = y;
@@ -267,7 +273,15 @@ function renderUnlkTradePdf(docType: DocumentType, data: ExportDocData, isId: bo
     y,
     qW,
     row1H / 2,
-    isId ? "Nomor Dokumen" : docType === "Proforma Invoice" || isCommercialInv ? "Invoice Number" : "Document Number",
+    isId
+      ? isQuotation
+        ? "Nomor Penawaran"
+        : "Nomor Dokumen"
+      : isQuotation
+        ? "Quotation Number"
+        : docType === "Proforma Invoice" || isCommercialInv
+          ? "Invoice Number"
+          : "Document Number",
     [{ text: docNo, bold: true, size: 8.3 }]
   );
   drawCellBlock(pdf, midX + qW, y, qW, row1H / 2, isId ? "Tanggal Terbit" : "Issue Date", [{ text: issueDate, bold: true, size: 8.3 }]);

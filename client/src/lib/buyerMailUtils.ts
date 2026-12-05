@@ -5,6 +5,7 @@ import { calculatePricing } from "@shared/pricing";
 import { formatMoney, formatNumber } from "@shared/format";
 import { getDocumentNumber, type ExportDocData } from "./documentExporters";
 import { exportToPdf } from "./documentSetExport";
+import { getDocCanvasSnapshot, renderSavedCanvasToPdfBlob } from "./docEditBridge";
 
 export type BuyerMailPresetId =
   | "inquiry"
@@ -312,30 +313,48 @@ export function exportQuotationPdf(shipment: Shipment, isId: boolean): Blob {
 
 /**
  * Menghasilkan Blob PDF + nama file resmi untuk salah satu dokumen lampiran email buyer.
+ * Apabila dokumen telah diedit di Mode Edit atau dikunci sebagai Snapshot pada menu Dokumen Ekspor,
+ * PDF dihasilkan langsung dari kanvas tersebut agar isi dan tata letaknya persis sama.
  */
-export function buildBuyerPdfAttachment(
+export async function buildBuyerPdfAttachment(
   docType: BuyerAttachableDoc,
   shipment: Shipment,
   options: { isId: boolean; markAsScannedCopy: boolean },
-): { blob: Blob; filename: string } {
+): Promise<{ blob: Blob; filename: string; source: "editor_canvas" | "vector_template" }> {
   const safeRef = (shipment.reference || "EXP").replace(/[^a-zA-Z0-9-_]/g, "_");
   const prefix = options.markAsScannedCopy && docType !== "Quotation" ? "SCANNED_COPY_" : "";
+  const docNo = getDocumentNumber(docType as DocumentType, options.isId).replace(/[^a-zA-Z0-9-_]/g, "_");
+  const slug = docType.replace(/\s+/g, "_");
+  const filename = docType === "Quotation" ? `Quotation_${safeRef}.pdf` : `${prefix}${slug}_${docNo}.pdf`;
 
+  // 1. Cek apakah ada hasil edit Mode Edit / Snapshot dari menu Dokumen Ekspor
+  const savedCanvas = getDocCanvasSnapshot(shipment.reference, docType as DocumentType);
+  if (savedCanvas) {
+    const canvasBlob = await renderSavedCanvasToPdfBlob(savedCanvas, {
+      markAsScannedCopy: options.markAsScannedCopy && docType !== "Quotation",
+    });
+    if (canvasBlob) {
+      return { blob: canvasBlob, filename, source: "editor_canvas" };
+    }
+  }
+
+  // 2. Fallback ke generator PDF vektor resmi yang sama dengan menu Dokumen Ekspor
   if (docType === "Quotation") {
-    const blob = exportQuotationPdf(shipment, options.isId);
+    const data = buildExportDocDataFromShipment(shipment);
+    const blob = exportToPdf("Quotation", data, options.isId);
     return {
       blob,
-      filename: `Quotation_${safeRef}.pdf`,
+      filename,
+      source: "vector_template",
     };
   }
 
   const data = buildExportDocDataFromShipment(shipment);
   const blob = exportToPdf(docType as DocumentType, data, options.isId);
-  const docNo = getDocumentNumber(docType as DocumentType, options.isId).replace(/[^a-zA-Z0-9-_]/g, "_");
-  const slug = docType.replace(/\s+/g, "_");
   return {
     blob,
-    filename: `${prefix}${slug}_${docNo}.pdf`,
+    filename,
+    source: "vector_template",
   };
 }
 

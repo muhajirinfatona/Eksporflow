@@ -125,11 +125,11 @@ const TRANSLATIONS: Record<SupportedLocale, Record<string, string>> = {
 
     "screen.documents.label": "Dokumen Ekspor",
     "screen.documents.title": "Dokumen Ekspor",
-    "screen.documents.desc": "Penerbitan 5 dokumen ekspor resmi (PI, SC, CI, PL, SI) berstandar internasional.",
+    "screen.documents.desc": "Penerbitan 6 dokumen ekspor resmi (Quotation, PI, SC, CI, PL, SI) berstandar internasional.",
 
     "screen.buyer_outbox.label": "Korespondensi",
     "screen.buyer_outbox.title": "Korespondensi",
-    "screen.buyer_outbox.desc": "Inquiry, penawaran, negosiasi, tagihan DP, dan salinan dokumen ke email buyer.",
+    "screen.buyer_outbox.desc": "Perkenalan, penawaran, negosiasi, tagihan DP, dan salinan dokumen ke email buyer.",
 
     "screen.cargo.label": "Rencana Muatan",
     "screen.cargo.title": "Rencana Muatan Kontainer",

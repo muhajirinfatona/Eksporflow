@@ -19549,6 +19549,96 @@ table.unlk-items-table th.active-cell {
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
 }
 
+/* Sleek 7-Stage Deal Flow Rail */
+.buyer-deal-rail {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 9px 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.buyer-deal-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.buyer-deal-rail-steps {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-width: max-content;
+  gap: 4px;
+}
+
+.buyer-deal-connector {
+  flex: 1 1 12px;
+  min-width: 10px;
+  height: 1.5px;
+  background: #e2e8f0;
+}
+
+.buyer-deal-connector.done {
+  background: #93c5fd;
+}
+
+.buyer-deal-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: none;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #64748b;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.buyer-deal-step:hover {
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+.buyer-deal-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  background: #f1f5f9;
+  color: #64748b;
+  flex-shrink: 0;
+}
+
+.buyer-deal-step.done {
+  color: #334155;
+}
+
+.buyer-deal-step.done .buyer-deal-dot {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.buyer-deal-step.current {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #1d4ed8;
+  font-weight: 600;
+}
+
+.buyer-deal-step.current .buyer-deal-dot {
+  background: #1d4ed8;
+  color: #ffffff;
+}
+
 .buyer-outbox-card {
   background: #ffffff;
   border: 1px solid #e2e8f0;
@@ -19863,6 +19953,21 @@ table.unlk-items-table th.active-cell {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.buyer-doc-sync-tag {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: #e0f2fe;
+  color: #0369a1;
+  flex-shrink: 0;
+}
+
+.buyer-doc-sync-tag.locked {
+  background: #dcfce7;
+  color: #15803d;
 }
 
 .buyer-doc-item-dl {
@@ -20194,6 +20299,54 @@ table.unlk-items-table th.active-cell {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: #0f172a;
+}
+
+.buyer-summary-stage {
+  font-weight: 600;
+  color: #1d4ed8;
+}
+
+.buyer-summary-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px solid #f1f5f9;
+}
+
+.buyer-summary-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 31px;
+  padding: 0 10px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  box-shadow: none;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #334155;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.buyer-summary-action-btn:hover {
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+.buyer-summary-action-btn.primary {
+  flex: 1;
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #1d4ed8;
+  font-weight: 600;
+}
+
+.buyer-summary-action-btn.primary:hover {
+  background: #dbeafe;
 }
 
 .buyer-preview-card {

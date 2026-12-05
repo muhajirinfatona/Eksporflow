@@ -95,6 +95,7 @@ import {
   type ExportDocData,
 } from "@/lib/documentExporters";
 import { exportToPdf, exportDocumentSetToZip } from "@/lib/documentSetExport";
+import { sanitizePaperHtmlForExport, saveDocCanvasSnapshot } from "@/lib/docEditBridge";
 import {
   registerShipmentHistoryBridge,
   pushEditorHistory,
@@ -136,6 +137,7 @@ export function DocumentsModule({
   isDemo?: boolean;
 }) {
   const ALL_DOC_TYPES: DocumentType[] = [
+    "Quotation",
     "Proforma Invoice",
     "Sales Contract",
     "Commercial Invoice",
@@ -332,8 +334,31 @@ export function DocumentsModule({
     (s: any) => s.documentType.toLowerCase() === selectedDocument.toLowerCase()
   );
 
+  const canvasSaveTimerRef = useRef<number | null>(null);
+  const capturePaperCanvasToBridge = (opts?: { isLockedSnapshot?: boolean; snapshotRev?: number }) => {
+    const paperEl = document.querySelector(".paper-document") as HTMLElement | null;
+    if (!paperEl) return;
+    saveDocCanvasSnapshot(shipment.reference, selectedDocument, {
+      html: sanitizePaperHtmlForExport(paperEl),
+      isLockedSnapshot: opts?.isLockedSnapshot,
+      snapshotRev: opts?.snapshotRev,
+      paperSize: shipment.paperSize || "A4",
+      orientation: shipment.documentOrientation || "Portrait",
+    });
+  };
+
+  const scheduleCanvasBridgeSave = () => {
+    if (canvasSaveTimerRef.current) {
+      window.clearTimeout(canvasSaveTimerRef.current);
+    }
+    canvasSaveTimerRef.current = window.setTimeout(() => {
+      capturePaperCanvasToBridge();
+    }, 350);
+  };
+
   const createSnapshotMutation = trpc.snapshots.create.useMutation({
     onSuccess: (data) => {
+      capturePaperCanvasToBridge({ isLockedSnapshot: true, snapshotRev: data.revision });
       toast.success(
         `Snapshot ${data.documentType} (Rev ${data.revision}) berhasil dikunci!`,
         {
@@ -1020,6 +1045,12 @@ export function DocumentsModule({
     icon: React.ReactNode;
   }[] = [
     {
+      type: "Quotation",
+      code: "QUO",
+      desc: "Surat penawaran harga resmi, spesifikasi & masa berlaku ke buyer",
+      icon: <FileText size={18} />,
+    },
+    {
       type: "Proforma Invoice",
       code: "PI",
       desc: "Penawaran awal komersial, spesifikasi & rekening tujuan",
@@ -1460,7 +1491,7 @@ export function DocumentsModule({
     toast.info("Model Kop Surat Standar Garis Ganda diterapkan.");
   };
 
-  const isTradeDoc = ["Proforma Invoice", "Commercial Invoice", "Packing List", "Shipping Instruction"].includes(selectedDocument);
+  const isTradeDoc = ["Quotation", "Proforma Invoice", "Commercial Invoice", "Packing List", "Shipping Instruction"].includes(selectedDocument);
 
   const handleCreatorComplete = (payload: {
     docType: DocumentType;
@@ -2896,6 +2927,7 @@ export function DocumentsModule({
           onInput={() => {
             const nextVer = (shipment.docEditorContentVersion || 0) + 1;
             update("docEditorContentVersion", nextVer);
+            scheduleCanvasBridgeSave();
           }}
           onPaste={() => pushEditorHistory("paste", "Menempel teks (Paste)")}
           onCut={() => pushEditorHistory("cut", "Memotong teks (Cut)")}
@@ -2984,8 +3016,9 @@ export function DocumentsModule({
           />
 
           {/* Render Specific Document Type */}
-          {selectedDocument === "Proforma Invoice" && (
+          {(selectedDocument === "Quotation" || selectedDocument === "Proforma Invoice") && (
             <ProformaInvoiceDoc
+              isQuotation={selectedDocument === "Quotation"}
               shipment={shipment}
               exporterName={exporterName}
               buyerName={buyerName}
@@ -6333,6 +6366,7 @@ function getBuyerBrandMark(buyerName: string): string {
 // 1. PROFORMA INVOICE (PI) COMPONENT — INCODOCS / UNLK SINGLE-PAGE FORMAT
 // --------------------------------------------------------------------------
 function ProformaInvoiceDoc({
+  isQuotation = false,
   shipment,
   exporterName,
   buyerName,
@@ -6364,6 +6398,7 @@ function ProformaInvoiceDoc({
   onOpenSignatureModal,
   update,
 }: {
+  isQuotation?: boolean;
   shipment: Shipment;
   exporterName: string;
   buyerName: string;
@@ -6409,7 +6444,15 @@ function ProformaInvoiceDoc({
   return (
     <div className="doc-content-wrapper unlk-doc-wrapper">
       <DocTitleBanner
-        title={isId ? "FAKTUR PROFORMA (PROFORMA INVOICE)" : "PROFORMA INVOICE"}
+        title={
+          isQuotation
+            ? isId
+              ? "SURAT PENAWARAN HARGA EKSPOR (QUOTATION)"
+              : "OFFICIAL EXPORT QUOTATION"
+            : isId
+              ? "FAKTUR PROFORMA (PROFORMA INVOICE)"
+              : "PROFORMA INVOICE"
+        }
         themeColor={shipment?.letterheadLayout === "geometric" ? shipment?.letterheadDividerColor : undefined}
       />
 
@@ -6433,8 +6476,20 @@ function ProformaInvoiceDoc({
           <div className="unlk-col-stack">
             <div className="unlk-subrow-2col unlk-border-b unlk-flex-fill">
               <div className="unlk-cell unlk-border-r">
-                <div className="unlk-lbl">{isId ? "Nomor Faktur (Invoice No)" : "Invoice Number"}</div>
-                <div className="unlk-val-bold">PI/IEI-DXB/X/2026/001</div>
+                <div className="unlk-lbl">
+                  {isQuotation
+                    ? isId
+                      ? "Nomor Penawaran (Quotation No)"
+                      : "Quotation Number"
+                    : isId
+                      ? "Nomor Faktur (Invoice No)"
+                      : "Invoice Number"}
+                </div>
+                <div className="unlk-val-bold">
+                  {isQuotation
+                    ? shipment.preTransactionData?.referenceNumber || "QUO/IEI-DXB/X/2026/001"
+                    : "PI/IEI-DXB/X/2026/001"}
+                </div>
               </div>
               <div className="unlk-cell">
                 <div className="unlk-lbl">{isId ? "Tanggal Penerbitan" : "Issue Date"}</div>

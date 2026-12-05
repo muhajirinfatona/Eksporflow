@@ -106,6 +106,8 @@ export function downloadBlob(blob: Blob, filename: string) {
 
 export function getDocumentNumber(docType: DocumentType, isId: boolean): string {
   switch (docType) {
+    case "Quotation":
+      return "QUO/IEI-ABF/XI/2026/001";
     case "Sales Contract":
       return "SC/IEI-ABF/XI/2026/001";
     case "Proforma Invoice":

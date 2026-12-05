@@ -1,6 +1,23 @@
 import type { ScreenId } from "@shared/risk";
 import type { Shipment, ShipmentStatus } from "@shared/shipment";
-import { ArrowUpRight, Check, FileDown, FileText, ShieldAlert, Truck, UploadCloud, Wallet, X } from "lucide-react";
+import {
+  derivePipelineStage,
+  getDealStageMeta,
+  shipmentStatusToPipelineStage,
+} from "@shared/dealPipeline";
+import {
+  ArrowUpRight,
+  Check,
+  FileDown,
+  FileText,
+  LayoutGrid,
+  Mail,
+  ShieldAlert,
+  Truck,
+  UploadCloud,
+  Wallet,
+  X,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Field, StatusPill } from "./Primitives";
 
@@ -36,6 +53,26 @@ export function OperationsModule({
   navigate: (screen: ScreenId) => void;
 }) {
   const currentIndex = SHIPMENT_STATUSES.indexOf(shipment.shipmentStatus);
+  const currentPipelineMeta = getDealStageMeta(derivePipelineStage(shipment));
+
+  const handleSelectShipmentStatus = (status: ShipmentStatus) => {
+    const nextStage = shipmentStatusToPipelineStage(status);
+    update("shipmentStatus", status);
+    update("pipelineStage", nextStage);
+    const meta = getDealStageMeta(nextStage);
+    toast.success(`Status pengiriman: ${status}`, {
+      description: `Tersinkronisasi ke tahap ${meta.step}. ${meta.shortLabelId} pada Korespondensi & Kanban Pipeline.`,
+    });
+  };
+
+  const openKanbanPipeline = () => {
+    try {
+      window.sessionStorage.setItem("eksporflow:open-transactions-tab", "kanban");
+    } catch {
+      // ignore
+    }
+    navigate("transactions");
+  };
 
   const addAttachment = (file?: File) => {
     if (!file) return;
@@ -59,14 +96,36 @@ export function OperationsModule({
       <section className="panel panel-padding">
         <div className="panel-head">
           <div>
-            <span className="eyebrow">SHIPMENT CONTROL TOWER</span>
+            <span className="eyebrow">
+              SHIPMENT CONTROL TOWER · PIPELINE TAHAP {currentPipelineMeta.step}/7 ({currentPipelineMeta.shortLabelId.toUpperCase()})
+            </span>
             <h2 className="ops-title">
               {shipment.reference} · {shipment.buyer || "Buyer belum diisi"}
             </h2>
           </div>
-          <StatusPill tone={shipment.shipmentStatus === "Completed" ? "green" : "amber"}>
-            {shipment.shipmentStatus}
-          </StatusPill>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            <button
+              type="button"
+              className="buyer-secondary-btn"
+              style={{ height: 30, padding: "0 10px", fontSize: 11.5 }}
+              onClick={() => navigate("buyer_outbox")}
+            >
+              <Mail size={12.5} />
+              <span>Korespondensi</span>
+            </button>
+            <button
+              type="button"
+              className="buyer-secondary-btn"
+              style={{ height: 30, padding: "0 10px", fontSize: 11.5 }}
+              onClick={openKanbanPipeline}
+            >
+              <LayoutGrid size={12.5} />
+              <span>Kanban Pipeline</span>
+            </button>
+            <StatusPill tone={shipment.shipmentStatus === "Completed" ? "green" : "amber"}>
+              {shipment.shipmentStatus}
+            </StatusPill>
+          </div>
         </div>
         <div className="status-track">
           {SHIPMENT_STATUSES.map((status, index) => (
@@ -74,7 +133,7 @@ export function OperationsModule({
               type="button"
               key={status}
               className={`status-step ${index <= currentIndex ? "done" : ""} ${status === shipment.shipmentStatus ? "current" : ""}`}
-              onClick={() => update("shipmentStatus", status)}
+              onClick={() => handleSelectShipmentStatus(status)}
             >
               <span>{index + 1}</span>
               <small>{status}</small>

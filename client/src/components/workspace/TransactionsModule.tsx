@@ -6,6 +6,11 @@ import type { Pricing } from "@shared/pricing";
 import type { ScreenId } from "@shared/risk";
 import type { ContainerCalc, Incoterm, Shipment, ShipmentStatus } from "@shared/shipment";
 import {
+  derivePipelineStage,
+  pipelineStageToShipmentStatus,
+  type DealPipelineStageId,
+} from "@shared/dealPipeline";
+import {
   Activity,
   ArrowLeft,
   ArrowRight,
@@ -26,6 +31,7 @@ import {
   GripVertical,
   Layers,
   LayoutGrid,
+  Mail,
   MapPin,
   MessageSquare,
   Package,
@@ -44,7 +50,7 @@ import {
   UserPlus,
   Users,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { PoIngestionModal } from "./PoIngestionModal";
 import { ExportCalendarModule } from "./ExportCalendarModule";
@@ -395,7 +401,18 @@ export function TransactionsModule({
   const isIntakeMode = mode === "new_po_intake";
   const { locale, t } = useLanguage();
   const isEn = locale === "EN";
-  const [activeTab, setActiveTab] = useState<"list" | "kanban" | "calendar" | "analytics" | "workflow">("list");
+  const [activeTab, setActiveTab] = useState<"list" | "kanban" | "calendar" | "analytics" | "workflow">(() => {
+    try {
+      const requested = window.sessionStorage.getItem("eksporflow:open-transactions-tab");
+      if (requested === "kanban") {
+        window.sessionStorage.removeItem("eksporflow:open-transactions-tab");
+        return "kanban";
+      }
+    } catch {
+      // ignore
+    }
+    return "list";
+  });
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 6;
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -428,7 +445,7 @@ export function TransactionsModule({
   }[]>([
     {
       id: "inquiry",
-      title: "1. Inquiry & Leads",
+      title: "1. Perkenalan & Inquiry",
       accentColor: "#2563EB",
       bgTint: "#F8FAFC",
       badgeBg: "#DBEAFE",
@@ -609,18 +626,79 @@ export function TransactionsModule({
     },
   ]);
 
+  const ACTIVE_KANBAN_CARD_ID = "active-shipment-card";
+
+  // Sinkronisasi langsung transaksi aktif ke kolom Kanban Pipeline sesuai tahap Korespondensi & Logistik
+  useEffect(() => {
+    if (isIntakeMode) return;
+    const targetStageId = derivePipelineStage(shipment);
+    const activeVal = pricing.active.offer || shipment.quantity * shipment.unitPrice || 0;
+    const activeCard = {
+      id: ACTIVE_KANBAN_CARD_ID,
+      ref: shipment.reference || "EXP-ACTIVE",
+      buyer: shipment.buyer || shipment.preTransactionData?.prospectCompany || "Buyer Aktif",
+      country: shipment.buyerCountry || shipment.preTransactionData?.prospectCountry || "Tujuan Ekspor",
+      product: shipment.product || "Komoditas Ekspor",
+      value: formatMoney(activeVal, shipment.currency || "USD"),
+      container: `1 × ${shipment.containerType || "40HC"}`,
+      incoterm: shipment.incoterm || "CIF",
+      destinationPort: shipment.destination || shipment.namedPlace || "",
+      dueDate: shipment.shipmentStatus || "Aktif",
+      status: shipment.shipmentStatus || "Draft",
+    };
+
+    setKanbanStages((prev) =>
+      prev.map((col) => {
+        const withoutActive = col.items.filter((it) => it.id !== ACTIVE_KANBAN_CARD_ID);
+        if (col.id === targetStageId) {
+          return { ...col, items: [activeCard, ...withoutActive] };
+        }
+        return { ...col, items: withoutActive };
+      }),
+    );
+  }, [
+    isIntakeMode,
+    shipment.reference,
+    shipment.buyer,
+    shipment.buyerCountry,
+    shipment.product,
+    shipment.currency,
+    shipment.quantity,
+    shipment.unitPrice,
+    shipment.containerType,
+    shipment.incoterm,
+    shipment.destination,
+    shipment.namedPlace,
+    shipment.shipmentStatus,
+    shipment.pipelineStage,
+    shipment.preTransactionData?.prospectCompany,
+    shipment.preTransactionData?.prospectCountry,
+    pricing.active.offer,
+  ]);
+
+  const syncActiveCardStageIfMatched = (cardId: string, targetColId: string) => {
+    if (cardId !== ACTIVE_KANBAN_CARD_ID) return;
+    const nextStage = targetColId as DealPipelineStageId;
+    const nextStatus = pipelineStageToShipmentStatus(nextStage, shipment.shipmentStatus);
+    update("pipelineStage", nextStage);
+    if (nextStatus !== shipment.shipmentStatus) {
+      update("shipmentStatus", nextStatus);
+    }
+  };
+
   const handleDragStart = (cardId: string) => {
     setDraggedCardId(cardId);
   };
 
   const handleDrop = (targetColId: string) => {
     if (!draggedCardId) return;
+    const movedCardId = draggedCardId;
     setKanbanStages((prev) => {
       let movedItem: any = null;
       // remove from old col
       const cleaned = prev.map((col) => {
         const remaining = col.items.filter((it) => {
-          if (it.id === draggedCardId) {
+          if (it.id === movedCardId) {
             movedItem = it;
             return false;
           }
@@ -637,6 +715,7 @@ export function TransactionsModule({
         return col;
       });
     });
+    syncActiveCardStageIfMatched(movedCardId, targetColId);
     setDraggedCardId(null);
     toast.success("Tahapan Pesanan Diperbarui");
   };
@@ -666,6 +745,7 @@ export function TransactionsModule({
         return col;
       });
     });
+    syncActiveCardStageIfMatched(cardId, nextCol.id);
     toast.success(`Dipindahkan ke ${nextCol.title}`);
   };
 
@@ -694,6 +774,7 @@ export function TransactionsModule({
         return col;
       });
     });
+    syncActiveCardStageIfMatched(cardId, prevCol.id);
     toast.info(`Dikembalikan ke ${prevCol.title}`);
   };
 
@@ -701,6 +782,7 @@ export function TransactionsModule({
     card: { id: string; ref: string; buyer: string; country: string; product: string; value: string; container: string; incoterm?: string; destinationPort?: string; dueDate: string; status: string },
     _currentColId: string
   ) => {
+    syncActiveCardStageIfMatched(card.id, "completed");
     // 1. Pindahkan kartu ke tahapan 7. Selesai & Diterima Buyer
     setKanbanStages((prev) => {
       let movedItem: any = null;
@@ -1910,16 +1992,34 @@ export function TransactionsModule({
                             onDragStart={() => handleDragStart(card.id)}
                           >
                             <div className="space-kanban-card-head" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
-                              <span
-                                style={{
-                                  fontSize: "11px",
-                                  fontWeight: 700,
-                                  color: "#0F172A",
-                                  fontFamily: "monospace",
-                                }}
-                              >
-                                {card.ref}
-                              </span>
+                                <span
+                                  style={{
+                                    fontSize: "11px",
+                                    fontWeight: 700,
+                                    color: "#0F172A",
+                                    fontFamily: "monospace",
+                                    display: "inline-flex",
+                                    alignItems: "center",
+                                    gap: 5,
+                                  }}
+                                >
+                                  {card.ref}
+                                  {card.id === ACTIVE_KANBAN_CARD_ID && (
+                                    <span
+                                      style={{
+                                        fontFamily: "inherit",
+                                        fontSize: "9.5px",
+                                        fontWeight: 700,
+                                        background: "#DBEAFE",
+                                        color: "#1D4ED8",
+                                        padding: "1px 5px",
+                                        borderRadius: 4,
+                                      }}
+                                    >
+                                      {isEn ? "Active" : "Aktif"}
+                                    </span>
+                                  )}
+                                </span>
                               <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
                                 <span
                                   style={{
@@ -1996,6 +2096,48 @@ export function TransactionsModule({
                               </div>
 
                               <div style={{ display: "flex", alignItems: "center", gap: 4, flexShrink: 0 }}>
+                                {card.id === ACTIVE_KANBAN_CARD_ID && (
+                                  <>
+                                    <button
+                                      type="button"
+                                      onClick={() => navigate("buyer_outbox")}
+                                      title={isEn ? "Open Correspondence" : "Buka Korespondensi"}
+                                      style={{
+                                        display: "inline-flex",
+                                        alignItems: "center",
+                                        justifyContent: "center",
+                                        width: 24,
+                                        height: 24,
+                                        borderRadius: 6,
+                                        border: "1px solid #DBEAFE",
+                                        background: "#EFF6FF",
+                                        color: "#1D4ED8",
+                                        cursor: "pointer",
+                                      }}
+                                    >
+                                      <Mail size={12} />
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => navigate("shipment")}
+                                      title={isEn ? "Open Logistics & Shipping" : "Buka Logistik & Pengiriman"}
+                                      style={{
+                                        display: "inline-flex",
+                                        alignItems: "center",
+                                        justifyContent: "center",
+                                        width: 24,
+                                        height: 24,
+                                        borderRadius: 6,
+                                        border: "1px solid #E2E8F0",
+                                        background: "#F8FAFC",
+                                        color: "#334155",
+                                        cursor: "pointer",
+                                      }}
+                                    >
+                                      <Truck size={12} />
+                                    </button>
+                                  </>
+                                )}
                                 {/* Tombol Mundur (Kembali ke tahapan sebelumnya) */}
                                 {colIdx > 0 && (
                                   <button

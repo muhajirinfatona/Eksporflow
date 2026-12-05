@@ -106,6 +106,7 @@ export function screenExportDocument(
   const isEditedManual = Boolean(shipment.docEditorMode && currentTextOrHtml.length > 50);
 
   const isFinancialDoc =
+    docType === "Quotation" ||
     docType === "Proforma Invoice" ||
     docType === "Commercial Invoice" ||
     docType === "Sales Contract";

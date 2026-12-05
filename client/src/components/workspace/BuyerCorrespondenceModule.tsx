@@ -6,12 +6,15 @@ import { calculateDocumentItems, calculateDocumentTotals } from "@shared/documen
 import { formatMoney, formatNumber } from "@shared/format";
 import {
   AlertCircle,
+  ArrowRight,
+  Check,
   CheckCircle2,
   Clock,
   Copy,
   Download,
   ExternalLink,
   FileText,
+  LayoutGrid,
   Loader2,
   Mail,
   Paperclip,
@@ -20,10 +23,22 @@ import {
   ShieldCheck,
   Sparkles,
   Trash2,
+  Truck,
   Upload,
 } from "lucide-react";
 import { toast } from "sonner";
 import { BANK_DETAILS_PLACEHOLDER } from "@shared/buyerEmailPrompt";
+import {
+  DEAL_PIPELINE_STAGES,
+  advancePipelineStage,
+  correspondencePresetToStage,
+  derivePipelineStage,
+  getDealStageIndex,
+  getDealStageMeta,
+  pipelineStageToShipmentStatus,
+  type DealPipelineStageId,
+} from "@shared/dealPipeline";
+import { getDocCanvasBadgeMap } from "@/lib/docEditBridge";
 import {
   blobToBase64,
   buildBuyerPdfAttachment,
@@ -54,8 +69,8 @@ const PRESETS: PresetMeta[] = [
   {
     id: "inquiry",
     stage: "Pra-Transaksi",
-    label: "Inquiry",
-    shortDesc: "Surat perkenalan & minat",
+    label: "Perkenalan",
+    shortDesc: "Surat perkenalan & balasan inquiry",
     defaultDocs: [],
     defaultScannedCopy: false,
     defaultNonPhysicalNote: false,
@@ -378,6 +393,62 @@ export function BuyerCorrespondenceModule({
   const balanceAmount = Math.max(0, totalValue - dpAmount);
   const isBillingPreset = presetId === "pi_dp_billing" || presetId === "tt_scanned_copy";
 
+  // Alur Deal terhubung langsung ke Logistik & Pengiriman dan Papan Kanban Pipeline
+  const currentPipelineStage = derivePipelineStage(shipment);
+  const currentStageIndex = getDealStageIndex(currentPipelineStage);
+  const currentStageMeta = getDealStageMeta(currentPipelineStage);
+
+  const docCanvasBadges = useMemo(
+    () => getDocCanvasBadgeMap(shipment.reference, ALL_ATTACHABLE_DOCS),
+    [shipment.reference, shipment.docEditorContentVersion],
+  );
+
+  const syncPipelineStage = (stage: DealPipelineStageId, silent = false) => {
+    const meta = getDealStageMeta(stage);
+    const nextStatus = pipelineStageToShipmentStatus(stage, shipment.shipmentStatus);
+    update("pipelineStage", stage);
+    if (nextStatus !== shipment.shipmentStatus) {
+      update("shipmentStatus", nextStatus);
+    }
+    if (!silent) {
+      toast.success(`Tahap deal diperbarui ke ${meta.step}. ${meta.shortLabelId}`, {
+        description: "Tersinkronisasi ke Logistik & Pengiriman serta Papan Kanban Pipeline.",
+      });
+    }
+  };
+
+  const handleSelectDealStage = (stage: DealPipelineStageId) => {
+    syncPipelineStage(stage);
+    const meta = getDealStageMeta(stage);
+    if (meta.suggestedPreset) {
+      const targetPreset = PRESETS.find((p) => p.id === meta.suggestedPreset);
+      if (targetPreset) handleSelectPreset(targetPreset);
+    }
+  };
+
+  const openKanbanBoard = () => {
+    try {
+      window.sessionStorage.setItem("eksporflow:open-transactions-tab", "kanban");
+    } catch {
+      // ignore
+    }
+    navigate("transactions");
+  };
+
+  const handleMarkDeal = () => {
+    syncPipelineStage("contract");
+    const piPreset = PRESETS.find((p) => p.id === "pi_dp_billing");
+    if (piPreset) handleSelectPreset(piPreset);
+  };
+
+  const handleContinueToLogistics = () => {
+    if (currentStageIndex < getDealStageIndex("production")) {
+      syncPipelineStage("production", true);
+    }
+    toast.success("Transaksi dilanjutkan ke Logistik & Pengiriman");
+    navigate("shipment");
+  };
+
   // Isi ulang subject & body setiap kali preset, bahasa, atau persentase DP berubah
   useEffect(() => {
     const generated = buildTemplateContent({
@@ -438,14 +509,18 @@ export function BuyerCorrespondenceModule({
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
-  const handlePreviewSinglePdf = (doc: BuyerAttachableDoc) => {
+  const handlePreviewSinglePdf = async (doc: BuyerAttachableDoc) => {
     try {
-      const { blob, filename } = buildBuyerPdfAttachment(doc, shipment, {
+      const { blob, filename, source } = await buildBuyerPdfAttachment(doc, shipment, {
         isId: lang === "id",
         markAsScannedCopy,
       });
       triggerBlobDownload(blob, filename);
-      toast.success(`PDF "${filename}" diunduh untuk pratinjau.`);
+      toast.success(
+        source === "editor_canvas"
+          ? `PDF "${filename}" diunduh sesuai hasil Mode Edit Dokumen Ekspor.`
+          : `PDF "${filename}" diunduh untuk pratinjau.`,
+      );
     } catch {
       toast.error(`Gagal membuat pratinjau PDF untuk ${doc}.`);
     }
@@ -504,10 +579,10 @@ export function BuyerCorrespondenceModule({
     setLastFallbackNotice(null);
 
     try {
-      // 1. Generate seluruh lampiran PDF yang dipilih
+      // 1. Generate seluruh lampiran PDF yang dipilih (otomatis memakai hasil Mode Edit / Snapshot bila ada)
       const generatedBlobs: { blob: Blob; filename: string; contentBase64: string }[] = [];
       for (const doc of selectedDocs) {
-        const { blob, filename } = buildBuyerPdfAttachment(doc, shipment, {
+        const { blob, filename } = await buildBuyerPdfAttachment(doc, shipment, {
           isId: lang === "id",
           markAsScannedCopy,
         });
@@ -600,6 +675,13 @@ export function BuyerCorrespondenceModule({
       const nextLog = [logItem, ...outboxLog];
       setOutboxLog(nextLog);
       saveOutboxLog(shipment.reference, nextLog);
+
+      // Majukan tahap pipeline otomatis sesuai jenis surat yang dikirim
+      const targetStage = correspondencePresetToStage(presetId);
+      const nextStage = advancePipelineStage(currentPipelineStage, targetStage);
+      if (nextStage !== currentPipelineStage || !shipment.pipelineStage) {
+        syncPipelineStage(nextStage, true);
+      }
 
       if (delivered) {
         toast.success(`Email berhasil dikirim ke ${toEmail.trim()}!`, {
@@ -779,6 +861,37 @@ export function BuyerCorrespondenceModule({
         </div>
       </div>
 
+      {/* 1b. Sleek 7-Stage Deal Flow Rail (Synced with Logistics & Kanban Pipeline) */}
+      <div className="buyer-deal-rail" role="navigation" aria-label="Alur deal ekspor">
+        <div className="buyer-deal-rail-steps">
+          {DEAL_PIPELINE_STAGES.map((stage, idx) => {
+            const isCurrent = stage.id === currentPipelineStage;
+            const isDone = idx < currentStageIndex;
+            return (
+              <React.Fragment key={stage.id}>
+                {idx > 0 && (
+                  <span
+                    className={`buyer-deal-connector ${idx <= currentStageIndex ? "done" : ""}`}
+                    aria-hidden="true"
+                  />
+                )}
+                <button
+                  type="button"
+                  className={`buyer-deal-step ${isCurrent ? "current" : ""} ${isDone ? "done" : ""}`}
+                  onClick={() => handleSelectDealStage(stage.id)}
+                  title={`${stage.kanbanTitleId} · Klik untuk sinkron ke Logistik & Kanban`}
+                >
+                  <span className="buyer-deal-dot">
+                    {isDone ? <Check size={10} strokeWidth={3} /> : stage.step}
+                  </span>
+                  <span className="buyer-deal-label">{stage.shortLabelId}</span>
+                </button>
+              </React.Fragment>
+            );
+          })}
+        </div>
+      </div>
+
       {/* 2. Clean 2-Column Workspace */}
       <div className="buyer-outbox-grid">
         {/* LEFT COLUMN: Composer, Attachments & Send Bar */}
@@ -930,6 +1043,7 @@ export function BuyerCorrespondenceModule({
             <div className="buyer-doc-grid">
               {ALL_ATTACHABLE_DOCS.map((doc) => {
                 const checked = selectedDocs.includes(doc);
+                const badge = docCanvasBadges[doc];
                 return (
                   <div key={doc} className={`buyer-doc-item ${checked ? "selected" : ""}`}>
                     <label className="buyer-doc-item-check">
@@ -941,6 +1055,18 @@ export function BuyerCorrespondenceModule({
                       <span className="buyer-doc-item-name" title={doc}>
                         {doc}
                       </span>
+                      {badge?.hasCustomEdit && (
+                        <span
+                          className={`buyer-doc-sync-tag ${badge.isLockedSnapshot ? "locked" : ""}`}
+                          title={
+                            badge.isLockedSnapshot
+                              ? `Tersambung dengan Snapshot Rev ${badge.snapshotRev || 1} dari Dokumen Ekspor`
+                              : "Tersambung dengan hasil Mode Edit dari Dokumen Ekspor"
+                          }
+                        >
+                          {badge.isLockedSnapshot ? `Rev ${badge.snapshotRev || 1}` : "Edit"}
+                        </span>
+                      )}
                     </label>
                     <button
                       type="button"
@@ -1095,6 +1221,14 @@ export function BuyerCorrespondenceModule({
 
             <dl className="buyer-summary-list">
               <div className="buyer-summary-row">
+                <dt>Tahap Deal</dt>
+                <dd>
+                  <span className="buyer-summary-stage">
+                    {currentStageMeta.step}/7 · {currentStageMeta.shortLabelId}
+                  </span>
+                </dd>
+              </div>
+              <div className="buyer-summary-row">
                 <dt>Buyer</dt>
                 <dd>
                   {buyerCompany}
@@ -1139,6 +1273,40 @@ export function BuyerCorrespondenceModule({
                 </dd>
               </div>
             </dl>
+
+            <div className="buyer-summary-actions">
+              {currentStageIndex < 3 ? (
+                <button
+                  type="button"
+                  className="buyer-summary-action-btn primary"
+                  onClick={handleMarkDeal}
+                >
+                  <CheckCircle2 size={13} />
+                  <span>Tandai Deal (Kontrak &amp; DP)</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="buyer-summary-action-btn primary"
+                  onClick={handleContinueToLogistics}
+                >
+                  <Truck size={13} />
+                  <span>
+                    {currentStageIndex === 3 ? "Lanjut ke Logistik" : "Logistik & Pengiriman"}
+                  </span>
+                  <ArrowRight size={12} />
+                </button>
+              )}
+              <button
+                type="button"
+                className="buyer-summary-action-btn"
+                onClick={openKanbanBoard}
+                title="Lihat posisi transaksi di Papan Kanban Pipeline"
+              >
+                <LayoutGrid size={13} />
+                <span>Kanban</span>
+              </button>
+            </div>
           </section>
 
           {/* Tabbed Preview / Outbox History */}

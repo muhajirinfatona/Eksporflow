@@ -1,4 +1,5 @@
 // Tipe domain dan data awal transaksi EksporFlow. Dipisahkan dari Home.tsx agar dapat dipakai bersama oleh client, server, dan test.
+import type { DealPipelineStageId } from "./dealPipeline";
 import type {
   AuditVaultCustomDoc,
   ExportPermitRecord,
@@ -8,6 +9,7 @@ import type {
 
 export type Incoterm = "EXW" | "FCA" | "FOB" | "CFR" | "CIF" | "DAP" | "DDP";
 export type DocumentType =
+  | "Quotation"
   | "Proforma Invoice"
   | "Sales Contract"
   | "Commercial Invoice"
@@ -479,6 +481,7 @@ export type Shipment = {
   buyerRegistrationNo?: string;
   buyerPortOfDischarge?: string;
   shipmentStatus: ShipmentStatus;
+  pipelineStage?: DealPipelineStageId;
   attachments: string[];
   docShapes?: DocumentShape[];
   lineItems: LineItem[];
