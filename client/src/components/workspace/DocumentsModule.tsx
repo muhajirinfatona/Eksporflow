@@ -2435,6 +2435,14 @@ export function DocumentsModule({
             -webkit-print-color-adjust: exact !important;
             print-color-adjust: exact !important;
           }
+          .paper-document .unlk-trade-form .unlk-total-bar.unlk-total-bar-compact {
+            flex-wrap: nowrap !important;
+            gap: 6px !important;
+          }
+          .paper-document .unlk-trade-form .unlk-total-bar.unlk-total-bar-compact .unlk-val-bold {
+            font-size: 8.2pt !important;
+            white-space: nowrap !important;
+          }
           .paper-document table.unlk-items-table:has(+ .unlk-row-50-50) {
             border-bottom: none !important;
           }
@@ -7867,10 +7875,10 @@ function PackingListDoc({
           </div>
 
           <div className="unlk-col-stack">
-            <div className="unlk-cell unlk-border-b unlk-total-bar">
+            <div className="unlk-cell unlk-border-b unlk-total-bar unlk-total-bar-compact">
               <span className="unlk-val-bold">{isId ? "TOTAL KEMASAN:" : "TOTAL PACKAGES:"}</span>
               <span className="unlk-val-bold">
-                {formatNumber(docTotals.totalQuantity)} {isId ? "KEMASAN" : "PACKAGES"} ({formatNumber(docTotals.totalGrossWeightKg, 2)} KGS)
+                {formatNumber(docTotals.totalQuantity)} {isId ? "KOLI" : "PKGS"} ({formatNumber(docTotals.totalGrossWeightKg, 2)} KGS)
               </span>
             </div>
 
@@ -8203,10 +8211,10 @@ function ShippingInstructionDoc({
           </div>
 
           <div className="unlk-col-stack">
-            <div className="unlk-cell unlk-border-b unlk-total-bar">
+            <div className="unlk-cell unlk-border-b unlk-total-bar unlk-total-bar-compact">
               <span className="unlk-val-bold">{isId ? "TOTAL KARGO:" : "TOTAL CARGO:"}</span>
               <span className="unlk-val-bold">
-                {formatNumber(docTotals.totalQuantity)} {isId ? "KEMASAN" : "PACKAGES"} | {formatNumber(docTotals.totalGrossWeightKg, 2)} KGS | {formatNumber(docTotals.totalVolumeCbm, 3)} CBM
+                {formatNumber(docTotals.totalQuantity)} {isId ? "KOLI" : "PKGS"} | {formatNumber(docTotals.totalGrossWeightKg, 2)} KGS | {formatNumber(docTotals.totalVolumeCbm, 3)} CBM
               </span>
             </div>
 

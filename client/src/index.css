@@ -7955,6 +7955,16 @@ textarea:focus-visible {
   margin-left: auto !important;
 }
 
+.paper-document .unlk-trade-form .unlk-total-bar.unlk-total-bar-compact {
+  flex-wrap: nowrap !important;
+  gap: 6px !important;
+}
+
+.paper-document .unlk-trade-form .unlk-total-bar.unlk-total-bar-compact .unlk-val-bold {
+  font-size: 8.5pt !important;
+  white-space: nowrap !important;
+}
+
 .unlk-terms-footer {
   background: #f8fafc !important;
   padding: 5.5px 9px !important;
@@ -12546,6 +12556,16 @@ textarea:focus-visible {
     padding: 5.5px 8px !important;
     background: transparent !important;
     background-color: transparent !important;
+  }
+
+  html body .paper-document .unlk-trade-form .unlk-total-bar.unlk-total-bar-compact {
+    flex-wrap: nowrap !important;
+    gap: 6px !important;
+  }
+
+  html body .paper-document .unlk-trade-form .unlk-total-bar.unlk-total-bar-compact .unlk-val-bold {
+    font-size: 8.2pt !important;
+    white-space: nowrap !important;
   }
 
   html body .paper-document.doc-type-proforma-invoice .unlk-trade-form .unlk-bank-lines,
