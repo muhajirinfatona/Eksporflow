@@ -2,11 +2,11 @@ import React, { useEffect, useMemo, useState } from "react";
 import {
   AlertCircle,
   AlertTriangle,
+  ArrowRight,
   CheckCircle2,
   ChevronDown,
   Info,
   RefreshCw,
-  ShieldCheck,
   X,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -14,6 +14,7 @@ import type { Shipment, DocumentType } from "@shared/shipment";
 import {
   screenExportDocument,
   type DocumentScreeningReport,
+  type ScreeningFinding,
   type ScreeningSeverity,
 } from "@/lib/documentAiScreening";
 
@@ -24,6 +25,8 @@ interface DocumentAiScreeningModalProps {
   update: <K extends keyof Shipment>(key: K, value: Shipment[K]) => void;
   selectedDocument: DocumentType;
   isId?: boolean;
+  onOpenMasterData?: () => void;
+  onEnableEditMode?: () => void;
 }
 
 const SEVERITY_ORDER: Record<ScreeningSeverity, number> = {
@@ -45,6 +48,8 @@ export function DocumentAiScreeningModal({
   shipment,
   selectedDocument,
   isId = false,
+  onOpenMasterData,
+  onEnableEditMode,
 }: DocumentAiScreeningModalProps) {
   const [filterSeverity, setFilterSeverity] = useState<"all" | "error" | "warning" | "pass">("all");
   const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -82,6 +87,15 @@ export function DocumentAiScreeningModal({
     return sortedFindings.filter((f) => f.severity === filterSeverity);
   }, [sortedFindings, filterSeverity]);
 
+  const actionableFindings = useMemo(
+    () => filteredFindings.filter((f) => f.severity !== "pass"),
+    [filteredFindings],
+  );
+  const passedFindings = useMemo(
+    () => filteredFindings.filter((f) => f.severity === "pass"),
+    [filteredFindings],
+  );
+
   if (!isOpen) return null;
 
   const handleRescreen = () => {
@@ -97,8 +111,8 @@ export function DocumentAiScreeningModal({
     }, 350);
   };
 
-  // Ring progress SVG (radius 21, circumference ~131.95)
-  const radius = 21;
+  // Ring progress SVG (radius 20, circumference ~125.66)
+  const radius = 20;
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset = circumference - (Math.max(0, Math.min(100, report.score)) / 100) * circumference;
 
@@ -122,6 +136,88 @@ export function DocumentAiScreeningModal({
     }
   };
 
+  const getFixAction = (finding: ScreeningFinding): { label: string; onClick: () => void } | null => {
+    if (finding.severity === "pass") return null;
+    if (finding.category === "commercial" || finding.category === "banking" || finding.category === "logistics") {
+      return onOpenMasterData ? { label: "Perbaiki di Data Master", onClick: onOpenMasterData } : null;
+    }
+    if (finding.category === "legal" || finding.category === "spelling" || finding.category === "structure") {
+      return onEnableEditMode ? { label: "Edit Naskah Dokumen", onClick: onEnableEditMode } : null;
+    }
+    return null;
+  };
+
+  const renderFindingRow = (finding: ScreeningFinding) => {
+    const isActionable = finding.severity !== "pass";
+    const isExpanded = expandedId === finding.id;
+    const previewLine = isActionable ? finding.location : finding.description;
+    const fixAction = getFixAction(finding);
+
+    return (
+      <div
+        key={finding.id}
+        className={`finding-card severity-${finding.severity} ${isExpanded ? "is-expanded" : ""}`}
+      >
+        <button
+          type="button"
+          className="finding-row-trigger"
+          aria-expanded={isExpanded}
+          onClick={() => setExpandedId(isExpanded ? null : finding.id)}
+        >
+          <span className="finding-icon-col">{renderSeverityIcon(finding.severity)}</span>
+
+          <span className="finding-main-copy">
+            <span className="finding-title">{finding.title}</span>
+            <span className="finding-subtitle">{previewLine}</span>
+          </span>
+
+          <span className="finding-right-meta">
+            <span className={`finding-severity-tag severity-${finding.severity}`}>
+              {finding.severity === "error" && "Kritis"}
+              {finding.severity === "warning" && "Peringatan"}
+              {finding.severity === "pass" && "Valid"}
+              {finding.severity === "info" && "Info"}
+            </span>
+            <ChevronDown
+              size={15}
+              className={`finding-chevron ${isExpanded ? "is-open" : ""}`}
+            />
+          </span>
+        </button>
+
+        {isExpanded && (
+          <div className="finding-detail-panel">
+            {!isActionable && (
+              <p className="finding-detail-meta">{finding.location}</p>
+            )}
+            <p className="finding-desc">{finding.description}</p>
+            {isActionable && finding.recommendation && (
+              <div className="finding-recommendation-box">
+                <p className="rec-line">
+                  <span className="rec-label">Saran:</span>
+                  <span className="rec-text">{finding.recommendation}</span>
+                </p>
+                {fixAction && (
+                  <button
+                    type="button"
+                    className="finding-fix-btn"
+                    onClick={fixAction.onClick}
+                  >
+                    <span>{fixAction.label}</span>
+                    <ArrowRight size={13} />
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  const showGroupedSections =
+    filterSeverity === "all" && actionableFindings.length > 0 && passedFindings.length > 0;
+
   return (
     <div
       className="doc-screening-modal-overlay"
@@ -133,23 +229,18 @@ export function DocumentAiScreeningModal({
       }}
     >
       <div className="doc-screening-modal-container">
-        {/* 1. Airy Light Header */}
+        {/* 1. Aligned Typographic Header */}
         <div className="doc-screening-modal-header">
-          <div className="doc-audit-header-left">
-            <div className="doc-audit-header-icon" aria-hidden="true">
-              <ShieldCheck size={17} />
+          <div className="doc-audit-header-copy">
+            <div className="doc-audit-title-row">
+              <h3 id="doc-audit-modal-title" className="screening-modal-title">
+                Audit Dokumen
+              </h3>
+              <span className="doc-audit-doc-chip">{selectedDocument}</span>
             </div>
-            <div className="doc-audit-header-copy">
-              <div className="doc-audit-title-row">
-                <h3 id="doc-audit-modal-title" className="screening-modal-title">
-                  Audit Dokumen
-                </h3>
-                <span className="doc-audit-doc-chip">{selectedDocument}</span>
-              </div>
-              <span className="screening-timestamp">
-                Dipindai {report.screenedAt} · {report.isEditedManual ? "Naskah hasil edit" : "Data transaksi asli"}
-              </span>
-            </div>
+            <span className="screening-timestamp">
+              Dipindai {report.screenedAt} · {report.isEditedManual ? "Naskah hasil edit" : "Data transaksi asli"}
+            </span>
           </div>
 
           <div className="header-actions">
@@ -175,37 +266,45 @@ export function DocumentAiScreeningModal({
           </div>
         </div>
 
-        {/* 2. Calm Score & Status Summary */}
-        <div className={`screening-score-banner status-${report.status}`}>
-          <div className="doc-audit-gauge" aria-label={`Skor kepatuhan ${report.score} dari 100`}>
-            <svg width="46" height="46" viewBox="0 0 52 52" className="doc-audit-gauge-svg">
-              <circle cx="26" cy="26" r={radius} fill="none" stroke="#e2e8f0" strokeWidth="4.5" />
-              <circle
-                cx="26"
-                cy="26"
-                r={radius}
-                fill="none"
-                stroke={statusMeta.ringColor}
-                strokeWidth="4.5"
-                strokeLinecap="round"
-                strokeDasharray={circumference}
-                strokeDashoffset={strokeDashoffset}
-                transform="rotate(-90 26 26)"
-              />
-            </svg>
-            <span className="doc-audit-gauge-val">{report.score}</span>
-          </div>
-
-          <div className="score-info-box">
-            <div className="score-status-badge">
-              <span className="doc-audit-status-dot" />
-              <span>{statusMeta.label}</span>
+        {/* 2. Executive Inset Scorecard (Aligned to 24px Axis) */}
+        <div className="doc-audit-scorecard-wrap">
+          <div className={`screening-score-banner status-${report.status}`}>
+            <div className="score-info-box">
+              <div className="score-status-badge">
+                <span className="doc-audit-status-dot" />
+                <span>{statusMeta.label}</span>
+              </div>
+              <p className="score-summary-text">{report.summary}</p>
             </div>
-            <p className="score-summary-text">{report.summary}</p>
+
+            <div className="doc-audit-score-right" aria-label={`Skor kepatuhan ${report.score} dari 100`}>
+              <div className="doc-audit-gauge">
+                <svg width="44" height="44" viewBox="0 0 48 48" className="doc-audit-gauge-svg">
+                  <circle cx="24" cy="24" r={radius} fill="none" stroke="#e2e8f0" strokeWidth="4" />
+                  <circle
+                    cx="24"
+                    cy="24"
+                    r={radius}
+                    fill="none"
+                    stroke={statusMeta.ringColor}
+                    strokeWidth="4"
+                    strokeLinecap="round"
+                    strokeDasharray={circumference}
+                    strokeDashoffset={strokeDashoffset}
+                    transform="rotate(-90 24 24)"
+                  />
+                </svg>
+                <span className="doc-audit-gauge-val">{report.score}</span>
+              </div>
+              <div className="doc-audit-score-caption">
+                <span className="doc-audit-score-denom">/100</span>
+                <span className="doc-audit-score-label">Skor</span>
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* 3. Spacious Underline Filter Tabs */}
+        {/* 3. Aligned Underline Filter Tabs */}
         <div className="screening-filter-strip" role="tablist" aria-label="Filter hasil audit">
           <button
             type="button"
@@ -249,7 +348,7 @@ export function DocumentAiScreeningModal({
           </button>
         </div>
 
-        {/* 4. Spacious Expandable Checklist */}
+        {/* 4. Grouped Inset Checklist on Soft Canvas */}
         <div className="screening-findings-list">
           {filteredFindings.length === 0 ? (
             <div className="screening-empty-state">
@@ -257,67 +356,36 @@ export function DocumentAiScreeningModal({
               <p className="doc-audit-empty-title">Tidak ada temuan pada kategori ini</p>
               <p className="doc-audit-empty-sub">Seluruh bagian yang diperiksa telah memenuhi standar ekspor.</p>
             </div>
+          ) : showGroupedSections ? (
+            <div className="doc-audit-sections">
+              <section className="doc-audit-section">
+                <div className="doc-audit-section-head">
+                  <span>Perlu Ditinjau</span>
+                  <span className="doc-audit-section-count">{actionableFindings.length}</span>
+                </div>
+                <div className="doc-audit-checklist">
+                  {actionableFindings.map(renderFindingRow)}
+                </div>
+              </section>
+
+              <section className="doc-audit-section">
+                <div className="doc-audit-section-head">
+                  <span>Terverifikasi</span>
+                  <span className="doc-audit-section-count">{passedFindings.length}</span>
+                </div>
+                <div className="doc-audit-checklist">
+                  {passedFindings.map(renderFindingRow)}
+                </div>
+              </section>
+            </div>
           ) : (
             <div className="doc-audit-checklist">
-              {filteredFindings.map((finding) => {
-                const isActionable = finding.severity !== "pass";
-                const isExpanded = expandedId === finding.id;
-                const previewLine = isActionable ? finding.location : finding.description;
-
-                return (
-                  <div
-                    key={finding.id}
-                    className={`finding-card severity-${finding.severity} ${isExpanded ? "is-expanded" : ""}`}
-                  >
-                    <button
-                      type="button"
-                      className="finding-row-trigger"
-                      aria-expanded={isExpanded}
-                      onClick={() => setExpandedId(isExpanded ? null : finding.id)}
-                    >
-                      <span className="finding-icon-col">{renderSeverityIcon(finding.severity)}</span>
-
-                      <span className="finding-main-copy">
-                        <span className="finding-title">{finding.title}</span>
-                        <span className="finding-subtitle">{previewLine}</span>
-                      </span>
-
-                      <span className="finding-right-meta">
-                        <span className={`finding-severity-tag severity-${finding.severity}`}>
-                          {finding.severity === "error" && "Kritis"}
-                          {finding.severity === "warning" && "Peringatan"}
-                          {finding.severity === "pass" && "Valid"}
-                          {finding.severity === "info" && "Info"}
-                        </span>
-                        <ChevronDown
-                          size={15}
-                          className={`finding-chevron ${isExpanded ? "is-open" : ""}`}
-                        />
-                      </span>
-                    </button>
-
-                    {isExpanded && (
-                      <div className="finding-detail-panel">
-                        {!isActionable && (
-                          <p className="finding-detail-meta">{finding.location}</p>
-                        )}
-                        <p className="finding-desc">{finding.description}</p>
-                        {isActionable && finding.recommendation && (
-                          <p className="finding-recommendation-box">
-                            <span className="rec-label">Saran:</span>
-                            <span className="rec-text">{finding.recommendation}</span>
-                          </p>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
+              {filteredFindings.map(renderFindingRow)}
             </div>
           )}
         </div>
 
-        {/* 5. Calm Single-Row Footer */}
+        {/* 5. Aligned Single-Row Footer */}
         <div className="doc-screening-modal-footer">
           <span className="screening-footer-note">
             Standar ICC UCP 600 · Incoterms 2020 · Validasi perbankan

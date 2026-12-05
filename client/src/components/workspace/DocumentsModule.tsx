@@ -3206,6 +3206,15 @@ export function DocumentsModule({
         update={update}
         selectedDocument={selectedDocument}
         isId={isId}
+        onOpenMasterData={() => {
+          setIsAiScreeningOpen(false);
+          setIsMasterModalOpen(true);
+        }}
+        onEnableEditMode={() => {
+          setIsAiScreeningOpen(false);
+          setIsEditMode(true);
+          toast.info("Mode Edit diaktifkan. Anda dapat mengedit naskah dokumen secara langsung.");
+        }}
       />
 
       {/* Business Card OCR Scanner Modal */}
@@ -3542,6 +3551,10 @@ export function DocumentsModule({
             update={update}
             selectedDocument={selectedDocument}
             isId={isId}
+            onOpenMasterData={() => {
+              setIsAiScreeningOpen(false);
+              setIsMasterModalOpen(true);
+            }}
           />
           <SnapshotHistoryModal
             isOpen={isSnapshotHistoryOpen}
