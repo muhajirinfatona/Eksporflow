@@ -355,7 +355,7 @@ export function DocumentsModule({
   const [isReviewMenuOpen, setIsReviewMenuOpen] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const [isWordRibbonOpen, setIsWordRibbonOpen] = useState(true);
-  const [isEditMode, setIsEditMode] = useState(shipment.docEditorMode ?? true);
+  const [isEditMode, setIsEditMode] = useState<boolean>(() => !initiallyHasDocs);
   const [isSignatureModalOpen, setIsSignatureModalOpen] = useState(false);
   const [signatureParty, setSignatureParty] = useState<"seller" | "buyer">("seller");
   const [selectedShapeId, setSelectedShapeId] = useState<string | null>(null);
@@ -1477,6 +1477,7 @@ export function DocumentsModule({
     if (updateLineItems) {
       updateLineItems([payload.lineItem]);
     }
+    const isFirstTimeCustomer = docSetTypes.length === 0 || viewMode === "empty";
     const docsToPublish =
       pendingDocsForMaster.length > 0
         ? pendingDocsForMaster
@@ -1488,15 +1489,23 @@ export function DocumentsModule({
     setIsMasterModalOpen(false);
     const cameFromPicker = pendingDocsForMaster.length > 0;
     setPendingDocsForMaster([]);
-    if (cameFromPicker || viewMode === "empty") {
+    if (isFirstTimeCustomer) {
+      setIsEditMode(true);
+      update("docEditorMode", true);
+      setViewMode("editor");
+    } else if (cameFromPicker) {
       setViewMode("set_list");
     }
     toast.success(
-      cameFromPicker
-        ? `${docsToPublish.length} dokumen berhasil dibuat & disinkronkan!`
-        : "Data Master berhasil diperbarui!",
+      isFirstTimeCustomer
+        ? `${docsToPublish.length} dokumen pertama berhasil dibuat — Mode Edit aktif!`
+        : cameFromPicker
+          ? `${docsToPublish.length} dokumen berhasil dibuat & disinkronkan!`
+          : "Data Master berhasil diperbarui!",
       {
-        description: "Seluruh dokumen dalam set otomatis tersinkronisasi dengan data eksportir, buyer & komoditas.",
+        description: isFirstTimeCustomer
+          ? "Anda dapat langsung menyunting tata letak, kop surat, atau isi dokumen melalui editor di atas."
+          : "Seluruh dokumen dalam set otomatis tersinkronisasi dengan data eksportir, buyer & komoditas.",
       }
     );
   };
@@ -1930,6 +1939,7 @@ export function DocumentsModule({
                       key={doc.type}
                       onClick={() => {
                         setSelectedDocument(doc.type);
+                        setIsEditMode(false);
                         setViewMode("editor");
                       }}
                       style={{
@@ -2039,6 +2049,7 @@ export function DocumentsModule({
                             style={{ padding: "5px 11px", fontSize: 12 }}
                             onClick={() => {
                               setSelectedDocument(doc.type);
+                              setIsEditMode(false);
                               setViewMode("editor");
                             }}
                           >
@@ -2853,8 +2864,8 @@ export function DocumentsModule({
       {/* 3. Executive Desk Paper Preview */}
       <div className="doc-paper-workspace-scroll">
         <div className="doc-paper-desk">
-          {/* Word-like Horizontal Ruler (Penggaris Word) */}
-          {shipment.docShowRuler !== false && (
+          {/* Word-like Horizontal Ruler (Penggaris Word — tampil saat Mode Edit aktif) */}
+          {isEditMode && shipment.docShowRuler !== false && (
             <WordRuler
               paperWidthMm={paperWidthMm}
               leftMarginMm={docMargins.left}

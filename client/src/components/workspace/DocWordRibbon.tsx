@@ -2160,147 +2160,175 @@ export function DocWordRibbon({
     toast.success(`Tema tabel diubah: ${cfg.label}`);
   };
 
+  const showToolsStrip = isEditMode && !isRibbonCollapsed;
+
   return (
-    <div className="doc-word-ribbon-container">
-      {/* 1. Unified Light Tab & Status Rail (Quiet Drafting-Desk Chrome) */}
-      <div className={`doc-ribbon-header-rail ${isRibbonCollapsed ? "collapsed" : ""}`}>
-        <div className="doc-ribbon-tab-nav" role="tablist" aria-label="Tab Editor Dokumen">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={!isRibbonCollapsed && activeRibbonTab === "home"}
-            className={`doc-ribbon-tab-btn ${!isRibbonCollapsed && activeRibbonTab === "home" ? "active" : ""}`}
-            onClick={() => {
-              setIsRibbonCollapsed(false);
-              setActiveRibbonTab("home");
-            }}
-          >
-            Beranda
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={!isRibbonCollapsed && activeRibbonTab === "insert"}
-            className={`doc-ribbon-tab-btn ${!isRibbonCollapsed && activeRibbonTab === "insert" ? "active" : ""}`}
-            onClick={() => {
-              setIsRibbonCollapsed(false);
-              setActiveRibbonTab("insert");
-            }}
-          >
-            Sisipkan
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={!isRibbonCollapsed && activeRibbonTab === "layout"}
-            className={`doc-ribbon-tab-btn ${!isRibbonCollapsed && activeRibbonTab === "layout" ? "active" : ""}`}
-            onClick={() => {
-              setIsRibbonCollapsed(false);
-              setActiveRibbonTab("layout");
-            }}
-          >
-            Tata Letak
-          </button>
+    <div className={`doc-word-ribbon-container ${!isEditMode ? "is-preview-mode" : ""}`}>
+      {/* 1. Unified Light Tab & Status Rail (Preview Mode hides Editor Toolbar until Mode Edit is clicked) */}
+      <div className={`doc-ribbon-header-rail ${!showToolsStrip ? "collapsed" : ""}`}>
+        {isEditMode ? (
+          <div className="doc-ribbon-tab-nav" role="tablist" aria-label="Tab Editor Dokumen">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={showToolsStrip && activeRibbonTab === "home"}
+              className={`doc-ribbon-tab-btn ${showToolsStrip && activeRibbonTab === "home" ? "active" : ""}`}
+              onClick={() => {
+                setIsRibbonCollapsed(false);
+                setActiveRibbonTab("home");
+              }}
+            >
+              Beranda
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={showToolsStrip && activeRibbonTab === "insert"}
+              className={`doc-ribbon-tab-btn ${showToolsStrip && activeRibbonTab === "insert" ? "active" : ""}`}
+              onClick={() => {
+                setIsRibbonCollapsed(false);
+                setActiveRibbonTab("insert");
+              }}
+            >
+              Sisipkan
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={showToolsStrip && activeRibbonTab === "layout"}
+              className={`doc-ribbon-tab-btn ${showToolsStrip && activeRibbonTab === "layout" ? "active" : ""}`}
+              onClick={() => {
+                setIsRibbonCollapsed(false);
+                setActiveRibbonTab("layout");
+              }}
+            >
+              Tata Letak
+            </button>
 
-          <span className="doc-ribbon-tab-sep" aria-hidden="true" />
+            <span className="doc-ribbon-tab-sep" aria-hidden="true" />
 
-          <button
-            type="button"
-            role="tab"
-            aria-selected={!isRibbonCollapsed && activeRibbonTab === "table"}
-            className={`doc-ribbon-tab-btn doc-ribbon-tab-table ${!isRibbonCollapsed && activeRibbonTab === "table" ? "active" : ""} ${isTableSelected ? "highlighted" : ""}`}
-            onClick={() => {
-              setIsRibbonCollapsed(false);
-              setActiveRibbonTab("table");
-            }}
-            title="Alat Tabel: Baris, Kolom, Lebar, Garis & Warna"
-          >
-            <TableProperties size={13} strokeWidth={1.75} />
-            <span>Tabel</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={!isRibbonCollapsed && activeRibbonTab === "picture"}
-            className={`doc-ribbon-tab-btn doc-ribbon-tab-picture ${!isRibbonCollapsed && activeRibbonTab === "picture" ? "active" : ""} ${isImageSelected ? "highlighted" : ""}`}
-            onClick={() => {
-              setIsRibbonCollapsed(false);
-              setActiveRibbonTab("picture");
-            }}
-            title="Format Gambar: Posisi, Bungkus Teks, Opasitas, Rotasi & Bingkai"
-          >
-            <ImageIcon size={13} strokeWidth={1.75} />
-            <span>Format Gambar</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={!isRibbonCollapsed && activeRibbonTab === "shape"}
-            className={`doc-ribbon-tab-btn doc-ribbon-tab-shape ${!isRibbonCollapsed && activeRibbonTab === "shape" ? "active" : ""} ${isShapeSelected ? "highlighted" : ""}`}
-            onClick={() => {
-              setIsRibbonCollapsed(false);
-              setActiveRibbonTab("shape");
-            }}
-            title="Format Bentuk: Ubah Bentuk, Warna Isi, Garis Luar & Teks"
-          >
-            <Square size={13} strokeWidth={1.75} />
-            <span>Format Bentuk</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={!isRibbonCollapsed && activeRibbonTab === "line"}
-            className={`doc-ribbon-tab-btn doc-ribbon-tab-line ${!isRibbonCollapsed && activeRibbonTab === "line" ? "active" : ""} ${isLineSelected ? "highlighted" : ""}`}
-            onClick={() => {
-              setIsRibbonCollapsed(false);
-              setActiveRibbonTab("line");
-            }}
-            title="Format Garis & Kop: Atur Ketebalan, Jarak Garis Ganda & Spasi Kop"
-          >
-            <SlidersHorizontal size={13} strokeWidth={1.75} />
-            <span>Format Garis &amp; Kop</span>
-          </button>
-        </div>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={showToolsStrip && activeRibbonTab === "table"}
+              className={`doc-ribbon-tab-btn doc-ribbon-tab-table ${showToolsStrip && activeRibbonTab === "table" ? "active" : ""} ${isTableSelected ? "highlighted" : ""}`}
+              onClick={() => {
+                setIsRibbonCollapsed(false);
+                setActiveRibbonTab("table");
+              }}
+              title="Alat Tabel: Baris, Kolom, Lebar, Garis & Warna"
+            >
+              <TableProperties size={13} strokeWidth={1.75} />
+              <span>Tabel</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={showToolsStrip && activeRibbonTab === "picture"}
+              className={`doc-ribbon-tab-btn doc-ribbon-tab-picture ${showToolsStrip && activeRibbonTab === "picture" ? "active" : ""} ${isImageSelected ? "highlighted" : ""}`}
+              onClick={() => {
+                setIsRibbonCollapsed(false);
+                setActiveRibbonTab("picture");
+              }}
+              title="Format Gambar: Posisi, Bungkus Teks, Opasitas, Rotasi & Bingkai"
+            >
+              <ImageIcon size={13} strokeWidth={1.75} />
+              <span>Format Gambar</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={showToolsStrip && activeRibbonTab === "shape"}
+              className={`doc-ribbon-tab-btn doc-ribbon-tab-shape ${showToolsStrip && activeRibbonTab === "shape" ? "active" : ""} ${isShapeSelected ? "highlighted" : ""}`}
+              onClick={() => {
+                setIsRibbonCollapsed(false);
+                setActiveRibbonTab("shape");
+              }}
+              title="Format Bentuk: Ubah Bentuk, Warna Isi, Garis Luar & Teks"
+            >
+              <Square size={13} strokeWidth={1.75} />
+              <span>Format Bentuk</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={showToolsStrip && activeRibbonTab === "line"}
+              className={`doc-ribbon-tab-btn doc-ribbon-tab-line ${showToolsStrip && activeRibbonTab === "line" ? "active" : ""} ${isLineSelected ? "highlighted" : ""}`}
+              onClick={() => {
+                setIsRibbonCollapsed(false);
+                setActiveRibbonTab("line");
+              }}
+              title="Format Garis & Kop: Atur Ketebalan, Jarak Garis Ganda & Spasi Kop"
+            >
+              <SlidersHorizontal size={13} strokeWidth={1.75} />
+              <span>Format Garis &amp; Kop</span>
+            </button>
+          </div>
+        ) : (
+          <div className="doc-ribbon-preview-status">
+            <span className="doc-ribbon-preview-pill">
+              <Eye size={13} strokeWidth={1.85} />
+              <span>Mode Pratinjau</span>
+            </span>
+            <span className="doc-ribbon-preview-hint">
+              Dokumen terkunci untuk peninjauan &amp; cetak · Klik Mode Edit untuk menyunting
+            </span>
+          </div>
+        )}
 
         <div className="doc-ribbon-top-actions">
           <span className="doc-ribbon-standard-meta">UN/CEFACT</span>
 
-          {/* Toggle WYSIWYG Edit Mode */}
+          {/* Toggle WYSIWYG Edit Mode / Pratinjau */}
           <button
             type="button"
-            className={`doc-ribbon-mode-toggle ${isEditMode ? "active" : ""}`}
+            className={`doc-ribbon-mode-toggle ${isEditMode ? "active" : "enter-edit"}`}
             onClick={() => {
               const next = !isEditMode;
               setIsEditMode(next);
               update("docEditorMode", next);
               if (next) {
-                toast.success("Mode Pengetikan Aktif");
+                setIsRibbonCollapsed(false);
+                toast.success("Mode Edit Aktif", {
+                  description: "Toolbar editor dan pengetikan langsung pada dokumen telah dibuka.",
+                });
               } else {
-                toast.info("Mode Pratinjau Terkunci");
+                toast.info("Kembali ke Mode Pratinjau");
               }
             }}
-            title="Aktifkan atau kunci mode pengetikan langsung di kertas"
+            title={isEditMode ? "Kembali ke Mode Pratinjau (kunci ketikan)" : "Aktifkan Mode Edit untuk menyunting dokumen"}
           >
-            <span className={`doc-mode-dot ${isEditMode ? "on" : "off"}`} />
-            <Edit3 size={11} strokeWidth={1.75} />
-            <span>{isEditMode ? "Mode Edit" : "Pratinjau"}</span>
+            {isEditMode ? (
+              <>
+                <span className="doc-mode-dot on" />
+                <Edit3 size={11} strokeWidth={1.75} />
+                <span>Mode Edit</span>
+              </>
+            ) : (
+              <>
+                <Edit3 size={11.5} strokeWidth={1.9} />
+                <span>Mode Edit</span>
+              </>
+            )}
           </button>
 
-          {/* Minimize / Expand Ribbon */}
-          <button
-            type="button"
-            className="doc-ribbon-collapse-btn"
-            onClick={() => setIsRibbonCollapsed((prev) => !prev)}
-            title={isRibbonCollapsed ? "Tampilkan Ribbon" : "Ciutkan Ribbon"}
-            aria-label={isRibbonCollapsed ? "Tampilkan Ribbon" : "Ciutkan Ribbon"}
-          >
-            {isRibbonCollapsed ? <ChevronDown size={14} strokeWidth={1.75} /> : <ChevronUp size={14} strokeWidth={1.75} />}
-          </button>
+          {/* Minimize / Expand Ribbon (hanya tampil saat Mode Edit aktif) */}
+          {isEditMode && (
+            <button
+              type="button"
+              className="doc-ribbon-collapse-btn"
+              onClick={() => setIsRibbonCollapsed((prev) => !prev)}
+              title={isRibbonCollapsed ? "Tampilkan Ribbon" : "Ciutkan Ribbon"}
+              aria-label={isRibbonCollapsed ? "Tampilkan Ribbon" : "Ciutkan Ribbon"}
+            >
+              {isRibbonCollapsed ? <ChevronDown size={14} strokeWidth={1.75} /> : <ChevronUp size={14} strokeWidth={1.75} />}
+            </button>
+          )}
         </div>
       </div>
 
-      {/* 3. Main Ribbon Tools Strip */}
-      {!isRibbonCollapsed && (
+      {/* 3. Main Ribbon Tools Strip (hanya tampil saat Mode Edit aktif) */}
+      {showToolsStrip && (
         <div
           className="doc-ribbon-tools-strip"
           onWheel={(e) => {
