@@ -7955,14 +7955,16 @@ textarea:focus-visible {
   margin-left: auto !important;
 }
 
-.paper-document .unlk-trade-form .unlk-total-bar.unlk-total-bar-compact {
-  flex-wrap: nowrap !important;
-  gap: 6px !important;
+.paper-document .unlk-trade-form .unlk-total-bar.unlk-total-bar-stacked {
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  gap: 2px !important;
+  text-align: left !important;
 }
 
-.paper-document .unlk-trade-form .unlk-total-bar.unlk-total-bar-compact .unlk-val-bold {
-  font-size: 8.5pt !important;
-  white-space: nowrap !important;
+.paper-document .unlk-trade-form .unlk-total-bar.unlk-total-bar-stacked > span:last-child {
+  margin-left: 0 !important;
 }
 
 .unlk-terms-footer {
@@ -12558,14 +12560,16 @@ textarea:focus-visible {
     background-color: transparent !important;
   }
 
-  html body .paper-document .unlk-trade-form .unlk-total-bar.unlk-total-bar-compact {
-    flex-wrap: nowrap !important;
-    gap: 6px !important;
+  html body .paper-document .unlk-trade-form .unlk-total-bar.unlk-total-bar-stacked {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+    gap: 2px !important;
+    text-align: left !important;
   }
 
-  html body .paper-document .unlk-trade-form .unlk-total-bar.unlk-total-bar-compact .unlk-val-bold {
-    font-size: 8.2pt !important;
-    white-space: nowrap !important;
+  html body .paper-document .unlk-trade-form .unlk-total-bar.unlk-total-bar-stacked > span:last-child {
+    margin-left: 0 !important;
   }
 
   html body .paper-document.doc-type-proforma-invoice .unlk-trade-form .unlk-bank-lines,
