@@ -65,6 +65,108 @@ interface PresetMeta {
   defaultNonPhysicalNote: boolean;
 }
 
+type SafePaymentMethodId = "tt_dp" | "tt_advance" | "lc_sight" | "lc_confirmed" | "dp_sight";
+
+interface SafePaymentMethodMeta {
+  id: SafePaymentMethodId;
+  label: string;
+  selectLabel: string;
+  shortLabel: string;
+  safetyBadge: string;
+  safeHintId: string;
+  isLc: boolean;
+  buildTermsText: (dpPercent: number, lang: "en" | "id") => string;
+}
+
+const SAFE_PAYMENT_METHODS: SafePaymentMethodMeta[] = [
+  {
+    id: "tt_dp",
+    label: "T/T DP + Sisa Copy B/L",
+    selectLabel: "T/T DP + Sisa Copy B/L",
+    shortLabel: "T/T DP + Copy B/L",
+    safetyBadge: "Aman",
+    safeHintId: "DP diterima sebelum produksi; dokumen asli dikirim setelah pelunasan SWIFT.",
+    isLc: false,
+    buildTermsText: (dp, lang) =>
+      lang === "id"
+        ? `${dp}% DP T/T di muka, ${100 - dp}% setelah salinan B/L`
+        : `${dp}% Advance T/T, ${100 - dp}% against Scanned Copy of B/L`,
+  },
+  {
+    id: "tt_advance",
+    label: "100% T/T di Muka (Advance)",
+    selectLabel: "100% T/T di Muka (Advance)",
+    shortLabel: "100% T/T Advance",
+    safetyBadge: "Paling Aman",
+    safeHintId: "Seluruh pembayaran diterima 100% di muka sebelum pengapalan.",
+    isLc: false,
+    buildTermsText: (_dp, lang) =>
+      lang === "id"
+        ? "100% Transfer Bank (T/T) di muka sebelum produksi/pengapalan"
+        : "100% Telegraphic Transfer (T/T) in Advance prior to shipment",
+  },
+  {
+    id: "lc_sight",
+    label: "Irrevocable L/C at Sight (UCP 600)",
+    selectLabel: "Irrevocable L/C at Sight · UCP 600",
+    shortLabel: "L/C at Sight",
+    safetyBadge: "Sangat Aman",
+    safeHintId: "Pembayaran dijamin bank penerbit L/C saat dokumen pengapalan sesuai UCP 600.",
+    isLc: true,
+    buildTermsText: (_dp, lang) =>
+      lang === "id"
+        ? "100% Irrevocable Letter of Credit (L/C) at Sight — ICC UCP 600"
+        : "100% Irrevocable Letter of Credit (L/C) at Sight — ICC UCP 600",
+  },
+  {
+    id: "lc_confirmed",
+    label: "Confirmed L/C at Sight (2 Bank)",
+    selectLabel: "Confirmed L/C at Sight (2 Bank)",
+    shortLabel: "Confirmed L/C",
+    safetyBadge: "Paling Aman",
+    safeHintId: "Dijamin dua bank (issuing + confirming bank) untuk mitigasi risiko negara/bank buyer.",
+    isLc: true,
+    buildTermsText: (_dp, lang) =>
+      lang === "id"
+        ? "100% Irrevocable & Confirmed L/C at Sight (Bank Konfirmasi) — ICC UCP 600"
+        : "100% Irrevocable & Confirmed L/C at Sight by Prime Bank — ICC UCP 600",
+  },
+  {
+    id: "dp_sight",
+    label: "D/P at Sight / CAD (via Bank)",
+    selectLabel: "D/P at Sight / CAD (via Bank)",
+    shortLabel: "D/P at Sight (CAD)",
+    safetyBadge: "Aman Terkendali",
+    safeHintId: "Dokumen asli hanya diserahkan bank jika buyer telah melunasi tagihan di muka.",
+    isLc: false,
+    buildTermsText: (_dp, lang) =>
+      lang === "id"
+        ? "Documents Against Payment (D/P at Sight / CAD) melalui Bank"
+        : "Documents Against Payment (D/P at Sight / CAD) via Collecting Bank",
+  },
+];
+
+function inferSafePaymentMethod(paymentTerms?: string): SafePaymentMethodId {
+  const raw = (paymentTerms || "").toLowerCase();
+  if (raw.includes("confirmed") && (raw.includes("l/c") || raw.includes("lc") || raw.includes("letter of credit"))) {
+    return "lc_confirmed";
+  }
+  if (raw.includes("l/c") || raw.includes("lc at sight") || raw.includes("letter of credit")) {
+    return "lc_sight";
+  }
+  if (raw.includes("d/p") || raw.includes("cad") || raw.includes("documents against payment")) {
+    return "dp_sight";
+  }
+  if (raw.includes("100%") && (raw.includes("advance") || raw.includes("muka"))) {
+    return "tt_advance";
+  }
+  return "tt_dp";
+}
+
+function getSafePaymentMeta(id: SafePaymentMethodId): SafePaymentMethodMeta {
+  return SAFE_PAYMENT_METHODS.find((m) => m.id === id) || SAFE_PAYMENT_METHODS[0];
+}
+
 const PRESETS: PresetMeta[] = [
   {
     id: "inquiry",
@@ -96,7 +198,7 @@ const PRESETS: PresetMeta[] = [
   {
     id: "pi_dp_billing",
     stage: "Penagihan & Dokumen",
-    label: "Tagihan DP (PI)",
+    label: "Tagihan (PI)",
     shortDesc: "Proforma Invoice",
     defaultDocs: ["Proforma Invoice"],
     defaultScannedCopy: false,
@@ -114,8 +216,8 @@ const PRESETS: PresetMeta[] = [
   {
     id: "tt_scanned_copy",
     stage: "Penagihan & Dokumen",
-    label: "Scan Copy (T/T)",
-    shortDesc: "Pelunasan CI, PL & B/L",
+    label: "Scan Copy",
+    shortDesc: "Salinan CI, PL & B/L",
     defaultDocs: ["Commercial Invoice", "Packing List"],
     defaultScannedCopy: true,
     defaultNonPhysicalNote: true,
@@ -161,11 +263,26 @@ function saveOutboxLog(ref: string, items: BuyerOutboxLogItem[]) {
   }
 }
 
-function formatBankDetailsBlock(shipment: Shipment, lang: "en" | "id"): string {
+function formatBankDetailsBlock(
+  shipment: Shipment,
+  lang: "en" | "id",
+  paymentMethod: SafePaymentMethodId = "tt_dp",
+): string {
   const exporter = shipment.exporter || "PT Nusantara Ekspor Mandiri";
   const bankName = shipment.bankName || "PT. Bank Mandiri (Persero) Tbk";
   const bankSwift = shipment.bankSwift || "BMRIIDJA";
   const bankAcc = shipment.bankAccountNo || "152-00-9876543-2";
+  const meta = getSafePaymentMeta(paymentMethod);
+  if (meta.isLc) {
+    return lang === "id"
+      ? `BANK PENERUS (ADVISING BANK L/C):\n• Bank: ${bankName}\n• SWIFT Code: ${bankSwift}\n• Beneficiary: ${exporter}\n• Acuan Aturan: ICC UCP 600`
+      : `ADVISING BANK DETAILS (FOR L/C OPENING):\n• Bank: ${bankName}\n• SWIFT / BIC: ${bankSwift}\n• Beneficiary: ${exporter}\n• Governing Rules: ICC UCP 600`;
+  }
+  if (paymentMethod === "dp_sight") {
+    return lang === "id"
+      ? `BANK PENAGIHAN (REMITTING BANK D/P):\n• Bank: ${bankName}\n• SWIFT Code: ${bankSwift}\n• Atas Nama: ${exporter}\n• No. Rekening: ${bankAcc}`
+      : `REMITTING BANK DETAILS (D/P COLLECTION):\n• Bank: ${bankName}\n• SWIFT / BIC: ${bankSwift}\n• Beneficiary: ${exporter}\n• Account No.: ${bankAcc}`;
+  }
   return lang === "id"
     ? `REKENING PEMBAYARAN (T/T):\n• Bank: ${bankName}\n• SWIFT Code: ${bankSwift}\n• Atas Nama: ${exporter}\n• No. Rekening: ${bankAcc}`
     : `REMITTANCE BANK DETAILS (T/T):\n• Bank: ${bankName}\n• SWIFT / BIC: ${bankSwift}\n• Beneficiary: ${exporter}\n• Account No.: ${bankAcc}`;
@@ -177,9 +294,10 @@ function buildTemplateContent(params: {
   shipment: Shipment;
   totalValue: number;
   dpPercent: number;
+  paymentMethod: SafePaymentMethodId;
   variation?: number;
 }): { subject: string; body: string } {
-  const { presetId, lang, shipment, totalValue, dpPercent, variation = 0 } = params;
+  const { presetId, lang, shipment, totalValue, dpPercent, paymentMethod, variation = 0 } = params;
   const isId = lang === "id";
   const exporter = shipment.exporter || "PT Nusantara Ekspor Mandiri";
   const buyerCompany =
@@ -203,6 +321,9 @@ function buildTemplateContent(params: {
   const blNo = shipment.blNumber || "DRAFT-BL";
   const containerType = shipment.containerType || "40HC";
   const customNote = shipment.preTransactionData?.customNotes?.trim();
+  const paymentMeta = getSafePaymentMeta(paymentMethod);
+  const effectiveTerms = paymentMeta.buildTermsText(dpPercent, lang);
+  const bankBlock = formatBankDetailsBlock(shipment, lang, paymentMethod);
 
   if (presetId === "inquiry") {
     if (variation === 1) {
@@ -232,21 +353,21 @@ function buildTemplateContent(params: {
       return isId
         ? {
             subject: `Penawaran Komersial ${incoterm} ${port} — ${product} (${totalLabel})`,
-            body: `Yth. ${buyerPic},\n\nSesuai komunikasi kita, terlampir Quotation resmi untuk ${product} (${qtyLabel}) dengan total nilai ${totalLabel} (${incoterm} ${port}, harga satuan ${unitPriceLabel}/${shipment.unit}).\n\nSkema pembayaran yang kami tawarkan adalah ${shipment.paymentTerms || `${dpPercent}% DP (T/T), ${100 - dpPercent}% against Copy of B/L`}, berlaku 14 hari kalender. Mohon konfirmasi apabila sudah sesuai agar kami dapat segera menerbitkan Proforma Invoice.\n\nHormat kami,\n${signatory}\n${exporter}`,
+            body: `Yth. ${buyerPic},\n\nSesuai komunikasi kita, terlampir Quotation resmi untuk ${product} (${qtyLabel}) dengan total nilai ${totalLabel} (${incoterm} ${port}, harga satuan ${unitPriceLabel}/${shipment.unit}).\n\nSkema pembayaran yang kami tawarkan adalah ${effectiveTerms}, berlaku 14 hari kalender. Mohon konfirmasi apabila sudah sesuai agar kami dapat segera menerbitkan Proforma Invoice.\n\nHormat kami,\n${signatory}\n${exporter}`,
           }
         : {
             subject: `Commercial Offer (${incoterm} ${port}) — ${product} (${totalLabel})`,
-            body: `Dear ${buyerPic},\n\nAttached is our formal Export Quotation for ${product} (${qtyLabel}) at ${unitPriceLabel}/${shipment.unit}, totaling ${totalLabel} on ${incoterm} ${port} terms.\n\nPayment terms are ${shipment.paymentTerms || `${dpPercent}% Advance T/T, ${100 - dpPercent}% against Copy of B/L`}, valid for 14 calendar days. Please let us know if you would like to proceed with a Purchase Order so we can issue the Proforma Invoice.\n\nBest regards,\n${signatory}\n${exporter}`,
+            body: `Dear ${buyerPic},\n\nAttached is our formal Export Quotation for ${product} (${qtyLabel}) at ${unitPriceLabel}/${shipment.unit}, totaling ${totalLabel} on ${incoterm} ${port} terms.\n\nPayment terms are ${effectiveTerms}, valid for 14 calendar days. Please let us know if you would like to proceed with a Purchase Order so we can issue the Proforma Invoice.\n\nBest regards,\n${signatory}\n${exporter}`,
           };
     }
     return isId
       ? {
           subject: `Penawaran Harga Ekspor (${incoterm}) — ${product} [${ref}]`,
-          body: `Yth. ${buyerPic} (${buyerCompany}),\n\nTerima kasih atas minat Anda terhadap produk ekspor kami. Bersama email ini kami lampirkan Surat Penawaran Resmi (Export Quotation) dengan rincian berikut:\n\n• Produk: ${product} (HS Code: ${hsCode})\n• Kuantitas: ${qtyLabel}\n• Harga Satuan: ${unitPriceLabel} / ${shipment.unit}\n• Total Penawaran (${incoterm} ${port}): ${totalLabel}\n• Syarat Pembayaran: ${shipment.paymentTerms || `${dpPercent}% DP (T/T), ${100 - dpPercent}% against Copy of B/L`}\n• Masa Berlaku: 14 hari kalender sejak tanggal terbit${customNote ? `\n\nCatatan Tambahan:\n${customNote}` : ""}\n\nApabila penawaran ini sesuai, silakan balas email ini atau kirimkan Purchase Order (PO) agar kami dapat segera menerbitkan Proforma Invoice.\n\nHormat kami,\n${signatory}\n${exporter}`,
+          body: `Yth. ${buyerPic} (${buyerCompany}),\n\nTerima kasih atas minat Anda terhadap produk ekspor kami. Bersama email ini kami lampirkan Surat Penawaran Resmi (Export Quotation) dengan rincian berikut:\n\n• Produk: ${product} (HS Code: ${hsCode})\n• Kuantitas: ${qtyLabel}\n• Harga Satuan: ${unitPriceLabel} / ${shipment.unit}\n• Total Penawaran (${incoterm} ${port}): ${totalLabel}\n• Syarat Pembayaran: ${effectiveTerms}\n• Masa Berlaku: 14 hari kalender sejak tanggal terbit${customNote ? `\n\nCatatan Tambahan:\n${customNote}` : ""}\n\nApabila penawaran ini sesuai, silakan balas email ini atau kirimkan Purchase Order (PO) agar kami dapat segera menerbitkan Proforma Invoice.\n\nHormat kami,\n${signatory}\n${exporter}`,
         }
       : {
           subject: `Official Export Quotation (${incoterm} ${port}) — ${product} [${ref}]`,
-          body: `Dear ${buyerPic},\n\nThank you for your inquiry. Please find attached our Official Export Quotation for your review:\n\n• Product: ${product} (HS Code: ${hsCode})\n• Quantity: ${qtyLabel}\n• Unit Price: ${unitPriceLabel} / ${shipment.unit}\n• Total Offer (${incoterm} ${port}): ${totalLabel}\n• Payment Terms: ${shipment.paymentTerms || `${dpPercent}% Advance T/T, ${100 - dpPercent}% against Scanned Copy of B/L`}\n• Validity: 14 calendar days from issue date${customNote ? `\n\nAdditional Notes:\n${customNote}` : ""}\n\nShould this offer meet your requirements, kindly reply with your Purchase Order (PO) so we may issue the formal Proforma Invoice promptly.\n\nBest regards,\n${signatory}\n${exporter}`,
+          body: `Dear ${buyerPic},\n\nThank you for your inquiry. Please find attached our Official Export Quotation for your review:\n\n• Product: ${product} (HS Code: ${hsCode})\n• Quantity: ${qtyLabel}\n• Unit Price: ${unitPriceLabel} / ${shipment.unit}\n• Total Offer (${incoterm} ${port}): ${totalLabel}\n• Payment Terms: ${effectiveTerms}\n• Validity: 14 calendar days from issue date${customNote ? `\n\nAdditional Notes:\n${customNote}` : ""}\n\nShould this offer meet your requirements, kindly reply with your Purchase Order (PO) so we may issue the formal Proforma Invoice promptly.\n\nBest regards,\n${signatory}\n${exporter}`,
         };
   }
 
@@ -255,34 +376,82 @@ function buildTemplateContent(params: {
       return isId
         ? {
             subject: `Finalisasi Harga & Jadwal Pengiriman — ${product} [${ref}]`,
-            body: `Yth. ${buyerPic},\n\nMenindaklanjuti diskusi penawaran ${product} (${qtyLabel}, ${incoterm} ${port}, total ${totalLabel}), kami terbuka untuk menyelaraskan detail akhir mengenai harga satuan, kemasan, maupun jadwal muat kontainer ${containerType}.\n\nMohon sampaikan target harga atau kebutuhan sampel dari tim Anda agar kita dapat mencapai kesepakatan dan mengunci jadwal pengapalan terdekat.\n\nHormat kami,\n${signatory}\n${exporter}`,
+            body: `Yth. ${buyerPic},\n\nMenindaklanjuti diskusi penawaran ${product} (${qtyLabel}, ${incoterm} ${port}, total ${totalLabel}), kami terbuka untuk menyelaraskan detail akhir mengenai harga satuan, kemasan, maupun jadwal muat kontainer ${containerType}.\n\nMohon sampaikan target harga, konfirmasi skema pembayaran (${effectiveTerms}), atau kebutuhan sampel dari tim Anda agar kita dapat mengunci jadwal pengapalan terdekat.\n\nHormat kami,\n${signatory}\n${exporter}`,
           }
         : {
             subject: `Finalizing Terms & Shipment Schedule — ${product} [${ref}]`,
-            body: `Dear ${buyerPic},\n\nFollowing up on our quotation for ${product} (${qtyLabel}, ${incoterm} ${port}, total ${totalLabel}), we would be happy to align on final pricing, packaging specifications, or ${containerType} loading schedules.\n\nPlease share your target terms or sample requests so we can finalize the agreement and secure the earliest vessel space.\n\nBest regards,\n${signatory}\n${exporter}`,
+            body: `Dear ${buyerPic},\n\nFollowing up on our quotation for ${product} (${qtyLabel}, ${incoterm} ${port}, total ${totalLabel}), we would be happy to align on final pricing, packaging specifications, payment (${effectiveTerms}), or ${containerType} loading schedules.\n\nPlease share your target terms or sample requests so we can finalize the agreement and secure the earliest vessel space.\n\nBest regards,\n${signatory}\n${exporter}`,
           };
     }
     return isId
       ? {
           subject: `Negosiasi Harga, Sampel & Tindak Lanjut — ${product} [${ref}]`,
-          body: `Yth. ${buyerPic} (${buyerCompany}),\n\nKami ingin menindaklanjuti penawaran harga ${product} (${qtyLabel}, ${incoterm} ${port}, total ${totalLabel}) yang sebelumnya kami sampaikan.\n\nPOIN YANG DAPAT DISESUAIKAN:\n• Optimasi muatan kontainer (${containerType}) dan spesifikasi kemasan\n• Pengiriman sampel evaluasi & Certificate of Analysis (CoA)\n• Skema pembayaran (${shipment.paymentTerms || `${dpPercent}% DP T/T, ${100 - dpPercent}% against B/L copy`})\n\nSilakan sampaikan masukan atau target penyesuaian dari tim Anda agar kita dapat segera memfinalisasi pesanan.\n\nHormat kami,\n${signatory}\n${exporter}`,
+          body: `Yth. ${buyerPic} (${buyerCompany}),\n\nKami ingin menindaklanjuti penawaran harga ${product} (${qtyLabel}, ${incoterm} ${port}, total ${totalLabel}) yang sebelumnya kami sampaikan.\n\nPOIN YANG DAPAT DISESUAIKAN:\n• Optimasi muatan kontainer (${containerType}) dan spesifikasi kemasan\n• Pengiriman sampel evaluasi & Certificate of Analysis (CoA)\n• Skema pembayaran aman: ${effectiveTerms}\n\nSilakan sampaikan masukan atau target penyesuaian dari tim Anda agar kita dapat segera memfinalisasi pesanan.\n\nHormat kami,\n${signatory}\n${exporter}`,
         }
       : {
           subject: `Negotiation & Follow-Up: Terms & Samples — ${product} [${ref}]`,
-          body: `Dear ${buyerPic},\n\nWe are following up on our quotation for ${product} (${qtyLabel}, ${incoterm} ${port}, total ${totalLabel}) and would be glad to discuss your feedback.\n\nAREAS WE CAN ALIGN ON:\n• Container load optimization (${containerType}) and packaging format\n• Product sample dispatch & Certificate of Analysis (CoA)\n• Payment terms (${shipment.paymentTerms || `${dpPercent}% Advance T/T, ${100 - dpPercent}% against B/L copy`})\n\nPlease let us know your target adjustments so we can finalize the best arrangement for your shipment.\n\nBest regards,\n${signatory}\n${exporter}`,
+          body: `Dear ${buyerPic},\n\nWe are following up on our quotation for ${product} (${qtyLabel}, ${incoterm} ${port}, total ${totalLabel}) and would be glad to discuss your feedback.\n\nAREAS WE CAN ALIGN ON:\n• Container load optimization (${containerType}) and packaging format\n• Product sample dispatch & Certificate of Analysis (CoA)\n• Secure payment scheme: ${effectiveTerms}\n\nPlease let us know your target adjustments so we can finalize the best arrangement for your shipment.\n\nBest regards,\n${signatory}\n${exporter}`,
         };
   }
 
   if (presetId === "pi_dp_billing") {
+    if (paymentMeta.isLc) {
+      const isConfirmed = paymentMethod === "lc_confirmed";
+      if (variation === 1) {
+        return isId
+          ? {
+              subject: `Proforma Invoice & Instruksi Pembukaan ${isConfirmed ? "Confirmed L/C" : "L/C at Sight"} (${totalLabel}) — ${ref}`,
+              body: `Yth. ${buyerPic},\n\nTerlampir Proforma Invoice untuk pesanan ${product} (${qtyLabel}, ${incoterm} ${port}) senilai ${totalLabel}.\n\nSesuai kesepakatan, pembayaran menggunakan ${effectiveTerms}. Mohon kirimkan draf pembukaan L/C (MT700 draft) sebelum diterbitkan secara resmi melalui advising bank berikut:\n\n${bankBlock}\n\nSetelah L/C diterima dan terverifikasi, produksi dan pemesanan kontainer segera kami jalankan.\n\nHormat kami,\n${signatory}\n${exporter}`,
+            }
+          : {
+              subject: `Proforma Invoice & ${isConfirmed ? "Confirmed L/C" : "L/C at Sight"} Issuance Request (${totalLabel}) — ${ref}`,
+              body: `Dear ${buyerPic},\n\nAttached is our Proforma Invoice for ${product} (${qtyLabel}, ${incoterm} ${port}) totaling ${totalLabel}.\n\nPer our agreed payment method (${effectiveTerms}), kindly share the MT700 L/C draft for review prior to formal issuance to our advising bank below:\n\n${bankBlock}\n\nUpon receipt of an operable L/C, we will immediately commence production and vessel booking.\n\nBest regards,\n${signatory}\n${exporter}`,
+            };
+      }
+      return isId
+        ? {
+            subject: `Proforma Invoice & Permohonan Pembukaan ${isConfirmed ? "Confirmed L/C at Sight" : "Irrevocable L/C at Sight"} — ${ref}`,
+            body: `Yth. ${buyerPic} (${buyerCompany}),\n\nBersama email ini kami kirimkan Proforma Invoice (PDF terlampir) untuk pesanan ${product} (${qtyLabel}) dengan referensi ${ref}.\n\nRINGKASAN INSTRUMEN L/C (${currency}):\n• Total Nilai Kontrak (${incoterm} ${port}): ${totalLabel}\n• Skema Pembayaran: ${effectiveTerms}\n• Jangka Waktu Pencairan: At Sight (saat dokumen pengapalan sesuai UCP 600)${isConfirmed ? "\n• Konfirmasi Bank: L/C wajib dikonfirmasi oleh bank koresponden terkemuka" : ""}\n\n${bankBlock}\n\nMohon kirimkan salinan draf MT700 L/C untuk kami periksa kesesuaian klausulnya sebelum diterbitkan agar tidak terjadi discrepancy saat pengapalan.\n\nHormat kami,\n${signatory}\n${exporter}`,
+          }
+        : {
+            subject: `Proforma Invoice & ${isConfirmed ? "Confirmed" : "Irrevocable"} L/C at Sight Instruction — Ref ${ref}`,
+            body: `Dear ${buyerPic},\n\nPlease find attached our Proforma Invoice (PDF) for your order of ${product} (${qtyLabel}), shipment reference ${ref}.\n\nL/C PAYMENT SUMMARY (${currency}):\n• Total Order Value (${incoterm} ${port}): ${totalLabel}\n• Payment Terms: ${effectiveTerms}\n• Tenor: At Sight against complying presentation under ICC UCP 600${isConfirmed ? "\n• Bank Confirmation: Confirmed by an acceptable Prime Bank" : ""}\n\n${bankBlock}\n\nKindly send the draft MT700 L/C text for our pre-check before formal issuance so we can align all shipping clauses smoothly.\n\nBest regards,\n${signatory}\n${exporter}`,
+          };
+    }
+
+    if (paymentMethod === "tt_advance") {
+      return isId
+        ? {
+            subject: `Proforma Invoice & Tagihan 100% T/T di Muka (${totalLabel}) — ${ref}`,
+            body: `Yth. ${buyerPic} (${buyerCompany}),\n\nBersama email ini kami lampirkan Proforma Invoice untuk pesanan ${product} (${qtyLabel}, ${incoterm} ${port}) dengan referensi ${ref}.\n\nRINGKASAN PEMBAYARAN (100% T/T ADVANCE · ${currency}):\n• Total Tagihan: ${totalLabel}\n• Skema: ${effectiveTerms}\n\n${bankBlock}\n\nMohon kirimkan salinan SWIFT setelah transfer dilakukan agar kami segera memulai persiapan kargo dan pemesanan kapal.\n\nHormat kami,\n${signatory}\n${exporter}`,
+          }
+        : {
+            subject: `Proforma Invoice & 100% Advance T/T Payment Request (${totalLabel}) — ${ref}`,
+            body: `Dear ${buyerPic},\n\nPlease find attached our Proforma Invoice (PDF) for ${product} (${qtyLabel}, ${incoterm} ${port}) under reference ${ref}.\n\nPAYMENT SUMMARY (100% ADVANCE T/T · ${currency}):\n• Total Amount Due: ${totalLabel}\n• Terms: ${effectiveTerms}\n\n${bankBlock}\n\nKindly share your SWIFT remittance copy once transferred so we may proceed immediately with shipment preparation and vessel booking.\n\nBest regards,\n${signatory}\n${exporter}`,
+          };
+    }
+
+    if (paymentMethod === "dp_sight") {
+      return isId
+        ? {
+            subject: `Proforma Invoice & Konfirmasi Skema D/P at Sight / CAD (${totalLabel}) — ${ref}`,
+            body: `Yth. ${buyerPic} (${buyerCompany}),\n\nTerlampir Proforma Invoice untuk pesanan ${product} (${qtyLabel}, ${incoterm} ${port}) senilai ${totalLabel} dengan referensi ${ref}.\n\nSKEMA PEMBAYARAN (D/P AT SIGHT / CAD · ${currency}):\n• Total Nilai Pesanan: ${totalLabel}\n• Ketentuan: ${effectiveTerms} (dokumen pengapalan asli diserahkan bank pembeli setelah pelunasan penuh)\n\n${bankBlock}\n\nMohon konfirmasikan nama dan alamat SWIFT Collecting Bank Anda untuk kelancaran pengiriman dokumen bank-to-bank.\n\nHormat kami,\n${signatory}\n${exporter}`,
+          }
+        : {
+            subject: `Proforma Invoice & D/P at Sight (CAD) Terms (${totalLabel}) — Ref ${ref}`,
+            body: `Dear ${buyerPic},\n\nPlease find attached our Proforma Invoice for ${product} (${qtyLabel}, ${incoterm} ${port}) totaling ${totalLabel} under reference ${ref}.\n\nPAYMENT ARRANGEMENT (D/P AT SIGHT / CAD · ${currency}):\n• Total Order Value: ${totalLabel}\n• Terms: ${effectiveTerms} (original shipping documents released against immediate payment via bank)\n\n${bankBlock}\n\nKindly confirm your Collecting Bank name and SWIFT code so we can prepare the bank-to-bank documentary collection channel.\n\nBest regards,\n${signatory}\n${exporter}`,
+          };
+    }
+
     if (variation === 1) {
       return isId
         ? {
             subject: `Tagihan DP ${dpPercent}% (${formatMoney(dpAmount, currency)}) — Proforma Invoice ${ref}`,
-            body: `Yth. ${buyerPic},\n\nTerlampir Proforma Invoice untuk pesanan ${product} (${qtyLabel}, ${incoterm} ${port}). Total nilai pesanan adalah ${totalLabel}, dengan uang muka DP ${dpPercent}% sebesar ${formatMoney(dpAmount, currency)} dan sisa ${formatMoney(balanceAmount, currency)} saat salinan dokumen pengapalan terbit.\n\n${formatBankDetailsBlock(shipment, "id")}\n\nMohon kirimkan salinan SWIFT setelah transfer dilakukan agar produksi dan booking kontainer segera kami proses.\n\nHormat kami,\n${signatory}\n${exporter}`,
+            body: `Yth. ${buyerPic},\n\nTerlampir Proforma Invoice untuk pesanan ${product} (${qtyLabel}, ${incoterm} ${port}). Total nilai pesanan adalah ${totalLabel}, dengan uang muka DP ${dpPercent}% sebesar ${formatMoney(dpAmount, currency)} dan sisa ${formatMoney(balanceAmount, currency)} saat salinan dokumen pengapalan terbit.\n\n${bankBlock}\n\nMohon kirimkan salinan SWIFT setelah transfer dilakukan agar produksi dan booking kontainer segera kami proses.\n\nHormat kami,\n${signatory}\n${exporter}`,
           }
         : {
             subject: `Down Payment Request (${dpPercent}% · ${formatMoney(dpAmount, currency)}) — PI Ref ${ref}`,
-            body: `Dear ${buyerPic},\n\nAttached is our Proforma Invoice for ${product} (${qtyLabel}, ${incoterm} ${port}). Total order value is ${totalLabel}, with ${dpPercent}% down payment of ${formatMoney(dpAmount, currency)} due now and the ${100 - dpPercent}% balance (${formatMoney(balanceAmount, currency)}) payable upon shipping document copies.\n\n${formatBankDetailsBlock(shipment, "en")}\n\nPlease send the SWIFT remittance copy once processed so we can immediately initiate production and container booking.\n\nBest regards,\n${signatory}\n${exporter}`,
+            body: `Dear ${buyerPic},\n\nAttached is our Proforma Invoice for ${product} (${qtyLabel}, ${incoterm} ${port}). Total order value is ${totalLabel}, with ${dpPercent}% down payment of ${formatMoney(dpAmount, currency)} due now and the ${100 - dpPercent}% balance (${formatMoney(balanceAmount, currency)}) payable upon shipping document copies.\n\n${bankBlock}\n\nPlease send the SWIFT remittance copy once processed so we can immediately initiate production and container booking.\n\nBest regards,\n${signatory}\n${exporter}`,
           };
     }
     return isId
@@ -301,34 +470,70 @@ function buildTemplateContent(params: {
       return isId
         ? {
             subject: `Persetujuan Sales Contract (${ref}) — ${product}`,
-            body: `Yth. ${buyerPic},\n\nKami kirimkan salinan elektronik Sales Contract untuk pesanan ${product} (${qtyLabel}, ${incoterm} ${port}, nilai ${totalLabel}).\n\nMohon review poin spesifikasi, jadwal pengiriman, dan ketentuan pembayaran. Jika sudah disetujui, mohon kirimkan kembali salinan yang telah ditandatangani dan distempel.\n\nHormat kami,\n${signatory}\n${exporter}`,
+            body: `Yth. ${buyerPic},\n\nKami kirimkan salinan elektronik Sales Contract untuk pesanan ${product} (${qtyLabel}, ${incoterm} ${port}, nilai ${totalLabel}, pembayaran: ${effectiveTerms}).\n\nMohon review poin spesifikasi, jadwal pengiriman, dan ketentuan pembayaran. Jika sudah disetujui, mohon kirimkan kembali salinan yang telah ditandatangani dan distempel.\n\nHormat kami,\n${signatory}\n${exporter}`,
           }
         : {
             subject: `Sales Contract Review & Sign-Off (${ref}) — ${product}`,
-            body: `Dear ${buyerPic},\n\nAttached is the electronic Sales Contract for ${product} (${qtyLabel}, ${incoterm} ${port}, total ${totalLabel}).\n\nPlease review the commercial terms and shipment schedule, and return a countersigned and stamped copy once approved so we can lock in the production slot.\n\nBest regards,\n${signatory}\n${exporter}`,
+            body: `Dear ${buyerPic},\n\nAttached is the electronic Sales Contract for ${product} (${qtyLabel}, ${incoterm} ${port}, total ${totalLabel}, payment: ${effectiveTerms}).\n\nPlease review the commercial terms and shipment schedule, and return a countersigned and stamped copy once approved so we can lock in the production slot.\n\nBest regards,\n${signatory}\n${exporter}`,
           };
     }
     return isId
       ? {
           subject: `Salinan Elektronik Sales Contract untuk Persetujuan — ${ref}`,
-          body: `Yth. ${buyerPic} (${buyerCompany}),\n\nTerlampir salinan elektronik Sales Contract untuk transaksi ${product} (${qtyLabel}, ${incoterm} ${port}, nilai ${totalLabel}) dengan referensi ${ref}.\n\nMohon tinjau seluruh pasal kontrak (spesifikasi, jadwal pengapalan, syarat pembayaran, dan klausul arbitrase/keadaan kahar). Jika sudah sesuai, mohon kembalikan salinan yang telah ditandatangani dan distempel perusahaan Anda.\n\nCatatan: Dokumen terlampir adalah salinan elektronik untuk peninjauan; dokumen asli akan dikirimkan sesuai kebutuhan pengiriman.\n\nHormat kami,\n${signatory}\n${exporter}`,
+          body: `Yth. ${buyerPic} (${buyerCompany}),\n\nTerlampir salinan elektronik Sales Contract untuk transaksi ${product} (${qtyLabel}, ${incoterm} ${port}, nilai ${totalLabel}) dengan referensi ${ref}.\n\nKETENTUAN PEMBAYARAN DISETUJUI:\n• ${effectiveTerms}\n\nMohon tinjau seluruh pasal kontrak (spesifikasi, jadwal pengapalan, syarat pembayaran, dan klausul arbitrase/keadaan kahar). Jika sudah sesuai, mohon kembalikan salinan yang telah ditandatangani dan distempel perusahaan Anda.\n\nCatatan: Dokumen terlampir adalah salinan elektronik untuk peninjauan; dokumen asli akan dikirimkan sesuai kebutuhan pengiriman.\n\nHormat kami,\n${signatory}\n${exporter}`,
         }
       : {
           subject: `Sales Contract (Electronic Copy) for Review & Signature — Ref ${ref}`,
-          body: `Dear ${buyerPic},\n\nPlease find attached the electronic copy of our Sales Contract covering ${product} (${qtyLabel}, ${incoterm} ${port}, total value ${totalLabel}) under reference ${ref}.\n\nKindly review the commercial terms, shipment schedule, and legal clauses. If everything is in order, please return the countersigned and stamped copy at your earliest convenience.\n\nBest regards,\n${signatory}\n${exporter}`,
+          body: `Dear ${buyerPic},\n\nPlease find attached the electronic copy of our Sales Contract covering ${product} (${qtyLabel}, ${incoterm} ${port}, total value ${totalLabel}) under reference ${ref}.\n\nAGREED PAYMENT TERMS:\n• ${effectiveTerms}\n\nKindly review the commercial terms, shipment schedule, and legal clauses. If everything is in order, please return the countersigned and stamped copy at your earliest convenience.\n\nBest regards,\n${signatory}\n${exporter}`,
         };
   }
 
-  // tt_scanned_copy
+  // tt_scanned_copy — menyesuaikan otomatis dengan T/T DP, 100% T/T, L/C at Sight, atau D/P at Sight
+  if (paymentMeta.isLc) {
+    return isId
+      ? {
+          subject: `SCANNED COPY Dokumen Pengapalan & Negosiasi L/C — ${ref} (B/L ${blNo})`,
+          body: `Yth. ${buyerPic} (${buyerCompany}),\n\nKargo pesanan ${product} (${qtyLabel}) telah dimuat ke kapal dengan referensi B/L ${blNo}. Terlampir SALINAN DIGITAL (SCANNED COPY) Commercial Invoice, Packing List, dan salinan B/L untuk arsip tim Anda.\n\nPRESENTASI DOKUMEN L/C (${currency}):\n• Total Nilai Faktur (${incoterm} ${port}): ${totalLabel}\n• Instrumen Pembayaran: ${effectiveTerms}\n• Status Dokumen Asli: Seluruh dokumen asli sesuai syarat L/C akan kami ajukan melalui Advising Bank ke Issuing Bank untuk pencairan pembayaran.\n\nHormat kami,\n${signatory}\n${exporter}`,
+        }
+      : {
+          subject: `SCANNED COPY Shipping Documents & L/C Presentation Notice — ${ref} (B/L ${blNo})`,
+          body: `Dear ${buyerPic},\n\nYour shipment of ${product} (${qtyLabel}) has sailed under B/L ${blNo}. Please find attached the non-negotiable SCANNED COPIES of Commercial Invoice, Packing List, and B/L copy for your advance records.\n\nL/C DOCUMENT PRESENTATION (${currency}):\n• Total Invoice Value (${incoterm} ${port}): ${totalLabel}\n• Payment Instrument: ${effectiveTerms}\n• Original Documents: Complying original shipping documents are being presented bank-to-bank via our Advising Bank under ICC UCP 600.\n\nBest regards,\n${signatory}\n${exporter}`,
+        };
+  }
+
+  if (paymentMethod === "dp_sight") {
+    return isId
+      ? {
+          subject: `SCANNED COPY Dokumen Pengapalan & Pemberitahuan D/P via Bank — ${ref} (B/L ${blNo})`,
+          body: `Yth. ${buyerPic} (${buyerCompany}),\n\nKargo ${product} (${qtyLabel}) telah dimuat (B/L ${blNo}). Terlampir SALINAN DIGITAL Commercial Invoice, Packing List, dan B/L untuk verifikasi.\n\nPENAGIHAN D/P AT SIGHT (${currency}):\n• Total Nilai Tagihan: ${totalLabel}\n• Mekanisme: ${effectiveTerms}\n• Dokumen asli resmi akan dikirimkan langsung antarbank ke Collecting Bank Anda dan diserahkan setelah pembayaran diselesaikan.\n\nHormat kami,\n${signatory}\n${exporter}`,
+        }
+      : {
+          subject: `SCANNED COPY Shipping Documents & D/P Bank Collection Notice — ${ref} (B/L ${blNo})`,
+          body: `Dear ${buyerPic},\n\nYour order of ${product} (${qtyLabel}) has been shipped under B/L ${blNo}. Attached are the SCANNED COPIES of Commercial Invoice, Packing List, and B/L copy for verification.\n\nD/P AT SIGHT COLLECTION (${currency}):\n• Total Invoice Value: ${totalLabel}\n• Payment Terms: ${effectiveTerms}\n• Original shipping documents are being dispatched bank-to-bank to your Collecting Bank for release upon immediate payment.\n\nBest regards,\n${signatory}\n${exporter}`,
+        };
+  }
+
+  if (paymentMethod === "tt_advance") {
+    return isId
+      ? {
+          subject: `SCANNED COPY Dokumen Pengapalan (100% T/T Lunas) — ${ref} (B/L ${blNo})`,
+          body: `Yth. ${buyerPic} (${buyerCompany}),\n\nKargo Anda untuk ${product} (${qtyLabel}) telah dimuat dengan B/L ${blNo}. Mengingat pembayaran 100% T/T telah diterima penuh, berikut kami lampirkan SCANNED COPY Commercial Invoice, Packing List, dan salinan B/L untuk keperluan persiapan kepabeanan Anda.\n\nDokumen fisik asli resmi sedang disiapkan untuk dikirim melalui kurir internasional (DHL/FedEx) atau diproses Telex Release sesuai instruksi Anda.\n\nHormat kami,\n${signatory}\n${exporter}`,
+        }
+      : {
+          subject: `SCANNED COPY Shipping Documents (100% Advance T/T Settled) — ${ref} (B/L ${blNo})`,
+          body: `Dear ${buyerPic},\n\nYour cargo of ${product} (${qtyLabel}) has been loaded under B/L ${blNo}. As 100% Advance T/T payment is already settled in full, please find attached the SCANNED COPIES of Commercial Invoice, Packing List, and B/L copy for your import clearance preparation.\n\nOriginal physical documents are being dispatched via international courier (DHL/FedEx) or processed for Telex Release per your instruction.\n\nBest regards,\n${signatory}\n${exporter}`,
+        };
+  }
+
   if (variation === 1) {
     return isId
       ? {
           subject: `Salinan Dokumen Pengapalan & Pelunasan ${formatMoney(balanceAmount, currency)} — B/L ${blNo}`,
-          body: `Yth. ${buyerPic},\n\nKargo ${product} (${qtyLabel}) telah dimuat dengan B/L ${blNo}. Terlampir SCANNED COPY Commercial Invoice & Packing List untuk proses pelunasan sisa ${100 - dpPercent}% sebesar ${formatMoney(balanceAmount, currency)} dari total ${totalLabel}.\n\n${formatBankDetailsBlock(shipment, "id")}\n\nDokumen fisik asli akan segera kami kirim melalui kurir internasional (DHL/FedEx) atau Telex Release setelah bukti SWIFT diterima.\n\nHormat kami,\n${signatory}\n${exporter}`,
+          body: `Yth. ${buyerPic},\n\nKargo ${product} (${qtyLabel}) telah dimuat dengan B/L ${blNo}. Terlampir SCANNED COPY Commercial Invoice & Packing List untuk proses pelunasan sisa ${100 - dpPercent}% sebesar ${formatMoney(balanceAmount, currency)} dari total ${totalLabel}.\n\n${bankBlock}\n\nDokumen fisik asli akan segera kami kirim melalui kurir internasional (DHL/FedEx) atau Telex Release setelah bukti SWIFT diterima.\n\nHormat kami,\n${signatory}\n${exporter}`,
         }
       : {
           subject: `Scanned Shipping Copies & Balance Settlement (${formatMoney(balanceAmount, currency)}) — B/L ${blNo}`,
-          body: `Dear ${buyerPic},\n\nYour shipment of ${product} (${qtyLabel}) has been loaded under B/L ${blNo}. Attached are the SCANNED COPIES of Commercial Invoice and Packing List for the ${100 - dpPercent}% balance settlement of ${formatMoney(balanceAmount, currency)} (total ${totalLabel}).\n\n${formatBankDetailsBlock(shipment, "en")}\n\nOriginal physical documents will be dispatched by international courier (DHL/FedEx) or processed via Telex Release upon receipt of your SWIFT confirmation.\n\nBest regards,\n${signatory}\n${exporter}`,
+          body: `Dear ${buyerPic},\n\nYour shipment of ${product} (${qtyLabel}) has been loaded under B/L ${blNo}. Attached are the SCANNED COPIES of Commercial Invoice and Packing List for the ${100 - dpPercent}% balance settlement of ${formatMoney(balanceAmount, currency)} (total ${totalLabel}).\n\n${bankBlock}\n\nOriginal physical documents will be dispatched by international courier (DHL/FedEx) or processed via Telex Release upon receipt of your SWIFT confirmation.\n\nBest regards,\n${signatory}\n${exporter}`,
         };
   }
   return isId
@@ -359,6 +564,9 @@ export function BuyerCorrespondenceModule({
     String(shipment.previewLanguage || "").toLowerCase().includes("indo") ? "id" : "en",
   );
   const [dpPercent, setDpPercent] = useState<number>(30);
+  const [paymentMethod, setPaymentMethod] = useState<SafePaymentMethodId>(() =>
+    inferSafePaymentMethod(shipment.paymentTerms),
+  );
   const [toEmail, setToEmail] = useState<string>(
     shipment.buyerEmail || shipment.preTransactionData?.prospectEmail || "",
   );
@@ -397,6 +605,23 @@ export function BuyerCorrespondenceModule({
   const dpAmount = (totalValue * dpPercent) / 100;
   const balanceAmount = Math.max(0, totalValue - dpAmount);
   const isBillingPreset = presetId === "pi_dp_billing" || presetId === "tt_scanned_copy";
+  const paymentMeta = getSafePaymentMeta(paymentMethod);
+  const showPaymentSelector = presetId !== "inquiry";
+  const showDpControls = paymentMethod === "tt_dp" && isBillingPreset;
+
+  const handlePaymentMethodChange = (nextMethod: SafePaymentMethodId) => {
+    setPaymentMethod(nextMethod);
+    const meta = getSafePaymentMeta(nextMethod);
+    update("paymentTerms", meta.buildTermsText(dpPercent, "en"));
+  };
+
+  const handleDpPercentChange = (nextDp: number) => {
+    const clamped = Math.max(0, Math.min(100, nextDp));
+    setDpPercent(clamped);
+    if (paymentMethod === "tt_dp") {
+      update("paymentTerms", getSafePaymentMeta("tt_dp").buildTermsText(clamped, "en"));
+    }
+  };
 
   // Alur Deal terhubung langsung ke Logistik & Pengiriman dan Papan Kanban Pipeline
   const currentPipelineStage = derivePipelineStage(shipment);
@@ -454,7 +679,7 @@ export function BuyerCorrespondenceModule({
     navigate("shipment");
   };
 
-  // Isi ulang subject & body setiap kali preset, bahasa, atau persentase DP berubah
+  // Isi ulang subject & body setiap kali preset, bahasa, metode bayar, atau persentase DP berubah
   useEffect(() => {
     const generated = buildTemplateContent({
       presetId,
@@ -462,13 +687,15 @@ export function BuyerCorrespondenceModule({
       shipment,
       totalValue,
       dpPercent,
+      paymentMethod,
     });
     setSubject(generated.subject);
     setBodyText(generated.body);
-  }, [presetId, lang, dpPercent, shipment.reference, shipment.buyer, shipment.product, totalValue]);
+  }, [presetId, lang, dpPercent, paymentMethod, shipment.reference, shipment.buyer, shipment.product, totalValue]);
 
   useEffect(() => {
     setOutboxLog(readOutboxLog(shipment.reference));
+    setPaymentMethod(inferSafePaymentMethod(shipment.paymentTerms));
   }, [shipment.reference]);
 
   const handleSelectPreset = (preset: PresetMeta) => {
@@ -720,6 +947,7 @@ export function BuyerCorrespondenceModule({
       shipment,
       totalValue,
       dpPercent,
+      paymentMethod,
     });
     setSubject(generated.subject);
     setBodyText(generated.body);
@@ -730,14 +958,25 @@ export function BuyerCorrespondenceModule({
     if (isGeneratingAi) return;
     setIsGeneratingAi(true);
     try {
+      const effectivePaymentTerms = paymentMeta.buildTermsText(dpPercent, lang);
       const purposeMap: Record<BuyerMailPresetId, string> = {
         inquiry: "Initial export supplier introduction and commercial inquiry to prospective overseas buyer",
-        quotation: "Formal export price quotation offer attached as PDF",
-        negotiation: "Commercial negotiation follow-up covering price alignment, samples, container load, and terms",
+        quotation: `Formal export price quotation offer (${effectivePaymentTerms}) attached as PDF`,
+        negotiation: `Commercial negotiation follow-up covering price alignment, samples, container load, and safe payment terms (${effectivePaymentTerms})`,
         pre_tx_followup: "Pre-transaction follow-up and sample coordination",
-        pi_dp_billing: `Proforma Invoice and ${dpPercent}% Down Payment (T/T) request`,
-        sc_review: "Electronic Sales Contract copy for review, approval, and countersignature",
-        tt_scanned_copy: `Scanned copy shipping documents (CI, PL, B/L) for ${100 - dpPercent}% T/T balance settlement prior to courier dispatch of originals`,
+        pi_dp_billing: paymentMeta.isLc
+          ? `Proforma Invoice and ${paymentMeta.label} opening request (ICC UCP 600)`
+          : paymentMethod === "tt_advance"
+            ? "Proforma Invoice and 100% Advance T/T payment request"
+            : paymentMethod === "dp_sight"
+              ? "Proforma Invoice and D/P at Sight (CAD) documentary collection arrangement"
+              : `Proforma Invoice and ${dpPercent}% Down Payment (T/T) request`,
+        sc_review: `Electronic Sales Contract copy (${effectivePaymentTerms}) for review, approval, and countersignature`,
+        tt_scanned_copy: paymentMeta.isLc
+          ? "Scanned copy shipping documents (CI, PL, B/L) and notice of complying L/C presentation"
+          : paymentMethod === "dp_sight"
+            ? "Scanned copy shipping documents (CI, PL, B/L) and notice of D/P at Sight bank collection"
+            : `Scanned copy shipping documents (CI, PL, B/L) for T/T settlement prior to courier dispatch of originals`,
       };
 
       const safeContext = JSON.stringify({
@@ -754,10 +993,11 @@ export function BuyerCorrespondenceModule({
         totalValue: totalLabel,
         incoterm: `${incoterm} ${destinationPort}`,
         containerType: shipment.containerType || "40HC",
-        paymentTerms: shipment.paymentTerms || `${dpPercent}% DP T/T, ${100 - dpPercent}% against Copy of B/L`,
-        dpPercent: isBillingPreset ? dpPercent : undefined,
-        dpAmount: isBillingPreset ? formatMoney(dpAmount, currency) : undefined,
-        balanceAmount: isBillingPreset ? formatMoney(balanceAmount, currency) : undefined,
+        paymentMethod: paymentMeta.label,
+        paymentTerms: effectivePaymentTerms,
+        dpPercent: paymentMethod === "tt_dp" && isBillingPreset ? dpPercent : undefined,
+        dpAmount: paymentMethod === "tt_dp" && isBillingPreset ? formatMoney(dpAmount, currency) : undefined,
+        balanceAmount: paymentMethod === "tt_dp" && isBillingPreset ? formatMoney(balanceAmount, currency) : undefined,
         blNumber: presetId === "tt_scanned_copy" ? shipment.blNumber || "DRAFT-BL" : undefined,
         attachments: [...selectedDocs, ...uploadedFiles.map((f) => f.filename)],
         includeBankDetailsPlaceholder: isBillingPreset,
@@ -777,7 +1017,7 @@ export function BuyerCorrespondenceModule({
       if (response.ok && ct.includes("application/json")) {
         const data = (await response.json()) as { subject?: string; body?: string };
         if (data.subject && data.body) {
-          const bankBlock = formatBankDetailsBlock(shipment, lang);
+          const bankBlock = formatBankDetailsBlock(shipment, lang, paymentMethod);
           const hydratedBody = data.body.includes(BANK_DETAILS_PLACEHOLDER)
             ? data.body.replace(BANK_DETAILS_PLACEHOLDER, bankBlock)
             : data.body;
@@ -797,6 +1037,7 @@ export function BuyerCorrespondenceModule({
         shipment,
         totalValue,
         dpPercent,
+        paymentMethod,
         variation: nextVariation,
       });
       setSubject(smartDraft.subject);
@@ -811,6 +1052,7 @@ export function BuyerCorrespondenceModule({
         shipment,
         totalValue,
         dpPercent,
+        paymentMethod,
         variation: nextVariation,
       });
       setSubject(smartDraft.subject);
@@ -949,35 +1191,69 @@ export function BuyerCorrespondenceModule({
               />
             </label>
 
-            {isBillingPreset && (
-              <label className="buyer-field">
-                <span>Uang Muka (DP)</span>
-                <div className="buyer-dp-inline">
-                  {[20, 30, 50].map((pct) => (
-                    <button
-                      key={pct}
-                      type="button"
-                      className={`buyer-dp-chip ${dpPercent === pct ? "active" : ""}`}
-                      onClick={() => setDpPercent(pct)}
-                    >
-                      {pct}%
-                    </button>
-                  ))}
-                  <input
-                    type="number"
-                    min={0}
-                    max={100}
-                    value={dpPercent}
-                    onChange={(e) =>
-                      setDpPercent(Math.max(0, Math.min(100, Number(e.target.value) || 0)))
-                    }
-                    className="buyer-dp-num"
-                    aria-label="Persentase DP kustom"
-                  />
+            {showPaymentSelector && (
+              <div className="buyer-field">
+                <div className="buyer-field-label-row">
+                  <label htmlFor="buyer-payment-method" className="buyer-field-label">
+                    Metode Pembayaran
+                  </label>
+                  <span className="buyer-payment-safe-pill">
+                    <ShieldCheck size={11} />
+                    <span>{paymentMeta.safetyBadge}</span>
+                  </span>
                 </div>
-              </label>
+                <select
+                  id="buyer-payment-method"
+                  value={paymentMethod}
+                  onChange={(e) => handlePaymentMethodChange(e.target.value as SafePaymentMethodId)}
+                  className="buyer-payment-select"
+                >
+                  {SAFE_PAYMENT_METHODS.map((method) => (
+                    <option key={method.id} value={method.id}>
+                      {method.selectLabel}
+                    </option>
+                  ))}
+                </select>
+              </div>
             )}
           </div>
+
+          {showPaymentSelector && (
+            <div className="buyer-payment-subbar">
+              {paymentMethod === "tt_dp" ? (
+                <div className="buyer-payment-dp-row">
+                  <span className="buyer-payment-dp-label">Uang Muka (DP):</span>
+                  <div className="buyer-dp-inline">
+                    {[20, 30, 50].map((pct) => (
+                      <button
+                        key={pct}
+                        type="button"
+                        className={`buyer-dp-chip ${dpPercent === pct ? "active" : ""}`}
+                        onClick={() => handleDpPercentChange(pct)}
+                      >
+                        {pct}%
+                      </button>
+                    ))}
+                    <input
+                      type="number"
+                      min={0}
+                      max={100}
+                      value={dpPercent}
+                      onChange={(e) => handleDpPercentChange(Number(e.target.value) || 0)}
+                      className="buyer-dp-num"
+                      aria-label="Persentase DP kustom"
+                    />
+                  </div>
+                  <span className="buyer-payment-safe-hint">{paymentMeta.safeHintId}</span>
+                </div>
+              ) : (
+                <div className="buyer-payment-safe-note">
+                  <ShieldCheck size={13} className="text-emerald-600 shrink-0" />
+                  <span>{paymentMeta.safeHintId}</span>
+                </div>
+              )}
+            </div>
+          )}
 
           <label className="buyer-field">
             <span>Subjek</span>
@@ -1257,7 +1533,14 @@ export function BuyerCorrespondenceModule({
                 <dt>Total Nilai</dt>
                 <dd className="buyer-summary-amount">{totalLabel}</dd>
               </div>
-              {isBillingPreset && (
+              <div className="buyer-summary-row">
+                <dt>Pembayaran</dt>
+                <dd>
+                  <span>{paymentMeta.shortLabel}</span>
+                  <span className="buyer-summary-safe-badge"> · {paymentMeta.safetyBadge}</span>
+                </dd>
+              </div>
+              {showDpControls && (
                 <div className="buyer-summary-split">
                   <div className="buyer-summary-split-cell">
                     <span>DP ({dpPercent}%)</span>
@@ -1266,6 +1549,24 @@ export function BuyerCorrespondenceModule({
                   <div className="buyer-summary-split-cell">
                     <span>Sisa ({100 - dpPercent}%)</span>
                     <strong>{formatMoney(balanceAmount, currency)}</strong>
+                  </div>
+                </div>
+              )}
+              {isBillingPreset && paymentMethod !== "tt_dp" && (
+                <div className="buyer-summary-split">
+                  <div className="buyer-summary-split-cell">
+                    <span>{paymentMeta.isLc ? "Nilai L/C" : "Total Tagihan"}</span>
+                    <strong>{totalLabel}</strong>
+                  </div>
+                  <div className="buyer-summary-split-cell">
+                    <span>Mekanisme</span>
+                    <strong>
+                      {paymentMeta.isLc
+                        ? "UCP 600 at Sight"
+                        : paymentMethod === "tt_advance"
+                          ? "100% di Muka"
+                          : "D/P via Bank"}
+                    </strong>
                   </div>
                 </div>
               )}
