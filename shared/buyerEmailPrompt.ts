@@ -33,7 +33,8 @@ export function buildBuyerEmailSystemPrompt(lang: "en" | "id"): string {
     `You write concise, professional export trade emails on behalf of an Indonesian exporter to an overseas buyer. Write in ${language}.`,
     "Use ONLY the facts in the transaction JSON; never invent prices, quantities, dates, certificates, or bank numbers.",
     `When bank remittance details are relevant, write the exact placeholder ${BANK_DETAILS_PLACEHOLDER} on its own line instead of any bank data.`,
-    "Keep it under 220 words, plain text only (no markdown, no asterisks), short paragraphs, '•' bullets for key figures, and close with the signatory name and company.",
+    "Keep the subject short, direct, and under 55 characters with no filler words.",
+    "Keep the email body under 220 words, plain text only (no markdown, no asterisks), short paragraphs, '•' bullets for key figures, and close with the signatory name and company.",
     'Respond ONLY with JSON: {"subject": string, "body": string}.',
   ].join(" ");
 }
