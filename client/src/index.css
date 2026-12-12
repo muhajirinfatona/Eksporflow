@@ -8654,6 +8654,36 @@ textarea:focus-visible {
   min-width: 0;
 }
 
+.packaging-presets-strip {
+  margin: 18px 0 16px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-subtle);
+}
+
+.packaging-presets-label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.packaging-presets-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.packaging-presets-list .ghost-button {
+  min-height: 30px;
+  height: auto;
+  padding: 5px 9px;
+  font-size: 11px;
+  line-height: 1.25;
+}
+
 @media (max-width: 1100px) {
   .container-top-grid {
     grid-template-columns: 1fr;
@@ -8823,7 +8853,7 @@ textarea:focus-visible {
 
 .load-simulation-strip {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
   margin-top: 16px;
   padding-top: 12px;
@@ -8847,6 +8877,12 @@ textarea:focus-visible {
 .load-simulation-strip b {
   color: #ffffff;
   font-size: 13.5px;
+}
+
+@media (max-width: 560px) {
+  .load-simulation-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .usage-row {
@@ -26326,4 +26362,3 @@ body,
 .quote-card .full-button:hover {
   background: linear-gradient(180deg, #1d4ed8 0%, #1e40af 100%) !important;
 }
-

@@ -305,6 +305,8 @@ export type ContainerCalc = {
   palletWeight: number;
   byVolume: number;
   byWeight: number;
+  byPallet: number;
+  palletSlotsPerContainer: number;
   containers: number;
   volumeUtilization: number;
   weightUtilization: number;

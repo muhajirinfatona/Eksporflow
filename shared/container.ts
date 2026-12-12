@@ -8,6 +8,17 @@ export const containerSpecs = {
 
 export type ContainerType = keyof typeof containerSpecs;
 
+function palletSlotsPerContainer(
+  spec: (typeof containerSpecs)[ContainerType],
+  palletLength: number,
+  palletWidth: number,
+): number {
+  if (palletLength <= 0 || palletWidth <= 0) return 0;
+  const standard = Math.floor(spec.innerL / palletLength) * Math.floor(spec.innerW / palletWidth);
+  const rotated = Math.floor(spec.innerL / palletWidth) * Math.floor(spec.innerW / palletLength);
+  return Math.max(standard, rotated);
+}
+
 export interface PackagingPreset {
   id: string;
   name: string;
@@ -260,7 +271,18 @@ export function calculateContainer(input: ContainerInput): ContainerCalc {
     : totalVolume / Math.max(1, input.cartonQty);
   const byVolume = spec.volume ? Math.ceil(totalVolume / spec.volume) : 0;
   const byWeight = spec.weight ? Math.ceil(totalWeight / spec.weight) : 0;
-  const containers = Math.max(1, byVolume, byWeight);
+  const palletizedItems = input.lineItems.filter(
+    (item) => item.palletEnabled && item.palletCount > 0 && item.palletLength > 0 && item.palletWidth > 0,
+  );
+  const palletSlotsPerUnit = palletizedItems.length
+    ? Math.min(
+        ...palletizedItems.map((item) => palletSlotsPerContainer(spec, item.palletLength, item.palletWidth)),
+      )
+    : 0;
+  const byPallet = palletSlotsPerUnit > 0
+    ? Math.ceil(itemStats.palletCount / palletSlotsPerUnit)
+    : 0;
+  const containers = Math.max(1, byVolume, byWeight, byPallet);
   const volumeUtilization = (totalVolume / (containers * spec.volume)) * 100;
   const weightUtilization = (totalWeight / (containers * spec.weight)) * 100;
 
@@ -284,6 +306,8 @@ export function calculateContainer(input: ContainerInput): ContainerCalc {
     palletWeight: itemStats.palletWeight,
     byVolume,
     byWeight,
+    byPallet,
+    palletSlotsPerContainer: palletSlotsPerUnit,
     containers,
     volumeUtilization,
     weightUtilization,

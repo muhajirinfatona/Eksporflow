@@ -31,13 +31,16 @@ describe("calculateContainer", () => {
     expect(calc.grossWeight).toBe(30120);
   });
 
-  it("jumlah kontainer mengikuti batas terbesar antara volume dan berat", () => {
+  it("jumlah kontainer mengikuti batas terbesar antara volume, berat, dan posisi pallet", () => {
     const calc = calculateContainer(initialShipment);
     expect(calc.byVolume).toBe(2); // 82,8 / 76,4
     expect(calc.byWeight).toBe(2); // 30.120 / 26.600
-    expect(calc.containers).toBe(2);
-    expect(calc.volumeUtilization).toBeCloseTo((82.8 / (2 * 76.4)) * 100, 6);
-    expect(calc.weightUtilization).toBeCloseTo((30120 / (2 * 26600)) * 100, 6);
+    // 40HC hanya muat 20 pallet ISO 120x100 per lantai; 60 pallet perlu 3 unit.
+    expect(calc.byPallet).toBe(3);
+    expect(calc.palletSlotsPerContainer).toBe(20);
+    expect(calc.containers).toBe(3);
+    expect(calc.volumeUtilization).toBeCloseTo((82.8 / (3 * 76.4)) * 100, 6);
+    expect(calc.weightUtilization).toBeCloseTo((30120 / (3 * 26600)) * 100, 6);
   });
 
   it("pallet nonaktif tidak menambah volume maupun berat", () => {
@@ -125,4 +128,3 @@ describe("resolveUncefactCode & Packaging Presets", () => {
     expect(matrix.limitingFactor).toBeDefined();
   });
 });
-

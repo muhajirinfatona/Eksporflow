@@ -32,6 +32,14 @@ export function ContainerModule({
   navigate: (screen: ScreenId) => void;
 }) {
   const overload = container.weightUtilization > 100 || container.volumeUtilization > 100;
+  const limitingReason =
+    container.byPallet > Math.max(container.byVolume, container.byWeight)
+      ? `Pallet meminta ${container.byPallet}`
+      : container.byVolume > container.byWeight
+        ? `Volume meminta ${container.byVolume}`
+        : container.byWeight > 1
+          ? `Berat meminta ${container.byWeight}`
+          : "1 kontainer cukup";
   return (
     <div className="module-stack">
       <div className="container-top-grid">
@@ -41,17 +49,16 @@ export function ContainerModule({
             title="Detail kemasan & rencana muatan"
             description="Ukuran, jenis kemasan, susut, dan pallet kayu setiap produk bisa diatur langsung di halaman ini tanpa mencampur layar dokumen."
           />
-          <div className="packaging-presets-strip" style={{ marginBottom: "14px" }}>
-            <span style={{ fontSize: "12px", fontWeight: 600, color: "var(--muted)", display: "block", marginBottom: "6px" }}>
+          <div className="packaging-presets-strip">
+            <span className="packaging-presets-label">
               Pilihan preset kemasan standar (1-klik isi dimensi):
             </span>
-            <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+            <div className="packaging-presets-list">
               {PACKAGING_PRESETS.filter((p) => p.category !== "custom").map((preset) => (
                 <button
                   key={preset.id}
                   type="button"
                   className="ghost-button"
-                  style={{ fontSize: "11px", padding: "4px 8px", height: "auto" }}
                   onClick={() => {
                     update("packageType", preset.name);
                     updateNumber("cartonLength", String(preset.length));
@@ -154,11 +161,7 @@ export function ContainerModule({
               <span>EST. CONTAINERS</span>
               <strong>{container.containers}</strong>
               <small>
-                {container.byVolume > 1
-                  ? `Volume meminta ${container.byVolume}`
-                  : container.byWeight > 1
-                    ? `Berat meminta ${container.byWeight}`
-                    : "1 kontainer cukup"}
+                {limitingReason}
               </small>
             </div>
             <div>
@@ -196,6 +199,14 @@ export function ContainerModule({
             <div>
               <span>BERAT SUSUT</span>
               <b>{formatNumber(container.shrinkageLoss, 0)} kg</b>
+            </div>
+            <div>
+              <span>POSISI PALLET</span>
+              <b>
+                {container.palletSlotsPerContainer > 0
+                  ? `${container.palletCount} / ${container.palletSlotsPerContainer * container.containers}`
+                  : "—"}
+              </b>
             </div>
           </div>
         </section>
@@ -251,12 +262,14 @@ export function ContainerModule({
             {overload ? <ArrowDownRight size={17} /> : <Check size={17} />}
             <span>
               <b>
-                {overload ? "Kapasitas melebihi 1 kontainer" : "Kapasitas muatan aman"}
+                {overload ? "Kapasitas melebihi batas" : "Kapasitas muatan aman"}
               </b>
               <small>
                 {overload
                   ? "Sesuaikan kuantitas atau gunakan lebih dari 1 kontainer."
-                  : "Berat kotor dan volume berada dalam batas aman kontainer."}
+                  : container.byPallet > Math.max(container.byVolume, container.byWeight)
+                    ? `Jumlah kontainer mengikuti posisi pallet: ${container.palletSlotsPerContainer} pallet per lantai kontainer.`
+                    : "Berat kotor dan volume berada dalam batas aman kontainer."}
               </small>
             </span>
           </div>
