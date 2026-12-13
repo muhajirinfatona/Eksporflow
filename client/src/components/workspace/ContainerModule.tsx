@@ -27,11 +27,12 @@ function createCargoGeometry(item: LineItem): THREE.BufferGeometry {
     );
   }
   if (packagingType.includes("karung") || packagingType.includes("sack") || packagingType.includes("goni")) {
-    return new THREE.CylinderGeometry(
-      Math.max(5, Math.min(item.length, item.width) / 2 - 3),
-      Math.max(5, Math.min(item.length, item.width) / 2 - 3),
-      Math.max(5, item.height - 2),
-      12,
+    const radius = Math.max(5, Math.min(item.length, item.width) / 2 - 3);
+    return new THREE.CapsuleGeometry(
+      radius,
+      Math.max(5, item.height - radius * 2 - 2),
+      8,
+      16,
     );
   }
   return new THREE.BoxGeometry(
@@ -82,12 +83,19 @@ export function ContainerModule({
               setSelectedPresetId(presetId);
               const preset = PACKAGING_PRESETS.find((item) => item.id === presetId);
               if (!preset) return;
-              update("packageType", preset.name);
-              updateNumber("cartonLength", String(preset.length));
-              updateNumber("cartonWidth", String(preset.width));
-              updateNumber("cartonHeight", String(preset.height));
-              if (preset.recommendedMaxPayloadKg) {
-                updateNumber("cartonWeight", String(preset.recommendedMaxPayloadKg));
+              const firstItem = shipment.lineItems[0];
+              if (firstItem) {
+                updateLineItems([
+                  {
+                    ...firstItem,
+                    packagingType: preset.name,
+                    length: preset.length,
+                    width: preset.width,
+                    height: preset.height,
+                    ...(preset.recommendedMaxPayloadKg ? { weight: preset.recommendedMaxPayloadKg } : {}),
+                  },
+                  ...shipment.lineItems.slice(1),
+                ]);
               }
             }}
           >
@@ -99,11 +107,6 @@ export function ContainerModule({
             ))}
           </SelectField>
           <div className="form-grid two">
-            <Field
-              label="Jenis kemasan default"
-              value={shipment.packageType}
-              onChange={(value) => update("packageType", value)}
-            />
             <SelectField
               label="Tipe kontainer"
               value={shipment.containerType}
@@ -113,42 +116,6 @@ export function ContainerModule({
               <option value="40GP">40&apos; General Purpose</option>
               <option value="40HC">40&apos; High Cube</option>
             </SelectField>
-            <Field
-              label="Panjang kemasan"
-              value={shipment.cartonLength}
-              type="number"
-              suffix="cm"
-              onChange={(value) => updateNumber("cartonLength", value)}
-            />
-            <Field
-              label="Lebar kemasan"
-              value={shipment.cartonWidth}
-              type="number"
-              suffix="cm"
-              onChange={(value) => updateNumber("cartonWidth", value)}
-            />
-            <Field
-              label="Tinggi kemasan"
-              value={shipment.cartonHeight}
-              type="number"
-              suffix="cm"
-              onChange={(value) => updateNumber("cartonHeight", value)}
-            />
-            <Field
-              label="Berat per kemasan"
-              value={shipment.cartonWeight}
-              type="number"
-              suffix="kg"
-              step="0.1"
-              onChange={(value) => updateNumber("cartonWeight", value)}
-            />
-            <Field
-              label="Jumlah kemasan"
-              value={shipment.cartonQty}
-              type="number"
-              suffix="pkgs"
-              onChange={(value) => updateNumber("cartonQty", value)}
-            />
           </div>
         </section>
 

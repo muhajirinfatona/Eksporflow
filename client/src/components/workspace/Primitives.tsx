@@ -465,7 +465,7 @@ export function LineItemsEditor({
         <div className="line-item-row line-item-header">
           <span>PRODUK</span>
           <span>HS CODE</span>
-          <span>QTY</span>
+          <span>QTY (PCS KEMASAN)</span>
           <span>HARGA UNIT</span>
           <span>TOTAL</span>
           <span />
@@ -492,9 +492,9 @@ export function LineItemsEditor({
                 />
               </div>
               <div className="line-cell line-cell-qty">
-                <span className="line-mobile-label">Quantity</span>
+                <span className="line-mobile-label">Jumlah kemasan (pcs)</span>
                 <input
-                  aria-label="Quantity"
+                  aria-label="Jumlah kemasan dalam pcs"
                   type="number"
                   min="0"
                   value={item.quantity}
