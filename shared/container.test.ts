@@ -38,6 +38,9 @@ describe("calculateContainer", () => {
     // 40HC hanya muat 20 pallet ISO 120x100 per lantai; 60 pallet perlu 3 unit.
     expect(calc.byPallet).toBe(3);
     expect(calc.palletSlotsPerContainer).toBe(20);
+    expect(calc.packagesPerContainer).toBe(800); // 40 karton per pallet × 20 pallet
+    expect(calc.packageCapacityByGeometry).toBe(2100);
+    expect(calc.packageCapacityByWeight).toBe(2216);
     expect(calc.containers).toBe(3);
     expect(calc.volumeUtilization).toBeCloseTo((82.8 / (3 * 76.4)) * 100, 6);
     expect(calc.weightUtilization).toBeCloseTo((30120 / (3 * 26600)) * 100, 6);

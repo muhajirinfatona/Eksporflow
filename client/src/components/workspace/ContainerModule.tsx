@@ -16,6 +16,31 @@ type ThreeEngine = {
   cargoGroup: THREE.Group;
 };
 
+function createCargoGeometry(item: LineItem): THREE.BufferGeometry {
+  const packagingType = item.packagingType.toLowerCase();
+  if (packagingType.includes("drum")) {
+    return new THREE.CylinderGeometry(
+      Math.max(5, Math.min(item.length, item.width) / 2 - 2),
+      Math.max(5, Math.min(item.length, item.width) / 2 - 2),
+      Math.max(5, item.height - 2),
+      20,
+    );
+  }
+  if (packagingType.includes("karung") || packagingType.includes("sack") || packagingType.includes("goni")) {
+    return new THREE.CylinderGeometry(
+      Math.max(5, Math.min(item.length, item.width) / 2 - 3),
+      Math.max(5, Math.min(item.length, item.width) / 2 - 3),
+      Math.max(5, item.height - 2),
+      12,
+    );
+  }
+  return new THREE.BoxGeometry(
+    Math.max(5, item.length - 2),
+    Math.max(5, item.height - 2),
+    Math.max(5, item.width - 2),
+  );
+}
+
 export function ContainerModule({
   shipment,
   update,
@@ -156,10 +181,10 @@ export function ContainerModule({
           </div>
           <div className="load-numbers">
             <div>
-              <span>EST. CONTAINERS</span>
-              <strong>{container.containers}</strong>
+              <span>KEMASAN / KONTAINER</span>
+              <strong>{formatNumber(container.packagesPerContainer, 0)}</strong>
               <small>
-                {limitingReason}
+                {container.primaryPackagingType || shipment.packageType}
               </small>
             </div>
             <div>
@@ -176,6 +201,11 @@ export function ContainerModule({
               </strong>
               <small>Batas {formatNumber(container.weight / 1000, 1)} ton / unit</small>
             </div>
+          </div>
+          <div className="optional-calc-note">
+            <span>Estimasi jumlah kontainer (opsional)</span>
+            <b>{container.containers} unit</b>
+            <small>{limitingReason}</small>
           </div>
           <div className="load-simulation-strip">
             <div>
@@ -437,11 +467,7 @@ function Container3DSimulator({
         const col = slot % fitL;
         if (layer >= fitH) break;
         const box = new THREE.Mesh(
-          new THREE.BoxGeometry(
-            Math.max(5, item.length - 2),
-            Math.max(5, item.height - 2),
-            Math.max(5, item.width - 2),
-          ),
+          createCargoGeometry(item),
           new THREE.MeshLambertMaterial({
             color:
               palette[item.packagingType] ||

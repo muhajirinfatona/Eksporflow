@@ -283,6 +283,26 @@ export function calculateContainer(input: ContainerInput): ContainerCalc {
     ? Math.ceil(itemStats.palletCount / palletSlotsPerUnit)
     : 0;
   const containers = Math.max(1, byVolume, byWeight, byPallet);
+  const primaryItem = input.lineItems.find((item) => item.quantity > 0) ?? input.lineItems[0];
+  const primaryLength = primaryItem?.length || input.cartonLength;
+  const primaryWidth = primaryItem?.width || input.cartonWidth;
+  const primaryHeight = primaryItem?.height || input.cartonHeight;
+  const primaryWeight = primaryItem?.weight || input.cartonWeight;
+  const packageCapacityByGeometry = primaryLength > 0 && primaryWidth > 0 && primaryHeight > 0
+    ? Math.floor(spec.innerL / primaryLength) *
+      Math.floor(spec.innerW / primaryWidth) *
+      Math.floor(spec.innerH / primaryHeight)
+    : 0;
+  const packageCapacityByWeight = primaryWeight > 0 ? Math.floor(spec.weight / primaryWeight) : 0;
+  const primaryPalletCapacity = primaryItem?.palletEnabled && primaryItem.palletCount > 0 && palletSlotsPerUnit > 0
+    ? Math.floor(primaryItem.quantity / primaryItem.palletCount) * palletSlotsPerUnit
+    : 0;
+  const packageCapacities = [packageCapacityByGeometry, packageCapacityByWeight, primaryPalletCapacity].filter(
+    (capacity) => capacity > 0,
+  );
+  const packagesPerContainer = packageCapacities.length
+    ? Math.min(...packageCapacities)
+    : 0;
   const volumeUtilization = (totalVolume / (containers * spec.volume)) * 100;
   const weightUtilization = (totalWeight / (containers * spec.weight)) * 100;
 
@@ -308,6 +328,9 @@ export function calculateContainer(input: ContainerInput): ContainerCalc {
     byWeight,
     byPallet,
     palletSlotsPerContainer: palletSlotsPerUnit,
+    packagesPerContainer,
+    packageCapacityByGeometry,
+    packageCapacityByWeight,
     containers,
     volumeUtilization,
     weightUtilization,
