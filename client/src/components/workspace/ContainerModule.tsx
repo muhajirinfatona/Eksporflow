@@ -32,6 +32,7 @@ export function ContainerModule({
   navigate: (screen: ScreenId) => void;
 }) {
   const overload = container.weightUtilization > 100 || container.volumeUtilization > 100;
+  const [selectedPresetId, setSelectedPresetId] = useState("");
   const limitingReason =
     container.byPallet > Math.max(container.byVolume, container.byWeight)
       ? `Pallet meminta ${container.byPallet}`
@@ -49,32 +50,29 @@ export function ContainerModule({
             title="Detail kemasan & rencana muatan"
             description="Ukuran, jenis kemasan, susut, dan pallet kayu setiap produk bisa diatur langsung di halaman ini tanpa mencampur layar dokumen."
           />
-          <div className="packaging-presets-strip">
-            <span className="packaging-presets-label">
-              Pilihan preset kemasan standar (1-klik isi dimensi):
-            </span>
-            <div className="packaging-presets-list">
-              {PACKAGING_PRESETS.filter((p) => p.category !== "custom").map((preset) => (
-                <button
-                  key={preset.id}
-                  type="button"
-                  className="ghost-button"
-                  onClick={() => {
-                    update("packageType", preset.name);
-                    updateNumber("cartonLength", String(preset.length));
-                    updateNumber("cartonWidth", String(preset.width));
-                    updateNumber("cartonHeight", String(preset.height));
-                    if (preset.recommendedMaxPayloadKg) {
-                      updateNumber("cartonWeight", String(preset.recommendedMaxPayloadKg));
-                    }
-                  }}
-                  title={preset.description}
-                >
-                  <span style={{ fontWeight: 700, color: "var(--teal)" }}>[{preset.uncefactCode}]</span> {preset.name.split(" (")[0]}
-                </button>
-              ))}
-            </div>
-          </div>
+          <SelectField
+            label="Preset kemasan standar (otomatis isi dimensi & berat)"
+            value={selectedPresetId}
+            onChange={(presetId) => {
+              setSelectedPresetId(presetId);
+              const preset = PACKAGING_PRESETS.find((item) => item.id === presetId);
+              if (!preset) return;
+              update("packageType", preset.name);
+              updateNumber("cartonLength", String(preset.length));
+              updateNumber("cartonWidth", String(preset.width));
+              updateNumber("cartonHeight", String(preset.height));
+              if (preset.recommendedMaxPayloadKg) {
+                updateNumber("cartonWeight", String(preset.recommendedMaxPayloadKg));
+              }
+            }}
+          >
+            <option value="">Pilih jenis kemasan...</option>
+            {PACKAGING_PRESETS.filter((p) => p.category !== "custom").map((preset) => (
+              <option key={preset.id} value={preset.id}>
+                [{preset.uncefactCode}] {preset.name.split(" (")[0]}
+              </option>
+            ))}
+          </SelectField>
           <div className="form-grid two">
             <Field
               label="Jenis kemasan default"
