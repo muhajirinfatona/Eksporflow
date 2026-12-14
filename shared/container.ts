@@ -241,12 +241,22 @@ export type ContainerInput = Pick<Shipment, "containerType" | "cartonLength" | "
  */
 export function calculateContainer(input: ContainerInput): ContainerCalc {
   const spec = containerSpecs[input.containerType];
+  const quantityKg = (item: LineItem) => {
+    if (item.quantityUnit === "MT") return item.quantity * 1000;
+    if (item.quantityUnit === "kg") return item.quantity;
+    return item.weight * item.quantity;
+  };
+  const packageCount = (item: LineItem) => {
+    if (!item.quantityUnit) return item.quantity;
+    return item.weight > 0 && item.quantity > 0 ? Math.ceil(quantityKg(item) / item.weight) : 0;
+  };
   const itemStats = input.lineItems.reduce(
     (stats, item) => {
       const shrinkage = Math.min(100, Math.max(0, item.shrinkageRate || 0)) / 100;
-      const productVolume = ((item.length * item.width * item.height) / 1_000_000) * item.quantity;
+      const packages = packageCount(item);
+      const productWeight = quantityKg(item);
+      const productVolume = ((item.length * item.width * item.height) / 1_000_000) * packages;
       const palletVolume = item.palletEnabled ? ((item.palletLength * item.palletWidth * item.palletHeight) / 1_000_000) * item.palletCount : 0;
-      const productWeight = item.weight * item.quantity;
       const palletWeight = item.palletEnabled ? item.palletWeight * item.palletCount : 0;
       return {
         volume: stats.volume + productVolume + palletVolume,
@@ -267,7 +277,7 @@ export function calculateContainer(input: ContainerInput): ContainerCalc {
   const totalVolume = itemStats.volume || legacyVolume;
   const totalWeight = itemStats.grossWeight || input.cartonWeight * input.cartonQty;
   const cartonVolume = input.lineItems.length
-    ? totalVolume / Math.max(1, input.lineItems.reduce((sum, item) => sum + item.quantity, 0))
+    ? totalVolume / Math.max(1, input.lineItems.reduce((sum, item) => sum + packageCount(item), 0))
     : totalVolume / Math.max(1, input.cartonQty);
   const byVolume = spec.volume ? Math.ceil(totalVolume / spec.volume) : 0;
   const byWeight = spec.weight ? Math.ceil(totalWeight / spec.weight) : 0;
@@ -295,7 +305,7 @@ export function calculateContainer(input: ContainerInput): ContainerCalc {
     : 0;
   const packageCapacityByWeight = primaryWeight > 0 ? Math.floor(spec.weight / primaryWeight) : 0;
   const primaryPalletCapacity = primaryItem?.palletEnabled && primaryItem.palletCount > 0 && palletSlotsPerUnit > 0
-    ? Math.floor(primaryItem.quantity / primaryItem.palletCount) * palletSlotsPerUnit
+    ? Math.floor(packageCount(primaryItem) / primaryItem.palletCount) * palletSlotsPerUnit
     : 0;
   const packageCapacities = [packageCapacityByGeometry, packageCapacityByWeight, primaryPalletCapacity].filter(
     (capacity) => capacity > 0,

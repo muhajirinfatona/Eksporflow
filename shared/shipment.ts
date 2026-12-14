@@ -254,6 +254,8 @@ export type LineItem = {
   description: string;
   hsCode: string;
   quantity: number;
+  /** Satuan QTY barang ekspor; bila kosong, data lama diperlakukan sebagai jumlah kemasan. */
+  quantityUnit?: "kg" | "MT";
   unit: string;
   unitPrice: number;
   weight: number;

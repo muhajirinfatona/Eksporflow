@@ -424,6 +424,7 @@ export function LineItemsEditor({
         description: "Produk baru",
         hsCode: "",
         quantity: 1,
+        quantityUnit: "kg",
         unit: "carton",
         unitPrice: 0,
         weight: 12,
@@ -465,7 +466,7 @@ export function LineItemsEditor({
         <div className="line-item-row line-item-header">
           <span>PRODUK</span>
           <span>HS CODE</span>
-          <span>QTY (PCS KEMASAN)</span>
+          <span>QTY BARANG</span>
           <span>HARGA UNIT</span>
           <span>TOTAL</span>
           <span />
@@ -492,14 +493,24 @@ export function LineItemsEditor({
                 />
               </div>
               <div className="line-cell line-cell-qty">
-                <span className="line-mobile-label">Jumlah kemasan (pcs)</span>
-                <input
-                  aria-label="Jumlah kemasan dalam pcs"
-                  type="number"
-                  min="0"
-                  value={item.quantity}
-                  onChange={(event) => updateItem(item.id, "quantity", event.target.value)}
-                />
+                <span className="line-mobile-label">QTY barang</span>
+                <div className="line-quantity-control">
+                  <input
+                    aria-label="Jumlah barang ekspor"
+                    type="number"
+                    min="0"
+                    value={item.quantity}
+                    onChange={(event) => updateItem(item.id, "quantity", event.target.value)}
+                  />
+                  <select
+                    aria-label="Satuan quantity barang"
+                    value={item.quantityUnit || "kg"}
+                    onChange={(event) => updateItem(item.id, "quantityUnit", event.target.value)}
+                  >
+                    <option value="kg">KG</option>
+                    <option value="MT">MT</option>
+                  </select>
+                </div>
               </div>
               <div className="line-cell line-cell-price">
                 <span className="line-mobile-label">Harga Unit</span>

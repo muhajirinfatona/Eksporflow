@@ -4761,6 +4761,24 @@ textarea:focus-visible {
   border-color: var(--navy);
 }
 
+.line-quantity-control {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 54px;
+  gap: 4px;
+}
+
+.line-quantity-control select {
+  min-width: 0;
+  min-height: 35px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: #ffffff;
+  color: var(--ink);
+  padding: 6px 4px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
 .line-money {
   display: flex;
   align-items: center;
