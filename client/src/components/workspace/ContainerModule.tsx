@@ -6,7 +6,7 @@ import { ArrowDownRight, ArrowUpRight, Check, FileText, Package, PenLine, Rotate
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { Field, LineItemsEditor, SectionTitle, SelectField, StatusPill, UsageBar } from "./Primitives";
+import { LineItemsEditor, SectionTitle, SelectField, StatusPill, UsageBar } from "./Primitives";
 
 type ThreeEngine = {
   scene: THREE.Scene;
@@ -65,61 +65,29 @@ export function ContainerModule({
       : container.byVolume > container.byWeight
         ? `Volume meminta ${container.byVolume}`
         : container.byWeight > 1
-          ? `Berat meminta ${container.byWeight}`
-          : "1 kontainer cukup";
+        ? `Berat meminta ${container.byWeight}`
+        : "1 kontainer cukup";
+  const applyPreset = (presetId: string) => {
+    setSelectedPresetId(presetId);
+    const preset = PACKAGING_PRESETS.find((item) => item.id === presetId);
+    if (!preset) return;
+    const firstItem = shipment.lineItems[0];
+    if (!firstItem) return;
+    updateLineItems([
+      {
+        ...firstItem,
+        packagingType: preset.name,
+        length: preset.length,
+        width: preset.width,
+        height: preset.height,
+        ...(preset.recommendedMaxPayloadKg ? { weight: preset.recommendedMaxPayloadKg } : {}),
+      },
+      ...shipment.lineItems.slice(1),
+    ]);
+  };
   return (
     <div className="module-stack">
-      <div className="container-top-grid">
-        <section className="panel panel-padding">
-          <SectionTitle
-            eyebrow="PACKING INPUT"
-            title="Detail kemasan & rencana muatan"
-            description="Ukuran, jenis kemasan, susut, dan pallet kayu setiap produk bisa diatur langsung di halaman ini tanpa mencampur layar dokumen."
-          />
-          <SelectField
-            label="Preset kemasan standar (otomatis isi dimensi & berat)"
-            value={selectedPresetId}
-            onChange={(presetId) => {
-              setSelectedPresetId(presetId);
-              const preset = PACKAGING_PRESETS.find((item) => item.id === presetId);
-              if (!preset) return;
-              const firstItem = shipment.lineItems[0];
-              if (firstItem) {
-                updateLineItems([
-                  {
-                    ...firstItem,
-                    packagingType: preset.name,
-                    length: preset.length,
-                    width: preset.width,
-                    height: preset.height,
-                    ...(preset.recommendedMaxPayloadKg ? { weight: preset.recommendedMaxPayloadKg } : {}),
-                  },
-                  ...shipment.lineItems.slice(1),
-                ]);
-              }
-            }}
-          >
-            <option value="">Pilih jenis kemasan...</option>
-            {PACKAGING_PRESETS.filter((p) => p.category !== "custom").map((preset) => (
-              <option key={preset.id} value={preset.id}>
-                [{preset.uncefactCode}] {preset.name.split(" (")[0]}
-              </option>
-            ))}
-          </SelectField>
-          <div className="form-grid two">
-            <SelectField
-              label="Tipe kontainer"
-              value={shipment.containerType}
-              onChange={(value) => update("containerType", value as Shipment["containerType"])}
-            >
-              <option value="20GP">20&apos; General Purpose</option>
-              <option value="40GP">40&apos; General Purpose</option>
-              <option value="40HC">40&apos; High Cube</option>
-            </SelectField>
-          </div>
-        </section>
-
-        <section className={`load-result ${overload ? "overload" : ""}`}>
+      <section className={`load-result ${overload ? "overload" : ""}`}>
           <div className="load-result-head">
             <span className="eyebrow light">STUFFING ESTIMATE</span>
             <StatusPill tone={overload ? "amber" : "green"}>
@@ -204,16 +172,38 @@ export function ContainerModule({
               </b>
             </div>
           </div>
-        </section>
-      </div>
+      </section>
 
       {/* Full-width Line Items Table so product columns breathe comfortably */}
       <section className="panel panel-padding">
         <SectionTitle
           eyebrow="DAFTAR PRODUK"
           title="Rincian komoditas & kuantitas muatan"
-          description="Tambahkan atau sesuaikan kuantitas komoditas ekspor. Data ini otomatis tersinkronisasi ke seluruh dokumen ekspor dan simulasi stuffing."
+          description="Pilih preset kemasan di sini, lalu sesuaikan QTY barang, ukuran, berat, susut, dan pallet setiap komoditas."
         />
+        <div className="cargo-input-toolbar">
+          <SelectField
+            label="Preset kemasan standar (otomatis isi dimensi & berat)"
+            value={selectedPresetId}
+            onChange={applyPreset}
+          >
+            <option value="">Pilih jenis kemasan...</option>
+            {PACKAGING_PRESETS.filter((p) => p.category !== "custom").map((preset) => (
+              <option key={preset.id} value={preset.id}>
+                [{preset.uncefactCode}] {preset.name.split(" (")[0]}
+              </option>
+            ))}
+          </SelectField>
+          <SelectField
+            label="Tipe kontainer"
+            value={shipment.containerType}
+            onChange={(value) => update("containerType", value as Shipment["containerType"])}
+          >
+            <option value="20GP">20&apos; General Purpose</option>
+            <option value="40GP">40&apos; General Purpose</option>
+            <option value="40HC">40&apos; High Cube</option>
+          </SelectField>
+        </div>
         <LineItemsEditor
           items={shipment.lineItems}
           updateItems={updateLineItems}
