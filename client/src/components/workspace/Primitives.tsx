@@ -581,7 +581,7 @@ export function LineItemsEditor({
                 >
                   {PACKAGING_PRESETS.filter((p) => p.category !== "custom").map((preset) => (
                     <option key={preset.id} value={preset.name}>
-                      [{preset.uncefactCode}] {preset.name.split(" (")[0]}
+                      [{preset.uncefactCode}] {preset.name}
                     </option>
                   ))}
                   {packagingOptions
