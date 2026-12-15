@@ -6,6 +6,7 @@ import { ArrowDownRight, ArrowUpRight, Check, FileText, Package, PenLine, Rotate
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { LineItemsEditor, SectionTitle, SelectField, StatusPill, UsageBar } from "./Primitives";
 
 type ThreeEngine = {
@@ -27,12 +28,16 @@ function createCargoGeometry(item: LineItem): THREE.BufferGeometry {
     );
   }
   if (packagingType.includes("karung") || packagingType.includes("sack") || packagingType.includes("goni")) {
-    const radius = Math.max(5, Math.min(item.length, item.width) / 2 - 3);
-    return new THREE.CapsuleGeometry(
+    const length = Math.max(8, item.length - 4);
+    const height = Math.max(8, item.height - 3);
+    const depth = Math.max(8, item.width - 4);
+    const radius = Math.min(12, Math.max(2, Math.min(length, height, depth) / 3));
+    return new RoundedBoxGeometry(
+      length,
+      height,
+      depth,
+      5,
       radius,
-      Math.max(5, item.height - radius * 2 - 2),
-      8,
-      16,
     );
   }
   return new THREE.BoxGeometry(
@@ -73,6 +78,13 @@ export function ContainerModule({
     if (!preset) return;
     const firstItem = shipment.lineItems[0];
     if (!firstItem) return;
+    if (preset.category === "custom") {
+      updateLineItems([
+        { ...firstItem, packagingType: "Kemasan custom" },
+        ...shipment.lineItems.slice(1),
+      ]);
+      return;
+    }
     updateLineItems([
       {
         ...firstItem,
@@ -189,9 +201,9 @@ export function ContainerModule({
             onChange={applyPreset}
           >
             <option value="">Pilih jenis kemasan...</option>
-            {PACKAGING_PRESETS.filter((p) => p.category !== "custom").map((preset) => (
+            {PACKAGING_PRESETS.map((preset) => (
               <option key={preset.id} value={preset.id}>
-                [{preset.uncefactCode}] {preset.name.split(" (")[0]}
+                [{preset.uncefactCode}] {preset.category === "custom" ? "Kemasan custom (isi manual)" : preset.name.split(" (")[0]}
               </option>
             ))}
           </SelectField>
