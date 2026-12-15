@@ -53,6 +53,7 @@ export function buildExportDocDataFromShipment(shipment: Shipment): ExportDocDat
   const pricing = calculatePricing(shipment);
 
   const totalAmount = docTotals.totalAmount || pricing.active.offer || shipment.quantity * shipment.unitPrice;
+  const fobScenario = pricing.scenarios.find((s) => s.term === "FOB");
   const bagsCount = shipment.cartonQty || shipment.quantity || 100;
   const netWeightMT = Number(((bagsCount * (shipment.cartonWeight || 10)) / 1000).toFixed(3)) || 1;
   const unitPricePerMT = netWeightMT > 0 ? totalAmount / netWeightMT : shipment.unitPrice || 0;
@@ -107,6 +108,11 @@ export function buildExportDocDataFromShipment(shipment: Shipment): ExportDocDat
     fontSize: shipment.docEditorFontSize || 10.5,
     lineHeight: shipment.docEditorLineHeight || 1.25,
     lineItems: calculatedLineItems,
+    fobAmount: fobScenario?.offer || pricing.goods,
+    freightAmount: shipment.freight || 0,
+    insuranceAmount: shipment.insurance || 0,
+    containerType: shipment.containerType || "40HC",
+    packageType: shipment.packageType || "Export Carton",
   };
 }
 

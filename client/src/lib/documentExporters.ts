@@ -91,6 +91,11 @@ export interface ExportDocData {
   docFooterText?: string;
   docShowPageNumber?: boolean;
   lineItems?: DocumentLineItem[];
+  fobAmount?: number;
+  freightAmount?: number;
+  insuranceAmount?: number;
+  containerType?: string;
+  packageType?: string;
 }
 
 export function downloadBlob(blob: Blob, filename: string) {

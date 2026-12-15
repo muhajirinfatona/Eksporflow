@@ -308,6 +308,7 @@ function buildTemplateContent(params: {
   const currency = shipment.currency || "USD";
   const incoterm = shipment.incoterm || "CIF";
   const port = shipment.destination || shipment.namedPlace || "Port of Destination";
+  const pol = "Makassar / Tg. Priok, Indonesia";
   const rawRef = (shipment.reference || "").trim();
   const ref =
     rawRef && rawRef.toLowerCase() !== "transaksi ekspor"
@@ -316,14 +317,21 @@ function buildTemplateContent(params: {
   const qtyLabel = `${formatNumber(shipment.quantity)} ${shipment.unit}`;
   const unitPriceLabel = formatMoney(shipment.unitPrice, currency);
   const totalLabel = formatMoney(totalValue, currency);
+  const pricing = calculatePricing(shipment);
+  const fobScenario = pricing.scenarios.find((s) => s.term === "FOB");
+  const fobAmount = fobScenario?.offer || pricing.goods || totalValue;
+  const insuranceAmt = shipment.insurance || 0;
+  const freightAmt = shipment.freight || 0;
   const dpAmount = (totalValue * dpPercent) / 100;
   const balanceAmount = Math.max(0, totalValue - dpAmount);
   const bankName = shipment.bankName || "PT. Bank Mandiri (Persero) Tbk";
   const bankSwift = shipment.bankSwift || "BMRIIDJA";
   const bankAcc = shipment.bankAccountNo || "152-00-9876543-2";
-  const signatory = shipment.signatoryName || "Export Director";
+  const signatory = shipment.signatoryName || "Export Manager";
+  const signatoryRole = shipment.signatoryRole || (isId ? "Manajer Ekspor" : "Export Manager");
   const blNo = shipment.blNumber || "DRAFT-BL";
   const containerType = shipment.containerType || "40HC";
+  const packageType = shipment.packageType || (isId ? "kemasan standar ekspor" : "export seaworthy cartons");
   const customNote = shipment.preTransactionData?.customNotes?.trim();
   const paymentMeta = getSafePaymentMeta(paymentMethod);
   const effectiveTerms = paymentMeta.buildTermsText(dpPercent, lang);
@@ -334,21 +342,21 @@ function buildTemplateContent(params: {
       return isId
         ? {
             subject: `Penawaran Pasokan ${product}`,
-            body: `Yth. ${buyerPic} (${buyerCompany}),\n\nPerkenalkan, kami ${exporter}, eksportir langsung dari Indonesia untuk komoditas ${product} (HS Code: ${hsCode}).\n\nKami siap mendukung kebutuhan pasokan perusahaan Anda menuju ${port} dengan kapasitas hingga ${qtyLabel} (${containerType}) dan estimasi harga indikatif ${unitPriceLabel}/${shipment.unit} (${incoterm}).\n\nApakah tim pengadaan Anda sedang menjajaki pemasok baru untuk periode ini? Kami dapat segera mengirimkan profil perusahaan, spesifikasi mutu (CoA), dan sampel produk.\n\nHormat kami,\n${signatory}\n${exporter}`,
+            body: `Yth. ${buyerPic} (${buyerCompany}),\n\nDengan senang hati kami memperkenalkan ${exporter}, produsen dan eksportir resmi dari Indonesia untuk komoditas ${product} (HS Code: ${hsCode}).\n\nTerlampir Surat Perkenalan kami beserta informasi spesifikasi produk dan skema perdagangan (${incoterm} ${port}, ${effectiveTerms}). Kami siap mendukung pengadaan Anda dengan mutu terbaik dan pengemasan standar ekspor (${packageType}, ${containerType}).\n\nApabila ada kebutuhan informasi lebih lanjut atau permintaan sampel, kami siap membantu dengan segera.\n\nHormat kami,\n${signatory}\n${signatoryRole}\n${exporter}`,
           }
         : {
             subject: `Export Supply Inquiry — ${product}`,
-            body: `Dear ${buyerPic},\n\nGreetings from ${exporter}, an Indonesian direct exporter specializing in ${product} (HS Code: ${hsCode}).\n\nWe can support regular shipments to ${port} at ${qtyLabel} (${containerType}) with indicative pricing around ${unitPriceLabel}/${shipment.unit} (${incoterm}).\n\nShould your sourcing team be evaluating reliable Indonesian suppliers this quarter, we would be pleased to share our product specifications (CoA), company profile, and evaluation samples.\n\nBest regards,\n${signatory}\n${exporter}`,
+            body: `Dear ${buyerPic},\n\nWe are glad to introduce ${exporter}, an Indonesian manufacturer and exporter of ${product} (HS Code: ${hsCode}) with consistent export-grade quality.\n\nPlease find enclosed our Introduction Letter and product specifications, including our packaging standards (${packageType}, ${containerType}) and indicative commercial terms (${incoterm} ${port}, ${effectiveTerms}).\n\nShould we be of service in any way, please rest assured of our keen interest and prompt assistance.\n\nYours faithfully,\n${signatory}\n${signatoryRole}\n${exporter}`,
           };
     }
     return isId
       ? {
           subject: `Perkenalan Pemasok — ${product}`,
-          body: `Yth. ${buyerPic} (${buyerCompany}),\n\nMelalui surat ini kami dari ${exporter} bermaksud memperkenalkan lini produk ekspor kami, ${product} (HS Code: ${hsCode}), untuk kebutuhan pasokan perusahaan Anda.\n\nRINGKASAN KAPASITAS PASOKAN:\n• Komoditas: ${product}\n• Kapasitas / Volume: ${qtyLabel} (${containerType})\n• Skema Pengiriman: ${incoterm} ${port}\n• Estimasi Harga Indikatif: ${unitPriceLabel} / ${shipment.unit}${customNote ? `\n\nCatatan:\n${customNote}` : ""}\n\nApabila Anda berminat, silakan sampaikan spesifikasi target dan jadwal kebutuhan agar kami dapat menyiapkan penawaran harga resmi (Quotation) beserta sampel produk.\n\nHormat kami,\n${signatory}\n${exporter}`,
+          body: `Yth. ${buyerPic} (${buyerCompany}),\n\nDengan senang hati kami memperkenalkan perusahaan kami, ${exporter}, yang memproduksi serta mengekspor ${product} (HS Code: ${hsCode}) dengan kualitas tinggi dan spesifikasi ekspor terbaik.\n\nBersama surat ini kami lampirkan Surat Perkenalan serta rincian spesifikasi produk terbaru untuk menjadi bahan tinjauan Bapak/Ibu. Di dalamnya tercantum informasi mutu, pengemasan ekspor (${packageType}, ${containerType}), serta ketentuan komersial (${effectiveTerms}).\n\nApabila suatu saat Bapak/Ibu berkunjung ke Indonesia, kami mengundang Anda untuk meninjau fasilitas produksi kami secara langsung guna melihat kualitas bahan baku dan pengerjaan produk kami. Kami juga siap mengirimkan sampel evaluasi apabila diperlukan.${customNote ? `\n\nCatatan: ${customNote}` : ""}\n\nApabila ada hal yang dapat kami bantu, silakan hubungi kami kapan saja.\n\nHormat kami,\n${signatory}\n${signatoryRole}\n${exporter}`,
         }
       : {
           subject: `Supplier Introduction — ${product}`,
-          body: `Dear ${buyerPic},\n\nWe are pleased to introduce ${exporter}, an export supplier from Indonesia offering ${product} (HS Code: ${hsCode}) for your commercial sourcing needs.\n\nSUPPLY OVERVIEW:\n• Product: ${product}\n• Capacity / Volume: ${qtyLabel} (${containerType})\n• Delivery Basis: ${incoterm} ${port}\n• Indicative Unit Price: ${unitPriceLabel} / ${shipment.unit}${customNote ? `\n\nNotes:\n${customNote}` : ""}\n\nIf this aligns with your procurement plan, please share your target specifications and delivery window so we can prepare a formal quotation and arrange samples.\n\nBest regards,\n${signatory}\n${exporter}`,
+          body: `Dear ${buyerPic},\n\nWe are glad to introduce our company, ${exporter}, producing ${product} (HS Code: ${hsCode}) with high quality and export-grade specifications.\n\nWe are pleased to enclose our Introduction Letter and product catalogue details for your perusal. Inside, you will find our latest grading options, packaging details (${packageType}, ${containerType}), and particulars of our commercial terms (${effectiveTerms}).\n\nMay we suggest that the next time you are in Indonesia, you allow us to show you around our factory, where you would see for yourself the high-quality materials and workmanship put into our products. We can also arrange evaluation samples upon request.${customNote ? `\n\nNote: ${customNote}` : ""}\n\nIf we can be of service in any way, you may rest assured of our interest and help if you care to use it.\n\nYours faithfully,\n${signatory}\n${signatoryRole}\n${exporter}`,
         };
   }
 
@@ -357,21 +365,21 @@ function buildTemplateContent(params: {
       return isId
         ? {
             subject: `Penawaran ${incoterm} — ${product}`,
-            body: `Yth. ${buyerPic},\n\nSesuai komunikasi kita, terlampir Quotation resmi untuk ${product} (${qtyLabel}) dengan total nilai ${totalLabel} (${incoterm} ${port}, harga satuan ${unitPriceLabel}/${shipment.unit}).\n\nSkema pembayaran yang kami tawarkan adalah ${effectiveTerms}, berlaku 14 hari kalender. Mohon konfirmasi apabila sudah sesuai agar kami dapat segera menerbitkan Proforma Invoice.\n\nHormat kami,\n${signatory}\n${exporter}`,
+            body: `Yth. ${buyerPic},\n\nTerima kasih atas permintaan penawaran Anda. Bersama ini kami ajukan Quotation (Offersheet terlampir) untuk ${product} sebanyak ${qtyLabel} dengan harga total ${totalLabel} (${incoterm} ${port}, dasar FOB ${pol}: ${formatMoney(fobAmount, currency)}).\n\nKemasan: ${qtyLabel} dalam ${packageType} (${containerType}).\nPembayaran: ${effectiveTerms}.\n\nKami menantikan pesanan Anda dengan hormat.\n\nHormat kami,\n${exporter}\n${signatory} (${signatoryRole})`,
           }
         : {
             subject: `Commercial Offer (${incoterm}) — ${product}`,
-            body: `Dear ${buyerPic},\n\nAttached is our formal Export Quotation for ${product} (${qtyLabel}) at ${unitPriceLabel}/${shipment.unit}, totaling ${totalLabel} on ${incoterm} ${port} terms.\n\nPayment terms are ${effectiveTerms}, valid for 14 calendar days. Please let us know if you would like to proceed with a Purchase Order so we can issue the Proforma Invoice.\n\nBest regards,\n${signatory}\n${exporter}`,
+            body: `Dear ${buyerPic},\n\nMany thanks for your enquiry. Please find attached our Offersheet / Quotation for ${product} (${qtyLabel} at ${unitPriceLabel}/${shipment.unit}), totaling ${totalLabel} on ${incoterm} ${port} terms (FOB ${pol}: ${formatMoney(fobAmount, currency)}).\n\nPacking: ${qtyLabel} in ${packageType} (${containerType}).\nPayment: ${effectiveTerms}.\n\nLooking forward to your valued order, meanwhile we remain,\n\nYours faithfully,\n${exporter}\n${signatory} (${signatoryRole})`,
           };
     }
     return isId
       ? {
           subject: `Quotation ${product} (${incoterm})`,
-          body: `Yth. ${buyerPic} (${buyerCompany}),\n\nTerima kasih atas minat Anda terhadap produk ekspor kami. Bersama email ini kami lampirkan Surat Penawaran Resmi (Export Quotation) dengan rincian berikut:\n\n• Produk: ${product} (HS Code: ${hsCode})\n• Kuantitas: ${qtyLabel}\n• Harga Satuan: ${unitPriceLabel} / ${shipment.unit}\n• Total Penawaran (${incoterm} ${port}): ${totalLabel}\n• Syarat Pembayaran: ${effectiveTerms}\n• Masa Berlaku: 14 hari kalender sejak tanggal terbit${customNote ? `\n\nCatatan Tambahan:\n${customNote}` : ""}\n\nApabila penawaran ini sesuai, silakan balas email ini atau kirimkan Purchase Order (PO) agar kami dapat segera menerbitkan Proforma Invoice.\n\nHormat kami,\n${signatory}\n${exporter}`,
+          body: `Yth. ${buyerPic} (${buyerCompany}),\n\nTerima kasih atas permintaan penawaran Bapak/Ibu. Dengan senang hati kami mengajukan penawaran harga (Offersheet / Quotation terlampir) untuk rincian berikut:\n\n• Barang: ${product} (HS Code: ${hsCode}) — ${qtyLabel} @ ${unitPriceLabel}/${shipment.unit}\n• Harga FOB ${pol}: ${formatMoney(fobAmount, currency)}${insuranceAmt > 0 ? `\n• Asuransi (Insurance): ${formatMoney(insuranceAmt, currency)}` : ""}${freightAmt > 0 ? `\n• Angkutan Laut ke ${port}: ${formatMoney(freightAmt, currency)}` : ""}\n• Total ${incoterm} ${port}: ${totalLabel}\n\nKETENTUAN PENAWARAN:\n• Kemasan (Packing): ${qtyLabel} dikemas dalam ${packageType} (${containerType})\n• Pengapalan (Shipment): 14–21 hari kerja setelah konfirmasi; kontainer laut, partial shipment tidak diizinkan, transhipment diizinkan\n• Pembayaran (Payment): ${effectiveTerms}${customNote ? `\n• Catatan: ${customNote}` : ""}\n\nKami menantikan pesanan berharga dari Bapak/Ibu dan senantiasa siap membantu.\n\nHormat kami,\n${exporter}\n${signatory} (${signatoryRole})`,
         }
       : {
           subject: `Export Quotation — ${product} (${incoterm})`,
-          body: `Dear ${buyerPic},\n\nThank you for your inquiry. Please find attached our Official Export Quotation for your review:\n\n• Product: ${product} (HS Code: ${hsCode})\n• Quantity: ${qtyLabel}\n• Unit Price: ${unitPriceLabel} / ${shipment.unit}\n• Total Offer (${incoterm} ${port}): ${totalLabel}\n• Payment Terms: ${effectiveTerms}\n• Validity: 14 calendar days from issue date${customNote ? `\n\nAdditional Notes:\n${customNote}` : ""}\n\nShould this offer meet your requirements, kindly reply with your Purchase Order (PO) so we may issue the formal Proforma Invoice promptly.\n\nBest regards,\n${signatory}\n${exporter}`,
+          body: `Dear ${buyerPic},\n\nMany thanks for your enquiry. We are pleased to quote you the following price (Offersheet PDF attached):\n\n• Goods: ${product} (HS Code: ${hsCode}) — ${qtyLabel} @ ${unitPriceLabel}/${shipment.unit}\n• Total FOB ${pol}: ${formatMoney(fobAmount, currency)}\n\nPRICE BREAKDOWN:\n• FOB ${pol}: ${formatMoney(fobAmount, currency)}${insuranceAmt > 0 ? `\n• Insurance: ${formatMoney(insuranceAmt, currency)}` : ""}${freightAmt > 0 ? `\n• Freight to ${port}: ${formatMoney(freightAmt, currency)}` : ""}\n• Total ${incoterm} ${port}: ${totalLabel}\n\nPacking : ${qtyLabel} packed in ${packageType} (${containerType}).\nShipment : 14–21 working days. The cargo will be shipped in container by sea. Partial shipment is prohibited. Transhipment is allowed.\nPayment : ${effectiveTerms}.${customNote ? `\nNotes : ${customNote}` : ""}\n\nLooking forward to your valued order, meanwhile we remain,\n\nYours faithfully,\n${exporter}\n${signatory} (${signatoryRole})`,
         };
   }
 
@@ -380,21 +388,21 @@ function buildTemplateContent(params: {
       return isId
         ? {
             subject: `Finalisasi Order — ${product}`,
-            body: `Yth. ${buyerPic},\n\nMenindaklanjuti diskusi penawaran ${product} (${qtyLabel}, ${incoterm} ${port}, total ${totalLabel}), kami terbuka untuk menyelaraskan detail akhir mengenai harga satuan, kemasan, maupun jadwal muat kontainer ${containerType}.\n\nMohon sampaikan target harga, konfirmasi skema pembayaran (${effectiveTerms}), atau kebutuhan sampel dari tim Anda agar kita dapat mengunci jadwal pengapalan terdekat.\n\nHormat kami,\n${signatory}\n${exporter}`,
+            body: `Yth. ${buyerPic} (${buyerCompany}),\n\nMenindaklanjuti negosiasi penawaran ${product} (${qtyLabel}, ${incoterm} ${port}, total ${totalLabel}), kami siap menyelaraskan detail akhir agar kesepakatan dapat segera difinalisasi.\n\nUntuk membantu mencapai harga yang sesuai bagi Anda, kami terbuka menyesuaikan volume pemesanan, kemasan (${packageType}, ${containerType}), atau skema pembayaran aman (${effectiveTerms}).\n\nMohon konfirmasi keputusan tim Anda agar kami dapat segera menerbitkan Sales Contract dan jadwal muat kontainer.\n\nHormat kami,\n${signatory}\n${signatoryRole}\n${exporter}`,
           }
         : {
             subject: `Finalizing Terms — ${product}`,
-            body: `Dear ${buyerPic},\n\nFollowing up on our quotation for ${product} (${qtyLabel}, ${incoterm} ${port}, total ${totalLabel}), we would be happy to align on final pricing, packaging specifications, payment (${effectiveTerms}), or ${containerType} loading schedules.\n\nPlease share your target terms or sample requests so we can finalize the agreement and secure the earliest vessel space.\n\nBest regards,\n${signatory}\n${exporter}`,
+            body: `Dear ${buyerPic},\n\nFollowing up on our quotation negotiation for ${product} (${qtyLabel}, ${incoterm} ${port}, total ${totalLabel}), we appreciate your constructive feedback.\n\nWhile our quoted pricing reflects high-grade production standards, we would be pleased to discuss container volume optimization (${containerType}), packaging specifications (${packageType}), or aligned payment terms (${effectiveTerms}) to meet your target arrangement.\n\nKindly share your confirmation so we may prepare the Sales Contract and secure vessel space.\n\nYours faithfully,\n${signatory}\n${signatoryRole}\n${exporter}`,
           };
     }
     return isId
       ? {
           subject: `Tindak Lanjut Penawaran — ${product}`,
-          body: `Yth. ${buyerPic} (${buyerCompany}),\n\nKami ingin menindaklanjuti penawaran harga ${product} (${qtyLabel}, ${incoterm} ${port}, total ${totalLabel}) yang sebelumnya kami sampaikan.\n\nPOIN YANG DAPAT DISESUAIKAN:\n• Optimasi muatan kontainer (${containerType}) dan spesifikasi kemasan\n• Pengiriman sampel evaluasi & Certificate of Analysis (CoA)\n• Skema pembayaran aman: ${effectiveTerms}\n\nSilakan sampaikan masukan atau target penyesuaian dari tim Anda agar kita dapat segera memfinalisasi pesanan.\n\nHormat kami,\n${signatory}\n${exporter}`,
+          body: `Yth. ${buyerPic} (${buyerCompany}),\n\nTerima kasih banyak atas surat tanggapan Anda mengenai penawaran harga (${totalLabel}, ${incoterm} ${port}) serta sampel produk ${product}. Kami telah mempertimbangkan seluruh masukan Anda dengan saksama.\n\nKami tentu sangat berkeinginan memenuhi harapan Bapak/Ibu, namun mohon maaf saat ini penurunan harga dari penawaran yang telah disampaikan belum dapat dilakukan. Kualitas produk (${product}, HS Code: ${hsCode}) yang kami kirimkan merupakan mutu terbaik yang tersedia pada tingkat harga tersebut.\n\nMeski demikian, kami yakin dapat memasok kebutuhan Anda di masa mendatang dengan penyesuaian volume, spesifikasi, atau skema pembayaran (${effectiveTerms}) pada harga yang lebih sesuai bagi Anda.\n\nHormat kami,\n${signatory}\n${signatoryRole}\n${exporter}`,
         }
       : {
           subject: `Quotation Follow-Up — ${product}`,
-          body: `Dear ${buyerPic},\n\nWe are following up on our quotation for ${product} (${qtyLabel}, ${incoterm} ${port}, total ${totalLabel}) and would be glad to discuss your feedback.\n\nAREAS WE CAN ALIGN ON:\n• Container load optimization (${containerType}) and packaging format\n• Product sample dispatch & Certificate of Analysis (CoA)\n• Secure payment scheme: ${effectiveTerms}\n\nPlease let us know your target adjustments so we can finalize the best arrangement for your shipment.\n\nBest regards,\n${signatory}\n${exporter}`,
+          body: `Dear ${buyerPic},\n\nMany thanks for your letter regarding the price we quoted (${totalLabel}, ${incoterm} ${port}) and the evaluation samples of ${product}. We have considered your comments carefully.\n\nWe are keen, of course, to meet your wishes, but regret that any reduction in the prices quoted is not possible at present. The quality submitted (${product}, HS Code: ${hsCode}) is the finest available at these prices.\n\nHowever, we believe we will be able to supply you in future orders—through volume scaling or aligned payment terms (${effectiveTerms})—at prices suitable to you.\n\nYours faithfully,\n${signatory}\n${signatoryRole}\n${exporter}`,
         };
   }
 
