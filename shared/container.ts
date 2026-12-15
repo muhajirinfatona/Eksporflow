@@ -321,6 +321,100 @@ export function getPalletPreset(id: string): PalletPreset | undefined {
   return PALLET_PRESETS.find((p) => p.id === id);
 }
 
+export interface RecommendedPalletConfig {
+  presetId: string;
+  palletLength: number;
+  palletWidth: number;
+  palletHeight: number;
+  palletWeight: number;
+  palletCount: number;
+  packagesPerLayer: number;
+  layersPerPallet: number;
+  packagesPerPallet: number;
+}
+
+/**
+ * Menghitung ukuran pallet optimal (sesuai kontainer & kemasan) serta jumlah pallet
+ * berdasarkan kapasitas tumpukan produk per pallet dan batas beban dinamis pallet.
+ */
+export function recommendPalletConfig(
+  item: Pick<LineItem, "quantity" | "quantityUnit" | "weight" | "length" | "width" | "height" | "palletLength" | "palletWidth" | "palletHeight" | "palletWeight">,
+  containerType: ContainerType,
+  preferredPresetId?: string,
+): RecommendedPalletConfig {
+  const spec = containerSpecs[containerType] || containerSpecs["20GP"];
+  const iL = Math.max(1, item.length || 40);
+  const iW = Math.max(1, item.width || 30);
+  const iH = Math.max(1, item.height || 25);
+  const iWeight = Math.max(0.1, item.weight || 1);
+
+  const totalPackages = (() => {
+    if (item.quantityUnit === "MT") return Math.max(1, Math.ceil((item.quantity * 1000) / iWeight));
+    if (item.quantityUnit === "kg") return Math.max(1, Math.ceil(item.quantity / iWeight));
+    return Math.max(1, Math.ceil(item.quantity));
+  })();
+
+  const calcForDims = (pL: number, pW: number, pH: number, maxLoadKg: number) => {
+    const normal = Math.floor(pL / iL) * Math.floor(pW / iW);
+    const rotated = Math.floor(pL / iW) * Math.floor(pW / iL);
+    const packagesPerLayer = Math.max(1, normal, rotated);
+    const layersByHeight = Math.max(1, Math.floor(Math.max(1, spec.innerH - pH) / iH));
+    const maxByWeight = Math.max(1, Math.floor(maxLoadKg / iWeight));
+    const packagesPerPallet = Math.max(1, Math.min(packagesPerLayer * layersByHeight, maxByWeight));
+    const layersPerPallet = Math.max(1, Math.ceil(packagesPerPallet / packagesPerLayer));
+    const palletCount = Math.max(1, Math.ceil(totalPackages / packagesPerPallet));
+    const slots = palletSlotsPerContainer(spec, pL, pW);
+    return { packagesPerLayer, layersPerPallet, packagesPerPallet, palletCount, slots };
+  };
+
+  if (preferredPresetId === "custom") {
+    const pL = Math.max(40, item.palletLength || 120);
+    const pW = Math.max(40, item.palletWidth || 100);
+    const pH = Math.max(5, item.palletHeight || 15);
+    const pWeight = Math.max(1, item.palletWeight || 22);
+    const calc = calcForDims(pL, pW, pH, 1500);
+    return {
+      presetId: "custom",
+      palletLength: pL,
+      palletWidth: pW,
+      palletHeight: pH,
+      palletWeight: pWeight,
+      ...calc,
+    };
+  }
+
+  let chosen = preferredPresetId ? getPalletPreset(preferredPresetId) : undefined;
+  if (!chosen) {
+    // Pilih preset pallet yang memaksimalkan jumlah kemasan per kontainer (slot * muatan per layer)
+    let bestScore = -1;
+    for (const preset of PALLET_PRESETS) {
+      const calc = calcForDims(preset.length, preset.width, preset.height, preset.maxDynamicLoadKg);
+      const fitsItemFootprint =
+        (iL <= preset.length && iW <= preset.width) || (iW <= preset.length && iL <= preset.width);
+      const score = calc.slots * calc.packagesPerLayer + (fitsItemFootprint ? 1000 : 0);
+      if (score > bestScore) {
+        bestScore = score;
+        chosen = preset;
+      }
+    }
+    chosen = chosen || PALLET_PRESETS[0];
+  }
+
+  // Jika kemasan lebih besar dari pallet standar (misal crate besar), sesuaikan agar pallet menopang kemasan
+  const pL = Math.max(chosen.length, Math.min(spec.innerL, iL));
+  const pW = Math.max(chosen.width, Math.min(spec.innerW, iW));
+  const calc = calcForDims(pL, pW, chosen.height, chosen.maxDynamicLoadKg);
+
+  return {
+    presetId: chosen.id,
+    palletLength: pL,
+    palletWidth: pW,
+    palletHeight: chosen.height,
+    palletWeight: chosen.tareWeight,
+    ...calc,
+  };
+}
+
 export type ContainerInput = Pick<Shipment, "containerType" | "cartonLength" | "cartonWidth" | "cartonHeight" | "cartonWeight" | "cartonQty"> & {
   lineItems: LineItem[];
 };

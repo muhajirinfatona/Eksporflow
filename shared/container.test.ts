@@ -6,6 +6,7 @@ import {
   calculateStuffingOptimizationMatrix,
   getPackagingPreset,
   getPalletPreset,
+  recommendPalletConfig,
   resolveUncefactCode,
 } from "./container";
 import { initialShipment } from "./shipment";
@@ -129,5 +130,29 @@ describe("resolveUncefactCode & Packaging Presets", () => {
     expect(matrix.layersCount).toBe(2);   // 239 / 88 = 2
     expect(matrix.recommendedPieces).toBeLessThanOrEqual(80);
     expect(matrix.limitingFactor).toBeDefined();
+  });
+
+  it("merekomendasikan ukuran pallet dan jumlah pallet berdasarkan tumpukan produk", () => {
+    const rec = recommendPalletConfig(
+      {
+        quantity: 18000,
+        quantityUnit: "kg",
+        weight: 50,
+        length: 90,
+        width: 60,
+        height: 22,
+        palletLength: 120,
+        palletWidth: 100,
+        palletHeight: 15,
+        palletWeight: 22,
+      },
+      "20GP",
+    );
+    expect(rec.palletLength).toBeGreaterThanOrEqual(110);
+    expect(rec.palletWidth).toBeGreaterThanOrEqual(80);
+    expect(rec.packagesPerLayer).toBeGreaterThanOrEqual(2);
+    expect(rec.packagesPerPallet).toBeGreaterThan(0);
+    // 18.000 kg / 50 kg = 360 karung; jumlah pallet = ceil(360 / packagesPerPallet)
+    expect(rec.palletCount).toBe(Math.ceil(360 / rec.packagesPerPallet));
   });
 });

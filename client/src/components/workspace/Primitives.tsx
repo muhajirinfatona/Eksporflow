@@ -1,4 +1,4 @@
-import { PACKAGING_PRESETS } from "@shared/container";
+import { PACKAGING_PRESETS, PALLET_PRESETS, recommendPalletConfig, type ContainerType } from "@shared/container";
 import { clamp, formatMoney } from "@shared/format";
 import type { Pricing } from "@shared/pricing";
 import { computeRecommendations, type ScreenId } from "@shared/risk";
@@ -380,11 +380,13 @@ export function LineItemsEditor({
   items,
   updateItems,
   currency,
+  containerType = "20GP",
   onOpenCatalog,
 }: {
   items: LineItem[];
   updateItems: (items: LineItem[]) => void;
   currency: string;
+  containerType?: ContainerType;
   onOpenCatalog?: () => void;
 }) {
   const packagingOptions = ["Karton box", "Karung goni", "Drum", "Sack", "Crate kayu", "IBC Tank 1000L"];
@@ -404,22 +406,55 @@ export function LineItemsEditor({
     const preset = PACKAGING_PRESETS.find((p) => p.name === selectedValue);
     if (preset) {
       updateItems(
-        items.map((item) =>
-          item.id === id
-            ? ({
-                ...item,
-                packagingType: preset.name,
-                length: preset.length,
-                width: preset.width,
-                height: preset.height,
-                ...(preset.recommendedMaxPayloadKg ? { weight: preset.recommendedMaxPayloadKg } : {}),
-              } as LineItem)
-            : item,
-        ),
+        items.map((item) => {
+          if (item.id !== id) return item;
+          const nextItem: LineItem = {
+            ...item,
+            packagingType: preset.name,
+            length: preset.length,
+            width: preset.width,
+            height: preset.height,
+            ...(preset.recommendedMaxPayloadKg ? { weight: preset.recommendedMaxPayloadKg } : {}),
+          };
+          if (nextItem.palletEnabled) {
+            const rec = recommendPalletConfig(nextItem, containerType);
+            nextItem.palletLength = rec.palletLength;
+            nextItem.palletWidth = rec.palletWidth;
+            nextItem.palletHeight = rec.palletHeight;
+            nextItem.palletWeight = rec.palletWeight;
+            nextItem.palletCount = rec.palletCount;
+          }
+          return nextItem;
+        }),
       );
       return;
     }
     updateItem(id, "packagingType", selectedValue);
+  };
+  const applyPalletPreset = (id: string, presetId: string) => {
+    updateItems(
+      items.map((item) => {
+        if (item.id !== id) return item;
+        const rec = recommendPalletConfig(item, containerType, presetId);
+        return {
+          ...item,
+          palletLength: rec.palletLength,
+          palletWidth: rec.palletWidth,
+          palletHeight: rec.palletHeight,
+          palletWeight: rec.palletWeight,
+          palletCount: rec.palletCount,
+        };
+      }),
+    );
+  };
+  const getMatchedPalletPresetId = (item: LineItem) => {
+    const matched = PALLET_PRESETS.find(
+      (p) =>
+        Math.abs(p.length - item.palletLength) < 0.5 &&
+        Math.abs(p.width - item.palletWidth) < 0.5 &&
+        Math.abs(p.height - item.palletHeight) < 0.5,
+    );
+    return matched ? matched.id : "custom";
   };
   const numericFields = [
     "quantity",
@@ -435,20 +470,40 @@ export function LineItemsEditor({
     "height",
     "weight",
   ];
+  const stackSensitiveFields = ["quantity", "quantityUnit", "length", "width", "height", "weight"];
   const updateItem = (id: string, field: keyof LineItem, value: string) =>
     updateItems(
-      items.map((item) =>
-        item.id === id
-          ? ({
-              ...item,
-              [field]: numericFields.includes(field) ? clamp(Number(value)) : value,
-            } as LineItem)
-          : item,
-      ),
+      items.map((item) => {
+        if (item.id !== id) return item;
+        const nextItem = {
+          ...item,
+          [field]: numericFields.includes(field) ? clamp(Number(value)) : value,
+        } as LineItem;
+        if (nextItem.palletEnabled && stackSensitiveFields.includes(field)) {
+          const rec = recommendPalletConfig(nextItem, containerType, "custom");
+          nextItem.palletCount = rec.palletCount;
+        }
+        return nextItem;
+      }),
     );
   const updateBoolean = (id: string, field: keyof LineItem, value: boolean) =>
     updateItems(
-      items.map((item) => (item.id === id ? ({ ...item, [field]: value } as LineItem) : item)),
+      items.map((item) => {
+        if (item.id !== id) return item;
+        const nextItem = { ...item, [field]: value } as LineItem;
+        if (field === "palletEnabled" && value) {
+          const rec = recommendPalletConfig(nextItem, containerType);
+          return {
+            ...nextItem,
+            palletLength: rec.palletLength,
+            palletWidth: rec.palletWidth,
+            palletHeight: rec.palletHeight,
+            palletWeight: rec.palletWeight,
+            palletCount: rec.palletCount,
+          };
+        }
+        return nextItem;
+      }),
     );
   const addItem = () =>
     updateItems([
@@ -665,8 +720,28 @@ export function LineItemsEditor({
                 />{" "}
                 Tambahkan pallet kayu
               </label>
-              {item.palletEnabled && (
+              {item.palletEnabled && (() => {
+                const palletStackInfo = recommendPalletConfig(item, containerType, "custom");
+                return (
                 <>
+                  <label>
+                    Standar pallet
+                    <select
+                      value={getMatchedPalletPresetId(item)}
+                      onChange={(event) => {
+                        if (event.target.value !== "custom") {
+                          applyPalletPreset(item.id, event.target.value);
+                        }
+                      }}
+                    >
+                      {PALLET_PRESETS.map((preset) => (
+                        <option key={preset.id} value={preset.id}>
+                          {preset.standard} ({preset.length}×{preset.width} cm)
+                        </option>
+                      ))}
+                      <option value="custom">Ukuran kustom</option>
+                    </select>
+                  </label>
                   <label>
                     Jumlah pallet
                     <input
@@ -717,8 +792,23 @@ export function LineItemsEditor({
                     />
                     <span>kg</span>
                   </label>
+                  <div className="pallet-stack-hint">
+                    <span>
+                      Rekomendasi tumpukan: <b>{palletStackInfo.packagesPerPallet} kemasan/pallet</b> ({palletStackInfo.packagesPerLayer}/lapis × {palletStackInfo.layersPerPallet} tumpuk) · Butuh <b>{palletStackInfo.palletCount} pallet</b>
+                    </span>
+                    {item.palletCount !== palletStackInfo.palletCount && (
+                      <button
+                        type="button"
+                        className="pallet-auto-btn"
+                        onClick={() => applyPalletPreset(item.id, getMatchedPalletPresetId(item))}
+                      >
+                        Sesuaikan ({palletStackInfo.palletCount})
+                      </button>
+                    )}
+                  </div>
                 </>
-              )}
+                );
+              })()}
             </div>
             {!packagingOptions.includes(item.packagingType) && (
               <div className="custom-packaging-note">

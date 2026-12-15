@@ -231,6 +231,7 @@ export function ContainerModule({
           items={shipment.lineItems}
           updateItems={updateLineItems}
           currency={shipment.currency}
+          containerType={shipment.containerType}
           onOpenCatalog={() => navigate("products")}
         />
         <div className="row-actions cargo-panel-actions">
