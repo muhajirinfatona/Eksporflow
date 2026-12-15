@@ -6,7 +6,6 @@ import { ArrowDownRight, ArrowUpRight, Check, FileText, Package, PenLine, Rotate
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { LineItemsEditor, SectionTitle, SelectField, StatusPill, UsageBar } from "./Primitives";
 
 type ThreeEngine = {
@@ -16,6 +15,58 @@ type ThreeEngine = {
   controls: OrbitControls;
   cargoGroup: THREE.Group;
 };
+
+function createJuteSackGeometry(length: number, height: number, depth: number): THREE.BufferGeometry {
+  const geom = new THREE.BoxGeometry(length, height, depth, 14, 6, 12);
+  const pos = geom.attributes.position;
+  const halfL = length / 2 || 1;
+  const halfH = height / 2 || 1;
+  const halfD = depth / 2 || 1;
+
+  for (let i = 0; i < pos.count; i += 1) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const z = pos.getZ(i);
+    const nx = x / halfL;
+    const ny = y / halfH;
+    const nz = z / halfD;
+
+    // Pinch all four stitched edges & corners while keeping a plump convex pillow center
+    const edgeFactor = Math.max(0.02, (1 - nx * nx * 0.88) * (1 - nz * nz * 0.88));
+    const pinchedY = y * (0.14 + 0.86 * Math.pow(edgeFactor, 0.52));
+    const cornerFlare = 1 + 0.06 * (nx * nx) * (nz * nz);
+    const waistBulge = 1 + 0.04 * (1 - ny * ny);
+
+    pos.setXYZ(i, x * cornerFlare * waistBulge, pinchedY, z * cornerFlare * waistBulge);
+  }
+
+  geom.computeVertexNormals();
+  return geom;
+}
+
+function createJuteWeaveTexture(): THREE.CanvasTexture | null {
+  if (typeof document === "undefined") return null;
+  const canvas = document.createElement("canvas");
+  canvas.width = 64;
+  canvas.height = 64;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+
+  ctx.fillStyle = "#c89958";
+  ctx.fillRect(0, 0, 64, 64);
+
+  for (let i = 0; i < 64; i += 4) {
+    ctx.fillStyle = i % 8 === 0 ? "rgba(120, 78, 34, 0.28)" : "rgba(235, 205, 155, 0.22)";
+    ctx.fillRect(i, 0, 2, 64);
+    ctx.fillRect(0, i, 64, 2);
+  }
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapT = THREE.RepeatWrapping;
+  texture.repeat.set(3, 3);
+  return texture;
+}
 
 function createCargoGeometry(item: LineItem): THREE.BufferGeometry {
   const packagingType = item.packagingType.toLowerCase();
@@ -28,17 +79,10 @@ function createCargoGeometry(item: LineItem): THREE.BufferGeometry {
     );
   }
   if (packagingType.includes("karung") || packagingType.includes("sack") || packagingType.includes("goni")) {
-    const length = Math.max(8, item.length - 4);
-    const height = Math.max(8, item.height - 3);
-    const depth = Math.max(8, item.width - 4);
-    const radius = Math.min(12, Math.max(2, Math.min(length, height, depth) / 3));
-    return new RoundedBoxGeometry(
-      length,
-      height,
-      depth,
-      5,
-      radius,
-    );
+    const length = Math.max(10, item.length - 2);
+    const height = Math.max(8, item.height);
+    const depth = Math.max(10, item.width - 2);
+    return createJuteSackGeometry(length, height, depth);
   }
   return new THREE.BoxGeometry(
     Math.max(5, item.length - 2),
@@ -434,37 +478,52 @@ function Container3DSimulator({
     const baseLift = items.some((item) => item.palletEnabled)
       ? Math.max(...items.map((item) => (item.palletEnabled ? item.palletHeight : 0)))
       : 0;
+    const juteTexture = createJuteWeaveTexture();
     items.forEach((item) => {
       const itemUnits = Math.min(item.quantity, Math.max(0, previewUnits - slot));
+      if (itemUnits <= 0) return;
+      const pkgLower = item.packagingType.toLowerCase();
+      const isSack = pkgLower.includes("karung") || pkgLower.includes("goni") || pkgLower.includes("sack");
+      const itemColor =
+        palette[item.packagingType] ||
+        (pkgLower.includes("drum")
+          ? palette.Drum
+          : isSack
+            ? palette["Karung goni"]
+            : pkgLower.includes("ibc")
+              ? palette["IBC Tank"]
+              : pkgLower.includes("crate")
+                ? palette["Crate kayu"]
+                : palette["Karton box"]);
+      const itemGeometry = createCargoGeometry(item);
+      const itemMaterial = isSack
+        ? new THREE.MeshStandardMaterial({
+            color: itemColor,
+            map: juteTexture,
+            roughness: 0.92,
+            metalness: 0.02,
+            transparent: true,
+            opacity: 0.95,
+          })
+        : new THREE.MeshLambertMaterial({
+            color: itemColor,
+            transparent: true,
+            opacity: 0.86,
+          });
+      const layerStep = isSack ? cellH * 0.92 : cellH;
+
       for (let index = 0; index < itemUnits; index += 1) {
         const layer = Math.floor(slot / (fitL * fitW));
         const row = Math.floor(slot / fitL) % fitW;
         const col = slot % fitL;
         if (layer >= fitH) break;
-        const box = new THREE.Mesh(
-          createCargoGeometry(item),
-          new THREE.MeshLambertMaterial({
-            color:
-              palette[item.packagingType] ||
-              (item.packagingType.toLowerCase().includes("drum")
-                ? palette.Drum
-                : item.packagingType.toLowerCase().includes("karung")
-                  ? palette["Karung goni"]
-                  : item.packagingType.toLowerCase().includes("ibc")
-                    ? palette["IBC Tank"]
-                    : item.packagingType.toLowerCase().includes("crate")
-                      ? palette["Crate kayu"]
-                      : palette["Karton box"]),
-            transparent: true,
-            opacity: 0.86,
-          }),
-        );
-        box.position.set(
+        const mesh = new THREE.Mesh(itemGeometry, itemMaterial);
+        mesh.position.set(
           -cL / 2 + cellL * col + item.length / 2,
-          baseLift + item.height / 2 + cellH * layer,
+          baseLift + item.height / 2 + layerStep * layer,
           -cW / 2 + cellW * row + item.width / 2,
         );
-        engine.cargoGroup.add(box);
+        engine.cargoGroup.add(mesh);
         slot += 1;
       }
     });
