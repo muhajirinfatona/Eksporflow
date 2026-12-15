@@ -8712,6 +8712,10 @@ textarea:focus-visible {
   background: #f8fafc;
 }
 
+.cargo-input-toolbar-single {
+  grid-template-columns: minmax(260px, 380px);
+}
+
 .cargo-panel-actions {
   margin-top: 16px;
   padding-top: 14px;

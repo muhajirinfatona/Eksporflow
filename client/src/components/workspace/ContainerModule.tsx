@@ -1,4 +1,3 @@
-import { PACKAGING_PRESETS, PALLET_PRESETS, resolveUncefactCode } from "@shared/container";
 import { formatNumber } from "@shared/format";
 import type { ScreenId } from "@shared/risk";
 import { emptyLineItem, type ContainerCalc, type LineItem, type Shipment } from "@shared/shipment";
@@ -107,7 +106,6 @@ export function ContainerModule({
   navigate: (screen: ScreenId) => void;
 }) {
   const overload = container.weightUtilization > 100 || container.volumeUtilization > 100;
-  const [selectedPresetId, setSelectedPresetId] = useState("");
   const limitingReason =
     container.byPallet > Math.max(container.byVolume, container.byWeight)
       ? `Pallet meminta ${container.byPallet}`
@@ -116,31 +114,6 @@ export function ContainerModule({
         : container.byWeight > 1
         ? `Berat meminta ${container.byWeight}`
         : "1 kontainer cukup";
-  const applyPreset = (presetId: string) => {
-    setSelectedPresetId(presetId);
-    const preset = PACKAGING_PRESETS.find((item) => item.id === presetId);
-    if (!preset) return;
-    const firstItem = shipment.lineItems[0];
-    if (!firstItem) return;
-    if (preset.category === "custom") {
-      updateLineItems([
-        { ...firstItem, packagingType: "Kemasan custom" },
-        ...shipment.lineItems.slice(1),
-      ]);
-      return;
-    }
-    updateLineItems([
-      {
-        ...firstItem,
-        packagingType: preset.name,
-        length: preset.length,
-        width: preset.width,
-        height: preset.height,
-        ...(preset.recommendedMaxPayloadKg ? { weight: preset.recommendedMaxPayloadKg } : {}),
-      },
-      ...shipment.lineItems.slice(1),
-    ]);
-  };
   return (
     <div className="module-stack">
       <section className={`load-result load-result-hero ${overload ? "overload" : ""}`}>
@@ -241,29 +214,17 @@ export function ContainerModule({
         <SectionTitle
           eyebrow="DAFTAR PRODUK"
           title="Rincian komoditas & kuantitas muatan"
-          description="Pilih preset kemasan standar untuk mengisi dimensi awal, lalu sesuaikan kuantitas, ukuran, berat, susut, dan pallet setiap komoditas."
+          description="Pilih jenis kemasan pada setiap produk untuk mengisi dimensi awal otomatis, lalu sesuaikan kuantitas, ukuran, berat, susut, dan pallet."
         />
-        <div className="cargo-input-toolbar">
-          <SelectField
-            label="Preset kemasan standar"
-            value={selectedPresetId}
-            onChange={applyPreset}
-          >
-            <option value="">Pilih jenis kemasan (otomatis isi dimensi &amp; berat)...</option>
-            {PACKAGING_PRESETS.map((preset) => (
-              <option key={preset.id} value={preset.id}>
-                [{preset.uncefactCode}] {preset.category === "custom" ? "Kemasan custom (isi manual)" : preset.name.split(" (")[0]}
-              </option>
-            ))}
-          </SelectField>
+        <div className="cargo-input-toolbar cargo-input-toolbar-single">
           <SelectField
             label="Tipe kontainer"
             value={shipment.containerType}
             onChange={(value) => update("containerType", value as Shipment["containerType"])}
           >
-            <option value="20GP">20&apos; General Purpose</option>
-            <option value="40GP">40&apos; General Purpose</option>
-            <option value="40HC">40&apos; High Cube</option>
+            <option value="20GP">20&apos; General Purpose (589 × 235 × 239 cm)</option>
+            <option value="40GP">40&apos; General Purpose (1203 × 235 × 239 cm)</option>
+            <option value="40HC">40&apos; High Cube (1203 × 235 × 269 cm)</option>
           </SelectField>
         </div>
         <LineItemsEditor

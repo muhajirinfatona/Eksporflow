@@ -1,3 +1,4 @@
+import { PACKAGING_PRESETS } from "@shared/container";
 import { clamp, formatMoney } from "@shared/format";
 import type { Pricing } from "@shared/pricing";
 import { computeRecommendations, type ScreenId } from "@shared/risk";
@@ -387,6 +388,39 @@ export function LineItemsEditor({
   onOpenCatalog?: () => void;
 }) {
   const packagingOptions = ["Karton box", "Karung goni", "Drum", "Sack", "Crate kayu", "IBC Tank 1000L"];
+  const presetPackagingNames = PACKAGING_PRESETS.filter((p) => p.category !== "custom").map((p) => p.name);
+  const isKnownPackaging = (val: string) =>
+    presetPackagingNames.includes(val) || packagingOptions.includes(val);
+  const applyPackagingSelection = (id: string, selectedValue: string) => {
+    if (selectedValue === "__custom") {
+      const current = items.find((i) => i.id === id);
+      updateItem(
+        id,
+        "packagingType",
+        current && isKnownPackaging(current.packagingType) ? "Kemasan custom" : current?.packagingType || "Kemasan custom",
+      );
+      return;
+    }
+    const preset = PACKAGING_PRESETS.find((p) => p.name === selectedValue);
+    if (preset) {
+      updateItems(
+        items.map((item) =>
+          item.id === id
+            ? ({
+                ...item,
+                packagingType: preset.name,
+                length: preset.length,
+                width: preset.width,
+                height: preset.height,
+                ...(preset.recommendedMaxPayloadKg ? { weight: preset.recommendedMaxPayloadKg } : {}),
+              } as LineItem)
+            : item,
+        ),
+      );
+      return;
+    }
+    updateItem(id, "packagingType", selectedValue);
+  };
   const numericFields = [
     "quantity",
     "unitPrice",
@@ -542,26 +576,25 @@ export function LineItemsEditor({
               <label>
                 Jenis kemasan
                 <select
-                  value={packagingOptions.includes(item.packagingType) ? item.packagingType : "__custom"}
-                  onChange={(event) =>
-                    updateItem(
-                      item.id,
-                      "packagingType",
-                      event.target.value === "__custom"
-                        ? packagingOptions.includes(item.packagingType)
-                          ? "Kemasan custom"
-                          : item.packagingType
-                        : event.target.value,
-                    )
-                  }
+                  value={isKnownPackaging(item.packagingType) ? item.packagingType : "__custom"}
+                  onChange={(event) => applyPackagingSelection(item.id, event.target.value)}
                 >
-                  {packagingOptions.map((option) => (
-                    <option key={option}>{option}</option>
+                  {PACKAGING_PRESETS.filter((p) => p.category !== "custom").map((preset) => (
+                    <option key={preset.id} value={preset.name}>
+                      [{preset.uncefactCode}] {preset.name.split(" (")[0]}
+                    </option>
                   ))}
-                  <option value="__custom">Kemasan lain…</option>
+                  {packagingOptions
+                    .filter((opt) => !presetPackagingNames.includes(opt) && item.packagingType === opt)
+                    .map((option) => (
+                      <option key={option} value={option}>
+                        {option}
+                      </option>
+                    ))}
+                  <option value="__custom">Kemasan lain (isi manual)…</option>
                 </select>
               </label>
-              {!packagingOptions.includes(item.packagingType) && (
+              {!isKnownPackaging(item.packagingType) && (
                 <label>
                   Nama kemasan
                   <input
