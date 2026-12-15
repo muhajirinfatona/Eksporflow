@@ -99,14 +99,20 @@ export function ContainerModule({
   };
   return (
     <div className="module-stack">
-      <div className="cargo-workspace-grid">
-      <section className={`load-result ${overload ? "overload" : ""}`}>
-          <div className="load-result-head">
-            <span className="eyebrow light">STUFFING ESTIMATE</span>
-            <StatusPill tone={overload ? "amber" : "green"}>
-              {overload ? "Melebihi batas input" : "Dalam batas kapasitas terhitung"}
-            </StatusPill>
+      <section className={`load-result load-result-hero ${overload ? "overload" : ""}`}>
+        <div className="load-result-head">
+          <div className="load-result-title">
+            <span className="eyebrow light">ESTIMASI MUATAN KONTAINER</span>
+            <small>
+              Ringkasan kapasitas per unit {shipment.containerType} ({container.name}) dan kebutuhan total pengapalan
+            </small>
           </div>
+          <StatusPill tone={overload ? "amber" : "green"}>
+            {overload ? "Melebihi batas kapasitas" : "Dalam batas kapasitas terhitung"}
+          </StatusPill>
+        </div>
+
+        <div className="load-hero-main">
           <div className="container-visual">
             <div className="container-shell">
               <div
@@ -127,13 +133,12 @@ export function ContainerModule({
               <small>{container.name}</small>
             </div>
           </div>
+
           <div className="load-numbers">
             <div>
               <span>KEMASAN / KONTAINER</span>
               <strong>{formatNumber(container.packagesPerContainer, 0)}</strong>
-              <small>
-                {container.primaryPackagingType || shipment.packageType}
-              </small>
+              <small>{container.primaryPackagingType || shipment.packageType}</small>
             </div>
             <div>
               <span>TOTAL VOLUME</span>
@@ -143,48 +148,48 @@ export function ContainerModule({
               <small>Kapasitas {formatNumber(container.volume, 1)} m³ / unit</small>
             </div>
             <div>
-              <span>TOTAL WEIGHT</span>
+              <span>BERAT MUATAN</span>
               <strong>
                 {formatNumber(container.totalWeight, 0)} <small>kg</small>
               </strong>
               <small>Batas {formatNumber(container.weight / 1000, 1)} ton / unit</small>
             </div>
-          </div>
-          <div className="optional-calc-note">
-            <span>Estimasi jumlah kontainer (opsional)</span>
-            <b>{container.containers} unit</b>
-            <small>{limitingReason}</small>
-          </div>
-          <div className="load-simulation-strip">
             <div>
-              <span>VOLUME PRODUK</span>
-              <b>{formatNumber(container.productVolume, 2)} m³</b>
-            </div>
-            <div>
-              <span>VOLUME PALLET</span>
-              <b>{formatNumber(container.palletVolume, 2)} m³</b>
-            </div>
-            <div>
-              <span>BERAT NET</span>
-              <b>{formatNumber(container.netWeight, 0)} kg</b>
-            </div>
-            <div>
-              <span>BERAT KOTOR</span>
-              <b>{formatNumber(container.grossWeight, 0)} kg</b>
-            </div>
-            <div>
-              <span>BERAT SUSUT</span>
-              <b>{formatNumber(container.shrinkageLoss, 0)} kg</b>
-            </div>
-            <div>
-              <span>POSISI PALLET</span>
-              <b>
-                {container.palletSlotsPerContainer > 0
-                  ? `${container.palletCount} / ${container.palletSlotsPerContainer * container.containers}`
-                  : "—"}
-              </b>
+              <span>ESTIMASI KONTAINER</span>
+              <strong>
+                {container.containers} <small>unit</small>
+              </strong>
+              <small>{limitingReason}</small>
             </div>
           </div>
+        </div>
+
+        <div className="load-simulation-strip">
+          <div>
+            <span>VOLUME PRODUK</span>
+            <b>{formatNumber(container.productVolume, 2)} m³</b>
+          </div>
+          <div>
+            <span>VOLUME PALLET</span>
+            <b>{formatNumber(container.palletVolume, 2)} m³</b>
+          </div>
+          <div>
+            <span>BERAT NET</span>
+            <b>{formatNumber(container.netWeight, 0)} kg</b>
+          </div>
+          <div>
+            <span>BERAT SUSUT</span>
+            <b>{formatNumber(container.shrinkageLoss, 0)} kg</b>
+          </div>
+          <div>
+            <span>POSISI PALLET</span>
+            <b>
+              {container.palletSlotsPerContainer > 0
+                ? `${container.palletCount} / ${container.palletSlotsPerContainer * container.containers}`
+                : "—"}
+            </b>
+          </div>
+        </div>
       </section>
 
       {/* Full-width Line Items Table so product columns breathe comfortably */}
@@ -192,15 +197,15 @@ export function ContainerModule({
         <SectionTitle
           eyebrow="DAFTAR PRODUK"
           title="Rincian komoditas & kuantitas muatan"
-          description="Pilih preset kemasan di sini, lalu sesuaikan QTY barang, ukuran, berat, susut, dan pallet setiap komoditas."
+          description="Pilih preset kemasan standar untuk mengisi dimensi awal, lalu sesuaikan kuantitas, ukuran, berat, susut, dan pallet setiap komoditas."
         />
         <div className="cargo-input-toolbar">
           <SelectField
-            label="Preset kemasan standar (otomatis isi dimensi & berat)"
+            label="Preset kemasan standar"
             value={selectedPresetId}
             onChange={applyPreset}
           >
-            <option value="">Pilih jenis kemasan...</option>
+            <option value="">Pilih jenis kemasan (otomatis isi dimensi &amp; berat)...</option>
             {PACKAGING_PRESETS.map((preset) => (
               <option key={preset.id} value={preset.id}>
                 [{preset.uncefactCode}] {preset.category === "custom" ? "Kemasan custom (isi manual)" : preset.name.split(" (")[0]}
@@ -223,7 +228,7 @@ export function ContainerModule({
           currency={shipment.currency}
           onOpenCatalog={() => navigate("products")}
         />
-        <div className="row-actions" style={{ marginTop: 14 }}>
+        <div className="row-actions cargo-panel-actions">
           <button type="button" className="ghost-button" onClick={() => navigate("documents")}>
             <FileText size={14} /> Lihat Packing List
           </button>
@@ -232,7 +237,6 @@ export function ContainerModule({
           </button>
         </div>
       </section>
-      </div>
 
       <Container3DSimulator shipment={shipment} container={container} />
 

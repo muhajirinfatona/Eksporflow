@@ -4696,15 +4696,14 @@ textarea:focus-visible {
 .line-items-table {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  overflow-x: auto;
+  gap: 10px;
 }
 
 .line-item-row {
   display: grid;
-  grid-template-columns: minmax(150px, 1.5fr) minmax(82px, 0.85fr) minmax(112px, 0.9fr) minmax(90px, 0.95fr) minmax(92px, 0.95fr) 30px;
+  grid-template-columns: minmax(180px, 1.8fr) minmax(96px, 0.85fr) minmax(155px, 1.15fr) minmax(148px, 1.1fr) minmax(118px, 0.9fr) 32px;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
 .line-item-header {
@@ -4818,13 +4817,13 @@ textarea:focus-visible {
 }
 
 .line-item-detail {
-  display: flex;
-  align-items: flex-end;
-  gap: 8px;
-  padding: 9px 2px 2px;
+  display: grid;
+  grid-template-columns: minmax(155px, 1.35fr) repeat(5, minmax(92px, 0.85fr)) minmax(175px, 1.2fr);
+  align-items: end;
+  gap: 10px 10px;
+  padding: 12px 2px 2px;
   border-top: 1px dashed var(--line-strong);
-  margin-top: 9px;
-  overflow-x: auto;
+  margin-top: 12px;
 }
 
 .line-item-detail label {
@@ -4835,12 +4834,13 @@ textarea:focus-visible {
   color: var(--ink-secondary);
   font-size: 11.5px;
   font-weight: 600;
-  flex: 0 0 108px;
-  min-width: 108px;
+  min-width: 0;
 }
 
-.line-item-detail label:first-child {
-  flex-basis: 145px;
+@media (max-width: 960px) {
+  .line-item-detail {
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  }
 }
 
 .line-item-detail select,
@@ -4851,9 +4851,13 @@ textarea:focus-visible {
   border-radius: 6px;
   background: #ffffff;
   color: var(--ink);
-  padding: 5px 8px;
+  padding: 5px 28px 5px 8px;
   font-size: 12.5px;
   font-variant-numeric: tabular-nums;
+}
+
+.line-item-detail select {
+  padding-right: 8px;
 }
 
 .line-item-detail label > span {
@@ -4868,11 +4872,11 @@ textarea:focus-visible {
 .line-item-detail .pallet-toggle {
   flex-direction: row;
   align-items: center;
-  gap: 6px;
-  flex-basis: 165px;
-  min-width: 165px;
+  gap: 7px;
   height: 33px;
   color: var(--ink-secondary);
+  cursor: pointer;
+  white-space: nowrap;
 }
 
 .line-item-detail .pallet-toggle input {
@@ -8698,13 +8702,21 @@ textarea:focus-visible {
 
 .cargo-input-toolbar {
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(220px, 0.7fr);
-  gap: 12px;
-  padding: 12px;
-  margin: 4px 0 14px;
+  grid-template-columns: minmax(0, 1.4fr) minmax(240px, 0.8fr);
+  align-items: end;
+  gap: 14px;
+  padding: 12px 14px;
+  margin: 4px 0 16px;
   border: 1px solid var(--line);
   border-radius: 10px;
   background: #f8fafc;
+}
+
+.cargo-panel-actions {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  justify-content: flex-end;
 }
 
 @media (max-width: 700px) {
@@ -8780,8 +8792,80 @@ textarea:focus-visible {
 .load-result-head {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
-  gap: 10px;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.load-result-title {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.load-result-title small {
+  color: #cbd5e1;
+  font-size: 12px;
+}
+
+.load-hero-main {
+  display: grid;
+  grid-template-columns: minmax(250px, 0.9fr) minmax(0, 2fr);
+  gap: 18px;
+  align-items: center;
+  margin: 16px 0 14px;
+}
+
+.load-result-hero .container-visual {
+  margin: 0;
+  justify-content: flex-start;
+}
+
+.load-result-hero .container-shell {
+  width: 72%;
+}
+
+.load-result-hero .container-end {
+  width: 28%;
+}
+
+.load-result-hero .load-numbers {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.load-result-hero .load-numbers > div {
+  border-top: 0;
+  border-left: 1px solid rgba(255, 255, 255, 0.14);
+  padding-top: 0;
+  padding-left: 14px;
+}
+
+.load-result-hero .load-simulation-strip {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin-top: 12px;
+  padding-top: 12px;
+}
+
+@media (max-width: 1100px) {
+  .load-hero-main {
+    grid-template-columns: 1fr;
+  }
+
+  .load-result-hero .load-numbers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .load-result-hero .load-numbers > div {
+    border-left: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    padding-left: 0;
+    padding-top: 10px;
+  }
+
+  .load-result-hero .load-simulation-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 .container-visual {
