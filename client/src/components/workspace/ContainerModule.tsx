@@ -87,6 +87,7 @@ export function ContainerModule({
   };
   return (
     <div className="module-stack">
+      <div className="cargo-workspace-grid">
       <section className={`load-result ${overload ? "overload" : ""}`}>
           <div className="load-result-head">
             <span className="eyebrow light">STUFFING ESTIMATE</span>
@@ -175,7 +176,7 @@ export function ContainerModule({
       </section>
 
       {/* Full-width Line Items Table so product columns breathe comfortably */}
-      <section className="panel panel-padding">
+      <section className="panel panel-padding cargo-details-panel">
         <SectionTitle
           eyebrow="DAFTAR PRODUK"
           title="Rincian komoditas & kuantitas muatan"
@@ -219,6 +220,7 @@ export function ContainerModule({
           </button>
         </div>
       </section>
+      </div>
 
       <Container3DSimulator shipment={shipment} container={container} />
 

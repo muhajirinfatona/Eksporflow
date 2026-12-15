@@ -8669,6 +8669,29 @@ textarea:focus-visible {
   align-items: stretch;
 }
 
+.cargo-workspace-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(340px, 0.85fr);
+  grid-template-areas: "details summary";
+  gap: 16px;
+  align-items: start;
+}
+
+.cargo-details-panel {
+  grid-area: details;
+  min-width: 0;
+}
+
+.cargo-workspace-grid > .load-result {
+  grid-area: summary;
+  position: sticky;
+  top: 16px;
+}
+
+.cargo-details-panel .section-title {
+  margin-bottom: 16px;
+}
+
 .container-top-grid > * {
   min-width: 0;
 }
@@ -8693,6 +8716,17 @@ textarea:focus-visible {
 @media (max-width: 1100px) {
   .container-top-grid {
     grid-template-columns: 1fr;
+  }
+
+  .cargo-workspace-grid {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "details"
+      "summary";
+  }
+
+  .cargo-workspace-grid > .load-result {
+    position: static;
   }
 }
 
