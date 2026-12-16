@@ -841,7 +841,7 @@ export function LineItemsEditor({
                         <b>Pelindung &amp; susun:</b> {compliance.rule.protector}. {compliance.rule.stackingRule}
                       </div>
                       <div>
-                        <b>Rekomendasi tumpukan:</b> {palletStackInfo.packagesPerPallet} kemasan/tumpukan ({palletStackInfo.packagesPerLayer}/lapis × {palletStackInfo.layersPerPallet} tumpuk) · Butuh <b>{palletStackInfo.palletCount} pallet</b>
+                        <b>Rekomendasi tumpukan:</b> {palletStackInfo.packagesPerPallet} kemasan/tumpukan ({palletStackInfo.packagesPerLayer}/lapis × {palletStackInfo.layersPerPallet} tumpuk) · Butuh <b>{loadMode === "fcl" ? calculateFullContainerCapacity(containerType, item).palletCount : palletStackInfo.palletCount} pallet</b>
                       </div>
                       {compliance.hasOverhang && (
                         <div style={{ color: "#b91c1c", fontWeight: 600 }}>
@@ -854,7 +854,7 @@ export function LineItemsEditor({
                         </div>
                       )}
                     </div>
-                    {item.palletCount !== palletStackInfo.palletCount && (
+                    {loadMode !== "fcl" && item.palletCount !== palletStackInfo.palletCount && (
                       <button
                         type="button"
                         className="pallet-auto-btn"
@@ -875,7 +875,7 @@ export function LineItemsEditor({
                 </div>
               )}
             </div>
-            {!packagingOptions.includes(item.packagingType) && (
+            {!isKnownPackaging(item.packagingType) && (
               <div className="custom-packaging-note">
                 <Check size={13} /> Kemasan custom dihitung dengan dimensi, berat kotor, dan warna fallback pada simulasi 3D.
               </div>
