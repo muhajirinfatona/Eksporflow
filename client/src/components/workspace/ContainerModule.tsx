@@ -1,4 +1,4 @@
-import { containerSpecs, getPackagingPalletRule } from "@shared/container";
+import { calculateFullContainerCapacity, containerSpecs, getPackagingPalletRule } from "@shared/container";
 import { formatNumber } from "@shared/format";
 import type { ScreenId } from "@shared/risk";
 import { emptyLineItem, type ContainerCalc, type LineItem, type Shipment } from "@shared/shipment";
@@ -68,13 +68,15 @@ function createJuteWeaveTexture(): THREE.CanvasTexture | null {
   return texture;
 }
 
-function createCargoGeometry(item: LineItem): THREE.BufferGeometry {
+function createCargoGeometry(item: LineItem, rotated = false): THREE.BufferGeometry {
+  const dimL = rotated ? item.width : item.length;
+  const dimW = rotated ? item.length : item.width;
   const packagingType = item.packagingType.toLowerCase();
   if (packagingType.includes("roll") || packagingType.includes("gulung")) {
     const geom = new THREE.CylinderGeometry(
-      Math.max(5, Math.min(item.height, item.width) / 2 - 2),
-      Math.max(5, Math.min(item.height, item.width) / 2 - 2),
-      Math.max(8, item.length - 2),
+      Math.max(5, Math.min(item.height, dimW) / 2 - 2),
+      Math.max(5, Math.min(item.height, dimW) / 2 - 2),
+      Math.max(8, dimL - 2),
       20,
     );
     geom.rotateZ(Math.PI / 2);
@@ -82,22 +84,22 @@ function createCargoGeometry(item: LineItem): THREE.BufferGeometry {
   }
   if (packagingType.includes("drum")) {
     return new THREE.CylinderGeometry(
-      Math.max(5, Math.min(item.length, item.width) / 2 - 2),
-      Math.max(5, Math.min(item.length, item.width) / 2 - 2),
+      Math.max(5, Math.min(dimL, dimW) / 2 - 2),
+      Math.max(5, Math.min(dimL, dimW) / 2 - 2),
       Math.max(5, item.height - 2),
       20,
     );
   }
   if (packagingType.includes("karung") || packagingType.includes("sack") || packagingType.includes("goni")) {
-    const length = Math.max(10, item.length - 2);
+    const length = Math.max(10, dimL - 2);
     const height = Math.max(8, item.height);
-    const depth = Math.max(10, item.width - 2);
+    const depth = Math.max(10, dimW - 2);
     return createJuteSackGeometry(length, height, depth);
   }
   return new THREE.BoxGeometry(
-    Math.max(5, item.length - 2),
+    Math.max(5, dimL - 2),
     Math.max(5, item.height - 2),
-    Math.max(5, item.width - 2),
+    Math.max(5, dimW - 2),
   );
 }
 
@@ -116,6 +118,26 @@ export function ContainerModule({
   container: ContainerCalc;
   navigate: (screen: ScreenId) => void;
 }) {
+  const [loadMode, setLoadMode] = useState<"fcl" | "lcl">(() =>
+    shipment.lineItems.length > 1 ? "lcl" : "fcl",
+  );
+  const applyFclToPrimary = (targetContainer: Shipment["containerType"]) => {
+    const first = shipment.lineItems[0];
+    if (!first) return;
+    const cap = calculateFullContainerCapacity(targetContainer, first);
+    const qty =
+      first.quantityUnit === "MT"
+        ? Number(cap.maxWeightMT.toFixed(3))
+        : Math.round(cap.maxWeightKg);
+    updateLineItems([
+      {
+        ...first,
+        quantity: qty,
+        palletCount: first.palletEnabled ? cap.palletCount : 0,
+      },
+      ...shipment.lineItems.slice(1),
+    ]);
+  };
   const overload = container.weightUtilization > 100 || container.volumeUtilization > 100;
   const limitingReason =
     container.byPallet > Math.max(container.byVolume, container.byWeight)
@@ -225,13 +247,45 @@ export function ContainerModule({
         <SectionTitle
           eyebrow="DAFTAR PRODUK"
           title="Rincian komoditas & kuantitas muatan"
-          description="Pilih jenis kemasan pada setiap produk untuk mengisi dimensi awal otomatis, lalu sesuaikan kuantitas, ukuran, berat, susut, dan pallet."
+          description={
+            loadMode === "fcl"
+              ? "Mode FCL menghitung otomatis kapasitas penuh maksimal 1 kontainer tanpa perlu mengisi QTY manual."
+              : "Mode LCL / Campuran untuk mengisi QTY manual saat mengirim sebagian kontainer atau mencampur beberapa barang."
+          }
         />
-        <div className="cargo-input-toolbar cargo-input-toolbar-single">
+        <div className="cargo-input-toolbar">
+          <div className="field">
+            <span className="field-label">Mode muatan</span>
+            <div className="cargo-mode-switch" role="group" aria-label="Mode muatan">
+              <button
+                type="button"
+                className={loadMode === "fcl" ? "active" : ""}
+                onClick={() => {
+                  setLoadMode("fcl");
+                  applyFclToPrimary(shipment.containerType);
+                }}
+              >
+                FCL (Penuh 1 Kontainer)
+              </button>
+              <button
+                type="button"
+                className={loadMode === "lcl" ? "active" : ""}
+                onClick={() => setLoadMode("lcl")}
+              >
+                LCL / Campuran (Isi QTY)
+              </button>
+            </div>
+          </div>
           <SelectField
             label="Tipe kontainer"
             value={shipment.containerType}
-            onChange={(value) => update("containerType", value as Shipment["containerType"])}
+            onChange={(value) => {
+              const nextType = value as Shipment["containerType"];
+              update("containerType", nextType);
+              if (loadMode === "fcl") {
+                applyFclToPrimary(nextType);
+              }
+            }}
           >
             <option value="20GP">20&apos; General Purpose (589 × 235 × 239 cm)</option>
             <option value="40GP">40&apos; General Purpose (1203 × 235 × 239 cm)</option>
@@ -243,6 +297,8 @@ export function ContainerModule({
           updateItems={updateLineItems}
           currency={shipment.currency}
           containerType={shipment.containerType}
+          loadMode={loadMode}
+          onAddItemSwitchToLcl={() => setLoadMode("lcl")}
           onOpenCatalog={() => navigate("products")}
         />
         <div className="row-actions cargo-panel-actions">
@@ -255,7 +311,7 @@ export function ContainerModule({
         </div>
       </section>
 
-      <Container3DSimulator shipment={shipment} container={container} />
+      <Container3DSimulator shipment={shipment} container={container} loadMode={loadMode} />
 
       <div className="content-grid two-thirds">
         <section className="panel panel-padding">
@@ -334,9 +390,11 @@ export function ContainerModule({
 function Container3DSimulator({
   shipment,
   container,
+  loadMode,
 }: {
   shipment: Shipment;
   container: ContainerCalc;
+  loadMode: "fcl" | "lcl";
 }) {
   const mountRef = useRef<HTMLDivElement>(null);
   const engineRef = useRef<ThreeEngine | null>(null);
@@ -365,10 +423,21 @@ function Container3DSimulator({
     () => shipment.lineItems.map((item) => ({ ...emptyLineItem, ...item })),
     [shipment.lineItems],
   );
-  const previewUnits = Math.min(
-    180,
-    items.reduce((total, item) => total + item.quantity, 0),
+  const primaryFcl = useMemo(() => {
+    const first = items[0];
+    return first ? calculateFullContainerCapacity(shipment.containerType, first) : null;
+  }, [items, shipment.containerType]);
+  const totalPackageCount = useMemo(
+    () =>
+      items.reduce((total, item) => {
+        if (loadMode === "fcl" && primaryFcl) return primaryFcl.maxPackages;
+        if (item.quantityUnit === "MT") return total + Math.ceil((item.quantity * 1000) / Math.max(0.1, item.weight || 1));
+        if (item.quantityUnit === "kg") return total + Math.ceil(item.quantity / Math.max(0.1, item.weight || 1));
+        return total + item.quantity;
+      }, 0),
+    [items, loadMode, primaryFcl],
   );
+  const previewUnits = Math.min(900, totalPackageCount);
 
   useEffect(() => {
     if (!mountRef.current) return;
@@ -449,8 +518,9 @@ function Container3DSimulator({
     engine.cargoGroup.add(frame);
     const floor = new THREE.GridHelper(Math.max(cL, cW), 24, 0x26404d, 0x172532);
     engine.cargoGroup.add(floor);
-    const cellL = Math.max(25, ...items.map((item) => item.length));
-    const cellW = Math.max(25, ...items.map((item) => item.width));
+    const primaryRotated = primaryFcl?.rotated ?? false;
+    const cellL = Math.max(25, ...items.map((item) => (primaryRotated ? item.width : item.length)));
+    const cellW = Math.max(25, ...items.map((item) => (primaryRotated ? item.length : item.width)));
     const cellH = Math.max(20, ...items.map((item) => item.height));
     const safeDoorH = containerSpecs[shipment.containerType].maxDoorHeightCm;
     const fitL = Math.max(1, Math.floor(cL / cellL));
@@ -480,7 +550,15 @@ function Container3DSimulator({
     };
 
     items.forEach((item) => {
-      const itemUnits = Math.min(item.quantity, Math.max(0, previewUnits - slot));
+      const itemPkgCount =
+        loadMode === "fcl" && primaryFcl
+          ? primaryFcl.maxPackages
+          : item.quantityUnit === "MT"
+            ? Math.ceil((item.quantity * 1000) / Math.max(0.1, item.weight || 1))
+            : item.quantityUnit === "kg"
+              ? Math.ceil(item.quantity / Math.max(0.1, item.weight || 1))
+              : item.quantity;
+      const itemUnits = Math.min(itemPkgCount, Math.max(0, previewUnits - slot));
       if (itemUnits <= 0) return;
       const pkgLower = item.packagingType.toLowerCase();
       const isSack = pkgLower.includes("karung") || pkgLower.includes("goni") || pkgLower.includes("sack");
@@ -495,7 +573,7 @@ function Container3DSimulator({
               : pkgLower.includes("crate")
                 ? palette["Crate kayu"]
                 : palette["Karton box"]);
-      const itemGeometry = createCargoGeometry(item);
+      const itemGeometry = createCargoGeometry(item, primaryRotated);
       const itemMaterial = isSack
         ? new THREE.MeshStandardMaterial({
             color: itemColor,
@@ -512,6 +590,8 @@ function Container3DSimulator({
           });
       const baseItemHeight = isSack ? cellH * 0.92 : cellH;
       effectiveItemHeight = baseItemHeight;
+      const effItemL = primaryRotated ? item.width : item.length;
+      const effItemW = primaryRotated ? item.length : item.width;
 
       for (let index = 0; index < itemUnits; index += 1) {
         const layer = Math.floor(slot / (fitL * fitW));
@@ -523,9 +603,9 @@ function Container3DSimulator({
         const brickShift = isSack && layer % 2 === 1 && col < fitL - 1 ? cellL * 0.25 : 0;
         const mesh = new THREE.Mesh(itemGeometry, itemMaterial);
         mesh.position.set(
-          -cL / 2 + cellL * col + item.length / 2 + brickShift,
+          -cL / 2 + cellL * col + effItemL / 2 + brickShift,
           item.height / 2 + layerYOffset(layer, baseItemHeight),
-          -cW / 2 + cellW * row + item.width / 2,
+          -cW / 2 + cellW * row + effItemW / 2,
         );
         engine.cargoGroup.add(mesh);
         slot += 1;
@@ -641,17 +721,17 @@ function Container3DSimulator({
       </div>
       <div className="container-3d-stats">
         <div>
-          <span>GRID SIMULASI</span>
+          <span>GRID SIMULASI {primaryFcl?.rotated ? "(ROTASI 90°)" : "(OPTIMAL)"}</span>
           <b>
-            {Math.floor(container.innerL / Math.max(25, ...items.map((item) => item.length)))} ×{" "}
-            {Math.floor(container.innerW / Math.max(25, ...items.map((item) => item.width)))} ×{" "}
-            {Math.floor(container.innerH / Math.max(20, ...items.map((item) => item.height)))} layer
+            {primaryFcl
+              ? `${primaryFcl.cols} × ${primaryFcl.rows} × ${primaryFcl.layers} lapis`
+              : `${Math.floor(container.innerL / Math.max(25, ...items.map((item) => item.length)))} × ${Math.floor(container.innerW / Math.max(25, ...items.map((item) => item.width)))} × ${Math.floor(container.innerH / Math.max(20, ...items.map((item) => item.height)))} layer`}
           </b>
         </div>
         <div>
           <span>ITEM VISUAL</span>
           <b>
-            {previewUnits} / {formatNumber(items.reduce((total, item) => total + item.quantity, 0))} unit
+            {previewUnits} / {formatNumber(totalPackageCount)} kemasan
           </b>
         </div>
         <div>

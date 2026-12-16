@@ -1,5 +1,5 @@
-import { checkPalletCompliance, getPackagingPalletRule, PACKAGING_PRESETS, PALLET_PRESETS, recommendPalletConfig, type ContainerType } from "@shared/container";
-import { clamp, formatMoney } from "@shared/format";
+import { calculateFullContainerCapacity, checkPalletCompliance, getPackagingPalletRule, PACKAGING_PRESETS, PALLET_PRESETS, recommendPalletConfig, type ContainerType } from "@shared/container";
+import { clamp, formatMoney, formatNumber } from "@shared/format";
 import type { Pricing } from "@shared/pricing";
 import { computeRecommendations, type ScreenId } from "@shared/risk";
 import type { ContainerCalc, Incoterm, LineItem, Shipment } from "@shared/shipment";
@@ -381,18 +381,32 @@ export function LineItemsEditor({
   updateItems,
   currency,
   containerType = "20GP",
+  loadMode = "lcl",
+  onAddItemSwitchToLcl,
   onOpenCatalog,
 }: {
   items: LineItem[];
   updateItems: (items: LineItem[]) => void;
   currency: string;
   containerType?: ContainerType;
+  loadMode?: "fcl" | "lcl";
+  onAddItemSwitchToLcl?: () => void;
   onOpenCatalog?: () => void;
 }) {
   const packagingOptions = ["Karton box", "Karung goni", "Drum", "Sack", "Crate kayu", "IBC Tank 1000L"];
   const presetPackagingNames = PACKAGING_PRESETS.filter((p) => p.category !== "custom").map((p) => p.name);
   const isKnownPackaging = (val: string) =>
     presetPackagingNames.includes(val) || packagingOptions.includes(val);
+  const withFclSync = (item: LineItem): LineItem => {
+    if (loadMode !== "fcl") return item;
+    const cap = calculateFullContainerCapacity(containerType, item);
+    const qty = item.quantityUnit === "MT" ? Number(cap.maxWeightMT.toFixed(3)) : Math.round(cap.maxWeightKg);
+    return {
+      ...item,
+      quantity: qty,
+      palletCount: item.palletEnabled ? cap.palletCount : 0,
+    };
+  };
   const applyPackagingSelection = (id: string, selectedValue: string) => {
     if (selectedValue === "__custom") {
       const current = items.find((i) => i.id === id);
@@ -424,7 +438,7 @@ export function LineItemsEditor({
             nextItem.palletWeight = rec.palletWeight;
             nextItem.palletCount = rec.palletCount;
           }
-          return nextItem;
+          return withFclSync(nextItem);
         }),
       );
       return;
@@ -436,14 +450,14 @@ export function LineItemsEditor({
       items.map((item) => {
         if (item.id !== id) return item;
         const rec = recommendPalletConfig(item, containerType, presetId);
-        return {
+        return withFclSync({
           ...item,
           palletLength: rec.palletLength,
           palletWidth: rec.palletWidth,
           palletHeight: rec.palletHeight,
           palletWeight: rec.palletWeight,
           palletCount: rec.palletCount,
-        };
+        });
       }),
     );
   };
@@ -479,6 +493,9 @@ export function LineItemsEditor({
           ...item,
           [field]: numericFields.includes(field) ? clamp(Number(value)) : value,
         } as LineItem;
+        if (loadMode === "fcl") {
+          return withFclSync(nextItem);
+        }
         if (nextItem.palletEnabled && stackSensitiveFields.includes(field)) {
           const rec = recommendPalletConfig(nextItem, containerType, "custom");
           nextItem.palletCount = rec.palletCount;
@@ -493,20 +510,21 @@ export function LineItemsEditor({
         const nextItem = { ...item, [field]: value } as LineItem;
         if (field === "palletEnabled" && value) {
           const rec = recommendPalletConfig(nextItem, containerType);
-          return {
+          return withFclSync({
             ...nextItem,
             palletLength: rec.palletLength,
             palletWidth: rec.palletWidth,
             palletHeight: rec.palletHeight,
             palletWeight: rec.palletWeight,
             palletCount: rec.palletCount,
-          };
+          });
         }
-        return nextItem;
+        return withFclSync(nextItem);
       }),
     );
-  const addItem = () =>
-    updateItems([
+  const addItem = () => {
+    onAddItemSwitchToLcl?.();
+    return updateItems([
       ...items,
       {
         id: `item-${Date.now()}`,
@@ -530,6 +548,7 @@ export function LineItemsEditor({
         palletWeight: 22,
       },
     ]);
+  };
   const removeItem = (id: string) => {
     if (items.length > 1) updateItems(items.filter((item) => item.id !== id));
   };
@@ -555,7 +574,7 @@ export function LineItemsEditor({
         <div className="line-item-row line-item-header">
           <span>PRODUK</span>
           <span>HS CODE</span>
-          <span>QTY BARANG</span>
+          <span>{loadMode === "fcl" ? "MUATAN PENUH (FCL)" : "QTY BARANG"}</span>
           <span>HARGA UNIT</span>
           <span>TOTAL</span>
           <span />
@@ -582,24 +601,44 @@ export function LineItemsEditor({
                 />
               </div>
               <div className="line-cell line-cell-qty">
-                <span className="line-mobile-label">QTY barang</span>
-                <div className="line-quantity-control">
-                  <input
-                    aria-label="Jumlah barang ekspor"
-                    type="number"
-                    min="0"
-                    value={item.quantity}
-                    onChange={(event) => updateItem(item.id, "quantity", event.target.value)}
-                  />
-                  <select
-                    aria-label="Satuan quantity barang"
-                    value={item.quantityUnit || "kg"}
-                    onChange={(event) => updateItem(item.id, "quantityUnit", event.target.value)}
-                  >
-                    <option value="kg">KG</option>
-                    <option value="MT">MT</option>
-                  </select>
-                </div>
+                <span className="line-mobile-label">{loadMode === "fcl" ? "Muatan penuh (FCL)" : "QTY barang"}</span>
+                {loadMode === "fcl" ? (() => {
+                  const fcl = calculateFullContainerCapacity(containerType, item);
+                  return (
+                    <div className="line-quantity-control line-quantity-fcl">
+                      <div className="fcl-qty-pill" title={`Maksimal 1 ${containerType}: ${fcl.maxPackages} kemasan (${fcl.cols}×${fcl.rows}×${fcl.layers} lapis)`}>
+                        <b>{formatNumber(fcl.maxPackages)} kems</b>
+                        <small>{formatNumber(item.quantity, item.quantityUnit === "MT" ? 2 : 0)} {item.quantityUnit === "MT" ? "MT" : "kg"}</small>
+                      </div>
+                      <select
+                        aria-label="Satuan quantity barang"
+                        value={item.quantityUnit || "kg"}
+                        onChange={(event) => updateItem(item.id, "quantityUnit", event.target.value)}
+                      >
+                        <option value="kg">KG</option>
+                        <option value="MT">MT</option>
+                      </select>
+                    </div>
+                  );
+                })() : (
+                  <div className="line-quantity-control">
+                    <input
+                      aria-label="Jumlah barang ekspor"
+                      type="number"
+                      min="0"
+                      value={item.quantity}
+                      onChange={(event) => updateItem(item.id, "quantity", event.target.value)}
+                    />
+                    <select
+                      aria-label="Satuan quantity barang"
+                      value={item.quantityUnit || "kg"}
+                      onChange={(event) => updateItem(item.id, "quantityUnit", event.target.value)}
+                    >
+                      <option value="kg">KG</option>
+                      <option value="MT">MT</option>
+                    </select>
+                  </div>
+                )}
               </div>
               <div className="line-cell line-cell-price">
                 <span className="line-mobile-label">Harga Unit</span>

@@ -848,3 +848,101 @@ export function calculateStuffingOptimizationMatrix(
     layersCount,
   };
 }
+
+export interface FullContainerCapacity {
+  rotated: boolean;
+  effL: number;
+  effW: number;
+  cols: number;
+  rows: number;
+  layers: number;
+  packagesPerLayer: number;
+  maxPackagesBySpace: number;
+  maxPackagesByWeight: number;
+  maxPackages: number;
+  maxWeightKg: number;
+  maxWeightMT: number;
+  palletCount: number;
+  limitingFactor: "weight" | "space";
+}
+
+/**
+ * Menghitung kapasitas penuh maksimal (FCL) 1 kontainer dengan mencoba orientasi normal
+ * maupun rotasi 90° untuk menghasilkan jumlah muatan terbanyak dalam batas dimensi pintu & berat.
+ */
+export function calculateFullContainerCapacity(
+  containerType: ContainerType,
+  item: Pick<
+    LineItem,
+    "packagingType" | "length" | "width" | "height" | "weight" | "palletEnabled" | "palletLength" | "palletWidth" | "palletHeight" | "palletWeight"
+  >,
+): FullContainerCapacity {
+  const spec = containerSpecs[containerType] || containerSpecs["20GP"];
+  const rule = getPackagingPalletRule(item.packagingType);
+  const iL = Math.max(1, item.length || 40);
+  const iW = Math.max(1, item.width || 30);
+  const iH = Math.max(1, item.height || 25);
+  const iWeight = Math.max(0.1, item.weight || 1);
+
+  const normalCols = Math.floor(spec.innerL / iL);
+  const normalRows = Math.floor(spec.innerW / iW);
+  const normalPerLayer = normalCols * normalRows;
+
+  const rotCols = Math.floor(spec.innerL / iW);
+  const rotRows = Math.floor(spec.innerW / iL);
+  const rotPerLayer = rotCols * rotRows;
+
+  const useRotated = rotPerLayer > normalPerLayer;
+  const cols = Math.max(1, useRotated ? rotCols : normalCols);
+  const rows = Math.max(1, useRotated ? rotRows : normalRows);
+  const effL = useRotated ? iW : iL;
+  const effW = useRotated ? iL : iW;
+  const packagesPerLayer = cols * rows;
+
+  const usePallet = Boolean(item.palletEnabled && !rule.integratedPallet);
+  const pH = usePallet ? Math.max(5, item.palletHeight || 15) : 0;
+  const pWeight = usePallet ? Math.max(0, item.palletWeight || 22) : 0;
+  const interval = usePallet ? rule.middlePalletInterval : 0;
+
+  const safeH = Math.min(spec.innerH, spec.maxDoorHeightCm);
+  const layers = usePallet
+    ? interval > 0
+      ? Math.max(1, Math.floor(Math.max(1, safeH - (interval === 1 ? 0 : pH)) / (iH + pH / interval)))
+      : Math.max(1, Math.floor(Math.max(1, safeH - pH) / iH))
+    : Math.max(1, Math.floor(safeH / iH));
+
+  const maxPackagesBySpace = packagesPerLayer * layers;
+
+  const pCols = usePallet ? Math.max(1, Math.floor(spec.innerL / Math.max(40, item.palletLength || 120))) : 0;
+  const pRows = usePallet ? Math.max(1, Math.floor(spec.innerW / Math.max(40, item.palletWidth || 100))) : 0;
+  const floorPallets = usePallet ? Math.max(1, pCols * pRows) : 0;
+  const palletTiers = usePallet
+    ? interval > 0 && layers > 1
+      ? Math.ceil(layers / interval)
+      : 1
+    : 0;
+  const estPallets = floorPallets * palletTiers;
+  const availableCargoWeightKg = Math.max(0, spec.weight - estPallets * pWeight);
+  const maxPackagesByWeight = Math.floor(availableCargoWeightKg / iWeight);
+
+  const maxPackages = Math.max(1, Math.min(maxPackagesBySpace, maxPackagesByWeight));
+  const limitingFactor = maxPackagesByWeight < maxPackagesBySpace ? "weight" : "space";
+  const maxWeightKg = maxPackages * iWeight;
+
+  return {
+    rotated: useRotated,
+    effL,
+    effW,
+    cols,
+    rows,
+    layers,
+    packagesPerLayer,
+    maxPackagesBySpace,
+    maxPackagesByWeight,
+    maxPackages,
+    maxWeightKg,
+    maxWeightMT: maxWeightKg / 1000,
+    palletCount: estPallets,
+    limitingFactor,
+  };
+}

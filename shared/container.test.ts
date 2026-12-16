@@ -3,6 +3,7 @@ import {
   PACKAGING_PRESETS,
   PALLET_PRESETS,
   calculateContainer,
+  calculateFullContainerCapacity,
   calculateStuffingOptimizationMatrix,
   getPackagingPreset,
   getPackagingPalletRule,
@@ -190,5 +191,23 @@ describe("resolveUncefactCode & Packaging Presets", () => {
     expect(compliance.hasOverhang).toBe(true);
     expect(compliance.exceedsDoorHeight).toBe(true);
     expect(compliance.maxDoorHeightCm).toBe(215);
+  });
+
+  it("menghitung kapasitas FCL penuh 1 kontainer dengan orientasi paling optimal", () => {
+    const fcl = calculateFullContainerCapacity("20GP", {
+      packagingType: "Karung Goni 60kg ICO/ICCO (90x65x24 cm)",
+      length: 90,
+      width: 65,
+      height: 24,
+      weight: 60,
+      palletEnabled: true,
+      palletLength: 120,
+      palletWidth: 100,
+      palletHeight: 15,
+      palletWeight: 22,
+    });
+    expect(fcl.maxPackages).toBeGreaterThan(0);
+    expect(fcl.maxWeightKg).toBeLessThanOrEqual(28200);
+    expect(fcl.palletCount).toBeGreaterThan(0);
   });
 });

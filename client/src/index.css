@@ -26512,6 +26512,58 @@ body,
   background: linear-gradient(180deg, #1d4ed8 0%, #1e40af 100%) !important;
 }
 
+.cargo-mode-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 4px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.cargo-mode-switch button {
+  border: 0;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 7px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.cargo-mode-switch button.active {
+  background: var(--navy);
+  color: #ffffff;
+}
+
+.fcl-qty-pill {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 35px;
+  padding: 3px 9px;
+  border: 1px solid #bfdbfe;
+  border-radius: 6px;
+  background: #eff6ff;
+  color: #1e3a8a;
+  line-height: 1.2;
+}
+
+.fcl-qty-pill b {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.fcl-qty-pill small {
+  font-size: 10.5px;
+  color: #3b82f6;
+  font-weight: 600;
+}
+
 .pallet-stack-hint {
   grid-column: 1 / -1;
   display: flex;
