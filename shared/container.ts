@@ -243,6 +243,45 @@ export const PACKAGING_PRESETS: PackagingPreset[] = [
     description: "Kemasan bal terkompresi standar ekspor untuk karet alam (SIR), coco fiber, dan tekstil.",
   },
   {
+    id: "jerrycan-25l",
+    name: "Jerrycan / Pail 25L (30x25x42 cm)",
+    uncefactCode: "JY",
+    uncefactName: "Jerrican, plastic",
+    category: "drum",
+    length: 30,
+    width: 25,
+    height: 42,
+    tareWeight: 1.2,
+    recommendedMaxPayloadKg: 25,
+    description: "Dirigen HDPE / ember kimia & pangan cair 25L (disusun dengan pallet tengah per 2–3 lapis + slip sheet).",
+  },
+  {
+    id: "roll-industrial",
+    name: "Roll / Gulungan Kertas & Tekstil (100x50x50 cm)",
+    uncefactCode: "PK",
+    uncefactName: "Roll",
+    category: "custom",
+    length: 100,
+    width: 50,
+    height: 50,
+    tareWeight: 2.0,
+    recommendedMaxPayloadKg: 80,
+    description: "Gulungan kertas, tekstil, atau plastik industri dengan penahan wooden chock di atas pallet bawah.",
+  },
+  {
+    id: "tray-bottle-can",
+    name: "Botol Kaca / Kaleng dalam Tray Shrink (40x30x22 cm)",
+    uncefactCode: "CT",
+    uncefactName: "Tray / Shrink Pack",
+    category: "box",
+    length: 40,
+    width: 30,
+    height: 22,
+    tareWeight: 0.6,
+    recommendedMaxPayloadKg: 15,
+    description: "Kemasan botol kaca atau kaleng dalam tray shrink dengan layer pad di setiap lapisan.",
+  },
+  {
     id: "custom-package",
     name: "Kemasan Kustom (Ukuran Bebas)",
     uncefactCode: "PK",
@@ -316,6 +355,7 @@ export interface PackagingPalletRule {
   placementLabel: string;
   allowMiddlePallet: boolean;
   requiresMiddlePallet: boolean;
+  middlePalletInterval: number; // 0 = alas bawah saja, 1 = setiap tingkat (Drum), 2 = per 2 lapis (Jerrycan/Botol)
   integratedPallet: boolean;
   onePackagePerPallet: boolean;
   protector: string;
@@ -335,6 +375,7 @@ export function getPackagingPalletRule(packagingType?: string): PackagingPalletR
       placementLabel: "Alas bawah saja (1 jumbo bag = 1 pallet)",
       allowMiddlePallet: false,
       requiresMiddlePallet: false,
+      middlePalletInterval: 0,
       integratedPallet: false,
       onePackagePerPallet: true,
       protector: "Lembaran plastik/karton pelindung bagian bawah",
@@ -349,6 +390,7 @@ export function getPackagingPalletRule(packagingType?: string): PackagingPalletR
       placementLabel: "Alas bawah saja (dilarang pallet tengah karena risiko robek)",
       allowMiddlePallet: false,
       requiresMiddlePallet: false,
+      middlePalletInterval: 0,
       integratedPallet: false,
       onePackagePerPallet: false,
       protector: "Lembaran karton tebal (slip sheet) / plastik liner di atas pallet",
@@ -356,13 +398,29 @@ export function getPackagingPalletRule(packagingType?: string): PackagingPalletR
     };
   }
 
-  if (lower.includes("drum") || lower.includes("ibc")) {
+  if (lower.includes("ibc")) {
+    return {
+      categoryLabel: "IBC Tank 1.000L",
+      palletPlacement: "integrated",
+      placementLabel: "Terintegrasi (rangka & alas pallet menyatu pada tangki IBC)",
+      allowMiddlePallet: false,
+      requiresMiddlePallet: false,
+      middlePalletInterval: 0,
+      integratedPallet: true,
+      onePackagePerPallet: true,
+      protector: "Dunnage / airbag pengganjal celah antar-tangki",
+      stackingRule: "Ikat strapping & pastikan kunci rangka IBC aman di lantai kontainer.",
+    };
+  }
+
+  if (lower.includes("drum")) {
     return {
       categoryLabel: "Drum (Besi / Plastik HDPE)",
       palletPlacement: "bottom_and_middle",
       placementLabel: "Alas bawah + Pallet tengah (wajib jika ditumpuk 2 tingkat)",
       allowMiddlePallet: true,
       requiresMiddlePallet: true,
+      middlePalletInterval: 1,
       integratedPallet: false,
       onePackagePerPallet: false,
       protector: "Dunnage / airbag pengganjal celah antar-pallet",
@@ -377,6 +435,7 @@ export function getPackagingPalletRule(packagingType?: string): PackagingPalletR
       placementLabel: "Alas bawah + Pallet tengah / tripleks tebal per 2–3 lapis",
       allowMiddlePallet: true,
       requiresMiddlePallet: true,
+      middlePalletInterval: 2,
       integratedPallet: false,
       onePackagePerPallet: false,
       protector: "Slip sheet anti-selip antar-lapisan",
@@ -391,6 +450,7 @@ export function getPackagingPalletRule(packagingType?: string): PackagingPalletR
       placementLabel: "Terintegrasi (kaki pallet sudah menyatu di bawah peti)",
       allowMiddlePallet: false,
       requiresMiddlePallet: false,
+      middlePalletInterval: 0,
       integratedPallet: true,
       onePackagePerPallet: false,
       protector: "Shockwatch / tiltwatch & desiccant (anti-lembap)",
@@ -405,6 +465,7 @@ export function getPackagingPalletRule(packagingType?: string): PackagingPalletR
       placementLabel: "Alas bawah + Penahan (Wooden Chock)",
       allowMiddlePallet: false,
       requiresMiddlePallet: false,
+      middlePalletInterval: 0,
       integratedPallet: false,
       onePackagePerPallet: false,
       protector: "Wooden chock / balok ganjalan segitiga di sisi gulungan",
@@ -412,13 +473,14 @@ export function getPackagingPalletRule(packagingType?: string): PackagingPalletR
     };
   }
 
-  if (lower.includes("botol") || lower.includes("kaleng") || lower.includes("tray")) {
+  if (lower.includes("botol") || lower.includes("kaleng") || lower.includes("tray") || lower.includes("shrink")) {
     return {
       categoryLabel: "Botol Kaca / Kaleng (Tray / Shrink)",
       palletPlacement: "bottom_and_middle",
       placementLabel: "Alas bawah + Pallet tengah (untuk susunan 2 tumpuk)",
       allowMiddlePallet: true,
       requiresMiddlePallet: true,
+      middlePalletInterval: 2,
       integratedPallet: false,
       onePackagePerPallet: false,
       protector: "Layer pad (sekat karton tebal di setiap lapisan)",
@@ -432,6 +494,7 @@ export function getPackagingPalletRule(packagingType?: string): PackagingPalletR
     placementLabel: "Alas bawah saja (kecuali barang sangat berat/rapuh: pakai pallet tengah)",
     allowMiddlePallet: false,
     requiresMiddlePallet: false,
+    middlePalletInterval: 0,
     integratedPallet: false,
     onePackagePerPallet: false,
     protector: "Corner protector (siku pelindung karton tebal) di 4 sudut",
@@ -513,17 +576,22 @@ export function recommendPalletConfig(
     const packagesPerLayer = Math.max(1, normal, rotated);
     // Gunakan batas aman tinggi pintu kontainer (215 cm utk 20GP/40GP, 245 cm utk 40HC)
     const maxStackHeight = Math.min(spec.innerH, spec.maxDoorHeightCm);
-    const unitLayerHeight = rule.requiresMiddlePallet ? iH + pH : iH;
+    const interval = rule.middlePalletInterval;
+    const unitLayerHeight = interval > 0 ? iH + pH / interval : iH;
     const layersByHeight = Math.max(
       1,
-      Math.floor(Math.max(1, maxStackHeight - (rule.requiresMiddlePallet ? 0 : pH)) / unitLayerHeight),
+      Math.floor(Math.max(1, maxStackHeight - (interval === 1 ? 0 : pH)) / unitLayerHeight),
     );
     const maxByWeight = Math.max(1, Math.floor(maxLoadKg / iWeight));
     const packagesPerPallet = Math.max(1, Math.min(packagesPerLayer * layersByHeight, maxByWeight));
     const layersPerPallet = Math.max(1, Math.ceil(packagesPerPallet / packagesPerLayer));
     const baseStacks = Math.max(1, Math.ceil(totalPackages / packagesPerPallet));
-    const palletCount =
-      rule.requiresMiddlePallet && layersPerPallet > 1 ? baseStacks * layersPerPallet : baseStacks;
+    const palletsPerStack = rule.integratedPallet
+      ? 0
+      : interval > 0 && layersPerPallet > 1
+        ? Math.ceil(layersPerPallet / interval)
+        : 1;
+    const palletCount = baseStacks * palletsPerStack;
     const slots = palletSlotsPerContainer(spec, pL, pW);
     return { packagesPerLayer, layersPerPallet, packagesPerPallet, palletCount, slots };
   };

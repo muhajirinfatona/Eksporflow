@@ -70,6 +70,16 @@ function createJuteWeaveTexture(): THREE.CanvasTexture | null {
 
 function createCargoGeometry(item: LineItem): THREE.BufferGeometry {
   const packagingType = item.packagingType.toLowerCase();
+  if (packagingType.includes("roll") || packagingType.includes("gulung")) {
+    const geom = new THREE.CylinderGeometry(
+      Math.max(5, Math.min(item.height, item.width) / 2 - 2),
+      Math.max(5, Math.min(item.height, item.width) / 2 - 2),
+      Math.max(8, item.length - 2),
+      20,
+    );
+    geom.rotateZ(Math.PI / 2);
+    return geom;
+  }
   if (packagingType.includes("drum")) {
     return new THREE.CylinderGeometry(
       Math.max(5, Math.min(item.length, item.width) / 2 - 2),
@@ -449,17 +459,26 @@ function Container3DSimulator({
       (item) => item.palletEnabled && item.palletCount > 0 && !getPackagingPalletRule(item.packagingType).integratedPallet,
     );
     const hasPallet = palletItems.length > 0;
-    const needsMiddlePallet = palletItems.some((item) => getPackagingPalletRule(item.packagingType).allowMiddlePallet);
+    const middleInterval = hasPallet
+      ? Math.max(0, ...palletItems.map((item) => getPackagingPalletRule(item.packagingType).middlePalletInterval))
+      : 0;
+    const needsMiddlePallet = middleInterval > 0;
     const baseLift = hasPallet
       ? Math.max(8, ...palletItems.map((item) => item.palletHeight || 15))
       : 0;
     const fitH = needsMiddlePallet
-      ? Math.max(1, Math.floor(Math.min(cH, safeDoorH) / (cellH + baseLift)))
+      ? Math.max(1, Math.floor(Math.min(cH, safeDoorH) / (cellH + baseLift / middleInterval)))
       : Math.max(1, Math.floor(Math.max(1, Math.min(cH, safeDoorH) - baseLift) / cellH));
     let slot = 0;
     let maxOccupiedLayer = -1;
-    let effectiveLayerStep = cellH + (needsMiddlePallet ? baseLift : 0);
+    let effectiveItemHeight = cellH;
     const juteTexture = createJuteWeaveTexture();
+    const layerYOffset = (layer: number, itemH: number) => {
+      const middlePalletsBelow =
+        hasPallet && middleInterval > 0 ? Math.floor(layer / middleInterval) : 0;
+      return baseLift + middlePalletsBelow * baseLift + itemH * layer;
+    };
+
     items.forEach((item) => {
       const itemUnits = Math.min(item.quantity, Math.max(0, previewUnits - slot));
       if (itemUnits <= 0) return;
@@ -492,8 +511,7 @@ function Container3DSimulator({
             opacity: 0.86,
           });
       const baseItemHeight = isSack ? cellH * 0.92 : cellH;
-      const layerStep = baseItemHeight + (needsMiddlePallet && hasPallet ? baseLift : 0);
-      effectiveLayerStep = layerStep;
+      effectiveItemHeight = baseItemHeight;
 
       for (let index = 0; index < itemUnits; index += 1) {
         const layer = Math.floor(slot / (fitL * fitW));
@@ -501,10 +519,12 @@ function Container3DSimulator({
         const col = slot % fitL;
         if (layer >= fitH) break;
         maxOccupiedLayer = Math.max(maxOccupiedLayer, layer);
+        // Pola susun bata (interlocking) untuk karung/goni pada lapisan ganjil
+        const brickShift = isSack && layer % 2 === 1 && col < fitL - 1 ? cellL * 0.25 : 0;
         const mesh = new THREE.Mesh(itemGeometry, itemMaterial);
         mesh.position.set(
-          -cL / 2 + cellL * col + item.length / 2,
-          baseLift + item.height / 2 + layerStep * layer,
+          -cL / 2 + cellL * col + item.length / 2 + brickShift,
+          item.height / 2 + layerYOffset(layer, baseItemHeight),
           -cW / 2 + cellW * row + item.width / 2,
         );
         engine.cargoGroup.add(mesh);
@@ -524,9 +544,11 @@ function Container3DSimulator({
         opacity: 0.85,
       });
 
-      const maxPalletTier = needsMiddlePallet ? maxOccupiedLayer : 0;
-      for (let layer = 0; layer <= maxPalletTier; layer += 1) {
-        const tierY = baseLift / 2 + effectiveLayerStep * layer;
+      for (let layer = 0; layer <= maxOccupiedLayer; layer += 1) {
+        const shouldRenderPalletHere =
+          layer === 0 || (middleInterval > 0 && layer % middleInterval === 0);
+        if (!shouldRenderPalletHere) continue;
+        const tierY = layerYOffset(layer, effectiveItemHeight) - baseLift / 2;
         for (let r = 0; r < pRows; r += 1) {
           for (let c = 0; c < pCols; c += 1) {
             const pallet = new THREE.Mesh(palletGeom, palletMat);
