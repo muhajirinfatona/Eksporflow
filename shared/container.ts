@@ -1,9 +1,9 @@
 import type { ContainerCalc, LineItem, Shipment } from "./shipment";
 
 export const containerSpecs = {
-  "20GP": { name: "20' General Purpose", innerL: 589, innerW: 235, innerH: 239, volume: 33.2, weight: 28200 },
-  "40GP": { name: "40' General Purpose", innerL: 1203, innerW: 235, innerH: 239, volume: 67.7, weight: 26600 },
-  "40HC": { name: "40' High Cube", innerL: 1203, innerW: 235, innerH: 269, volume: 76.4, weight: 26600 },
+  "20GP": { name: "20' General Purpose", innerL: 589, innerW: 235, innerH: 239, maxDoorHeightCm: 215, volume: 33.2, weight: 28200 },
+  "40GP": { name: "40' General Purpose", innerL: 1203, innerW: 235, innerH: 239, maxDoorHeightCm: 215, volume: 67.7, weight: 26600 },
+  "40HC": { name: "40' High Cube", innerL: 1203, innerW: 235, innerH: 269, maxDoorHeightCm: 245, volume: 76.4, weight: 26600 },
 } as const;
 
 export type ContainerType = keyof typeof containerSpecs;
@@ -260,41 +260,184 @@ export const PACKAGING_PRESETS: PackagingPreset[] = [
 export const PALLET_PRESETS: PalletPreset[] = [
   {
     id: "pallet-iso-120x100",
-    name: "Pallet ISO Standar (120 x 100 cm)",
+    name: "Pallet UK / ISO Standar (120 x 100 cm)",
     uncefactCode: "PX",
     length: 120,
     width: 100,
     height: 15,
     tareWeight: 22,
-    maxDynamicLoadKg: 1500,
+    maxDynamicLoadKg: 1000,
     standard: "ISO",
-    description: "Pallet standar internasional dominan untuk kontainer ekspor laut ke Amerika & Asia.",
+    description: "Standar Britania Raya (UK) & ekspor laut internasional. Kapasitas beban aman (SWL): ±1.000 kg.",
   },
   {
     id: "pallet-epal-120x80",
-    name: "Euro Pallet EPAL 1 (120 x 80 cm)",
+    name: "Euro Pallet EUR / EPAL (120 x 80 cm)",
     uncefactCode: "PX",
     length: 120,
     width: 80,
     height: 14.4,
     tareWeight: 20,
-    maxDynamicLoadKg: 1500,
+    maxDynamicLoadKg: 1200,
     standard: "EPAL",
-    description: "Pallet resmi standar Eropa (EPAL), wajib untuk rantai pasok ritel Uni Eropa.",
+    description: "Standar Eropa (EUR / EPAL), wajib untuk rantai pasok Uni Eropa. Kapasitas beban aman (SWL): ±1.200 kg.",
+  },
+  {
+    id: "pallet-gma-122x102",
+    name: "Pallet Amerika Serikat GMA (121.7 x 101.7 cm)",
+    uncefactCode: "PX",
+    length: 121.7,
+    width: 101.7,
+    height: 15,
+    tareWeight: 22,
+    maxDynamicLoadKg: 1000,
+    standard: "ISO",
+    description: "Standar Amerika Serikat GMA (48 × 40 in). Kapasitas beban aman (SWL): ±1.000 kg.",
   },
   {
     id: "pallet-asia-110x110",
-    name: "Pallet Standar Asia / JIS (110 x 110 cm)",
+    name: "Pallet Australia & Regional Asia (110 x 110 cm)",
     uncefactCode: "PX",
     length: 110,
     width: 110,
     height: 15,
     tareWeight: 19,
-    maxDynamicLoadKg: 1400,
+    maxDynamicLoadKg: 1000,
     standard: "JIS/Asia",
-    description: "Pallet bujur sangkar optimal untuk rute Jepang, Korea Selatan, dan ASEAN.",
+    description: "Standar Australia, Jepang, Korea & ASEAN. Kapasitas beban aman (SWL): ±1.000 kg.",
   },
 ];
+
+export type PalletPlacementMode = "bottom_only" | "bottom_and_middle" | "integrated" | "bottom_with_chock";
+
+export interface PackagingPalletRule {
+  categoryLabel: string;
+  palletPlacement: PalletPlacementMode;
+  placementLabel: string;
+  allowMiddlePallet: boolean;
+  requiresMiddlePallet: boolean;
+  integratedPallet: boolean;
+  onePackagePerPallet: boolean;
+  protector: string;
+  stackingRule: string;
+}
+
+/**
+ * Mengembalikan aturan resmi penggunaan pallet kayu ekspor berdasarkan jenis kemasan.
+ */
+export function getPackagingPalletRule(packagingType?: string): PackagingPalletRule {
+  const lower = (packagingType || "").toLowerCase();
+
+  if (lower.includes("jumbo") || lower.includes("fibc") || lower.includes("big bag")) {
+    return {
+      categoryLabel: "Jumbo Bag / FIBC (500 kg – 1 Ton)",
+      palletPlacement: "bottom_only",
+      placementLabel: "Alas bawah saja (1 jumbo bag = 1 pallet)",
+      allowMiddlePallet: false,
+      requiresMiddlePallet: false,
+      integratedPallet: false,
+      onePackagePerPallet: true,
+      protector: "Lembaran plastik/karton pelindung bagian bawah",
+      stackingRule: "Dimensi pallet wajib lebih lebar dari dasar jumbo bag; ikat tali loop ke pallet.",
+    };
+  }
+
+  if (lower.includes("karung") || lower.includes("goni") || lower.includes("sack") || lower.includes("bale") || lower.includes("bal ")) {
+    return {
+      categoryLabel: "Karung (Goni, PP Woven, Kraft)",
+      palletPlacement: "bottom_only",
+      placementLabel: "Alas bawah saja (dilarang pallet tengah karena risiko robek)",
+      allowMiddlePallet: false,
+      requiresMiddlePallet: false,
+      integratedPallet: false,
+      onePackagePerPallet: false,
+      protector: "Lembaran karton tebal (slip sheet) / plastik liner di atas pallet",
+      stackingRule: "Wajib pola susun bata (interlocking); gunakan stretch film atau pallet netting.",
+    };
+  }
+
+  if (lower.includes("drum") || lower.includes("ibc")) {
+    return {
+      categoryLabel: "Drum (Besi / Plastik HDPE)",
+      palletPlacement: "bottom_and_middle",
+      placementLabel: "Alas bawah + Pallet tengah (wajib jika ditumpuk 2 tingkat)",
+      allowMiddlePallet: true,
+      requiresMiddlePallet: true,
+      integratedPallet: false,
+      onePackagePerPallet: false,
+      protector: "Dunnage / airbag pengganjal celah antar-pallet",
+      stackingRule: "Susun 4 drum per pallet standar; ikat strapping baja/PET tiap tingkat; pakai pallet heavy-duty.",
+    };
+  }
+
+  if (lower.includes("jerrycan") || lower.includes("jeriken") || lower.includes("derigen") || lower.includes("pail") || lower.includes("ember")) {
+    return {
+      categoryLabel: "Jerrycan & Pail",
+      palletPlacement: "bottom_and_middle",
+      placementLabel: "Alas bawah + Pallet tengah / tripleks tebal per 2–3 lapis",
+      allowMiddlePallet: true,
+      requiresMiddlePallet: true,
+      integratedPallet: false,
+      onePackagePerPallet: false,
+      protector: "Slip sheet anti-selip antar-lapisan",
+      stackingRule: "Susun rapat; gunakan strapping horizontal & vertikal agar tidak bergeser.",
+    };
+  }
+
+  if (lower.includes("crate") || lower.includes("peti")) {
+    return {
+      categoryLabel: "Peti Kayu / Crate",
+      palletPlacement: "integrated",
+      placementLabel: "Terintegrasi (kaki pallet sudah menyatu di bawah peti)",
+      allowMiddlePallet: false,
+      requiresMiddlePallet: false,
+      integratedPallet: true,
+      onePackagePerPallet: false,
+      protector: "Shockwatch / tiltwatch & desiccant (anti-lembap)",
+      stackingRule: "Tinggi celah kaki minimal 9–10 cm untuk garpu forklift; seluruh kayu wajib berstempel ISPM 15.",
+    };
+  }
+
+  if (lower.includes("roll") || lower.includes("gulung")) {
+    return {
+      categoryLabel: "Roll / Gulungan",
+      palletPlacement: "bottom_with_chock",
+      placementLabel: "Alas bawah + Penahan (Wooden Chock)",
+      allowMiddlePallet: false,
+      requiresMiddlePallet: false,
+      integratedPallet: false,
+      onePackagePerPallet: false,
+      protector: "Wooden chock / balok ganjalan segitiga di sisi gulungan",
+      stackingRule: "Posisi tidur wajib diganjal balok agar tidak menggelinding; posisi berdiri tutup ujungnya dengan papan/karton.",
+    };
+  }
+
+  if (lower.includes("botol") || lower.includes("kaleng") || lower.includes("tray")) {
+    return {
+      categoryLabel: "Botol Kaca / Kaleng (Tray / Shrink)",
+      palletPlacement: "bottom_and_middle",
+      placementLabel: "Alas bawah + Pallet tengah (untuk susunan 2 tumpuk)",
+      allowMiddlePallet: true,
+      requiresMiddlePallet: true,
+      integratedPallet: false,
+      onePackagePerPallet: false,
+      protector: "Layer pad (sekat karton tebal di setiap lapisan)",
+      stackingRule: "Wajib gunakan layer pad di tiap tumpukan agar beban merata dan kemasan bawah tidak pecah/penyok.",
+    };
+  }
+
+  return {
+    categoryLabel: "Karton Box (Corrugated Box)",
+    palletPlacement: "bottom_only",
+    placementLabel: "Alas bawah saja (kecuali barang sangat berat/rapuh: pakai pallet tengah)",
+    allowMiddlePallet: false,
+    requiresMiddlePallet: false,
+    integratedPallet: false,
+    onePackagePerPallet: false,
+    protector: "Corner protector (siku pelindung karton tebal) di 4 sudut",
+    stackingRule: "Susun lurus (kolom) atau pola bata; dilarang overhang (melewati tepi pallet); ikat stretch film / strapping.",
+  };
+}
 
 /**
  * Memetakan jenis kemasan (nama string bebas) ke kode resmi UN/CEFACT Recommendation 21.
@@ -338,11 +481,12 @@ export interface RecommendedPalletConfig {
  * berdasarkan kapasitas tumpukan produk per pallet dan batas beban dinamis pallet.
  */
 export function recommendPalletConfig(
-  item: Pick<LineItem, "quantity" | "quantityUnit" | "weight" | "length" | "width" | "height" | "palletLength" | "palletWidth" | "palletHeight" | "palletWeight">,
+  item: Pick<LineItem, "quantity" | "quantityUnit" | "weight" | "length" | "width" | "height" | "palletLength" | "palletWidth" | "palletHeight" | "palletWeight" | "packagingType">,
   containerType: ContainerType,
   preferredPresetId?: string,
 ): RecommendedPalletConfig {
   const spec = containerSpecs[containerType] || containerSpecs["20GP"];
+  const rule = getPackagingPalletRule(item.packagingType);
   const iL = Math.max(1, item.length || 40);
   const iW = Math.max(1, item.width || 30);
   const iH = Math.max(1, item.height || 25);
@@ -355,14 +499,31 @@ export function recommendPalletConfig(
   })();
 
   const calcForDims = (pL: number, pW: number, pH: number, maxLoadKg: number) => {
+    if (rule.onePackagePerPallet) {
+      return {
+        packagesPerLayer: 1,
+        layersPerPallet: 1,
+        packagesPerPallet: 1,
+        palletCount: totalPackages,
+        slots: palletSlotsPerContainer(spec, pL, pW),
+      };
+    }
     const normal = Math.floor(pL / iL) * Math.floor(pW / iW);
     const rotated = Math.floor(pL / iW) * Math.floor(pW / iL);
     const packagesPerLayer = Math.max(1, normal, rotated);
-    const layersByHeight = Math.max(1, Math.floor(Math.max(1, spec.innerH - pH) / iH));
+    // Gunakan batas aman tinggi pintu kontainer (215 cm utk 20GP/40GP, 245 cm utk 40HC)
+    const maxStackHeight = Math.min(spec.innerH, spec.maxDoorHeightCm);
+    const unitLayerHeight = rule.requiresMiddlePallet ? iH + pH : iH;
+    const layersByHeight = Math.max(
+      1,
+      Math.floor(Math.max(1, maxStackHeight - (rule.requiresMiddlePallet ? 0 : pH)) / unitLayerHeight),
+    );
     const maxByWeight = Math.max(1, Math.floor(maxLoadKg / iWeight));
     const packagesPerPallet = Math.max(1, Math.min(packagesPerLayer * layersByHeight, maxByWeight));
     const layersPerPallet = Math.max(1, Math.ceil(packagesPerPallet / packagesPerLayer));
-    const palletCount = Math.max(1, Math.ceil(totalPackages / packagesPerPallet));
+    const baseStacks = Math.max(1, Math.ceil(totalPackages / packagesPerPallet));
+    const palletCount =
+      rule.requiresMiddlePallet && layersPerPallet > 1 ? baseStacks * layersPerPallet : baseStacks;
     const slots = palletSlotsPerContainer(spec, pL, pW);
     return { packagesPerLayer, layersPerPallet, packagesPerPallet, palletCount, slots };
   };
@@ -400,9 +561,10 @@ export function recommendPalletConfig(
     chosen = chosen || PALLET_PRESETS[0];
   }
 
-  // Jika kemasan lebih besar dari pallet standar (misal crate besar), sesuaikan agar pallet menopang kemasan
-  const pL = Math.max(chosen.length, Math.min(spec.innerL, iL));
-  const pW = Math.max(chosen.width, Math.min(spec.innerW, iW));
+  // Dilarang overhang: jika kemasan lebih besar dari pallet standar, lebarkan agar menopang penuh
+  const minMargin = rule.onePackagePerPallet ? 10 : 0;
+  const pL = Math.max(chosen.length, Math.min(spec.innerL, iL + minMargin));
+  const pW = Math.max(chosen.width, Math.min(spec.innerW, iW + minMargin));
   const calc = calcForDims(pL, pW, chosen.height, chosen.maxDynamicLoadKg);
 
   return {
@@ -412,6 +574,41 @@ export function recommendPalletConfig(
     palletHeight: chosen.height,
     palletWeight: chosen.tareWeight,
     ...calc,
+  };
+}
+
+export interface PalletComplianceCheck {
+  hasOverhang: boolean;
+  exceedsDoorHeight: boolean;
+  stackTotalHeightCm: number;
+  maxDoorHeightCm: number;
+  rule: PackagingPalletRule;
+}
+
+export function checkPalletCompliance(
+  item: Pick<LineItem, "packagingType" | "length" | "width" | "height" | "palletEnabled" | "palletLength" | "palletWidth" | "palletHeight">,
+  containerType: ContainerType,
+  layers = 1,
+): PalletComplianceCheck {
+  const spec = containerSpecs[containerType] || containerSpecs["20GP"];
+  const rule = getPackagingPalletRule(item.packagingType);
+  const pL = Math.max(1, item.palletLength || 120);
+  const pW = Math.max(1, item.palletWidth || 100);
+  const pH = item.palletEnabled ? Math.max(0, item.palletHeight || 15) : 0;
+  const fitsNormal = item.length <= pL && item.width <= pW;
+  const fitsRotated = item.width <= pL && item.length <= pW;
+  const hasOverhang = Boolean(item.palletEnabled && !rule.integratedPallet && !(fitsNormal || fitsRotated));
+  const stackTotalHeightCm = rule.requiresMiddlePallet && item.palletEnabled
+    ? (item.height + pH) * Math.max(1, layers)
+    : pH + item.height * Math.max(1, layers);
+  const exceedsDoorHeight = stackTotalHeightCm > spec.maxDoorHeightCm;
+
+  return {
+    hasOverhang,
+    exceedsDoorHeight,
+    stackTotalHeightCm,
+    maxDoorHeightCm: spec.maxDoorHeightCm,
+    rule,
   };
 }
 

@@ -5,8 +5,10 @@ import {
   calculateContainer,
   calculateStuffingOptimizationMatrix,
   getPackagingPreset,
+  getPackagingPalletRule,
   getPalletPreset,
   recommendPalletConfig,
+  checkPalletCompliance,
   resolveUncefactCode,
 } from "./container";
 import { initialShipment } from "./shipment";
@@ -154,5 +156,39 @@ describe("resolveUncefactCode & Packaging Presets", () => {
     expect(rec.packagesPerPallet).toBeGreaterThan(0);
     // 18.000 kg / 50 kg = 360 karung; jumlah pallet = ceil(360 / packagesPerPallet)
     expect(rec.palletCount).toBe(Math.ceil(360 / rec.packagesPerPallet));
+  });
+
+  it("menerapkan matriks aturan pallet per kemasan, batas pintu, dan cek overhang", () => {
+    const karungRule = getPackagingPalletRule("Karung Goni 60kg");
+    expect(karungRule.palletPlacement).toBe("bottom_only");
+    expect(karungRule.allowMiddlePallet).toBe(false);
+
+    const drumRule = getPackagingPalletRule("Drum Baja 200L");
+    expect(drumRule.palletPlacement).toBe("bottom_and_middle");
+    expect(drumRule.allowMiddlePallet).toBe(true);
+
+    const crateRule = getPackagingPalletRule("Crate Kayu ISPM-15");
+    expect(crateRule.integratedPallet).toBe(true);
+
+    const jumboRule = getPackagingPalletRule("Jumbo Bag / FIBC 1.000kg");
+    expect(jumboRule.onePackagePerPallet).toBe(true);
+
+    const compliance = checkPalletCompliance(
+      {
+        packagingType: "Karton Box",
+        length: 130,
+        width: 110,
+        height: 110,
+        palletEnabled: true,
+        palletLength: 120,
+        palletWidth: 100,
+        palletHeight: 15,
+      },
+      "20GP",
+      2,
+    );
+    expect(compliance.hasOverhang).toBe(true);
+    expect(compliance.exceedsDoorHeight).toBe(true);
+    expect(compliance.maxDoorHeightCm).toBe(215);
   });
 });

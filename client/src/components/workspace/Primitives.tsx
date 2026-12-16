@@ -1,4 +1,4 @@
-import { PACKAGING_PRESETS, PALLET_PRESETS, recommendPalletConfig, type ContainerType } from "@shared/container";
+import { checkPalletCompliance, getPackagingPalletRule, PACKAGING_PRESETS, PALLET_PRESETS, recommendPalletConfig, type ContainerType } from "@shared/container";
 import { clamp, formatMoney } from "@shared/format";
 import type { Pricing } from "@shared/pricing";
 import { computeRecommendations, type ScreenId } from "@shared/risk";
@@ -722,6 +722,7 @@ export function LineItemsEditor({
               </label>
               {item.palletEnabled && (() => {
                 const palletStackInfo = recommendPalletConfig(item, containerType, "custom");
+                const compliance = checkPalletCompliance(item, containerType, palletStackInfo.layersPerPallet);
                 return (
                 <>
                   <label>
@@ -793,9 +794,27 @@ export function LineItemsEditor({
                     <span>kg</span>
                   </label>
                   <div className="pallet-stack-hint">
-                    <span>
-                      Rekomendasi tumpukan: <b>{palletStackInfo.packagesPerPallet} kemasan/pallet</b> ({palletStackInfo.packagesPerLayer}/lapis × {palletStackInfo.layersPerPallet} tumpuk) · Butuh <b>{palletStackInfo.palletCount} pallet</b>
-                    </span>
+                    <div>
+                      <div>
+                        <b>Posisi pallet ({compliance.rule.categoryLabel}):</b> {compliance.rule.placementLabel}
+                      </div>
+                      <div>
+                        <b>Pelindung &amp; susun:</b> {compliance.rule.protector}. {compliance.rule.stackingRule}
+                      </div>
+                      <div>
+                        <b>Rekomendasi tumpukan:</b> {palletStackInfo.packagesPerPallet} kemasan/tumpukan ({palletStackInfo.packagesPerLayer}/lapis × {palletStackInfo.layersPerPallet} tumpuk) · Butuh <b>{palletStackInfo.palletCount} pallet</b>
+                      </div>
+                      {compliance.hasOverhang && (
+                        <div style={{ color: "#b91c1c", fontWeight: 600 }}>
+                          Peringatan Overhang: Ukuran kemasan ({item.length}×{item.width} cm) melebihi tepi pallet ({item.palletLength}×{item.palletWidth} cm). Dilarang overhang karena mengurangi kekuatan topang hingga 30%.
+                        </div>
+                      )}
+                      {compliance.exceedsDoorHeight && (
+                        <div style={{ color: "#b91c1c", fontWeight: 600 }}>
+                          Peringatan Tinggi Pintu: Total tinggi susun ({compliance.stackTotalHeightCm} cm) melebihi batas aman pintu {containerType} ({compliance.maxDoorHeightCm} cm).
+                        </div>
+                      )}
+                    </div>
                     {item.palletCount !== palletStackInfo.palletCount && (
                       <button
                         type="button"
@@ -809,6 +828,13 @@ export function LineItemsEditor({
                 </>
                 );
               })()}
+              {!item.palletEnabled && getPackagingPalletRule(item.packagingType).integratedPallet && (
+                <div className="pallet-stack-hint">
+                  <span>
+                    <b>Peti Kayu / Crate (Terintegrasi):</b> Kaki pallet sudah menyatu di bawah peti (celah garpu min 9–10 cm). Wajib stempel karantina <b>ISPM 15</b> &amp; shockwatch/desiccant.
+                  </span>
+                </div>
+              )}
             </div>
             {!packagingOptions.includes(item.packagingType) && (
               <div className="custom-packaging-note">

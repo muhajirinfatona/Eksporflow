@@ -1,3 +1,4 @@
+import { containerSpecs, getPackagingPalletRule } from "@shared/container";
 import { formatNumber } from "@shared/format";
 import type { ScreenId } from "@shared/risk";
 import { emptyLineItem, type ContainerCalc, type LineItem, type Shipment } from "@shared/shipment";
@@ -287,23 +288,31 @@ export function ContainerModule({
         <section className="panel panel-padding">
           <div className="panel-head">
             <div>
-              <span className="eyebrow">STANDAR STUFFING</span>
-              <h3>Checklist Pemuatan</h3>
+              <span className="eyebrow">5 ATURAN EMAS EKSPOR</span>
+              <h3>Standar Pallet &amp; Stuffing</h3>
             </div>
             <PenLine size={16} className="panel-spark" />
           </div>
           <div className="packing-notes">
             <div>
               <span className="note-number">01</span>
-              <p>Verifikasi pola susun (stacking) dan lashing kontainer di gudang.</p>
+              <p><b>Wajib Stempel ISPM 15:</b> Seluruh pallet, kayu pengganjal (dunnage/chock), dan peti kayu wajib Heat Treatment / fumigasi bercap resmi ISPM 15.</p>
             </div>
             <div>
               <span className="note-number">02</span>
-              <p>Pastikan kemasan/pallet kayu memiliki cap fumigasi ISPM-15.</p>
+              <p><b>Dilarang Overhang:</b> Panjang dan lebar susunan kemasan tidak boleh melewati tepi pallet (overhang menurunkan 30% kekuatan topang).</p>
             </div>
             <div>
               <span className="note-number">03</span>
-              <p>Pasang desiccant dan pelindung sudut untuk pelayaran jarak jauh.</p>
+              <p><b>Batas Tinggi Pintu Kontainer:</b> Maksimal susun <b>{containerSpecs[shipment.containerType].maxDoorHeightCm / 100} m</b> untuk {shipment.containerType} (pallet + tumpukan barang) agar tidak tersangkut pintu.</p>
+            </div>
+            <div>
+              <span className="note-number">04</span>
+              <p><b>Distribusi Beban Seimbang:</b> Barang terberat di lapisan paling bawah; bagi beban merata kiri-kanan dan depan-belakang kontainer.</p>
+            </div>
+            <div>
+              <span className="note-number">05</span>
+              <p><b>Kontrol Kelembapan:</b> Gunakan pallet kering (kiln dry, kadar air &le; 20%) dan pasang container desiccant untuk mencegah container rain.</p>
             </div>
           </div>
         </section>
@@ -433,17 +442,23 @@ function Container3DSimulator({
     const cellL = Math.max(25, ...items.map((item) => item.length));
     const cellW = Math.max(25, ...items.map((item) => item.width));
     const cellH = Math.max(20, ...items.map((item) => item.height));
+    const safeDoorH = containerSpecs[shipment.containerType].maxDoorHeightCm;
     const fitL = Math.max(1, Math.floor(cL / cellL));
     const fitW = Math.max(1, Math.floor(cW / cellW));
-    const palletItems = items.filter((item) => item.palletEnabled && item.palletCount > 0);
+    const palletItems = items.filter(
+      (item) => item.palletEnabled && item.palletCount > 0 && !getPackagingPalletRule(item.packagingType).integratedPallet,
+    );
     const hasPallet = palletItems.length > 0;
+    const needsMiddlePallet = palletItems.some((item) => getPackagingPalletRule(item.packagingType).allowMiddlePallet);
     const baseLift = hasPallet
       ? Math.max(8, ...palletItems.map((item) => item.palletHeight || 15))
       : 0;
-    const fitH = Math.max(1, Math.floor(cH / (cellH + baseLift)));
+    const fitH = needsMiddlePallet
+      ? Math.max(1, Math.floor(Math.min(cH, safeDoorH) / (cellH + baseLift)))
+      : Math.max(1, Math.floor(Math.max(1, Math.min(cH, safeDoorH) - baseLift) / cellH));
     let slot = 0;
     let maxOccupiedLayer = -1;
-    let effectiveLayerStep = cellH + baseLift;
+    let effectiveLayerStep = cellH + (needsMiddlePallet ? baseLift : 0);
     const juteTexture = createJuteWeaveTexture();
     items.forEach((item) => {
       const itemUnits = Math.min(item.quantity, Math.max(0, previewUnits - slot));
@@ -476,7 +491,8 @@ function Container3DSimulator({
             transparent: true,
             opacity: 0.86,
           });
-      const layerStep = (isSack ? cellH * 0.92 : cellH) + baseLift;
+      const baseItemHeight = isSack ? cellH * 0.92 : cellH;
+      const layerStep = baseItemHeight + (needsMiddlePallet && hasPallet ? baseLift : 0);
       effectiveLayerStep = layerStep;
 
       for (let index = 0; index < itemUnits; index += 1) {
@@ -508,7 +524,8 @@ function Container3DSimulator({
         opacity: 0.85,
       });
 
-      for (let layer = 0; layer <= maxOccupiedLayer; layer += 1) {
+      const maxPalletTier = needsMiddlePallet ? maxOccupiedLayer : 0;
+      for (let layer = 0; layer <= maxPalletTier; layer += 1) {
         const tierY = baseLift / 2 + effectiveLayerStep * layer;
         for (let r = 0; r < pRows; r += 1) {
           for (let c = 0; c < pCols; c += 1) {
