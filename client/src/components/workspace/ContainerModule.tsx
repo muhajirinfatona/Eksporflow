@@ -435,11 +435,15 @@ function Container3DSimulator({
     const cellH = Math.max(20, ...items.map((item) => item.height));
     const fitL = Math.max(1, Math.floor(cL / cellL));
     const fitW = Math.max(1, Math.floor(cW / cellW));
-    const fitH = Math.max(1, Math.floor(cH / cellH));
-    let slot = 0;
-    const baseLift = items.some((item) => item.palletEnabled)
-      ? Math.max(...items.map((item) => (item.palletEnabled ? item.palletHeight : 0)))
+    const palletItems = items.filter((item) => item.palletEnabled && item.palletCount > 0);
+    const hasPallet = palletItems.length > 0;
+    const baseLift = hasPallet
+      ? Math.max(8, ...palletItems.map((item) => item.palletHeight || 15))
       : 0;
+    const fitH = Math.max(1, Math.floor(cH / (cellH + baseLift)));
+    let slot = 0;
+    let maxOccupiedLayer = -1;
+    let effectiveLayerStep = cellH + baseLift;
     const juteTexture = createJuteWeaveTexture();
     items.forEach((item) => {
       const itemUnits = Math.min(item.quantity, Math.max(0, previewUnits - slot));
@@ -472,13 +476,15 @@ function Container3DSimulator({
             transparent: true,
             opacity: 0.86,
           });
-      const layerStep = isSack ? cellH * 0.92 : cellH;
+      const layerStep = (isSack ? cellH * 0.92 : cellH) + baseLift;
+      effectiveLayerStep = layerStep;
 
       for (let index = 0; index < itemUnits; index += 1) {
         const layer = Math.floor(slot / (fitL * fitW));
         const row = Math.floor(slot / fitL) % fitW;
         const col = slot % fitL;
         if (layer >= fitH) break;
+        maxOccupiedLayer = Math.max(maxOccupiedLayer, layer);
         const mesh = new THREE.Mesh(itemGeometry, itemMaterial);
         mesh.position.set(
           -cL / 2 + cellL * col + item.length / 2,
@@ -489,41 +495,34 @@ function Container3DSimulator({
         slot += 1;
       }
     });
-    let palletSlot = 0;
-    items
-      .filter((item) => item.palletEnabled && item.palletCount > 0)
-      .forEach((item) => {
-        const palletLimit = Math.min(item.palletCount, 36);
-        for (let index = 0; index < palletLimit; index += 1) {
-          const row = Math.floor(
-            palletSlot / Math.max(1, Math.floor(cL / Math.max(1, item.palletLength))),
-          );
-          const col =
-            palletSlot % Math.max(1, Math.floor(cL / Math.max(1, item.palletLength)));
-          const pallet = new THREE.Mesh(
-            new THREE.BoxGeometry(
-              Math.min(item.palletLength, cL),
-              item.palletHeight,
-              Math.min(item.palletWidth, cW),
-            ),
-            new THREE.MeshLambertMaterial({
-              color: 0x8b5e3c,
-              transparent: true,
-              opacity: 0.75,
-            }),
-          );
-          pallet.position.set(
-            -cL / 2 + item.palletLength / 2 + col * item.palletLength,
-            item.palletHeight / 2,
-            -cW / 2 +
-              item.palletWidth / 2 +
-              (row % Math.max(1, Math.floor(cW / Math.max(1, item.palletWidth)))) *
-                item.palletWidth,
-          );
-          engine.cargoGroup.add(pallet);
-          palletSlot += 1;
-        }
+    if (hasPallet && maxOccupiedLayer >= 0) {
+      const refPallet = palletItems[0];
+      const pCols = Math.max(1, Math.round(cL / Math.max(80, refPallet.palletLength || 120)));
+      const pRows = Math.max(1, Math.round(cW / Math.max(80, refPallet.palletWidth || 100)));
+      const tileL = (cL - 4) / pCols;
+      const tileW = (cW - 4) / pRows;
+      const palletGeom = new THREE.BoxGeometry(Math.max(10, tileL - 2), baseLift, Math.max(10, tileW - 2));
+      const palletMat = new THREE.MeshLambertMaterial({
+        color: 0x8b5e3c,
+        transparent: true,
+        opacity: 0.85,
       });
+
+      for (let layer = 0; layer <= maxOccupiedLayer; layer += 1) {
+        const tierY = baseLift / 2 + effectiveLayerStep * layer;
+        for (let r = 0; r < pRows; r += 1) {
+          for (let c = 0; c < pCols; c += 1) {
+            const pallet = new THREE.Mesh(palletGeom, palletMat);
+            pallet.position.set(
+              -(cL - 4) / 2 + tileL * (c + 0.5),
+              tierY,
+              -(cW - 4) / 2 + tileW * (r + 0.5),
+            );
+            engine.cargoGroup.add(pallet);
+          }
+        }
+      }
+    }
   }, [container, items, previewUnits]);
 
   useEffect(() => {
