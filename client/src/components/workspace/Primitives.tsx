@@ -404,6 +404,7 @@ export function LineItemsEditor({
     return {
       ...item,
       quantity: qty,
+      netWeightKg: Math.round(cap.maxWeightKg),
       palletCount: item.palletEnabled ? cap.palletCount : 0,
     };
   };

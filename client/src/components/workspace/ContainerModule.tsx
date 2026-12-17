@@ -210,15 +210,31 @@ export function ContainerModule({
       first.quantityUnit === "MT"
         ? Number((targetKg / 1000).toFixed(3))
         : Math.round(targetKg);
+    const roundedNet = Math.round(targetKg);
+    if (
+      first.quantity === qty &&
+      (first.netWeightKg ?? roundedNet) === roundedNet &&
+      first.palletCount === (first.palletEnabled ? cap.palletCount : 0)
+    ) {
+      return;
+    }
     updateLineItems([
       {
         ...first,
         quantity: qty,
+        netWeightKg: roundedNet,
         palletCount: first.palletEnabled ? cap.palletCount : 0,
       },
       ...shipment.lineItems.slice(1),
     ]);
   };
+
+  useEffect(() => {
+    if (loadMode === "fcl" && shipment.lineItems.length === 1) {
+      applyFclToPrimary(shipment.containerType);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const overload = container.weightUtilization > 100 || container.volumeUtilization > 100;
   const limitingReason =
     container.byPallet > Math.max(container.byVolume, container.byWeight)
@@ -346,14 +362,14 @@ export function ContainerModule({
                   applyFclToPrimary(shipment.containerType);
                 }}
               >
-                FCL (Penuh 1 Kontainer)
+                FCL · 1 Kontainer
               </button>
               <button
                 type="button"
                 className={loadMode === "lcl" ? "active" : ""}
                 onClick={() => setLoadMode("lcl")}
               >
-                LCL / Campuran (Isi QTY)
+                LCL / Campuran
               </button>
             </div>
           </div>
@@ -368,9 +384,9 @@ export function ContainerModule({
               }
             }}
           >
-            <option value="20GP">20&apos; General Purpose (590 × 235.2 × 239.5 cm)</option>
-            <option value="40GP">40&apos; General Purpose (1203.2 × 235.2 × 239.5 cm)</option>
-            <option value="40HC">40&apos; High Cube (1203.2 × 235 × 270 cm)</option>
+            <option value="20GP">20&apos; GP (590 × 235 × 239 cm)</option>
+            <option value="40GP">40&apos; GP (1203 × 235 × 239 cm)</option>
+            <option value="40HC">40&apos; HC (1203 × 235 × 270 cm)</option>
           </SelectField>
           {loadMode === "fcl" && (
             <>
@@ -383,9 +399,9 @@ export function ContainerModule({
                   applyFclToPrimary(shipment.containerType, val, cscPayloadKg, cylinderMethod);
                 }}
               >
-                <option value="0">0% (Teoretis Maks.)</option>
-                <option value="5">-5% (Standar Lapangan)</option>
-                <option value="8">-8% (Karung / Ketat)</option>
+                <option value="0">0% (Teoretis)</option>
+                <option value="5">-5% (Standar)</option>
+                <option value="8">-8% (Ketat)</option>
                 <option value="10">-10% (Konservatif)</option>
               </SelectField>
               <label className="field">
