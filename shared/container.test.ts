@@ -210,4 +210,91 @@ describe("resolveUncefactCode & Packaging Presets", () => {
     expect(fcl.maxWeightKg).toBeLessThanOrEqual(28200);
     expect(fcl.palletCount).toBeGreaterThan(0);
   });
+
+  it("sesuai studi kasus PDF & Excel: Palletized 560 karton, Karung Loose 253 unit, Drum Zig-Zag >= 80, dan Briket 40HC Weight-Out", () => {
+    // 1. Studi kasus PDF Halaman 3: Karton 40x30x25 cm (15kg) di atas pallet 110x110x15 cm (20kg) di 20GP (24.000 kg)
+    const cartonPallet = calculateFullContainerCapacity(
+      "20GP",
+      {
+        packagingType: "Karton Box",
+        length: 40,
+        width: 30,
+        height: 25,
+        weight: 15,
+        palletEnabled: true,
+        palletLength: 110,
+        palletWidth: 110,
+        palletHeight: 15,
+        palletWeight: 20,
+      },
+      24000,
+    );
+    expect(cartonPallet.palletCount).toBe(10);
+    expect(cartonPallet.layers).toBe(8);
+    expect(cartonPallet.maxPackagesBySpace).toBe(640); // 2x3 + 2 rotated in 30x110 strip = 8/lapis * 8 lapis * 10 pallet
+    expect(cartonPallet.maxPackagesByWeight).toBe(1586);
+    expect(cartonPallet.maxPackages).toBe(640);
+    expect(cartonPallet.limitingFactor).toBe("space");
+
+    // 2. Excel Simulasi Baris 7: Biji Kopi Karung Goni Loose 75x50x25 cm (60kg) di 20GP (24.000 kg)
+    const karungLoose = calculateFullContainerCapacity(
+      "20GP",
+      {
+        packagingType: "Karung Goni",
+        length: 75,
+        width: 50,
+        height: 25,
+        weight: 60,
+        palletEnabled: false,
+        palletLength: 120,
+        palletWidth: 100,
+        palletHeight: 15,
+        palletWeight: 22,
+      },
+      24000,
+    );
+    expect(karungLoose.layoutMode).toBe("stowage_85");
+    expect(karungLoose.maxPackagesBySpace).toBe(253);
+    expect(karungLoose.maxPackages).toBe(253);
+
+    // 3. PDF Silinder: Drum 200L standar (D=58.5 cm, H=88 cm) di 20GP -> >= 80 drum (2 tingkat)
+    const drumLoose = calculateFullContainerCapacity(
+      "20GP",
+      {
+        packagingType: "Drum Baja 200L",
+        length: 58.5,
+        width: 58.5,
+        height: 88,
+        weight: 215,
+        palletEnabled: false,
+        palletLength: 120,
+        palletWidth: 100,
+        palletHeight: 15,
+        palletWeight: 22,
+      },
+      24000,
+    );
+    expect(drumLoose.maxPackagesBySpace).toBeGreaterThanOrEqual(80);
+
+    // 4. Excel Simulasi Baris 9: Briket Arang Karton Loose 35x25x20 cm (10kg) di 40HC (26.500 kg) -> Weight-Out 2.650
+    const briket40HC = calculateFullContainerCapacity(
+      "40HC",
+      {
+        packagingType: "Karton Box",
+        length: 35,
+        width: 25,
+        height: 20,
+        weight: 10,
+        palletEnabled: false,
+        palletLength: 120,
+        palletWidth: 100,
+        palletHeight: 15,
+        palletWeight: 22,
+      },
+      26500,
+    );
+    expect(briket40HC.maxPackagesByWeight).toBe(2650);
+    expect(briket40HC.maxPackages).toBe(2650);
+    expect(briket40HC.limitingFactor).toBe("weight");
+  });
 });

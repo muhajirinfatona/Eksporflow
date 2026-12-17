@@ -26564,6 +26564,42 @@ body,
   font-weight: 600;
 }
 
+.fcl-formula-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 10px 14px;
+  border: 1px solid #bfdbfe;
+  border-radius: 9px;
+  background: #f0f9ff;
+  color: #0f172a;
+  font-size: 12.5px;
+}
+
+.fcl-formula-badge {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #1e3a8a;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.fcl-formula-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  color: #334155;
+  font-size: 12px;
+}
+
+.fcl-formula-metrics b {
+  color: #0f172a;
+}
+
 .pallet-stack-hint {
   grid-column: 1 / -1;
   display: flex;

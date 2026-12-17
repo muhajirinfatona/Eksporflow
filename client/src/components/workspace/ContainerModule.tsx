@@ -301,6 +301,23 @@ export function ContainerModule({
           onAddItemSwitchToLcl={() => setLoadMode("lcl")}
           onOpenCatalog={() => navigate("products")}
         />
+        {loadMode === "fcl" && shipment.lineItems[0] && (() => {
+          const fcl = calculateFullContainerCapacity(shipment.containerType, shipment.lineItems[0]);
+          return (
+            <div className="fcl-formula-banner">
+              <div>
+                <span className="fcl-formula-badge">{fcl.statusLabel}</span>
+                <b>Rumus Aktif:</b> {fcl.formulaLabel}
+              </div>
+              <div className="fcl-formula-metrics">
+                <span>N_dimensi: <b>{formatNumber(fcl.maxPackagesBySpace)}</b></span>
+                <span>N_berat: <b>{formatNumber(fcl.maxPackagesByWeight)}</b></span>
+                <span>N_maks: <b>{formatNumber(fcl.maxPackages)} kems</b> ({formatNumber(fcl.maxWeightMT, 2)} MT)</span>
+                <span>Volume Terpakai: <b>{formatNumber(fcl.usedVolumeCbm, 2)} m³</b></span>
+              </div>
+            </div>
+          );
+        })()}
         <div className="row-actions cargo-panel-actions">
           <button type="button" className="ghost-button" onClick={() => navigate("documents")}>
             <FileText size={14} /> Lihat Packing List
@@ -522,9 +539,6 @@ function Container3DSimulator({
     const cellL = Math.max(25, ...items.map((item) => (primaryRotated ? item.width : item.length)));
     const cellW = Math.max(25, ...items.map((item) => (primaryRotated ? item.length : item.width)));
     const cellH = Math.max(20, ...items.map((item) => item.height));
-    const safeDoorH = containerSpecs[shipment.containerType].maxDoorHeightCm;
-    const fitL = Math.max(1, Math.floor(cL / cellL));
-    const fitW = Math.max(1, Math.floor(cW / cellW));
     const palletItems = items.filter(
       (item) => item.palletEnabled && item.palletCount > 0 && !getPackagingPalletRule(item.packagingType).integratedPallet,
     );
@@ -536,6 +550,10 @@ function Container3DSimulator({
     const baseLift = hasPallet
       ? Math.max(8, ...palletItems.map((item) => item.palletHeight || 15))
       : 0;
+    const spec = containerSpecs[shipment.containerType];
+    const safeDoorH = hasPallet ? spec.doorHeightCm - 10 : spec.doorHeightCm;
+    const fitL = Math.max(1, Math.floor(cL / cellL));
+    const fitW = Math.max(1, Math.floor(cW / cellW));
     const fitH = needsMiddlePallet
       ? Math.max(1, Math.floor(Math.min(cH, safeDoorH) / (cellH + baseLift / middleInterval)))
       : Math.max(1, Math.floor(Math.max(1, Math.min(cH, safeDoorH) - baseLift) / cellH));
@@ -592,8 +610,42 @@ function Container3DSimulator({
       effectiveItemHeight = baseItemHeight;
       const effItemL = primaryRotated ? item.width : item.length;
       const effItemW = primaryRotated ? item.length : item.width;
+      const isZigZag = loadMode === "fcl" && primaryFcl?.layoutMode === "cylinder_zigzag" && !hasPallet;
+      const zigD = Math.max(1, Math.min(effItemL, effItemW));
+      const zigRows = isZigZag ? Math.max(1, 1 + Math.floor((cW - zigD) / (0.866 * zigD))) : fitW;
+      const oddCols = Math.max(1, Math.floor(cL / zigD));
+      const evenCols = Math.max(1, Math.floor((cL - 0.5 * zigD) / zigD));
+
+      let zigLayer = 0;
+      let zigRow = 0;
+      let zigCol = 0;
 
       for (let index = 0; index < itemUnits; index += 1) {
+        if (isZigZag) {
+          if (zigLayer >= fitH) break;
+          maxOccupiedLayer = Math.max(maxOccupiedLayer, zigLayer);
+          const isEvenRow = zigRow % 2 === 1;
+          const xOffset = isEvenRow ? 0.5 * zigD : 0;
+          const mesh = new THREE.Mesh(itemGeometry, itemMaterial);
+          mesh.position.set(
+            -cL / 2 + zigD * zigCol + zigD / 2 + xOffset,
+            item.height / 2 + layerYOffset(zigLayer, baseItemHeight),
+            -cW / 2 + zigD / 2 + zigRow * (0.866 * zigD),
+          );
+          engine.cargoGroup.add(mesh);
+          slot += 1;
+          zigCol += 1;
+          const maxColsInRow = isEvenRow ? evenCols : oddCols;
+          if (zigCol >= maxColsInRow) {
+            zigCol = 0;
+            zigRow += 1;
+            if (zigRow >= zigRows) {
+              zigRow = 0;
+              zigLayer += 1;
+            }
+          }
+          continue;
+        }
         const layer = Math.floor(slot / (fitL * fitW));
         const row = Math.floor(slot / fitL) % fitW;
         const col = slot % fitL;
