@@ -121,14 +121,34 @@ export function ContainerModule({
   const [loadMode, setLoadMode] = useState<"fcl" | "lcl">(() =>
     shipment.lineItems.length > 1 ? "lcl" : "fcl",
   );
-  const applyFclToPrimary = (targetContainer: Shipment["containerType"]) => {
+  const [fieldCorrectionPct, setFieldCorrectionPct] = useState<number>(5);
+  const [cscPayloadKg, setCscPayloadKg] = useState<number>(0);
+  const [cylinderMethod, setCylinderMethod] = useState<"forklift_grid" | "manual_zigzag">("forklift_grid");
+
+  const fclOptions = {
+    fieldCorrectionPct,
+    maxPayloadOverrideKg: cscPayloadKg > 0 ? cscPayloadKg : undefined,
+    cylinderMethod,
+  };
+
+  const applyFclToPrimary = (
+    targetContainer: Shipment["containerType"],
+    nextCorrection = fieldCorrectionPct,
+    nextCsc = cscPayloadKg,
+    nextCyl = cylinderMethod,
+  ) => {
     const first = shipment.lineItems[0];
     if (!first) return;
-    const cap = calculateFullContainerCapacity(targetContainer, first);
+    const cap = calculateFullContainerCapacity(targetContainer, first, {
+      fieldCorrectionPct: nextCorrection,
+      maxPayloadOverrideKg: nextCsc > 0 ? nextCsc : undefined,
+      cylinderMethod: nextCyl,
+    });
+    const targetKg = nextCorrection > 0 ? cap.safeFieldWeightKg : cap.maxWeightKg;
     const qty =
       first.quantityUnit === "MT"
-        ? Number(cap.maxWeightMT.toFixed(3))
-        : Math.round(cap.maxWeightKg);
+        ? Number((targetKg / 1000).toFixed(3))
+        : Math.round(targetKg);
     updateLineItems([
       {
         ...first,
@@ -302,18 +322,78 @@ export function ContainerModule({
           onOpenCatalog={() => navigate("products")}
         />
         {loadMode === "fcl" && shipment.lineItems[0] && (() => {
-          const fcl = calculateFullContainerCapacity(shipment.containerType, shipment.lineItems[0]);
+          const fcl = calculateFullContainerCapacity(shipment.containerType, shipment.lineItems[0], fclOptions);
+          const pkgLower = (shipment.lineItems[0].packagingType || "").toLowerCase();
+          const isCyl = pkgLower.includes("drum") || pkgLower.includes("pail") || pkgLower.includes("roll") || pkgLower.includes("gulung");
           return (
             <div className="fcl-formula-banner">
-              <div>
-                <span className="fcl-formula-badge">{fcl.statusLabel}</span>
-                <b>Rumus Aktif:</b> {fcl.formulaLabel}
+              <div className="fcl-banner-top">
+                <div>
+                  <span className="fcl-formula-badge">{fcl.statusLabel}</span>
+                  <b>Rumus Aktif:</b> {fcl.formulaLabel}
+                </div>
+                <div className="fcl-field-controls">
+                  <label>
+                    Koreksi Lapangan
+                    <select
+                      value={fieldCorrectionPct}
+                      onChange={(e) => {
+                        const val = Number(e.target.value);
+                        setFieldCorrectionPct(val);
+                        applyFclToPrimary(shipment.containerType, val, cscPayloadKg, cylinderMethod);
+                      }}
+                    >
+                      <option value={0}>0% (Batas Teoretis)</option>
+                      <option value={5}>-5% (Standar Lapangan)</option>
+                      <option value={8}>-8% (Karung / Ketat)</option>
+                      <option value={10}>-10% (Konservatif)</option>
+                    </select>
+                  </label>
+                  <label>
+                    Plat CSC Kontainer (kg)
+                    <input
+                      type="number"
+                      min="0"
+                      placeholder={String(containerSpecs[shipment.containerType].weight)}
+                      value={cscPayloadKg || ""}
+                      onChange={(e) => {
+                        const val = Math.max(0, Number(e.target.value) || 0);
+                        setCscPayloadKg(val);
+                        applyFclToPrimary(shipment.containerType, fieldCorrectionPct, val, cylinderMethod);
+                      }}
+                    />
+                  </label>
+                  {isCyl && !shipment.lineItems[0].palletEnabled && (
+                    <label>
+                      Metode Muat Silinder
+                      <select
+                        value={cylinderMethod}
+                        onChange={(e) => {
+                          const val = e.target.value as "forklift_grid" | "manual_zigzag";
+                          setCylinderMethod(val);
+                          applyFclToPrimary(shipment.containerType, fieldCorrectionPct, cscPayloadKg, val);
+                        }}
+                      >
+                        <option value="forklift_grid">Forklift (Grid Lurus)</option>
+                        <option value="manual_zigzag">Manual / Clamp (Zig-Zag)</option>
+                      </select>
+                    </label>
+                  )}
+                </div>
               </div>
               <div className="fcl-formula-metrics">
                 <span>N_dimensi: <b>{formatNumber(fcl.maxPackagesBySpace)}</b></span>
                 <span>N_berat: <b>{formatNumber(fcl.maxPackagesByWeight)}</b></span>
-                <span>N_maks: <b>{formatNumber(fcl.maxPackages)} kems</b> ({formatNumber(fcl.maxWeightMT, 2)} MT)</span>
+                <span>Teoretis (N_maks): <b>{formatNumber(fcl.maxPackages)} kems</b> ({formatNumber(fcl.maxWeightMT, 2)} MT)</span>
+                {fieldCorrectionPct > 0 && (
+                  <span style={{ color: "#0369a1" }}>
+                    Estimasi Aman Lapangan (-{fieldCorrectionPct}%): <b>{formatNumber(fcl.safeFieldPackages)} kems</b> ({formatNumber(fcl.safeFieldWeightMT, 2)} MT)
+                  </span>
+                )}
                 <span>Volume Terpakai: <b>{formatNumber(fcl.usedVolumeCbm, 2)} m³</b></span>
+              </div>
+              <div className="fcl-field-reality-note">
+                <b>Catatan Uji Lapangan:</b> Ukur dimensi luar setelah terisi penuh (waspada <i>bulging</i> karton 0,5–1,5 cm), dinding bergelombang mengurangi lebar ±2–3 cm/sisi, sisakan ruang manuver forklift + <i>airbag dunnage</i> di pintu, cek plat <b>CSC</b> fisik &amp; <i>axle weight limit</i> tujuan, serta lakukan <b>uji susun mini (mock-up) 1 pallet terikat stretch film</b> sebelum stuffing besar.
               </div>
             </div>
           );
@@ -328,7 +408,12 @@ export function ContainerModule({
         </div>
       </section>
 
-      <Container3DSimulator shipment={shipment} container={container} loadMode={loadMode} />
+      <Container3DSimulator
+        shipment={shipment}
+        container={container}
+        loadMode={loadMode}
+        fclOptions={fclOptions}
+      />
 
       <div className="content-grid two-thirds">
         <section className="panel panel-padding">
@@ -408,10 +493,16 @@ function Container3DSimulator({
   shipment,
   container,
   loadMode,
+  fclOptions,
 }: {
   shipment: Shipment;
   container: ContainerCalc;
   loadMode: "fcl" | "lcl";
+  fclOptions?: {
+    fieldCorrectionPct?: number;
+    maxPayloadOverrideKg?: number;
+    cylinderMethod?: "auto" | "forklift_grid" | "manual_zigzag";
+  };
 }) {
   const mountRef = useRef<HTMLDivElement>(null);
   const engineRef = useRef<ThreeEngine | null>(null);
@@ -442,8 +533,8 @@ function Container3DSimulator({
   );
   const primaryFcl = useMemo(() => {
     const first = items[0];
-    return first ? calculateFullContainerCapacity(shipment.containerType, first) : null;
-  }, [items, shipment.containerType]);
+    return first ? calculateFullContainerCapacity(shipment.containerType, first, fclOptions) : null;
+  }, [items, shipment.containerType, fclOptions]);
   const totalPackageCount = useMemo(
     () =>
       items.reduce((total, item) => {

@@ -909,6 +909,10 @@ export interface FullContainerCapacity {
   maxPackagesBySpace: number;
   maxPackagesByWeight: number;
   maxPackages: number;
+  safeFieldPackages: number;
+  safeFieldWeightKg: number;
+  safeFieldWeightMT: number;
+  fieldCorrectionPct: number;
   maxWeightKg: number;
   maxWeightMT: number;
   totalPalletWeightKg: number;
@@ -917,6 +921,12 @@ export interface FullContainerCapacity {
   palletCount: number;
   limitingFactor: "weight" | "space" | "balanced";
   statusLabel: string;
+}
+
+export interface FullContainerOptions {
+  maxPayloadOverrideKg?: number;
+  fieldCorrectionPct?: number; // 0..15% koreksi lapangan (default 5% di UI)
+  cylinderMethod?: "auto" | "forklift_grid" | "manual_zigzag";
 }
 
 /**
@@ -933,8 +943,12 @@ export function calculateFullContainerCapacity(
     LineItem,
     "packagingType" | "length" | "width" | "height" | "weight" | "palletEnabled" | "palletLength" | "palletWidth" | "palletHeight" | "palletWeight"
   >,
-  maxPayloadOverrideKg?: number,
+  maxPayloadOrOptions?: number | FullContainerOptions,
 ): FullContainerCapacity {
+  const opts: FullContainerOptions =
+    typeof maxPayloadOrOptions === "number"
+      ? { maxPayloadOverrideKg: maxPayloadOrOptions }
+      : maxPayloadOrOptions || {};
   const spec = containerSpecs[containerType] || containerSpecs["20GP"];
   const rule = getPackagingPalletRule(item.packagingType);
   const pkgLower = (item.packagingType || "").toLowerCase();
@@ -942,7 +956,10 @@ export function calculateFullContainerCapacity(
   const iW = Math.max(1, item.width || 30);
   const iH = Math.max(1, item.height || 25);
   const iWeight = Math.max(0.1, item.weight || 1);
-  const maxPayloadKg = maxPayloadOverrideKg && maxPayloadOverrideKg > 0 ? maxPayloadOverrideKg : spec.weight;
+  const maxPayloadKg =
+    opts.maxPayloadOverrideKg && opts.maxPayloadOverrideKg > 0 ? opts.maxPayloadOverrideKg : spec.weight;
+  const fieldCorrectionPct = Math.min(20, Math.max(0, opts.fieldCorrectionPct ?? 0));
+  const cylinderMethod = opts.cylinderMethod ?? "auto";
 
   const isCylinder =
     pkgLower.includes("drum") ||
@@ -1028,16 +1045,17 @@ export function calculateFullContainerCapacity(
     const nZig = zigPerLayer * gridLayers;
 
     layers = gridLayers;
-    if (nZig > nGrid) {
+    const allowZigZag = cylinderMethod === "manual_zigzag" || (cylinderMethod === "auto" && nZig > nGrid);
+    if (allowZigZag && nZig > nGrid) {
       layoutMode = "cylinder_zigzag";
       packagesPerLayer = zigPerLayer;
       maxPackagesBySpace = nZig;
-      formulaLabel = `Silinder Zig-Zag (${zigPerLayer}/lapis × ${gridLayers} lapis; Grid=${nGrid})`;
+      formulaLabel = `Silinder Zig-Zag Manual/Clamp (${zigPerLayer}/lapis × ${gridLayers} lapis; Grid=${nGrid})`;
     } else {
       layoutMode = "cylinder_grid";
       packagesPerLayer = gridCols * gridRows;
       maxPackagesBySpace = nGrid;
-      formulaLabel = `Silinder Grid (${gridCols}×${gridRows}×${gridLayers} lapis)`;
+      formulaLabel = `Silinder Grid Forklift (${gridCols}×${gridRows}×${gridLayers} lapis)`;
     }
   } else {
     // A. Kemasan Kaku Tanpa Pallet (Loose Karton Box & Crate)
@@ -1070,6 +1088,9 @@ export function calculateFullContainerCapacity(
   const maxWeightKg = maxPackages * iWeight;
   const grossCargoPlusPalletKg = maxWeightKg + totalPalletWeightKg;
   const usedVolumeCbm = ((iL * iW * iH) / 1_000_000) * maxPackages;
+  const safeFieldPackages =
+    fieldCorrectionPct > 0 ? Math.max(1, Math.floor(maxPackages * (1 - fieldCorrectionPct / 100))) : maxPackages;
+  const safeFieldWeightKg = safeFieldPackages * iWeight;
 
   return {
     rotated: useRotated,
@@ -1084,6 +1105,10 @@ export function calculateFullContainerCapacity(
     maxPackagesBySpace,
     maxPackagesByWeight,
     maxPackages,
+    safeFieldPackages,
+    safeFieldWeightKg,
+    safeFieldWeightMT: safeFieldWeightKg / 1000,
+    fieldCorrectionPct,
     maxWeightKg,
     maxWeightMT: maxWeightKg / 1000,
     totalPalletWeightKg,
