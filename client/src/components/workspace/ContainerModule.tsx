@@ -368,9 +368,9 @@ export function ContainerModule({
               }
             }}
           >
-            <option value="20GP">20&apos; General Purpose (589 × 235 × 239 cm)</option>
-            <option value="40GP">40&apos; General Purpose (1203 × 235 × 239 cm)</option>
-            <option value="40HC">40&apos; High Cube (1203 × 235 × 269 cm)</option>
+            <option value="20GP">20&apos; General Purpose (590 × 235.2 × 239.5 cm)</option>
+            <option value="40GP">40&apos; General Purpose (1203.2 × 235.2 × 239.5 cm)</option>
+            <option value="40HC">40&apos; High Cube (1203.2 × 235 × 270 cm)</option>
           </SelectField>
         </div>
         <LineItemsEditor
@@ -607,6 +607,25 @@ function Container3DSimulator({
     [items, loadMode, primaryFcl],
   );
   const previewUnits = Math.min(900, totalPackageCount);
+  const visualPalletPlan = useMemo(() => {
+    const palletItem = items.find(
+      (item) => item.palletEnabled && item.palletCount > 0 && !getPackagingPalletRule(item.packagingType).integratedPallet,
+    );
+    if (!palletItem) return null;
+    const pL = Math.max(40, palletItem.palletLength || 120);
+    const pW = Math.max(40, palletItem.palletWidth || 100);
+    const pCols = Math.max(1, Math.round(container.innerL / Math.max(80, pL)));
+    const pRows = Math.max(1, Math.round(container.innerW / Math.max(80, pW)));
+    const slotsPerPallet = computePalletLayerSlots(pL, pW, palletItem.length, palletItem.width).length;
+    const palletsPerFloor = pCols * pRows;
+    const packagesPerLayer = Math.max(1, palletsPerFloor * slotsPerPallet);
+    const layersUsed = Math.max(1, Math.ceil(Math.min(previewUnits, totalPackageCount) / packagesPerLayer));
+    const maxLayersByHeight = Math.max(
+      1,
+      Math.floor((Math.min(container.innerH, containerSpecs[shipment.containerType].maxDoorHeightCm - 10) - (palletItem.palletHeight || 15)) / Math.max(1, palletItem.height)),
+    );
+    return { pCols, pRows, pL, pW, palletsPerFloor, slotsPerPallet, packagesPerLayer, layersUsed, maxLayersByHeight };
+  }, [container.innerH, container.innerL, container.innerW, items, previewUnits, shipment.containerType, totalPackageCount]);
 
   useEffect(() => {
     if (!mountRef.current) return;
@@ -772,8 +791,8 @@ function Container3DSimulator({
       if (hasPallet && item.palletEnabled) {
         const pL = Math.max(40, item.palletLength || 120);
         const pW = Math.max(40, item.palletWidth || 100);
-        const pCols = Math.max(1, Math.round(cL / Math.max(80, pL)));
-        const pRows = Math.max(1, Math.round(cW / Math.max(80, pW)));
+        const pCols = visualPalletPlan?.pCols ?? Math.max(1, Math.round(cL / Math.max(80, pL)));
+        const pRows = visualPalletPlan?.pRows ?? Math.max(1, Math.round(cW / Math.max(80, pW)));
         const tileL = (cL - 4) / pCols;
         const tileW = (cW - 4) / pRows;
         const palletSlots = computePalletLayerSlots(pL, pW, item.length, item.width);
@@ -860,8 +879,8 @@ function Container3DSimulator({
     });
     if (hasPallet && maxOccupiedLayer >= 0) {
       const refPallet = palletItems[0];
-      const pCols = Math.max(1, Math.round(cL / Math.max(80, refPallet.palletLength || 120)));
-      const pRows = Math.max(1, Math.round(cW / Math.max(80, refPallet.palletWidth || 100)));
+      const pCols = visualPalletPlan?.pCols ?? Math.max(1, Math.round(cL / Math.max(80, refPallet.palletLength || 120)));
+      const pRows = visualPalletPlan?.pRows ?? Math.max(1, Math.round(cW / Math.max(80, refPallet.palletWidth || 100)));
       const tileL = (cL - 4) / pCols;
       const tileW = (cW - 4) / pRows;
       const palletGeom = new THREE.BoxGeometry(Math.max(10, tileL - 2), baseLift, Math.max(10, tileW - 2));
@@ -885,11 +904,17 @@ function Container3DSimulator({
               -(cW - 4) / 2 + tileW * (r + 0.5),
             );
             engine.cargoGroup.add(pallet);
+            const palletOutline = new THREE.LineSegments(
+              new THREE.EdgesGeometry(palletGeom),
+              new THREE.LineBasicMaterial({ color: 0xe7b778, transparent: true, opacity: 0.9 }),
+            );
+            palletOutline.position.copy(pallet.position);
+            engine.cargoGroup.add(palletOutline);
           }
         }
       }
     }
-  }, [container, items, previewUnits, loadMode, primaryFcl, shipment.containerType]);
+  }, [container, items, previewUnits, loadMode, primaryFcl, shipment.containerType, visualPalletPlan]);
 
   useEffect(() => {
     const engine = engineRef.current;
@@ -970,7 +995,9 @@ function Container3DSimulator({
         <div>
           <span>GRID SIMULASI {primaryFcl?.rotated ? "(ROTASI 90°)" : "(OPTIMAL)"}</span>
           <b>
-            {primaryFcl
+            {visualPalletPlan
+              ? `${visualPalletPlan.palletsPerFloor} pallet/lantai × ${visualPalletPlan.slotsPerPallet} karton/layer × ${visualPalletPlan.layersUsed} layer`
+              : primaryFcl
               ? `${primaryFcl.cols} × ${primaryFcl.rows} × ${primaryFcl.layers} lapis`
               : `${Math.floor(container.innerL / Math.max(25, ...items.map((item) => item.length)))} × ${Math.floor(container.innerW / Math.max(25, ...items.map((item) => item.width)))} × ${Math.floor(container.innerH / Math.max(20, ...items.map((item) => item.height)))} layer`}
           </b>

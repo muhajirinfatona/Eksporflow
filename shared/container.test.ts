@@ -37,7 +37,7 @@ describe("calculateContainer", () => {
 
   it("jumlah kontainer mengikuti batas terbesar antara volume, berat, dan posisi pallet", () => {
     const calc = calculateContainer(initialShipment);
-    expect(calc.byVolume).toBe(2); // 82,8 / 76,4
+    expect(calc.byVolume).toBe(2); // 82,8 / 76,3
     expect(calc.byWeight).toBe(2); // 30.120 / 26.600
     // 40HC hanya muat 20 pallet ISO 120x100 per lantai; 60 pallet perlu 3 unit.
     expect(calc.byPallet).toBe(3);
@@ -46,7 +46,7 @@ describe("calculateContainer", () => {
     expect(calc.packageCapacityByGeometry).toBe(2100);
     expect(calc.packageCapacityByWeight).toBe(2216);
     expect(calc.containers).toBe(3);
-    expect(calc.volumeUtilization).toBeCloseTo((82.8 / (3 * 76.4)) * 100, 6);
+    expect(calc.volumeUtilization).toBeCloseTo((82.8 / (3 * 76.3)) * 100, 6);
     expect(calc.weightUtilization).toBeCloseTo((30120 / (3 * 26600)) * 100, 6);
   });
 
@@ -123,7 +123,7 @@ describe("resolveUncefactCode & Packaging Presets", () => {
   });
 
   it("menghitung matriks stuffing optimization dengan benar", () => {
-    // Drum 200L di 20GP: 589x235x239 cm
+    // Drum 200L di 20GP: 590x235.2x239.5 cm (baseline carrier)
     const matrix = calculateStuffingOptimizationMatrix("20GP", {
       length: 58.5,
       width: 58.5,
@@ -192,7 +192,7 @@ describe("resolveUncefactCode & Packaging Presets", () => {
     );
     expect(compliance.hasOverhang).toBe(true);
     expect(compliance.exceedsDoorHeight).toBe(true);
-    expect(compliance.maxDoorHeightCm).toBe(215);
+    expect(compliance.maxDoorHeightCm).toBeCloseTo(219.2);
   });
 
   it("menghitung kapasitas FCL penuh 1 kontainer dengan orientasi paling optimal", () => {

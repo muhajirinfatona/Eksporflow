@@ -1,9 +1,11 @@
 import type { ContainerCalc, LineItem, Shipment } from "./shipment";
 
 export const containerSpecs = {
-  "20GP": { name: "20' General Purpose", innerL: 589, innerW: 235, innerH: 239, doorHeightCm: 228, maxDoorHeightCm: 215, volume: 33.2, effectiveVolume: 28.0, weight: 28200 },
-  "40GP": { name: "40' General Purpose", innerL: 1203, innerW: 235, innerH: 239, doorHeightCm: 228, maxDoorHeightCm: 215, volume: 67.7, effectiveVolume: 58.0, weight: 26600 },
-  "40HC": { name: "40' High Cube", innerL: 1203, innerW: 235, innerH: 269, doorHeightCm: 258, maxDoorHeightCm: 245, volume: 76.4, effectiveVolume: 68.0, weight: 26600 },
+  // Baseline Hapag-Lloyd published dimensions (cm). Actual equipment varies by
+  // manufacturer/owner; maxDoorHeightCm keeps 10 cm operational clearance.
+  "20GP": { name: "20' General Purpose", innerL: 590, innerW: 235.2, innerH: 239.5, doorHeightCm: 229.2, maxDoorHeightCm: 219.2, volume: 33.2, effectiveVolume: 28.0, weight: 28200 },
+  "40GP": { name: "40' General Purpose", innerL: 1203.2, innerW: 235.2, innerH: 239.5, doorHeightCm: 229.2, maxDoorHeightCm: 219.2, volume: 67.7, effectiveVolume: 58.0, weight: 26600 },
+  "40HC": { name: "40' High Cube", innerL: 1203.2, innerW: 235, innerH: 270, doorHeightCm: 259.7, maxDoorHeightCm: 249.7, volume: 76.3, effectiveVolume: 68.0, weight: 26600 },
 } as const;
 
 export type ContainerType = keyof typeof containerSpecs;
