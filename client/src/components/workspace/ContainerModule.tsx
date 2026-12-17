@@ -68,6 +68,67 @@ function createJuteWeaveTexture(): THREE.CanvasTexture | null {
   return texture;
 }
 
+type PalletSlotOffset = { x: number; z: number; rotated: boolean };
+
+function computePalletLayerSlots(
+  pL: number,
+  pW: number,
+  itemL: number,
+  itemW: number,
+): PalletSlotOffset[] {
+  const evalOrientation = (aL: number, aW: number, baseRotated: boolean): PalletSlotOffset[] => {
+    const c = Math.floor(pL / aL);
+    const r = Math.floor(pW / aW);
+    const slots: PalletSlotOffset[] = [];
+    for (let ic = 0; ic < c; ic += 1) {
+      for (let ir = 0; ir < r; ir += 1) {
+        slots.push({
+          x: -pL / 2 + aL * (ic + 0.5),
+          z: -pW / 2 + aW * (ir + 0.5),
+          rotated: baseRotated,
+        });
+      }
+    }
+    const remL = pL - c * aL;
+    const remW = pW - r * aW;
+    const extraColsL = remL >= aW ? Math.floor(remL / aW) : 0;
+    const extraRowsL = remL >= aW ? Math.floor(pW / aL) : 0;
+    const extraAlongL = extraColsL * extraRowsL;
+
+    const extraColsW = remW >= aL ? Math.floor(pL / aW) : 0;
+    const extraRowsW = remW >= aL ? Math.floor(remW / aL) : 0;
+    const extraAlongW = extraColsW * extraRowsW;
+
+    if (extraAlongL >= extraAlongW && extraAlongL > 0) {
+      for (let ic = 0; ic < extraColsL; ic += 1) {
+        for (let ir = 0; ir < extraRowsL; ir += 1) {
+          slots.push({
+            x: -pL / 2 + c * aL + aW * (ic + 0.5),
+            z: -pW / 2 + aL * (ir + 0.5),
+            rotated: !baseRotated,
+          });
+        }
+      }
+    } else if (extraAlongW > 0) {
+      for (let ic = 0; ic < extraColsW; ic += 1) {
+        for (let ir = 0; ir < extraRowsW; ir += 1) {
+          slots.push({
+            x: -pL / 2 + aW * (ic + 0.5),
+            z: -pW / 2 + r * aW + aL * (ir + 0.5),
+            rotated: !baseRotated,
+          });
+        }
+      }
+    }
+    return slots;
+  };
+
+  const opt1 = evalOrientation(itemL, itemW, false);
+  const opt2 = evalOrientation(itemW, itemL, true);
+  const best = opt2.length > opt1.length ? opt2 : opt1;
+  return best.length > 0 ? best : [{ x: 0, z: 0, rotated: false }];
+}
+
 function createCargoGeometry(item: LineItem, rotated = false): THREE.BufferGeometry {
   const dimL = rotated ? item.width : item.length;
   const dimW = rotated ? item.length : item.width;
@@ -682,7 +743,8 @@ function Container3DSimulator({
               : pkgLower.includes("crate")
                 ? palette["Crate kayu"]
                 : palette["Karton box"]);
-      const itemGeometry = createCargoGeometry(item, primaryRotated);
+      const itemGeometryNormal = createCargoGeometry(item, false);
+      const itemGeometryRotated = createCargoGeometry(item, true);
       const itemMaterial = isSack
         ? new THREE.MeshStandardMaterial({
             color: itemColor,
@@ -707,6 +769,48 @@ function Container3DSimulator({
       const oddCols = Math.max(1, Math.floor(cL / zigD));
       const evenCols = Math.max(1, Math.floor((cL - 0.5 * zigD) / zigD));
 
+      if (hasPallet && item.palletEnabled) {
+        const pL = Math.max(40, item.palletLength || 120);
+        const pW = Math.max(40, item.palletWidth || 100);
+        const pCols = Math.max(1, Math.round(cL / Math.max(80, pL)));
+        const pRows = Math.max(1, Math.round(cW / Math.max(80, pW)));
+        const tileL = (cL - 4) / pCols;
+        const tileW = (cW - 4) / pRows;
+        const palletSlots = computePalletLayerSlots(pL, pW, item.length, item.width);
+        const totalPalletsFloor = pCols * pRows;
+        const scaleX = Math.min(1, tileL / pL);
+        const scaleZ = Math.min(1, tileW / pW);
+
+        for (let index = 0; index < itemUnits; index += 1) {
+          const perLayerTotal = totalPalletsFloor * palletSlots.length;
+          const layer = Math.floor(slot / perLayerTotal);
+          if (layer >= fitH) break;
+          maxOccupiedLayer = Math.max(maxOccupiedLayer, layer);
+          const inLayerIdx = slot % perLayerTotal;
+          const palletIdx = Math.floor(inLayerIdx / palletSlots.length);
+          const slotIdx = inLayerIdx % palletSlots.length;
+          const pRow = Math.floor(palletIdx / pCols);
+          const pCol = palletIdx % pCols;
+          const pCenterX = -(cL - 4) / 2 + tileL * (pCol + 0.5);
+          const pCenterZ = -(cW - 4) / 2 + tileW * (pRow + 0.5);
+          const localSlot = palletSlots[slotIdx];
+          const brickShift = isSack && layer % 2 === 1 ? (pCol % 2 === 0 ? 3 : -3) : 0;
+          const mesh = new THREE.Mesh(
+            localSlot.rotated ? itemGeometryRotated : itemGeometryNormal,
+            itemMaterial,
+          );
+          mesh.position.set(
+            pCenterX + localSlot.x * scaleX + brickShift,
+            item.height / 2 + layerYOffset(layer, baseItemHeight),
+            pCenterZ + localSlot.z * scaleZ,
+          );
+          engine.cargoGroup.add(mesh);
+          slot += 1;
+        }
+        return;
+      }
+
+      const itemGeometry = primaryRotated ? itemGeometryRotated : itemGeometryNormal;
       let zigLayer = 0;
       let zigRow = 0;
       let zigCol = 0;
@@ -785,7 +889,7 @@ function Container3DSimulator({
         }
       }
     }
-  }, [container, items, previewUnits]);
+  }, [container, items, previewUnits, loadMode, primaryFcl, shipment.containerType]);
 
   useEffect(() => {
     const engine = engineRef.current;
