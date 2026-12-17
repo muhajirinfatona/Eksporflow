@@ -770,103 +770,93 @@ export function LineItemsEditor({
                   checked={item.palletEnabled}
                   onChange={(event) => updateBoolean(item.id, "palletEnabled", event.target.checked)}
                 />{" "}
-                Tambahkan pallet kayu
+                Pallet kayu
               </label>
-              {item.palletEnabled && (() => {
-                const palletStackInfo = recommendPalletConfig(item, containerType, "custom");
-                const compliance = checkPalletCompliance(item, containerType, palletStackInfo.layersPerPallet);
-                return (
-                <>
-                  <label>
-                    Standar pallet
-                    <select
-                      value={getMatchedPalletPresetId(item)}
-                      onChange={(event) => {
-                        if (event.target.value !== "custom") {
-                          applyPalletPreset(item.id, event.target.value);
-                        }
-                      }}
-                    >
-                      {PALLET_PRESETS.map((preset) => (
-                        <option key={preset.id} value={preset.id}>
-                          {preset.standard} ({preset.length}×{preset.width} cm)
-                        </option>
-                      ))}
-                      <option value="custom">Ukuran kustom</option>
-                    </select>
-                  </label>
-                  <label>
-                    Jumlah pallet
-                    <input
-                      type="number"
-                      min="0"
-                      value={item.palletCount}
-                      onChange={(event) => updateItem(item.id, "palletCount", event.target.value)}
-                    />
-                  </label>
-                  <label>
-                    Panjang pallet
-                    <input
-                      type="number"
-                      min="0"
-                      value={item.palletLength}
-                      onChange={(event) => updateItem(item.id, "palletLength", event.target.value)}
-                    />
-                    <span>cm</span>
-                  </label>
-                  <label>
-                    Lebar pallet
-                    <input
-                      type="number"
-                      min="0"
-                      value={item.palletWidth}
-                      onChange={(event) => updateItem(item.id, "palletWidth", event.target.value)}
-                    />
-                    <span>cm</span>
-                  </label>
-                  <label>
-                    Tinggi pallet
-                    <input
-                      type="number"
-                      min="0"
-                      value={item.palletHeight}
-                      onChange={(event) => updateItem(item.id, "palletHeight", event.target.value)}
-                    />
-                    <span>cm</span>
-                  </label>
-                  <label>
-                    Berat pallet
-                    <input
-                      type="number"
-                      min="0"
-                      step="0.1"
-                      value={item.palletWeight}
-                      onChange={(event) => updateItem(item.id, "palletWeight", event.target.value)}
-                    />
-                    <span>kg</span>
-                  </label>
-                  <div className="pallet-stack-hint">
-                    <div>
-                      <div>
-                        <b>Posisi pallet ({compliance.rule.categoryLabel}):</b> {compliance.rule.placementLabel}
-                      </div>
-                      <div>
-                        <b>Pelindung &amp; susun:</b> {compliance.rule.protector}. {compliance.rule.stackingRule}
-                      </div>
-                      <div>
-                        <b>Susunan per pallet:</b> {palletStackInfo.packagesPerPallet} kemasan/pallet ({palletStackInfo.packagesPerLayer} kemasan/lapis × {palletStackInfo.layersPerPallet} lapis ke atas) · Total kebutuhan: <b>{loadMode === "fcl" ? calculateFullContainerCapacity(containerType, item).palletCount : palletStackInfo.palletCount} pallet</b>
-                      </div>
-                      {compliance.hasOverhang && (
-                        <div style={{ color: "#b91c1c", fontWeight: 600 }}>
-                          Peringatan Overhang: Ukuran kemasan ({item.length}×{item.width} cm) melebihi tepi pallet ({item.palletLength}×{item.palletWidth} cm). Dilarang overhang karena mengurangi kekuatan topang hingga 30%.
-                        </div>
-                      )}
-                      {compliance.exceedsDoorHeight && (
-                        <div style={{ color: "#b91c1c", fontWeight: 600 }}>
-                          Peringatan Tinggi Pintu: Total tinggi susun ({compliance.stackTotalHeightCm} cm) melebihi batas aman pintu {containerType} ({compliance.maxDoorHeightCm} cm).
-                        </div>
-                      )}
-                    </div>
+            </div>
+            {item.palletEnabled && (() => {
+              const palletStackInfo = recommendPalletConfig(item, containerType, "custom");
+              const compliance = checkPalletCompliance(item, containerType, palletStackInfo.layersPerPallet);
+              const requiredPallets =
+                loadMode === "fcl"
+                  ? calculateFullContainerCapacity(containerType, item).palletCount
+                  : palletStackInfo.palletCount;
+              return (
+                <div className="line-item-pallet-section">
+                  <div className="line-item-pallet-grid">
+                    <label>
+                      Standar pallet
+                      <select
+                        value={getMatchedPalletPresetId(item)}
+                        onChange={(event) => {
+                          if (event.target.value !== "custom") {
+                            applyPalletPreset(item.id, event.target.value);
+                          }
+                        }}
+                      >
+                        {PALLET_PRESETS.map((preset) => (
+                          <option key={preset.id} value={preset.id}>
+                            {preset.standard} ({preset.length}×{preset.width} cm)
+                          </option>
+                        ))}
+                        <option value="custom">Ukuran kustom</option>
+                      </select>
+                    </label>
+                    <label>
+                      Jumlah pallet
+                      <input
+                        type="number"
+                        min="0"
+                        value={item.palletCount}
+                        onChange={(event) => updateItem(item.id, "palletCount", event.target.value)}
+                      />
+                    </label>
+                    <label>
+                      Panjang pallet
+                      <input
+                        type="number"
+                        min="0"
+                        value={item.palletLength}
+                        onChange={(event) => updateItem(item.id, "palletLength", event.target.value)}
+                      />
+                      <span>cm</span>
+                    </label>
+                    <label>
+                      Lebar pallet
+                      <input
+                        type="number"
+                        min="0"
+                        value={item.palletWidth}
+                        onChange={(event) => updateItem(item.id, "palletWidth", event.target.value)}
+                      />
+                      <span>cm</span>
+                    </label>
+                    <label>
+                      Tinggi pallet
+                      <input
+                        type="number"
+                        min="0"
+                        value={item.palletHeight}
+                        onChange={(event) => updateItem(item.id, "palletHeight", event.target.value)}
+                      />
+                      <span>cm</span>
+                    </label>
+                    <label>
+                      Berat pallet
+                      <input
+                        type="number"
+                        min="0"
+                        step="0.1"
+                        value={item.palletWeight}
+                        onChange={(event) => updateItem(item.id, "palletWeight", event.target.value)}
+                      />
+                      <span>kg</span>
+                    </label>
+                  </div>
+                  <div className="pallet-summary-bar">
+                    <span>
+                      <b>{compliance.rule.categoryLabel}:</b> {compliance.rule.placementLabel} ·{" "}
+                      <b>{palletStackInfo.packagesPerPallet} kems/pallet</b> ({palletStackInfo.packagesPerLayer}/lapis × {palletStackInfo.layersPerPallet} lapis) · Butuh <b>{requiredPallets} pallet</b>
+                    </span>
                     {loadMode !== "fcl" && item.palletCount !== palletStackInfo.palletCount && (
                       <button
                         type="button"
@@ -877,17 +867,30 @@ export function LineItemsEditor({
                       </button>
                     )}
                   </div>
-                </>
-                );
-              })()}
-              {!item.palletEnabled && getPackagingPalletRule(item.packagingType).integratedPallet && (
-                <div className="pallet-stack-hint">
-                  <span>
-                    <b>Peti Kayu / Crate (Terintegrasi):</b> Kaki pallet sudah menyatu di bawah peti (celah garpu min 9–10 cm). Wajib stempel karantina <b>ISPM 15</b> &amp; shockwatch/desiccant.
-                  </span>
+                  {(compliance.hasOverhang || compliance.exceedsDoorHeight) && (
+                    <div className="pallet-warning-bar">
+                      {compliance.hasOverhang && (
+                        <span>
+                          Overhang: Kemasan ({item.length}×{item.width} cm) melebihi tepi pallet ({item.palletLength}×{item.palletWidth} cm).
+                        </span>
+                      )}
+                      {compliance.exceedsDoorHeight && (
+                        <span>
+                          Tinggi pintu terlampaui: Total {compliance.stackTotalHeightCm} cm &gt; batas aman {compliance.maxDoorHeightCm} cm.
+                        </span>
+                      )}
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
+              );
+            })()}
+            {!item.palletEnabled && getPackagingPalletRule(item.packagingType).integratedPallet && (
+              <div className="pallet-summary-bar">
+                <span>
+                  <b>Kaki Pallet Terintegrasi (ISPM 15):</b> Celah garpu min 9–10 cm sudah menyatu di bawah peti/IBC.
+                </span>
+              </div>
+            )}
             {!isKnownPackaging(item.packagingType) && (
               <div className="custom-packaging-note">
                 <Check size={13} /> Kemasan custom dihitung dengan dimensi, berat kotor, dan warna fallback pada simulasi 3D.
