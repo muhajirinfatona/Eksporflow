@@ -330,7 +330,7 @@ export function ContainerModule({
               <div className="fcl-banner-top">
                 <div>
                   <span className="fcl-formula-badge">{fcl.statusLabel}</span>
-                  <b>Rumus Aktif:</b> {fcl.formulaLabel}
+                  <b>Pola Susunan:</b> {fcl.formulaLabel}
                 </div>
                 <div className="fcl-field-controls">
                   <label>
@@ -343,14 +343,14 @@ export function ContainerModule({
                         applyFclToPrimary(shipment.containerType, val, cscPayloadKg, cylinderMethod);
                       }}
                     >
-                      <option value={0}>0% (Batas Teoretis)</option>
+                      <option value={0}>0% (Maksimal Teoretis)</option>
                       <option value={5}>-5% (Standar Lapangan)</option>
                       <option value={8}>-8% (Karung / Ketat)</option>
                       <option value={10}>-10% (Konservatif)</option>
                     </select>
                   </label>
                   <label>
-                    Plat CSC Kontainer (kg)
+                    Batas Berat Plat CSC (kg)
                     <input
                       type="number"
                       min="0"
@@ -365,7 +365,7 @@ export function ContainerModule({
                   </label>
                   {isCyl && !shipment.lineItems[0].palletEnabled && (
                     <label>
-                      Metode Muat Silinder
+                      Cara Muat Silinder
                       <select
                         value={cylinderMethod}
                         onChange={(e) => {
@@ -382,12 +382,12 @@ export function ContainerModule({
                 </div>
               </div>
               <div className="fcl-formula-metrics">
-                <span>N_dimensi: <b>{formatNumber(fcl.maxPackagesBySpace)}</b></span>
-                <span>N_berat: <b>{formatNumber(fcl.maxPackagesByWeight)}</b></span>
-                <span>Teoretis (N_maks): <b>{formatNumber(fcl.maxPackages)} kems</b> ({formatNumber(fcl.maxWeightMT, 2)} MT)</span>
+                <span>Batas Ruang: <b>{formatNumber(fcl.maxPackagesBySpace)} kemasan</b></span>
+                <span>Batas Berat: <b>{formatNumber(fcl.maxPackagesByWeight)} kemasan</b></span>
+                <span>Maksimal Teoretis: <b>{formatNumber(fcl.maxPackages)} kemasan</b> ({formatNumber(fcl.maxWeightMT, 2)} ton)</span>
                 {fieldCorrectionPct > 0 && (
                   <span style={{ color: "#0369a1" }}>
-                    Estimasi Aman Lapangan (-{fieldCorrectionPct}%): <b>{formatNumber(fcl.safeFieldPackages)} kems</b> ({formatNumber(fcl.safeFieldWeightMT, 2)} MT)
+                    Target Aman Lapangan (-{fieldCorrectionPct}%): <b>{formatNumber(fcl.safeFieldPackages)} kemasan</b> ({formatNumber(fcl.safeFieldWeightMT, 2)} ton)
                   </span>
                 )}
                 <span>Volume Terpakai: <b>{formatNumber(fcl.usedVolumeCbm, 2)} m³</b></span>

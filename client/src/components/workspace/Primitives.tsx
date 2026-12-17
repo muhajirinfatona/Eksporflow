@@ -841,7 +841,7 @@ export function LineItemsEditor({
                         <b>Pelindung &amp; susun:</b> {compliance.rule.protector}. {compliance.rule.stackingRule}
                       </div>
                       <div>
-                        <b>Rekomendasi tumpukan:</b> {palletStackInfo.packagesPerPallet} kemasan/tumpukan ({palletStackInfo.packagesPerLayer}/lapis × {palletStackInfo.layersPerPallet} tumpuk) · Butuh <b>{loadMode === "fcl" ? calculateFullContainerCapacity(containerType, item).palletCount : palletStackInfo.palletCount} pallet</b>
+                        <b>Susunan per pallet:</b> {palletStackInfo.packagesPerPallet} kemasan/pallet ({palletStackInfo.packagesPerLayer} kemasan/lapis × {palletStackInfo.layersPerPallet} lapis ke atas) · Total kebutuhan: <b>{loadMode === "fcl" ? calculateFullContainerCapacity(containerType, item).palletCount : palletStackInfo.palletCount} pallet</b>
                       </div>
                       {compliance.hasOverhang && (
                         <div style={{ color: "#b91c1c", fontWeight: 600 }}>

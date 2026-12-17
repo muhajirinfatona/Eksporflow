@@ -571,11 +571,9 @@ export function recommendPalletConfig(
         slots: palletSlotsPerContainer(spec, pL, pW),
       };
     }
-    const normal = Math.floor(pL / iL) * Math.floor(pW / iW);
-    const rotated = Math.floor(pL / iW) * Math.floor(pW / iL);
-    const packagesPerLayer = Math.max(1, normal, rotated);
-    // Gunakan batas aman tinggi pintu kontainer (215 cm utk 20GP/40GP, 245 cm utk 40HC)
-    const maxStackHeight = Math.min(spec.innerH, spec.maxDoorHeightCm);
+    const packagesPerLayer = calcPackagesPerPalletLayer(pL, pW, iL, iW);
+    // Gunakan batas aman tinggi pintu kontainer (218 cm utk 20GP/40GP, 248 cm utk 40HC)
+    const maxStackHeight = Math.min(spec.innerH, spec.doorHeightCm - 10);
     const interval = rule.middlePalletInterval;
     const unitLayerHeight = interval > 0 ? iH + pH / interval : iH;
     const layersByHeight = Math.max(
@@ -1021,7 +1019,7 @@ export function calculateFullContainerCapacity(
     }
     packagesPerLayer = floorPallets * perPalletLayer;
     totalPalletWeightKg = palletCount * pWeight;
-    formulaLabel = `Palletized (${floorPallets} pallet lantai × ${perPalletLayer}/lapis × ${layers} lapis)`;
+    formulaLabel = `Pakai Pallet (${floorPallets} pallet di lantai × ${perPalletLayer} kemasan/lapis × ${layers} lapis tinggi)`;
   } else if (isFlexibleSack) {
     // B. Kemasan Lentur Tanpa Pallet (Loose Karung Goni / PP Woven — 85% Stowage Factor)
     layoutMode = "stowage_85";
@@ -1080,10 +1078,10 @@ export function calculateFullContainerCapacity(
         : "balanced";
   const statusLabel =
     limitingFactor === "space"
-      ? "VOLUME-OUT (Penuh Ruang Dulu)"
+      ? "Penuh Ruang Lebih Dulu"
       : limitingFactor === "weight"
-        ? "WEIGHT-OUT (Penuh Tonase Dulu)"
-        : "SEIMBANG";
+        ? "Penuh Berat Lebih Dulu"
+        : "Ruang & Berat Seimbang";
 
   const maxWeightKg = maxPackages * iWeight;
   const grossCargoPlusPalletKg = maxWeightKg + totalPalletWeightKg;
