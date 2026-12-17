@@ -733,7 +733,7 @@ export const initialShipment: Shipment = {
   mfgAuxiliary: 1.5,
   mfgDirectLabor: 1.2,
   mfgOverhead: 0.8,
-  lineItems: [{ id: "item-1", description: "Organic Coconut Sugar", hsCode: "1702.90", quantity: 2400, unit: "carton", unitPrice: 18.5, weight: 12, length: 40, width: 30, height: 25, packagingType: "Karton box", shrinkageRate: 1.5, palletEnabled: true, palletCount: 60, palletLength: 120, palletWidth: 100, palletHeight: 15, palletWeight: 22 }],
+  lineItems: [{ id: "item-1", description: "Organic Coconut Sugar", hsCode: "1702.90", quantity: 2400, unit: "carton", unitPrice: 18.5, weight: 12, netWeightKg: 25200, grossWeightKg: 30120, length: 40, width: 30, height: 25, packagingType: "Karton box", shrinkageRate: 1.5, palletEnabled: true, palletCount: 60, palletLength: 120, palletWidth: 100, palletHeight: 15, palletWeight: 22 }],
 };
 
 
@@ -756,6 +756,7 @@ export const emptyLineItem: LineItem = {
   palletWidth: 100,
   palletHeight: 15,
   palletWeight: 20,
+  netWeightKg: 0,
 };
 
 export function createEmptyShipment(options?: { exporter?: string; reference?: string }): Shipment {

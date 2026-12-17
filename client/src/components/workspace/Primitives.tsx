@@ -483,6 +483,7 @@ export function LineItemsEditor({
     "width",
     "height",
     "weight",
+    "netWeightKg",
   ];
   const stackSensitiveFields = ["quantity", "quantityUnit", "length", "width", "height", "weight"];
   const updateItem = (id: string, field: keyof LineItem, value: string) =>
@@ -535,6 +536,7 @@ export function LineItemsEditor({
         unit: "carton",
         unitPrice: 0,
         weight: 12,
+        netWeightKg: 10.5,
         length: 40,
         width: 30,
         height: 25,
@@ -740,7 +742,18 @@ export function LineItemsEditor({
                 <span>kg</span>
               </label>
               <label>
-                Susut
+                Berat net total
+                <input
+                  type="number"
+                  min="0"
+                  step="0.1"
+                  value={item.netWeightKg ?? item.weight * item.quantity}
+                  onChange={(event) => updateItem(item.id, "netWeightKg", event.target.value)}
+                />
+                <span>kg</span>
+              </label>
+              <label>
+                Susut referensi
                 <input
                   type="number"
                   min="0"

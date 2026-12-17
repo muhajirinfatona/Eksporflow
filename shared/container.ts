@@ -684,7 +684,7 @@ export type ContainerInput = Pick<Shipment, "containerType" | "cartonLength" | "
 
 /**
  * Estimasi muatan: volume produk/pallet, berat net/gross/pallet, dan jumlah kontainer.
- * Shrinkage hanya mengurangi net weight; gross weight tidak berkurang.
+ * Net weight berasal dari input netWeightKg bila tersedia; shrinkage hanya menjadi metrik referensi.
  * Hasil adalah estimasi komersial berstandar industri maritim.
  */
 export function calculateContainer(input: ContainerInput): ContainerCalc {
@@ -700,22 +700,25 @@ export function calculateContainer(input: ContainerInput): ContainerCalc {
   };
   const itemStats = input.lineItems.reduce(
     (stats, item) => {
-      const shrinkage = Math.min(100, Math.max(0, item.shrinkageRate || 0)) / 100;
       const packages = packageCount(item);
       const productWeight = quantityKg(item);
+      const explicitNetWeight = typeof item.netWeightKg === "number" && item.netWeightKg >= 0
+        ? item.netWeightKg
+        : productWeight;
+      const shrinkageLoss = Math.max(0, productWeight - explicitNetWeight);
       const productVolume = ((item.length * item.width * item.height) / 1_000_000) * packages;
       const palletVolume = item.palletEnabled ? ((item.palletLength * item.palletWidth * item.palletHeight) / 1_000_000) * item.palletCount : 0;
       const palletWeight = item.palletEnabled ? item.palletWeight * item.palletCount : 0;
       return {
         volume: stats.volume + productVolume + palletVolume,
         weight: stats.weight + productWeight + palletWeight,
-        netWeight: stats.netWeight + productWeight * (1 - shrinkage),
+        netWeight: stats.netWeight + explicitNetWeight,
         grossWeight: stats.grossWeight + productWeight + palletWeight,
         productVolume: stats.productVolume + productVolume,
         palletVolume: stats.palletVolume + palletVolume,
         palletWeight: stats.palletWeight + palletWeight,
         palletCount: stats.palletCount + (item.palletEnabled ? item.palletCount : 0),
-        shrinkageLoss: stats.shrinkageLoss + productWeight * shrinkage,
+        shrinkageLoss: stats.shrinkageLoss + shrinkageLoss,
       };
     },
     { volume: 0, weight: 0, netWeight: 0, grossWeight: 0, productVolume: 0, palletVolume: 0, palletWeight: 0, palletCount: 0, shrinkageLoss: 0 },

@@ -28,10 +28,10 @@ describe("calculateContainer", () => {
     expect(calc.totalWeight).toBe(30120);
   });
 
-  it("shrinkage mengurangi net weight tetapi tidak gross weight", () => {
+  it("memakai net weight eksplisit dan tidak mengurangi gross weight", () => {
     const calc = calculateContainer(initialShipment);
-    expect(calc.shrinkageLoss).toBeCloseTo(432, 6);
-    expect(calc.netWeight).toBeCloseTo(28368, 6);
+    expect(calc.shrinkageLoss).toBeCloseTo(3600, 6);
+    expect(calc.netWeight).toBeCloseTo(25200, 6);
     expect(calc.grossWeight).toBe(30120);
   });
 
@@ -59,11 +59,13 @@ describe("calculateContainer", () => {
     expect(calc.grossWeight).toBe(28800);
   });
 
-  it("shrinkage di luar 0-100% dibatasi", () => {
-    const item = { ...initialShipment.lineItems[0], shrinkageRate: 250 };
+  it("shrinkage tidak menjadi sumber net weight otomatis", () => {
+    const { netWeightKg: _netWeightKg, grossWeightKg: _grossWeightKg, ...legacyItem } = initialShipment.lineItems[0];
+    const item = { ...legacyItem, shrinkageRate: 250 };
     const calc = calculateContainer({ ...initialShipment, lineItems: [item] });
-    expect(calc.shrinkageLoss).toBe(28800);
-    expect(calc.netWeight).toBe(0);
+    expect(calc.shrinkageLoss).toBe(0);
+    expect(calc.netWeight).toBe(28800);
+    expect(calc.grossWeight).toBe(30120);
   });
 
   it("memakai data karton legacy jika line item kosong", () => {
