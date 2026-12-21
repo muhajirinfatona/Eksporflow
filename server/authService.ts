@@ -166,15 +166,9 @@ async function createVerificationChallenge(userId: number, email: string) {
     expiresInMinutes: OTP_EXPIRY_MINUTES,
   });
 
-  const isDevOrSimulated =
-    emailResult.provider === "console_simulation" ||
-    process.env.NODE_ENV !== "production";
-
   return {
     expiresInMinutes: OTP_EXPIRY_MINUTES,
-    // Jika email asli tidak terkirim via Resend atau di environment development lokal,
-    // sediakan devOtpCode agar pengguna tetap bisa testing dan login tanpa terhambat.
-    devOtpCode: isDevOrSimulated ? code : null,
+    devOtpCode: process.env.NODE_ENV === "development" ? code : null,
   };
 }
 

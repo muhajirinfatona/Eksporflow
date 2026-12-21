@@ -59,6 +59,10 @@ import { createRateLimiter } from "./rateLimit";
 const assistantRateLimiter = createRateLimiter({ limit: 20, windowMs: 60 * 60 * 1000 });
 const authRateLimiter = createRateLimiter({ limit: 25, windowMs: 15 * 60 * 1000 });
 
+function shouldExposeDevOtp(): boolean {
+  return process.env.NODE_ENV === "development";
+}
+
 const shipmentSnapshot = z.record(z.string(), z.unknown());
 const shipmentLineItems = z.array(shipmentSnapshot).max(200);
 
@@ -249,7 +253,7 @@ export const appRouter = router({
         }),
       )
       .query(({ input }) => {
-        if (process.env.NODE_ENV === "production" && process.env.RESEND_API_KEY) {
+        if (!shouldExposeDevOtp()) {
           return { devOtpCode: null };
         }
         return { devOtpCode: getPendingDevOtpCode(input.email) };
