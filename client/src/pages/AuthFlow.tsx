@@ -897,45 +897,28 @@ export function AuthFlow({
 
     setOriginStep("login");
     try {
-      // 1. Coba langsung masuk via Supabase Database
-      const session = await loginWithSupabase({
+      const result = await loginMutation.mutateAsync({
         email: email.trim(),
         password,
       });
 
-      markHasLoggedInBefore();
-      setHasLoggedInBefore(true);
-      toast.success(`Selamat datang kembali, ${session.name}!`, {
-        description: `Workspace ${session.companyName || "EksporFlow"} siap digunakan.`,
-      });
-      await onAuthenticated();
-      return;
-    } catch (sbError) {
-      console.warn("[Login] Supabase direct error, fallback to tRPC:", sbError);
-      try {
-        const result = await loginMutation.mutateAsync({
-          email: email.trim(),
-          password,
-        });
-
-        setEmail(result.email);
-        setOtpDigits(["", "", "", "", "", ""]);
-        if (result.devOtpCode) {
-          setDevOtpHint(result.devOtpCode);
-          try {
-            window.sessionStorage.setItem("eksporflow:auth_dev_otp", result.devOtpCode);
-          } catch {
-            // Abaikan
-          }
+      setEmail(result.email);
+      setOtpDigits(["", "", "", "", "", ""]);
+      if (result.devOtpCode) {
+        setDevOtpHint(result.devOtpCode);
+        try {
+          window.sessionStorage.setItem("eksporflow:auth_dev_otp", result.devOtpCode);
+        } catch {
+          // Abaikan
         }
-        switchStep("verify", { email: result.email, origin: "login" });
-        toast.info("Verifikasi akun", {
-          description: "Masukkan 6 digit kode verifikasi untuk melanjutkan ke workspace.",
-        });
-      } catch (error) {
-        const msg = sbError instanceof Error ? sbError.message : (error instanceof Error ? error.message : "Gagal masuk ke akun.");
-        setErrorMessage(msg);
       }
+      switchStep("verify", { email: result.email, origin: "login" });
+      toast.info("Verifikasi akun", {
+        description: "Masukkan 6 digit kode verifikasi untuk melanjutkan ke workspace.",
+      });
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : "Gagal masuk ke akun.";
+      setErrorMessage(msg);
     }
   };
 
