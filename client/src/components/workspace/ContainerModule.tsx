@@ -728,11 +728,13 @@ function Container3DSimulator({
       engine.cargoGroup.remove(engine.cargoGroup.children[0]);
     }
     const { innerL: cL, innerW: cW, innerH: cH } = container;
+    const spec = containerSpecs[shipment.containerType];
+    const frameH = spec.doorHeightCm;
     const frame = new THREE.LineSegments(
-      new THREE.EdgesGeometry(new THREE.BoxGeometry(cL, cH, cW)),
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(cL, frameH, cW)),
       new THREE.LineBasicMaterial({ color: 0x6ec9d8 }),
     );
-    frame.position.set(0, cH / 2, 0);
+    frame.position.set(0, frameH / 2, 0);
     engine.cargoGroup.add(frame);
     const floor = new THREE.GridHelper(Math.max(cL, cW), 24, 0x26404d, 0x172532);
     engine.cargoGroup.add(floor);
@@ -751,7 +753,6 @@ function Container3DSimulator({
     const baseLift = hasPallet
       ? Math.max(8, ...palletItems.map((item) => item.palletHeight || 15))
       : 0;
-    const spec = containerSpecs[shipment.containerType];
     const safeDoorH = hasPallet ? spec.doorHeightCm - 10 : spec.doorHeightCm;
     const fitL = Math.max(1, Math.floor(cL / cellL));
     const fitW = Math.max(1, Math.floor(cW / cellW));
@@ -808,7 +809,7 @@ function Container3DSimulator({
             transparent: true,
             opacity: 0.86,
           });
-      const baseItemHeight = isSack ? cellH * 0.92 : cellH;
+      const baseItemHeight = cellH;
       effectiveItemHeight = baseItemHeight;
       const effItemL = primaryRotated ? item.width : item.length;
       const effItemW = primaryRotated ? item.length : item.width;
@@ -1018,7 +1019,7 @@ function Container3DSimulator({
           </span>
         </div>
         <span className="container-3d-badge">
-          {container.innerL} × {container.innerW} × {container.innerH} cm
+          {container.innerL} × {container.innerW} × {containerSpecs[shipment.containerType].doorHeightCm} cm (Pintu)
         </span>
       </div>
       <div className="container-3d-stats">
