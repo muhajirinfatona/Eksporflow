@@ -164,6 +164,35 @@ function createCargoGeometry(item: LineItem, rotated = false): THREE.BufferGeome
   );
 }
 
+function createContainerFloorGrid(length: number, width: number, spacing = 50): THREE.LineSegments {
+  const halfL = length / 2;
+  const halfW = width / 2;
+  const vertices: number[] = [];
+  const pushLine = (x1: number, z1: number, x2: number, z2: number) => {
+    vertices.push(x1, 0, z1, x2, 0, z2);
+  };
+
+  for (let x = -halfL; x <= halfL + 0.01; x += spacing) {
+    pushLine(Math.min(x, halfL), -halfW, Math.min(x, halfL), halfW);
+  }
+  if (vertices.length === 0 || vertices[vertices.length - 6] !== halfL) {
+    pushLine(halfL, -halfW, halfL, halfW);
+  }
+  for (let z = -halfW; z <= halfW + 0.01; z += spacing) {
+    pushLine(-halfL, Math.min(z, halfW), halfL, Math.min(z, halfW));
+  }
+  if (vertices[vertices.length - 2] !== halfW) {
+    pushLine(-halfL, halfW, halfL, halfW);
+  }
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
+  return new THREE.LineSegments(
+    geometry,
+    new THREE.LineBasicMaterial({ color: 0x24404f, transparent: true, opacity: 0.72 }),
+  );
+}
+
 export function ContainerModule({
   shipment,
   update,
@@ -731,12 +760,13 @@ function Container3DSimulator({
     const spec = containerSpecs[shipment.containerType];
     const frameH = spec.doorHeightCm;
     const frame = new THREE.LineSegments(
-      new THREE.EdgesGeometry(new THREE.BoxGeometry(cL, frameH, cW)),
-      new THREE.LineBasicMaterial({ color: 0x6ec9d8 }),
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(cL, cH, cW)),
+      new THREE.LineBasicMaterial({ color: 0x3b82f6 }),
     );
-    frame.position.set(0, frameH / 2, 0);
+    frame.position.set(0, cH / 2, 0);
     engine.cargoGroup.add(frame);
-    const floor = new THREE.GridHelper(Math.max(cL, cW), 24, 0x26404d, 0x172532);
+    const floor = createContainerFloorGrid(cL, cW);
+    floor.position.y = 0.5;
     engine.cargoGroup.add(floor);
     const primaryRotated = primaryFcl?.rotated ?? false;
     const cellL = Math.max(25, ...items.map((item) => (primaryRotated ? item.width : item.length)));
