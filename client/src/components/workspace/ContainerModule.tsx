@@ -463,20 +463,20 @@ export function ContainerModule({
               <div className="fcl-kpi-grid">
                 <div>
                   <span>BATAS RUANG</span>
-                  <b>{formatNumber(fcl.maxPackagesBySpace)} kems</b>
+                  <b>{formatNumber(fcl.maxPackagesBySpace)} kemasan</b>
                 </div>
                 <div>
                   <span>BATAS BERAT (CSC)</span>
-                  <b>{formatNumber(fcl.maxPackagesByWeight)} kems</b>
+                  <b>{formatNumber(fcl.maxPackagesByWeight)} kemasan</b>
                 </div>
                 <div>
                   <span>MAKSIMAL TEORETIS</span>
-                  <b>{formatNumber(fcl.maxPackages)} kems</b>
+                  <b>{formatNumber(fcl.maxPackages)} kemasan</b>
                   <small>{formatNumber(fcl.maxWeightMT, 2)} ton · {formatNumber(fcl.usedVolumeCbm, 2)} m³</small>
                 </div>
                 <div className="fcl-kpi-highlight">
                   <span>TARGET AMAN ({fieldCorrectionPct > 0 ? `-${fieldCorrectionPct}%` : "0%"})</span>
-                  <b>{formatNumber(fcl.safeFieldPackages)} kems</b>
+                  <b>{formatNumber(fcl.safeFieldPackages)} kemasan</b>
                   <small>{formatNumber(fcl.safeFieldWeightMT, 2)} ton siap stuffing</small>
                 </div>
               </div>

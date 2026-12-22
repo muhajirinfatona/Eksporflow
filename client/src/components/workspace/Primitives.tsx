@@ -610,7 +610,7 @@ export function LineItemsEditor({
                   return (
                     <div className="line-quantity-control line-quantity-fcl">
                       <div className="fcl-qty-pill" title={`Maksimal 1 ${containerType}: ${fcl.maxPackages} kemasan (${fcl.cols}×${fcl.rows}×${fcl.layers} lapis)`}>
-                        <b>{formatNumber(fcl.maxPackages)} kems</b>
+                        <b>{formatNumber(fcl.maxPackages)} kemasan</b>
                         <small>{formatNumber(item.quantity, item.quantityUnit === "MT" ? 2 : 0)} {item.quantityUnit === "MT" ? "MT" : "kg"}</small>
                       </div>
                       <select
@@ -856,7 +856,7 @@ export function LineItemsEditor({
                   <div className="pallet-summary-bar">
                     <span>
                       <b>{compliance.rule.categoryLabel}:</b> {compliance.rule.placementLabel} ·{" "}
-                      <b>{palletStackInfo.packagesPerPallet} kems/pallet</b> ({palletStackInfo.packagesPerLayer}/lapis × {palletStackInfo.layersPerPallet} lapis) · Butuh <b>{requiredPallets} pallet</b>
+                      <b>{palletStackInfo.packagesPerPallet} kemasan/pallet</b> ({palletStackInfo.packagesPerLayer}/lapis × {palletStackInfo.layersPerPallet} lapis) · Butuh <b>{requiredPallets} pallet</b>
                     </span>
                     {loadMode !== "fcl" && item.palletCount !== palletStackInfo.palletCount && (
                       <button
