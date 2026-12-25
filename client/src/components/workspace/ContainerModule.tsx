@@ -94,17 +94,26 @@ function computeContainerLayerSlots(
       const remL = cL - k * aL;
       const tailCols = Math.floor(remL / aW);
       const tailRows = tailCols > 0 ? Math.floor(cW / aL) : 0;
-      const total = k * rowsMain + tailCols * tailRows;
+      const tailUsedW = tailRows * aL;
+      const remTailW = cW - tailUsedW;
+      const extraCols = tailCols > 0 && remTailW >= aW ? Math.floor(remL / aL) : 0;
+      const extraRows = extraCols > 0 ? Math.floor(remTailW / aW) : 0;
+      const extraCount = extraCols * extraRows;
+      const total = k * rowsMain + tailCols * tailRows + extraCount;
       if (total > best.slots.length) {
         const slots: PalletSlotOffset[] = [];
-        const usedL = k * aL + tailCols * aW;
-        const usedW = Math.max(rowsMain > 0 ? rowsMain * aW : 0, tailRows > 0 ? tailRows * aL : 0);
+        const usedL = Math.max(k * aL + tailCols * aW, k * aL + extraCols * aL);
+        const usedW = Math.max(
+          rowsMain > 0 ? rowsMain * aW : 0,
+          tailUsedW + (extraCount > 0 ? extraRows * aW : 0),
+        );
         const startX = -usedL / 2;
+        const startZ = -usedW / 2;
         for (let ic = 0; ic < k; ic += 1) {
           for (let ir = 0; ir < rowsMain; ir += 1) {
             slots.push({
               x: startX + aL * (ic + 0.5),
-              z: -(rowsMain * aW) / 2 + aW * (ir + 0.5),
+              z: startZ + aW * (ir + 0.5),
               rotated: baseRot,
             });
           }
@@ -113,14 +122,23 @@ function computeContainerLayerSlots(
           for (let ir = 0; ir < tailRows; ir += 1) {
             slots.push({
               x: startX + k * aL + aW * (ic + 0.5),
-              z: -(tailRows * aL) / 2 + aL * (ir + 0.5),
+              z: startZ + aL * (ir + 0.5),
               rotated: !baseRot,
+            });
+          }
+        }
+        for (let ic = 0; ic < extraCols; ic += 1) {
+          for (let ir = 0; ir < extraRows; ir += 1) {
+            slots.push({
+              x: startX + k * aL + aL * (ic + 0.5),
+              z: startZ + tailUsedW + aW * (ir + 0.5),
+              rotated: baseRot,
             });
           }
         }
         const label =
           tailCols * tailRows > 0
-            ? `${k}×${rowsMain} + ${tailCols}×${tailRows} rot`
+            ? `${k}×${rowsMain} + ${tailCols}×${tailRows} rot${extraCount > 0 ? ` + ${extraCols}×${extraRows}` : ""}`
             : `${k}×${rowsMain}`;
         best = { slots, label, usedL, usedW };
       }
@@ -134,16 +152,25 @@ function computeContainerLayerSlots(
       const remW = cW - k * aW;
       const tailRows = Math.floor(remW / aL);
       const tailCols = tailRows > 0 ? Math.floor(cL / aW) : 0;
-      const total = k * colsMain + tailCols * tailRows;
+      const tailUsedL = tailCols * aW;
+      const remTailL = cL - tailUsedL;
+      const extraRows = tailRows > 0 && remTailL >= aL ? Math.floor(remW / aW) : 0;
+      const extraCols = extraRows > 0 ? Math.floor(remTailL / aL) : 0;
+      const extraCount = extraCols * extraRows;
+      const total = k * colsMain + tailCols * tailRows + extraCount;
       if (total > best.slots.length) {
         const slots: PalletSlotOffset[] = [];
-        const usedW = k * aW + tailRows * aL;
-        const usedL = Math.max(colsMain > 0 ? colsMain * aL : 0, tailCols > 0 ? tailCols * aW : 0);
+        const usedW = Math.max(k * aW + tailRows * aL, k * aW + extraRows * aW);
+        const usedL = Math.max(
+          colsMain > 0 ? colsMain * aL : 0,
+          tailUsedL + (extraCount > 0 ? extraCols * aL : 0),
+        );
+        const startX = -usedL / 2;
         const startZ = -usedW / 2;
         for (let ir = 0; ir < k; ir += 1) {
           for (let ic = 0; ic < colsMain; ic += 1) {
             slots.push({
-              x: -(colsMain * aL) / 2 + aL * (ic + 0.5),
+              x: startX + aL * (ic + 0.5),
               z: startZ + aW * (ir + 0.5),
               rotated: baseRot,
             });
@@ -152,15 +179,24 @@ function computeContainerLayerSlots(
         for (let ir = 0; ir < tailRows; ir += 1) {
           for (let ic = 0; ic < tailCols; ic += 1) {
             slots.push({
-              x: -(tailCols * aW) / 2 + aW * (ic + 0.5),
+              x: startX + aW * (ic + 0.5),
               z: startZ + k * aW + aL * (ir + 0.5),
               rotated: !baseRot,
             });
           }
         }
+        for (let ir = 0; ir < extraRows; ir += 1) {
+          for (let ic = 0; ic < extraCols; ic += 1) {
+            slots.push({
+              x: startX + tailUsedL + aL * (ic + 0.5),
+              z: startZ + k * aW + aW * (ir + 0.5),
+              rotated: baseRot,
+            });
+          }
+        }
         const label =
           tailCols * tailRows > 0
-            ? `${colsMain}×${k} + ${tailCols}×${tailRows} rot`
+            ? `${colsMain}×${k} + ${tailCols}×${tailRows} rot${extraCount > 0 ? ` + ${extraCols}×${extraRows}` : ""}`
             : `${colsMain}×${k}`;
         best = { slots, label, usedL, usedW };
       }
