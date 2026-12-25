@@ -70,6 +70,114 @@ function createJuteWeaveTexture(): THREE.CanvasTexture | null {
 
 type PalletSlotOffset = { x: number; z: number; rotated: boolean };
 
+type ContainerLayerResult = {
+  slots: PalletSlotOffset[];
+  label: string;
+  usedL: number;
+  usedW: number;
+};
+
+function computeContainerLayerSlots(
+  cL: number,
+  cW: number,
+  itemL: number,
+  itemW: number,
+): ContainerLayerResult {
+  const safeL = Math.max(5, itemL);
+  const safeW = Math.max(5, itemW);
+  let best: ContainerLayerResult = { slots: [], label: "1×1", usedL: safeL, usedW: safeW };
+
+  const tryLengthSplit = (aL: number, aW: number, baseRot: boolean) => {
+    const maxCols = Math.floor(cL / aL);
+    const rowsMain = Math.floor(cW / aW);
+    for (let k = 1; k <= maxCols; k += 1) {
+      const remL = cL - k * aL;
+      const tailCols = Math.floor(remL / aW);
+      const tailRows = tailCols > 0 ? Math.floor(cW / aL) : 0;
+      const total = k * rowsMain + tailCols * tailRows;
+      if (total > best.slots.length) {
+        const slots: PalletSlotOffset[] = [];
+        const usedL = k * aL + tailCols * aW;
+        const usedW = Math.max(rowsMain > 0 ? rowsMain * aW : 0, tailRows > 0 ? tailRows * aL : 0);
+        const startX = -usedL / 2;
+        for (let ic = 0; ic < k; ic += 1) {
+          for (let ir = 0; ir < rowsMain; ir += 1) {
+            slots.push({
+              x: startX + aL * (ic + 0.5),
+              z: -(rowsMain * aW) / 2 + aW * (ir + 0.5),
+              rotated: baseRot,
+            });
+          }
+        }
+        for (let ic = 0; ic < tailCols; ic += 1) {
+          for (let ir = 0; ir < tailRows; ir += 1) {
+            slots.push({
+              x: startX + k * aL + aW * (ic + 0.5),
+              z: -(tailRows * aL) / 2 + aL * (ir + 0.5),
+              rotated: !baseRot,
+            });
+          }
+        }
+        const label =
+          tailCols * tailRows > 0
+            ? `${k}×${rowsMain} + ${tailCols}×${tailRows} rot`
+            : `${k}×${rowsMain}`;
+        best = { slots, label, usedL, usedW };
+      }
+    }
+  };
+
+  const tryWidthSplit = (aL: number, aW: number, baseRot: boolean) => {
+    const maxRows = Math.floor(cW / aW);
+    const colsMain = Math.floor(cL / aL);
+    for (let k = 1; k <= maxRows; k += 1) {
+      const remW = cW - k * aW;
+      const tailRows = Math.floor(remW / aL);
+      const tailCols = tailRows > 0 ? Math.floor(cL / aW) : 0;
+      const total = k * colsMain + tailCols * tailRows;
+      if (total > best.slots.length) {
+        const slots: PalletSlotOffset[] = [];
+        const usedW = k * aW + tailRows * aL;
+        const usedL = Math.max(colsMain > 0 ? colsMain * aL : 0, tailCols > 0 ? tailCols * aW : 0);
+        const startZ = -usedW / 2;
+        for (let ir = 0; ir < k; ir += 1) {
+          for (let ic = 0; ic < colsMain; ic += 1) {
+            slots.push({
+              x: -(colsMain * aL) / 2 + aL * (ic + 0.5),
+              z: startZ + aW * (ir + 0.5),
+              rotated: baseRot,
+            });
+          }
+        }
+        for (let ir = 0; ir < tailRows; ir += 1) {
+          for (let ic = 0; ic < tailCols; ic += 1) {
+            slots.push({
+              x: -(tailCols * aW) / 2 + aW * (ic + 0.5),
+              z: startZ + k * aW + aL * (ir + 0.5),
+              rotated: !baseRot,
+            });
+          }
+        }
+        const label =
+          tailCols * tailRows > 0
+            ? `${colsMain}×${k} + ${tailCols}×${tailRows} rot`
+            : `${colsMain}×${k}`;
+        best = { slots, label, usedL, usedW };
+      }
+    }
+  };
+
+  tryLengthSplit(safeL, safeW, false);
+  tryLengthSplit(safeW, safeL, true);
+  tryWidthSplit(safeL, safeW, false);
+  tryWidthSplit(safeW, safeL, true);
+
+  if (best.slots.length === 0) {
+    best = { slots: [{ x: 0, z: 0, rotated: false }], label: "1×1", usedL: safeL, usedW: safeW };
+  }
+  return best;
+}
+
 function computePalletLayerSlots(
   pL: number,
   pW: number,
@@ -655,15 +763,41 @@ function Container3DSimulator({
     const first = items[0];
     return first ? calculateFullContainerCapacity(shipment.containerType, first, fclOptions) : null;
   }, [items, shipment.containerType, fclOptions]);
+  const fullLayerOpt = useMemo(() => {
+    const first = items[0];
+    if (!first) return null;
+    const opt = computeContainerLayerSlots(container.innerL, container.innerW, first.length, first.width);
+    const maxLayers = Math.max(1, Math.floor(container.innerH / Math.max(5, first.height)));
+    return { ...opt, maxLayers };
+  }, [container.innerH, container.innerL, container.innerW, items]);
+  const fclVisualMaxPackages = useMemo(() => {
+    if (loadMode !== "fcl" || !primaryFcl) return null;
+    const first = items[0];
+    const hasActivePallet = Boolean(
+      first?.palletEnabled &&
+        first?.palletCount > 0 &&
+        !getPackagingPalletRule(first.packagingType).integratedPallet,
+    );
+    if (
+      items.length === 1 &&
+      !hasActivePallet &&
+      primaryFcl.layoutMode !== "cylinder_zigzag" &&
+      primaryFcl.limitingFactor !== "weight" &&
+      fullLayerOpt
+    ) {
+      return Math.min(primaryFcl.maxPackagesByWeight, fullLayerOpt.slots.length * fullLayerOpt.maxLayers);
+    }
+    return primaryFcl.maxPackages;
+  }, [fullLayerOpt, items, loadMode, primaryFcl]);
   const totalPackageCount = useMemo(
     () =>
       items.reduce((total, item) => {
-        if (loadMode === "fcl" && primaryFcl) return primaryFcl.maxPackages;
+        if (loadMode === "fcl" && fclVisualMaxPackages !== null) return fclVisualMaxPackages;
         if (item.quantityUnit === "MT") return total + Math.ceil((item.quantity * 1000) / Math.max(0.1, item.weight || 1));
         if (item.quantityUnit === "kg") return total + Math.ceil(item.quantity / Math.max(0.1, item.weight || 1));
         return total + item.quantity;
       }, 0),
-    [items, loadMode, primaryFcl],
+    [fclVisualMaxPackages, items, loadMode],
   );
   const previewUnits = Math.min(900, totalPackageCount);
   const visualPalletPlan = useMemo(() => {
@@ -787,7 +921,9 @@ function Container3DSimulator({
     const fitW = Math.max(1, Math.floor(cW / cellW));
     const fitH = needsMiddlePallet
       ? Math.max(1, Math.floor(Math.min(cH, safeDoorH) / (cellH + baseLift / middleInterval)))
-      : Math.max(1, Math.floor(Math.max(1, Math.min(cH, safeDoorH) - baseLift) / cellH));
+      : hasPallet
+        ? Math.max(1, Math.floor(Math.max(1, Math.min(cH, safeDoorH) - baseLift) / cellH))
+        : Math.max(1, Math.floor(cH / cellH));
     let slot = 0;
     let maxOccupiedLayer = -1;
     let effectiveItemHeight = cellH;
@@ -800,8 +936,8 @@ function Container3DSimulator({
 
     items.forEach((item) => {
       const itemPkgCount =
-        loadMode === "fcl" && primaryFcl
-          ? primaryFcl.maxPackages
+        loadMode === "fcl" && fclVisualMaxPackages !== null
+          ? fclVisualMaxPackages
           : item.quantityUnit === "MT"
             ? Math.ceil((item.quantity * 1000) / Math.max(0.1, item.weight || 1))
             : item.quantityUnit === "kg"
@@ -890,32 +1026,23 @@ function Container3DSimulator({
       }
 
       const itemGeometry = primaryRotated ? itemGeometryRotated : itemGeometryNormal;
-      const perLayerCapacity = Math.max(1, fitL * fitW);
+      const layerOpt = computeContainerLayerSlots(cL, cW, item.length, item.width);
+      const perLayerCapacity = Math.max(1, layerOpt.slots.length);
       const layerCounts: number[] = [];
       if (!isZigZag && items.length === 1 && slot === 0) {
-        if (loadMode === "fcl" && primaryFcl?.layoutMode === "stowage_85") {
-          const minLayersNeeded = Math.max(1, Math.ceil(itemUnits / perLayerCapacity));
-          const targetLayers = Math.min(fitH, Math.max(minLayersNeeded, primaryFcl.layers));
-          const basePerLayer = Math.floor(itemUnits / targetLayers);
-          const extra = itemUnits % targetLayers;
-          for (let l = 0; l < targetLayers; l += 1) {
-            layerCounts.push(Math.min(perLayerCapacity, basePerLayer + (l < extra ? 1 : 0)));
-          }
-        } else {
-          let remaining = itemUnits;
-          while (remaining > 0 && layerCounts.length < fitH) {
-            const take = Math.min(perLayerCapacity, remaining);
-            layerCounts.push(take);
-            remaining -= take;
-          }
-          if (layerCounts.length >= 2) {
-            const lastIdx = layerCounts.length - 1;
-            const lastCount = layerCounts[lastIdx];
-            if (lastCount > 0 && lastCount < Math.max(3, Math.ceil(perLayerCapacity * 0.2))) {
-              const combined = layerCounts[lastIdx - 1] + lastCount;
-              layerCounts[lastIdx - 1] = Math.ceil(combined / 2);
-              layerCounts[lastIdx] = combined - layerCounts[lastIdx - 1];
-            }
+        let remaining = itemUnits;
+        while (remaining > 0 && layerCounts.length < fitH) {
+          const take = Math.min(perLayerCapacity, remaining);
+          layerCounts.push(take);
+          remaining -= take;
+        }
+        if (layerCounts.length >= 2) {
+          const lastIdx = layerCounts.length - 1;
+          const lastCount = layerCounts[lastIdx];
+          if (lastCount > 0 && lastCount < Math.max(3, Math.ceil(perLayerCapacity * 0.2))) {
+            const combined = layerCounts[lastIdx - 1] + lastCount;
+            layerCounts[lastIdx - 1] = Math.ceil(combined / 2);
+            layerCounts[lastIdx] = combined - layerCounts[lastIdx - 1];
           }
         }
       }
@@ -968,16 +1095,18 @@ function Container3DSimulator({
           inLayerSlot = slot % perLayerCapacity;
           if (layer >= fitH) break;
         }
-        const row = Math.floor(inLayerSlot / fitL) % fitW;
-        const col = inLayerSlot % fitL;
+        const localSlot = layerOpt.slots[inLayerSlot] ?? { x: 0, z: 0, rotated: primaryRotated };
         maxOccupiedLayer = Math.max(maxOccupiedLayer, layer);
-        // Pola susun bata (interlocking) untuk karung/goni pada lapisan ganjil
-        const brickShift = isSack && layer % 2 === 1 && col < fitL - 1 ? cellL * 0.25 : 0;
-        const mesh = new THREE.Mesh(itemGeometry, itemMaterial);
+        const maxSafeShift = Math.max(0, (cL - layerOpt.usedL) / 4);
+        const brickShift = isSack && layer % 2 === 1 ? Math.min(2, maxSafeShift) : 0;
+        const mesh = new THREE.Mesh(
+          localSlot.rotated ? itemGeometryRotated : itemGeometryNormal,
+          itemMaterial,
+        );
         mesh.position.set(
-          -cL / 2 + cellL * col + effItemL / 2 + brickShift,
+          localSlot.x + brickShift,
           item.height / 2 + layerYOffset(layer, baseItemHeight),
-          -cW / 2 + cellW * row + effItemW / 2,
+          localSlot.z,
         );
         engine.cargoGroup.add(mesh);
         slot += 1;
@@ -1020,7 +1149,7 @@ function Container3DSimulator({
         }
       }
     }
-  }, [container, items, previewUnits, loadMode, primaryFcl, shipment.containerType, visualPalletPlan]);
+  }, [container, fclVisualMaxPackages, items, previewUnits, loadMode, primaryFcl, shipment.containerType, visualPalletPlan]);
 
   useEffect(() => {
     const engine = engineRef.current;
@@ -1103,6 +1232,8 @@ function Container3DSimulator({
           <b>
             {visualPalletPlan
               ? `${visualPalletPlan.palletsPerFloor} pallet/lantai × ${visualPalletPlan.slotsPerPallet} karton/layer × ${visualPalletPlan.layersUsed} layer`
+              : fullLayerOpt && loadMode === "fcl" && primaryFcl?.layoutMode !== "cylinder_zigzag"
+              ? `${fullLayerOpt.label} × ${fullLayerOpt.maxLayers} lapis`
               : primaryFcl
               ? `${primaryFcl.cols} × ${primaryFcl.rows} × ${primaryFcl.layers} lapis`
               : `${Math.floor(container.innerL / Math.max(25, ...items.map((item) => item.length)))} × ${Math.floor(container.innerW / Math.max(25, ...items.map((item) => item.width)))} × ${Math.floor(container.innerH / Math.max(20, ...items.map((item) => item.height)))} layer`}
