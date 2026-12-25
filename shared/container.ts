@@ -585,7 +585,7 @@ export function recommendPalletConfig(
         layersPerPallet: 1,
         packagesPerPallet: 1,
         palletCount: totalPackages,
-        slots: palletSlotsPerContainer(spec, pL, pW),
+        slots: standardFloorPallets(containerType, pL, pW),
       };
     }
     const packagesPerLayer = calcPackagesPerPalletLayer(pL, pW, iL, iW);
@@ -607,7 +607,7 @@ export function recommendPalletConfig(
         ? Math.ceil(layersPerPallet / interval)
         : 1;
     const palletCount = baseStacks * palletsPerStack;
-    const slots = palletSlotsPerContainer(spec, pL, pW);
+    const slots = standardFloorPallets(containerType, pL, pW);
     return { packagesPerLayer, layersPerPallet, packagesPerPallet, palletCount, slots };
   };
 
