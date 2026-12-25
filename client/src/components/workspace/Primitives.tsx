@@ -496,6 +496,14 @@ export function LineItemsEditor({
           [field]: numericFields.includes(field) ? clamp(Number(value)) : value,
         } as LineItem;
         if (loadMode === "fcl") {
+          if (nextItem.palletEnabled && stackSensitiveFields.includes(field)) {
+            const rec = recommendPalletConfig(nextItem, containerType);
+            nextItem.palletLength = rec.palletLength;
+            nextItem.palletWidth = rec.palletWidth;
+            nextItem.palletHeight = rec.palletHeight;
+            nextItem.palletWeight = rec.palletWeight;
+            nextItem.palletCount = rec.palletCount;
+          }
           return withFclSync(nextItem);
         }
         if (nextItem.palletEnabled && stackSensitiveFields.includes(field)) {

@@ -1,4 +1,4 @@
-import { calculateFullContainerCapacity, containerSpecs, getPackagingPalletRule, standardFloorPallets } from "@shared/container";
+import { calculateFullContainerCapacity, containerSpecs, getPackagingPalletRule, recommendPalletConfig, standardFloorPallets } from "@shared/container";
 import { formatNumber } from "@shared/format";
 import type { ScreenId } from "@shared/risk";
 import { emptyLineItem, type ContainerCalc, type LineItem, type Shipment } from "@shared/shipment";
@@ -611,24 +611,35 @@ export function ContainerModule({
     if (
       !didAutoUpgradeDrumPalletRef.current &&
       isDrumPkg &&
-      first.palletEnabled &&
-      Math.abs((first.palletLength || 0) - 120) <= 1 &&
-      Math.abs((first.palletWidth || 0) - 100) <= 1 &&
-      first.length <= 59 &&
-      first.width <= 59
+      first.palletEnabled
     ) {
-      didAutoUpgradeDrumPalletRef.current = true;
-      updateLineItems([
+      const currentCap = calculateFullContainerCapacity(shipment.containerType, first, fclOptions);
+      const bestRec = recommendPalletConfig(first, shipment.containerType);
+      const bestCap = calculateFullContainerCapacity(
+        shipment.containerType,
         {
           ...first,
-          palletLength: 117,
-          palletWidth: 117,
-          palletHeight: 15,
-          palletWeight: 20,
+          palletLength: bestRec.palletLength,
+          palletWidth: bestRec.palletWidth,
+          palletHeight: bestRec.palletHeight,
+          palletWeight: bestRec.palletWeight,
         },
-        ...shipment.lineItems.slice(1),
-      ]);
-      return;
+        fclOptions,
+      );
+      if (bestCap.maxPackages > currentCap.maxPackages) {
+        didAutoUpgradeDrumPalletRef.current = true;
+        updateLineItems([
+          {
+            ...first,
+            palletLength: bestRec.palletLength,
+            palletWidth: bestRec.palletWidth,
+            palletHeight: bestRec.palletHeight,
+            palletWeight: bestRec.palletWeight,
+          },
+          ...shipment.lineItems.slice(1),
+        ]);
+        return;
+      }
     }
     applyFclToPrimary(shipment.containerType);
     // eslint-disable-next-line react-hooks/exhaustive-deps
