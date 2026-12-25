@@ -381,7 +381,7 @@ export type Shipment = {
   cartonHeight: number;
   cartonWeight: number;
   cartonQty: number;
-  containerType: "20GP" | "40GP" | "40HC";
+  containerType: "20GP" | "40GP" | "40HC" | "45HC" | "20RF" | "40RF";
   packageType: string;
   paperSize: PaperSize;
   documentOrientation: DocumentOrientation;

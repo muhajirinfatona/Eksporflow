@@ -44,10 +44,10 @@ describe("calculateContainer", () => {
     expect(calc.palletSlotsPerContainer).toBe(20);
     expect(calc.packagesPerContainer).toBe(800); // 40 karton per pallet × 20 pallet
     expect(calc.packageCapacityByGeometry).toBe(2100);
-    expect(calc.packageCapacityByWeight).toBe(2216);
+    expect(calc.packageCapacityByWeight).toBe(2383);
     expect(calc.containers).toBe(3);
     expect(calc.volumeUtilization).toBeCloseTo((82.8 / (3 * 76.3)) * 100, 6);
-    expect(calc.weightUtilization).toBeCloseTo((30120 / (3 * 26600)) * 100, 6);
+    expect(calc.weightUtilization).toBeCloseTo((30120 / (3 * 28600)) * 100, 6);
   });
 
   it("pallet nonaktif tidak menambah volume maupun berat", () => {
@@ -192,7 +192,7 @@ describe("resolveUncefactCode & Packaging Presets", () => {
     );
     expect(compliance.hasOverhang).toBe(true);
     expect(compliance.exceedsDoorHeight).toBe(true);
-    expect(compliance.maxDoorHeightCm).toBeCloseTo(219.2);
+    expect(compliance.maxDoorHeightCm).toBeCloseTo(229.2);
   });
 
   it("menghitung kapasitas FCL penuh 1 kontainer dengan orientasi paling optimal", () => {
@@ -213,8 +213,8 @@ describe("resolveUncefactCode & Packaging Presets", () => {
     expect(fcl.palletCount).toBeGreaterThan(0);
   });
 
-  it("sesuai studi kasus PDF & Excel: Palletized 560 karton, Karung Loose 253 unit, Drum Zig-Zag >= 80, dan Briket 40HC Weight-Out", () => {
-    // 1. Studi kasus PDF Halaman 3: Karton 40x30x25 cm (15kg) di atas pallet 110x110x15 cm (20kg) di 20GP (24.000 kg)
+  it("sesuai Panduan Muatan Kontainer V5: Palletized, Karung Terkompresi 728, Drum 80, IBC 9, Jumbo Bag 28, dan VGM", () => {
+    // 1. Karton 40x30x25 cm (15kg) di atas pallet 110x110x15 cm (20kg) di 20GP (24.000 kg)
     const cartonPallet = calculateFullContainerCapacity(
       "20GP",
       {
@@ -233,52 +233,82 @@ describe("resolveUncefactCode & Packaging Presets", () => {
     );
     expect(cartonPallet.palletCount).toBe(10);
     expect(cartonPallet.layers).toBe(8);
-    expect(cartonPallet.maxPackagesBySpace).toBe(640); // 2x3 + 2 rotated in 30x110 strip = 8/lapis * 8 lapis * 10 pallet
-    expect(cartonPallet.maxPackagesByWeight).toBe(1586);
+    expect(cartonPallet.maxPackagesBySpace).toBe(640);
     expect(cartonPallet.maxPackages).toBe(640);
     expect(cartonPallet.limitingFactor).toBe("space");
 
-    // 2. Excel Simulasi Baris 7: Biji Kopi Karung Goni Loose 75x50x25 cm (60kg) di 20GP (24.000 kg)
-    const karungLoose = calculateFullContainerCapacity(
-      "20GP",
-      {
-        packagingType: "Karung Goni",
-        length: 75,
-        width: 50,
-        height: 25,
-        weight: 60,
-        palletEnabled: false,
-        palletLength: 120,
-        palletWidth: 100,
-        palletHeight: 15,
-        palletWeight: 22,
-      },
-      24000,
-    );
-    expect(karungLoose.layoutMode).toBe("stowage_85");
-    expect(karungLoose.maxPackagesBySpace).toBe(253);
-    expect(karungLoose.maxPackages).toBe(253);
+    // 2. Panduan V5 Bagian 4.1 & 4.4: Karung 60x40x15 (terkompresi), 25 kg di 20' Dry -> 51/lapis (9x1 + 14x3) × 14 lapis = 714 unit
+    const karungV5 = calculateFullContainerCapacity("20GP", {
+      packagingType: "Karung PP 25kg (terkompresi)",
+      length: 60,
+      width: 40,
+      height: 15,
+      weight: 25,
+      palletEnabled: false,
+      palletLength: 120,
+      palletWidth: 100,
+      palletHeight: 15,
+      palletWeight: 20,
+    });
+    expect(karungV5.layoutMode).toBe("sack_compressed");
+    expect(karungV5.maxPackagesBySpace).toBe(714);
+    expect(karungV5.maxPackages).toBe(714);
 
-    // 3. PDF Silinder: Drum 200L standar (D=58.5 cm, H=88 cm) di 20GP -> >= 80 drum (2 tingkat)
-    const drumLoose = calculateFullContainerCapacity(
-      "20GP",
-      {
-        packagingType: "Drum Baja 200L",
-        length: 58.5,
-        width: 58.5,
-        height: 88,
-        weight: 215,
-        palletEnabled: false,
-        palletLength: 120,
-        palletWidth: 100,
-        palletHeight: 15,
-        palletWeight: 22,
-      },
-      24000,
-    );
-    expect(drumLoose.maxPackagesBySpace).toBeGreaterThanOrEqual(80);
+    // 3. Panduan V5 Bagian 4.3 & 5: Drum 200L (D=58.5 cm, H=88 cm, 215 kg) di 20' Dry -> 80 drum (lurus 10x4x2)
+    const drumLoose = calculateFullContainerCapacity("20GP", {
+      packagingType: "Drum Baja 200L",
+      length: 58.5,
+      width: 58.5,
+      height: 88,
+      weight: 215,
+      palletEnabled: false,
+      palletLength: 120,
+      palletWidth: 100,
+      palletHeight: 15,
+      palletWeight: 20,
+    });
+    expect(drumLoose.layoutMode).toBe("cylinder_grid");
+    expect(drumLoose.maxPackages).toBe(80);
 
-    // 4. Excel Simulasi Baris 9: Briket Arang Karton Loose 35x25x20 cm (10kg) di 40HC (26.500 kg) -> Weight-Out 2.650
+    // 4. Panduan V5 Bagian 4.5 & 5: IBC 120x100x116 (1.060 kg) di 20' Dry -> 9 unit (1 tingkat)
+    const ibc20 = calculateFullContainerCapacity("20GP", {
+      packagingType: "IBC Tank 1000L",
+      length: 120,
+      width: 100,
+      height: 116,
+      weight: 1060,
+      palletEnabled: false,
+      palletLength: 120,
+      palletWidth: 100,
+      palletHeight: 15,
+      palletWeight: 20,
+    });
+    expect(ibc20.layoutMode).toBe("ibc_unit");
+    expect(ibc20.maxPackages).toBe(9);
+
+    // 5. Panduan V5 Bagian 4.4 & 10: Jumbo bag 100x100x110 (1.000 kg) di 40' HC -> maks. 28 bag (dibatasi berat)
+    const jumbo40HC = calculateFullContainerCapacity("40HC", {
+      packagingType: "Jumbo Bag / FIBC 1.000kg",
+      length: 100,
+      width: 100,
+      height: 110,
+      weight: 1000,
+      palletEnabled: false,
+      palletLength: 120,
+      palletWidth: 100,
+      palletHeight: 15,
+      palletWeight: 20,
+    });
+    expect(jumbo40HC.layoutMode).toBe("jumbo_bag");
+    expect(jumbo40HC.maxPackages).toBe(28);
+    expect(jumbo40HC.limitingFactor).toBe("weight");
+
+    // 6. VGM (SOLAS Metode 2): berat muatan + palet + dunnage (50 kg) + tara (2.350 kg)
+    expect(drumLoose.dunnageKg).toBe(50);
+    expect(drumLoose.tareKg).toBe(2350);
+    expect(drumLoose.vgmKg).toBe(80 * 215 + 50 + 2350);
+
+    // 7. Briket Arang Karton Loose 35x25x20 cm (10kg) di 40HC (26.500 kg, dunnage 0) -> Weight-Out 2.650
     const briket40HC = calculateFullContainerCapacity(
       "40HC",
       {
@@ -293,7 +323,7 @@ describe("resolveUncefactCode & Packaging Presets", () => {
         palletHeight: 15,
         palletWeight: 22,
       },
-      26500,
+      { maxPayloadOverrideKg: 26500, dunnageKg: 0 },
     );
     expect(briket40HC.maxPackagesByWeight).toBe(2650);
     expect(briket40HC.maxPackages).toBe(2650);

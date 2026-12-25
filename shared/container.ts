@@ -1,11 +1,14 @@
 import type { ContainerCalc, LineItem, Shipment } from "./shipment";
 
 export const containerSpecs = {
-  // Baseline Hapag-Lloyd published dimensions (cm). Actual equipment varies by
-  // manufacturer/owner; maxDoorHeightCm keeps 10 cm operational clearance.
-  "20GP": { name: "20' General Purpose", innerL: 590, innerW: 235.2, innerH: 239.5, doorHeightCm: 229.2, maxDoorHeightCm: 219.2, volume: 33.2, effectiveVolume: 28.0, weight: 28200 },
-  "40GP": { name: "40' General Purpose", innerL: 1203.2, innerW: 235.2, innerH: 239.5, doorHeightCm: 229.2, maxDoorHeightCm: 219.2, volume: 67.7, effectiveVolume: 58.0, weight: 26600 },
-  "40HC": { name: "40' High Cube", innerL: 1203.2, innerW: 235, innerH: 270, doorHeightCm: 259.7, maxDoorHeightCm: 249.7, volume: 76.3, effectiveVolume: 68.0, weight: 26600 },
+  // Panduan Muatan Kontainer V5 (acuan Hapag-Lloyd, nilai tipikal; dimensi cm, berat kg).
+  // effectiveHeightCm = innerH - 15 cm ruang bebas atas (reefer: sampai load line).
+  "20GP": { name: "20' Dry", innerL: 590, innerW: 235.2, innerH: 239.5, doorWidthCm: 234, doorHeightCm: 229.2, maxDoorHeightCm: 229.2, effectiveHeightCm: 224.5, volume: 33.2, effectiveVolume: 28.0, tareKg: 2350, weight: 28130, grossKg: 30480, cogToleranceLCm: 29, cogToleranceWCm: 11 },
+  "40GP": { name: "40' Dry", innerL: 1203.2, innerW: 235.2, innerH: 239.5, doorWidthCm: 234, doorHeightCm: 229.2, maxDoorHeightCm: 229.2, effectiveHeightCm: 224.5, volume: 67.7, effectiveVolume: 58.0, tareKg: 3750, weight: 28750, grossKg: 32500, cogToleranceLCm: 60, cogToleranceWCm: 11 },
+  "40HC": { name: "40' High Cube", innerL: 1203.2, innerW: 235, innerH: 270, doorWidthCm: 234, doorHeightCm: 259.7, maxDoorHeightCm: 259.7, effectiveHeightCm: 255.0, tareKg: 3900, volume: 76.3, effectiveVolume: 68.0, weight: 28600, grossKg: 32500, cogToleranceLCm: 60, cogToleranceWCm: 11 },
+  "45HC": { name: "45' High Cube", innerL: 1355.6, innerW: 235.2, innerH: 270, doorWidthCm: 234, doorHeightCm: 259.7, maxDoorHeightCm: 259.7, effectiveHeightCm: 255.0, tareKg: 4800, volume: 86.1, effectiveVolume: 76.0, weight: 27700, grossKg: 32500, cogToleranceLCm: 67, cogToleranceWCm: 11 },
+  "20RF": { name: "20' Reefer", innerL: 545, innerW: 228, innerH: 215.9, doorWidthCm: 229, doorHeightCm: 226.4, maxDoorHeightCm: 226.4, effectiveHeightCm: 200.9, tareKg: 2860, volume: 26.8, effectiveVolume: 24.0, weight: 29140, grossKg: 32000, cogToleranceLCm: 27, cogToleranceWCm: 11 },
+  "40RF": { name: "40' Reefer HC", innerL: 1159.9, innerW: 229, innerH: 242.5, doorWidthCm: 229, doorHeightCm: 255.7, maxDoorHeightCm: 255.7, effectiveHeightCm: 227.5, tareKg: 4420, volume: 64.4, effectiveVolume: 58.0, weight: 29580, grossKg: 34000, cogToleranceLCm: 57, cogToleranceWCm: 11 },
 } as const;
 
 export type ContainerType = keyof typeof containerSpecs;
@@ -858,21 +861,64 @@ export function standardFloorPallets(
   palletWidth: number,
 ): number {
   const spec = containerSpecs[containerType] || containerSpecs["20GP"];
-  const is20 = containerType === "20GP";
-  // Referensi resmi jumlah pallet lantai kontainer (termasuk susunan campuran):
-  // Euro (120x80): 20ft=11, 40ft=24; UK/ISO (120x100) & GMA: 20ft=10, 40ft=20; Asia/Aus (110x110): 20ft=10, 40ft=20
+  // Panduan Muatan Kontainer V5 Bagian 4.2 & Bagian 5:
+  // EUR (120x80): 20'=11, 40'=25, 45'HC=27, 20'RF=10, 40'RF=23
+  // ISO (120x100): 20'=9, 40'=22, 45'HC=24, 20'RF=9, 40'RF=20
+  // Asia/Aus (110x110): 20'=10, 40'=20, 45'HC=24, 20'RF=8, 40'RF=20
   const maxDim = Math.max(palletLength, palletWidth);
   const minDim = Math.min(palletLength, palletWidth);
   if (Math.abs(maxDim - 120) <= 2 && Math.abs(minDim - 80) <= 2) {
-    return is20 ? 11 : 24;
+    const map: Record<ContainerType, number> = { "20GP": 11, "40GP": 25, "40HC": 25, "45HC": 27, "20RF": 10, "40RF": 23 };
+    return map[containerType] ?? 11;
   }
   if (Math.abs(maxDim - 120) <= 3 && Math.abs(minDim - 100) <= 3) {
-    return is20 ? 10 : 20;
+    const map: Record<ContainerType, number> = { "20GP": 9, "40GP": 22, "40HC": 22, "45HC": 24, "20RF": 9, "40RF": 20 };
+    return map[containerType] ?? 9;
   }
   if (Math.abs(maxDim - 110) <= 2 && Math.abs(minDim - 110) <= 2) {
-    return is20 ? 10 : 20;
+    const map: Record<ContainerType, number> = { "20GP": 10, "40GP": 20, "40HC": 20, "45HC": 24, "20RF": 8, "40RF": 20 };
+    return map[containerType] ?? 10;
   }
   return Math.max(1, palletSlotsPerContainer(spec, palletLength, palletWidth));
+}
+
+function calcMixedFloorPerLayer(
+  P: number,
+  L: number,
+  p: number,
+  l: number,
+): { perLayer: number; rotated: boolean; cols: number; rows: number } {
+  const n1Cols = Math.floor(P / p);
+  const n1Rows = Math.floor(L / l);
+  const n1 = n1Cols * n1Rows;
+
+  const n2Cols = Math.floor(P / l);
+  const n2Rows = Math.floor(L / p);
+  const n2 = n2Cols * n2Rows;
+
+  let best = n2 > n1
+    ? { perLayer: n2, rotated: true, cols: n2Cols, rows: n2Rows }
+    : { perLayer: n1, rotated: false, cols: n1Cols, rows: n1Rows };
+
+  // Panduan V5 4.1: Campuran per lapis MAX [a * FLOOR(P/p) + b * FLOOR(P/l)] dengan a*l + b*p <= L
+  const maxA = Math.floor(L / l);
+  for (let a = 0; a <= maxA; a += 1) {
+    const b = Math.floor((L - a * l) / p);
+    const total = a * n1Cols + b * n2Cols;
+    if (total > best.perLayer) {
+      best = { perLayer: total, rotated: b * n2Cols > a * n1Cols, cols: a > 0 ? n1Cols : n2Cols, rows: a + b };
+    }
+  }
+  // Uji juga pemotongan sepanjang P: a*p + b*l <= P
+  const maxAP = Math.floor(P / p);
+  for (let a = 0; a <= maxAP; a += 1) {
+    const b = Math.floor((P - a * p) / l);
+    const total = a * n1Rows + b * n2Rows;
+    if (total > best.perLayer) {
+      best = { perLayer: total, rotated: b * n2Rows > a * n1Rows, cols: a + b, rows: a > 0 ? n1Rows : n2Rows };
+    }
+  }
+  return best;
 }
 
 /**
@@ -901,7 +947,7 @@ export function calcPackagesPerPalletLayer(
 
 export interface FullContainerCapacity {
   rotated: boolean;
-  layoutMode: "loose_box" | "stowage_85" | "palletized" | "cylinder_grid" | "cylinder_zigzag";
+  layoutMode: "loose_box" | "sack_compressed" | "jumbo_bag" | "ibc_unit" | "palletized" | "cylinder_grid" | "cylinder_zigzag";
   formulaLabel: string;
   effL: number;
   effW: number;
@@ -919,6 +965,12 @@ export interface FullContainerCapacity {
   maxWeightKg: number;
   maxWeightMT: number;
   totalPalletWeightKg: number;
+  dunnageKg: number;
+  tareKg: number;
+  vgmKg: number;
+  effectiveHeightCm: number;
+  cogToleranceLCm: number;
+  cogToleranceWCm: number;
   grossCargoPlusPalletKg: number;
   usedVolumeCbm: number;
   palletCount: number;
@@ -930,15 +982,20 @@ export interface FullContainerOptions {
   maxPayloadOverrideKg?: number;
   fieldCorrectionPct?: number; // 0..15% koreksi lapangan (default 5% di UI)
   cylinderMethod?: "auto" | "forklift_grid" | "manual_zigzag";
+  dunnageKg?: number; // default 50 kg sesuai Panduan V5 Bagian 3B & 5
+  sackCompressionFactor?: number; // default 0.85 (1.0 jika sudah terkompresi)
+  allowLayFlat?: boolean; // jika dus boleh direbahkan (Panduan V5 4.1)
 }
 
 /**
- * Menghitung kapasitas penuh maksimal (N_maks = min(N_dimensi, N_berat)) 1 kontainer
- * sesuai rumus resmi ekspor untuk 4 kategori kemasan:
- * A. Loose Karton/Crate (orientasi terbaik L/W)
- * B. Loose Karung Goni/PP (85% stowage factor dari volume efektif)
- * C. Palletized Cargo (P_lantai × Kemasan/lapis × floor((H_c - h_pallet - 0.10) / h_kemasan))
- * D. Silinder Drum/Pail/Roll (perbandingan Grid vs Zig-Zag sarang lebah)
+ * Menghitung kapasitas penuh maksimal (Muatan final = MIN(kapasitas ruang, kapasitas berat))
+ * 100% mengikuti Panduan Susunan Muatan Kontainer & Rumus Perhitungan Ekspor V5:
+ * - 4.1 Karton / peti (floor loading): N1, N2, campuran per lapis, dikali FLOOR(T_eff / t)
+ * - 4.2 Muatan berpalet: Lapis = FLOOR((T_eff - tinggi palet) / t) × dus per lapis × jumlah palet
+ * - 4.3 Drum / tong / roll berdiri: MAX(lurus, sarang lebah) × FLOOR(T_eff / H)
+ * - 4.4 Karung (tinggi terkompresi = tinggi awal × k) & Jumbo bag (MIN slot × tingkat, payload - dunnage)
+ * - 4.5 IBC 1.000L: slot lantai × FLOOR(T_eff / H)
+ * - 3B Batas berat: FLOOR((Payload - palet - dunnage) / berat unit) & VGM (SOLAS Metode 2)
  */
 export function calculateFullContainerCapacity(
   containerType: ContainerType,
@@ -961,90 +1018,110 @@ export function calculateFullContainerCapacity(
   const iWeight = Math.max(0.1, item.weight || 1);
   const maxPayloadKg =
     opts.maxPayloadOverrideKg && opts.maxPayloadOverrideKg > 0 ? opts.maxPayloadOverrideKg : spec.weight;
+  const dunnageKg = Math.max(0, opts.dunnageKg ?? 50);
   const fieldCorrectionPct = Math.min(20, Math.max(0, opts.fieldCorrectionPct ?? 0));
   const cylinderMethod = opts.cylinderMethod ?? "auto";
+  const tEff = spec.effectiveHeightCm;
 
   const isCylinder =
     pkgLower.includes("drum") ||
     pkgLower.includes("pail") ||
     pkgLower.includes("roll") ||
     pkgLower.includes("gulung");
+  const isJumboBag = pkgLower.includes("jumbo") || pkgLower.includes("fibc");
+  const isIbc = !isJumboBag && pkgLower.includes("ibc");
   const isFlexibleSack =
-    pkgLower.includes("karung") ||
-    pkgLower.includes("goni") ||
-    pkgLower.includes("sack") ||
-    pkgLower.includes("bale") ||
-    pkgLower.includes("bal ");
+    !isJumboBag &&
+    (pkgLower.includes("karung") ||
+      pkgLower.includes("goni") ||
+      pkgLower.includes("sack") ||
+      pkgLower.includes("bale") ||
+      pkgLower.includes("bal "));
 
-  const usePallet = Boolean(item.palletEnabled && !rule.integratedPallet);
+  const usePallet = Boolean(item.palletEnabled && !rule.integratedPallet && !isJumboBag && !isIbc);
 
   // Orientasi terbaik untuk visualisasi grid 3D
-  const normalCols = Math.max(1, Math.floor(spec.innerL / iL));
-  const normalRows = Math.max(1, Math.floor(spec.innerW / iW));
-  const rotCols = Math.max(1, Math.floor(spec.innerL / iW));
-  const rotRows = Math.max(1, Math.floor(spec.innerW / iL));
-  const useRotated = rotCols * rotRows > normalCols * normalRows;
-  const cols = useRotated ? rotCols : normalCols;
-  const rows = useRotated ? rotRows : normalRows;
+  const floorBest = calcMixedFloorPerLayer(spec.innerL, spec.innerW, iL, iW);
+  const useRotated = floorBest.rotated;
+  const cols = Math.max(1, floorBest.cols);
+  const rows = Math.max(1, floorBest.rows);
   const effL = useRotated ? iW : iL;
   const effW = useRotated ? iL : iW;
 
   let layoutMode: FullContainerCapacity["layoutMode"] = "loose_box";
-  let formulaLabel = "Loose Karton / Peti (Orientasi Optimal)";
-  let layers = Math.max(1, Math.floor(spec.doorHeightCm / iH));
-  let packagesPerLayer = cols * rows;
+  let formulaLabel = "Karton / Peti Floor Loading (Panduan V5 4.1)";
+  let layers = Math.max(1, Math.floor(tEff / iH));
+  let packagesPerLayer = Math.max(1, floorBest.perLayer);
   let maxPackagesBySpace = packagesPerLayer * layers;
   let palletCount = 0;
   let totalPalletWeightKg = 0;
 
-  if (usePallet) {
-    // C. Kemasan Menggunakan Pallet (Palletized Cargo)
+  if (isIbc) {
+    // 4.5 IBC 1.000 L: slot lantai (9 di 20', 22 di 40') × FLOOR(T_eff / iH)
+    layoutMode = "ibc_unit";
+    const slotLantai = standardFloorPallets(containerType, iL, iW);
+    layers = Math.max(1, Math.floor(tEff / iH));
+    packagesPerLayer = slotLantai;
+    maxPackagesBySpace = slotLantai * layers;
+    formulaLabel = `IBC Tank (${slotLantai} slot lantai × ${layers} tingkat, T_eff ${tEff} cm)`;
+  } else if (isJumboBag) {
+    // 4.4 Jumbo Bag: MIN(slot lantai × tingkat, FLOOR((payload - dunnage) / berat per bag))
+    layoutMode = "jumbo_bag";
+    const slotLantai = standardFloorPallets(containerType, iL, iW);
+    layers = Math.max(1, Math.floor(tEff / iH));
+    packagesPerLayer = slotLantai;
+    maxPackagesBySpace = slotLantai * layers;
+    formulaLabel = `Jumbo Bag / FIBC (${slotLantai} slot lantai × ${layers} tingkat)`;
+  } else if (usePallet) {
+    // 4.2 Muatan Berpalet (Panduan V5 4.2 & 7)
     layoutMode = "palletized";
     const pL = Math.max(40, item.palletLength || 120);
     const pW = Math.max(40, item.palletWidth || 100);
     const pH = Math.max(5, item.palletHeight || 15);
-    const pWeight = Math.max(0, item.palletWeight || 22);
+    const pWeight = Math.max(0, item.palletWeight || 20);
     const floorPallets = standardFloorPallets(containerType, pL, pW);
     const interval = rule.middlePalletInterval;
     const perPalletLayer = rule.onePackagePerPallet ? 1 : calcPackagesPerPalletLayer(pL, pW, iL, iW);
 
     if (interval > 0) {
-      // Double-stack dengan pallet pemisah tengah (mis. Drum 2 tingkat)
-      const safeH = spec.doorHeightCm - 10; // Toleransi pintu 0.10 m
-      layers = Math.max(1, Math.floor(safeH / (iH + pH)));
+      const plywoodPemisahCm = 2;
+      layers = Math.max(1, Math.floor((tEff - plywoodPemisahCm) / (iH + pH)));
       const tiers = layers > 1 ? Math.ceil(layers / interval) : 1;
       palletCount = floorPallets * tiers;
       maxPackagesBySpace = floorPallets * perPalletLayer * layers;
     } else {
-      // Pallet bawah saja: H_barang = H_c - Tinggi Pallet - Toleransi Pintu (10 cm)
-      const hBarang = Math.max(1, spec.doorHeightCm - pH - 10);
+      const hBarang = Math.max(1, Math.min(tEff, spec.doorHeightCm) - pH);
       layers = rule.onePackagePerPallet ? 1 : Math.max(1, Math.floor(hBarang / iH));
       palletCount = floorPallets;
       maxPackagesBySpace = floorPallets * perPalletLayer * layers;
     }
     packagesPerLayer = floorPallets * perPalletLayer;
     totalPalletWeightKg = palletCount * pWeight;
-    formulaLabel = `Pakai Pallet (${floorPallets} pallet di lantai × ${perPalletLayer} kemasan/lapis × ${layers} lapis tinggi)`;
+    formulaLabel = `Muatan Berpalet (${floorPallets} palet × ${perPalletLayer}/lapis × ${layers} lapis)`;
   } else if (isFlexibleSack) {
-    // B. Kemasan Lentur Tanpa Pallet (Loose Karung Goni / PP Woven — 85% Stowage Factor)
-    layoutMode = "stowage_85";
-    const itemVolumeM3 = (iL * iW * iH) / 1_000_000;
-    maxPackagesBySpace = itemVolumeM3 > 0 ? Math.max(1, Math.floor((spec.effectiveVolume * 0.85) / itemVolumeM3)) : 1;
-    layers = Math.max(1, Math.floor(spec.doorHeightCm / iH));
-    packagesPerLayer = Math.max(1, Math.ceil(maxPackagesBySpace / layers));
-    formulaLabel = `Karung Loose 85% Stowage (${spec.effectiveVolume} m³ × 0,85)`;
+    // 4.4 Karung: Tinggi terkompresi = tinggi awal × k (asumsi awal 0.85, atau 1.0 jika sudah terkompresi)
+    layoutMode = "sack_compressed";
+    const isAlreadyCompressed = pkgLower.includes("terkompresi") || pkgLower.includes("pressed");
+    const k = isAlreadyCompressed ? 1.0 : Math.min(1.0, Math.max(0.5, opts.sackCompressionFactor ?? 0.85));
+    const tinggiTerkompresi = Math.max(1, iH * k);
+    layers = Math.max(1, Math.floor(tEff / tinggiTerkompresi));
+    packagesPerLayer = Math.max(1, floorBest.perLayer);
+    maxPackagesBySpace = packagesPerLayer * layers;
+    formulaLabel = `Karung (${packagesPerLayer}/lapis × ${layers} lapis, tinggi terkompresi ${tinggiTerkompresi.toFixed(1)} cm)`;
   } else if (isCylinder) {
-    // D. Kemasan Silinder (Drum / Pail Bulat / Roll) — Grid vs Zig-Zag Sarang Lebah
+    // 4.3 Drum / tong / roll berdiri (Panduan V5 4.3)
     const d = Math.max(1, Math.min(iL, iW));
     const gridCols = Math.floor(spec.innerL / d);
     const gridRows = Math.floor(spec.innerW / d);
-    const gridLayers = Math.max(1, Math.floor(spec.doorHeightCm / iH));
+    const gridLayers = Math.max(1, Math.floor(tEff / iH));
     const nGrid = gridCols * gridRows * gridLayers;
 
-    const zigRows = Math.max(1, 1 + Math.floor((spec.innerW - d) / (0.866 * d)));
-    const oddCols = Math.floor(spec.innerL / d);
-    const evenCols = Math.floor((spec.innerL - 0.5 * d) / d);
-    const zigPerLayer = Math.ceil(zigRows / 2) * oddCols + Math.floor(zigRows / 2) * evenCols;
+    const n = Math.floor(spec.innerW / d);
+    const baris = Math.max(1, 1 + Math.floor((spec.innerL - d) / (0.866 * d)));
+    const zigPerLayer =
+      spec.innerW >= (n + 0.5) * d
+        ? baris * n
+        : baris * n - Math.floor(baris / 2);
     const nZig = zigPerLayer * gridLayers;
 
     layers = gridLayers;
@@ -1053,25 +1130,29 @@ export function calculateFullContainerCapacity(
       layoutMode = "cylinder_zigzag";
       packagesPerLayer = zigPerLayer;
       maxPackagesBySpace = nZig;
-      formulaLabel = `Silinder Zig-Zag Manual/Clamp (${zigPerLayer}/lapis × ${gridLayers} lapis; Grid=${nGrid})`;
+      formulaLabel = `Silinder Sarang Lebah (${zigPerLayer}/lapis × ${gridLayers} lapis; Lurus=${nGrid})`;
     } else {
       layoutMode = "cylinder_grid";
       packagesPerLayer = gridCols * gridRows;
       maxPackagesBySpace = nGrid;
-      formulaLabel = `Silinder Grid Forklift (${gridCols}×${gridRows}×${gridLayers} lapis)`;
+      formulaLabel = `Silinder Lurus (${gridCols}×${gridRows}×${gridLayers} lapis)`;
     }
   } else {
-    // A. Kemasan Kaku Tanpa Pallet (Loose Karton Box & Crate)
+    // 4.1 Karton / peti (floor loading)
     layoutMode = "loose_box";
-    const n1 = Math.floor(spec.innerL / iL) * Math.floor(spec.innerW / iW) * Math.floor(spec.doorHeightCm / iH);
-    const n2 = Math.floor(spec.innerL / iW) * Math.floor(spec.innerW / iL) * Math.floor(spec.doorHeightCm / iH);
-    maxPackagesBySpace = Math.max(1, n1, n2);
-    layers = Math.max(1, Math.floor(spec.doorHeightCm / iH));
-    packagesPerLayer = cols * rows;
-    formulaLabel = `Loose Karton/Peti (${cols}×${rows}×${layers} lapis${useRotated ? ", rotasi 90°" : ""})`;
+    layers = Math.max(1, Math.floor(tEff / iH));
+    packagesPerLayer = Math.max(1, floorBest.perLayer);
+    maxPackagesBySpace = Math.max(1, packagesPerLayer * layers);
+    if (opts.allowLayFlat) {
+      const alt1 = calcMixedFloorPerLayer(spec.innerL, spec.innerW, iL, iH).perLayer * Math.max(1, Math.floor(tEff / iW));
+      const alt2 = calcMixedFloorPerLayer(spec.innerL, spec.innerW, iW, iH).perLayer * Math.max(1, Math.floor(tEff / iL));
+      maxPackagesBySpace = Math.max(maxPackagesBySpace, alt1, alt2);
+    }
+    formulaLabel = `Karton Floor Loading (${packagesPerLayer}/lapis × ${layers} lapis${useRotated ? ", rotasi" : ""})`;
   }
 
-  const availableCargoWeightKg = Math.max(0, maxPayloadKg - totalPalletWeightKg);
+  // 3B. Batas berat: FLOOR((Batas payload − berat palet − dunnage) / berat kotor per unit)
+  const availableCargoWeightKg = Math.max(0, maxPayloadKg - totalPalletWeightKg - dunnageKg);
   const maxPackagesByWeight = Math.floor(availableCargoWeightKg / iWeight);
   const maxPackages = Math.max(1, Math.min(maxPackagesBySpace, maxPackagesByWeight));
 
@@ -1089,7 +1170,8 @@ export function calculateFullContainerCapacity(
         : "Ruang & Berat Seimbang";
 
   const maxWeightKg = maxPackages * iWeight;
-  const grossCargoPlusPalletKg = maxWeightKg + totalPalletWeightKg;
+  const grossCargoPlusPalletKg = maxWeightKg + totalPalletWeightKg + dunnageKg;
+  const vgmKg = grossCargoPlusPalletKg + spec.tareKg;
   const usedVolumeCbm = ((iL * iW * iH) / 1_000_000) * maxPackages;
   const safeFieldPackages =
     fieldCorrectionPct > 0 ? Math.max(1, Math.floor(maxPackages * (1 - fieldCorrectionPct / 100))) : maxPackages;
@@ -1115,6 +1197,12 @@ export function calculateFullContainerCapacity(
     maxWeightKg,
     maxWeightMT: maxWeightKg / 1000,
     totalPalletWeightKg,
+    dunnageKg,
+    tareKg: spec.tareKg,
+    vgmKg,
+    effectiveHeightCm: tEff,
+    cogToleranceLCm: spec.cogToleranceLCm,
+    cogToleranceWCm: spec.cogToleranceWCm,
     grossCargoPlusPalletKg,
     usedVolumeCbm,
     palletCount,

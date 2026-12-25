@@ -528,13 +528,23 @@ export function ContainerModule({
       first.palletEnabled && !getPackagingPalletRule(first.packagingType).integratedPallet,
     );
     let fullPackages = cap.maxPackages;
-    if (!hasActivePallet && cap.layoutMode !== "cylinder_zigzag" && cap.limitingFactor !== "weight") {
+    if (
+      !hasActivePallet &&
+      cap.layoutMode !== "cylinder_zigzag" &&
+      cap.layoutMode !== "cylinder_grid" &&
+      cap.layoutMode !== "ibc_unit" &&
+      cap.layoutMode !== "jumbo_bag" &&
+      cap.limitingFactor !== "weight"
+    ) {
       const layerOpt = computeContainerLayerSlots(spec.innerL, spec.innerW, first.length, first.width);
-      const maxLayers = Math.max(1, Math.floor(spec.innerH / Math.max(5, first.height)));
       const pkgLower = (first.packagingType || "").toLowerCase();
-      const allowStanding = !pkgLower.includes("drum") && !pkgLower.includes("ibc");
+      const isSack = pkgLower.includes("karung") || pkgLower.includes("goni") || pkgLower.includes("sack");
+      const kComp = isSack && !pkgLower.includes("terkompresi") && !pkgLower.includes("pressed") ? 0.85 : 1;
+      const effItemH = Math.max(5, first.height * kComp);
+      const maxLayers = Math.max(1, Math.floor(spec.effectiveHeightCm / effItemH));
+      const allowStanding = !pkgLower.includes("drum") && !pkgLower.includes("ibc") && !pkgLower.includes("jumbo") && !pkgLower.includes("fibc");
       const standingCount = allowStanding
-        ? computeStandingPocketItems(layerOpt.pockets, spec.innerH, first.length, first.width, first.height).length
+        ? computeStandingPocketItems(layerOpt.pockets, spec.effectiveHeightCm, first.length, first.width, effItemH).length
         : 0;
       fullPackages = Math.min(cap.maxPackagesByWeight, layerOpt.slots.length * maxLayers + standingCount);
     }
@@ -746,9 +756,12 @@ export function ContainerModule({
               }
             }}
           >
-            <option value="20GP">20&apos; GP (590 × 235 × 239 cm)</option>
-            <option value="40GP">40&apos; GP (1203 × 235 × 239 cm)</option>
-            <option value="40HC">40&apos; HC (1203 × 235 × 270 cm)</option>
+            <option value="20GP">20&apos; Dry (590 × 235,2 × 239,5 cm)</option>
+            <option value="40GP">40&apos; Dry (1203,2 × 235,2 × 239,5 cm)</option>
+            <option value="40HC">40&apos; High Cube (1203,2 × 235 × 270 cm)</option>
+            <option value="45HC">45&apos; High Cube (1355,6 × 235,2 × 270 cm)</option>
+            <option value="20RF">20&apos; Reefer (545 × 228 × 215,9 cm)</option>
+            <option value="40RF">40&apos; Reefer HC (1159,9 × 229 × 242,5 cm)</option>
           </SelectField>
           {loadMode === "fcl" && (
             <>
@@ -834,18 +847,18 @@ export function ContainerModule({
                 <div>
                   <span>MAKSIMAL TEORETIS</span>
                   <b>{formatNumber(fcl.maxPackages)} kemasan</b>
-                  <small>{formatNumber(fcl.maxWeightMT, 2)} ton · {formatNumber(fcl.usedVolumeCbm, 2)} m³</small>
+                  <small>{formatNumber(fcl.maxWeightMT, 2)} ton · VGM {formatNumber(fcl.vgmKg)} kg</small>
                 </div>
                 <div className="fcl-kpi-highlight">
                   <span>TARGET AMAN ({fieldCorrectionPct > 0 ? `-${fieldCorrectionPct}%` : "0%"})</span>
                   <b>{formatNumber(fcl.safeFieldPackages)} kemasan</b>
-                  <small>{formatNumber(fcl.safeFieldWeightMT, 2)} ton siap stuffing</small>
+                  <small>{formatNumber(fcl.safeFieldWeightMT, 2)} ton · Dunnage {fcl.dunnageKg} kg</small>
                 </div>
               </div>
               <details className="fcl-field-guide">
-                <summary>Panduan Uji Lapangan &amp; Pengamanan Muatan</summary>
+                <summary>Panduan Uji Lapangan, VGM (SOLAS) &amp; Pusat Gravitasi (CTU Code)</summary>
                 <p>
-                  Ukur dimensi luar setelah terisi penuh (waspada <i>bulging</i> karton 0,5–1,5 cm), dinding bergelombang mengurangi lebar ±2–3 cm/sisi, sisakan ruang manuver forklift + <i>airbag dunnage</i> di pintu, verifikasi plat <b>CSC</b> &amp; <i>axle weight limit</i> tujuan, serta lakukan uji susun mini (<i>mock-up</i>) 1 pallet terikat <i>stretch film</i> sebelum pemuatan besar.
+                  Mengacu <b>Panduan Muatan Kontainer V5</b>: tinggi efektif <b>{fcl.effectiveHeightCm} cm</b> (ruang bebas atas 15 cm), dunnage <b>{fcl.dunnageKg} kg</b>, tara kontainer <b>{formatNumber(fcl.tareKg)} kg</b> (estimasi <b>VGM {formatNumber(fcl.vgmKg)} kg</b>). Toleransi pusat gravitasi <b>CTU Code</b>: memanjang <b>±{fcl.cogToleranceLCm} cm</b>, melintang <b>±{fcl.cogToleranceWCm} cm</b> (≤ 60% massa di setengah panjang kontainer). Palet kayu solid wajib stempel <b>ISPM 15</b>; isi celah &gt; 15 cm dengan airbag/balok.
                 </p>
               </details>
             </div>
@@ -991,15 +1004,19 @@ function Container3DSimulator({
   const fullLayerOpt = useMemo(() => {
     const first = items[0];
     if (!first) return null;
+    const spec = containerSpecs[shipment.containerType] || containerSpecs["20GP"];
     const opt = computeContainerLayerSlots(container.innerL, container.innerW, first.length, first.width);
-    const maxLayers = Math.max(1, Math.floor(container.innerH / Math.max(5, first.height)));
     const pkgLower = (first.packagingType || "").toLowerCase();
-    const allowStanding = !pkgLower.includes("drum") && !pkgLower.includes("ibc");
+    const isSack = pkgLower.includes("karung") || pkgLower.includes("goni") || pkgLower.includes("sack");
+    const kComp = isSack && !pkgLower.includes("terkompresi") && !pkgLower.includes("pressed") ? 0.85 : 1;
+    const effItemH = Math.max(5, first.height * kComp);
+    const maxLayers = Math.max(1, Math.floor(spec.effectiveHeightCm / effItemH));
+    const allowStanding = !pkgLower.includes("drum") && !pkgLower.includes("ibc") && !pkgLower.includes("jumbo") && !pkgLower.includes("fibc");
     const standingSlots = allowStanding
-      ? computeStandingPocketItems(opt.pockets, container.innerH, first.length, first.width, first.height)
+      ? computeStandingPocketItems(opt.pockets, spec.effectiveHeightCm, first.length, first.width, effItemH)
       : [];
     return { ...opt, maxLayers, standingSlots };
-  }, [container.innerH, container.innerL, container.innerW, items]);
+  }, [container.innerL, container.innerW, items, shipment.containerType]);
   const fclVisualMaxPackages = useMemo(() => {
     if (loadMode !== "fcl" || !primaryFcl) return null;
     const first = items[0];
@@ -1012,6 +1029,9 @@ function Container3DSimulator({
       items.length === 1 &&
       !hasActivePallet &&
       primaryFcl.layoutMode !== "cylinder_zigzag" &&
+      primaryFcl.layoutMode !== "cylinder_grid" &&
+      primaryFcl.layoutMode !== "ibc_unit" &&
+      primaryFcl.layoutMode !== "jumbo_bag" &&
       primaryFcl.limitingFactor !== "weight" &&
       fullLayerOpt
     ) {
@@ -1137,7 +1157,18 @@ function Container3DSimulator({
     const primaryRotated = primaryFcl?.rotated ?? false;
     const cellL = Math.max(10, ...items.map((item) => (primaryRotated ? item.width : item.length)));
     const cellW = Math.max(10, ...items.map((item) => (primaryRotated ? item.length : item.width)));
-    const cellH = Math.max(5, ...items.map((item) => item.height));
+    const cellH = Math.max(
+      5,
+      ...items.map((item) => {
+        const lower = (item.packagingType || "").toLowerCase();
+        const isSackType =
+          !lower.includes("jumbo") &&
+          !lower.includes("fibc") &&
+          (lower.includes("karung") || lower.includes("goni") || lower.includes("sack"));
+        const k = isSackType && !lower.includes("terkompresi") && !lower.includes("pressed") ? 0.85 : 1;
+        return item.height * k;
+      }),
+    );
     const palletItems = items.filter(
       (item) => item.palletEnabled && item.palletCount > 0 && !getPackagingPalletRule(item.packagingType).integratedPallet,
     );
@@ -1153,10 +1184,10 @@ function Container3DSimulator({
     const fitL = Math.max(1, Math.floor(cL / cellL));
     const fitW = Math.max(1, Math.floor(cW / cellW));
     const fitH = needsMiddlePallet
-      ? Math.max(1, Math.floor(Math.min(cH, safeDoorH) / (cellH + baseLift / middleInterval)))
+      ? Math.max(1, Math.floor(Math.min(spec.effectiveHeightCm, safeDoorH) / (cellH + baseLift / middleInterval)))
       : hasPallet
-        ? Math.max(1, Math.floor(Math.max(1, Math.min(cH, safeDoorH) - baseLift) / cellH))
-        : Math.max(1, Math.floor(cH / cellH));
+        ? Math.max(1, Math.floor(Math.max(1, Math.min(spec.effectiveHeightCm, safeDoorH) - baseLift) / cellH))
+        : Math.max(1, Math.floor(spec.effectiveHeightCm / cellH));
     let slot = 0;
     let maxOccupiedLayer = -1;
     let effectiveItemHeight = cellH;
@@ -1260,10 +1291,10 @@ function Container3DSimulator({
       const itemGeometry = primaryRotated ? itemGeometryRotated : itemGeometryNormal;
       const layerOpt = computeContainerLayerSlots(cL, cW, item.length, item.width);
       const perLayerCapacity = Math.max(1, layerOpt.slots.length);
-      const allowStanding = !pkgLower.includes("drum") && !pkgLower.includes("ibc");
+      const allowStanding = !pkgLower.includes("drum") && !pkgLower.includes("ibc") && !pkgLower.includes("jumbo") && !pkgLower.includes("fibc");
       const standingPocketSlots =
         loadMode === "fcl" && items.length === 1 && allowStanding && !isZigZag
-          ? computeStandingPocketItems(layerOpt.pockets, cH, item.length, item.width, item.height)
+          ? computeStandingPocketItems(layerOpt.pockets, spec.effectiveHeightCm, item.length, item.width, cellH)
           : [];
       const flatCapacityMax = perLayerCapacity * fitH;
       const flatUnits = Math.min(itemUnits, flatCapacityMax);
@@ -1495,7 +1526,7 @@ function Container3DSimulator({
           </span>
         </div>
         <span className="container-3d-badge">
-          {container.innerL} × {container.innerW} × {container.innerH} cm
+          {container.innerL} × {container.innerW} × {container.innerH} cm · T_eff {containerSpecs[shipment.containerType].effectiveHeightCm} cm
         </span>
       </div>
       <div className="container-3d-stats">
