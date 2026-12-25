@@ -409,6 +409,14 @@ function computePalletLayerSlots(
         }
       }
     }
+    if (slots.length > 0 && extraAlongL === 0 && extraAlongW === 0) {
+      const shiftX = (pL - c * aL) / 2;
+      const shiftZ = (pW - r * aW) / 2;
+      for (const s of slots) {
+        s.x += shiftX;
+        s.z += shiftZ;
+      }
+    }
     return slots;
   };
 

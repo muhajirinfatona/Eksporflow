@@ -350,6 +350,18 @@ export const PALLET_PRESETS: PalletPreset[] = [
     standard: "JIS/Asia",
     description: "Standar Australia, Jepang, Korea & ASEAN. Kapasitas beban aman (SWL): ±1.000 kg.",
   },
+  {
+    id: "pallet-drum-117x117",
+    name: "Pallet Drum 4-Isi (117 x 117 cm)",
+    uncefactCode: "PX",
+    length: 117,
+    width: 117,
+    height: 15,
+    tareWeight: 20,
+    maxDynamicLoadKg: 1000,
+    standard: "Custom",
+    description: "Pallet khusus 4 drum 200L (Ø58,5 cm) sesuai Panduan V5 Bagian 7B (20 pallet = 80 drum di 20' Dry).",
+  },
 ];
 
 export type PalletPlacementMode = "bottom_only" | "bottom_and_middle" | "integrated" | "bottom_with_chock";
@@ -877,6 +889,10 @@ export function standardFloorPallets(
   }
   if (Math.abs(maxDim - 110) <= 2 && Math.abs(minDim - 110) <= 2) {
     const map: Record<ContainerType, number> = { "20GP": 10, "40GP": 20, "40HC": 20, "45HC": 24, "20RF": 8, "40RF": 20 };
+    return map[containerType] ?? 10;
+  }
+  if (Math.abs(maxDim - 117) <= 2 && Math.abs(minDim - 117) <= 2) {
+    const map: Record<ContainerType, number> = { "20GP": 10, "40GP": 20, "40HC": 20, "45HC": 22, "20RF": 8, "40RF": 18 };
     return map[containerType] ?? 10;
   }
   return Math.max(1, palletSlotsPerContainer(spec, palletLength, palletWidth));
