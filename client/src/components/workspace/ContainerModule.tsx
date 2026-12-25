@@ -326,14 +326,14 @@ function computeContainerLayerSlots(
         const mainColL = colsMain * aL;
         if (tailRows > 0) {
           if (remTailL > 0) {
-            const innerStartZ = startZ + mainW + extraRows * aW;
-            const innerEndZ = startZ + Math.max(mainW, tailW);
-            if (innerEndZ > innerStartZ) {
+            const tailSideX0 = startX + tailUsedL + extraCols * aL;
+            const tailSideZ1 = extraCount > 0 ? startZ + mainW + tailW : cW / 2;
+            if (cL / 2 > tailSideX0 && tailSideZ1 > startZ + mainW) {
               pockets.push({
-                x0: startX + tailUsedL,
+                x0: tailSideX0,
                 x1: cL / 2,
-                z0: innerStartZ,
-                z1: innerEndZ,
+                z0: startZ + mainW,
+                z1: tailSideZ1,
               });
             }
           }
@@ -342,13 +342,13 @@ function computeContainerLayerSlots(
               x0: startX + usedL,
               x1: cL / 2,
               z0: startZ,
-              z1: cW / 2,
+              z1: startZ + mainW,
             });
           }
           if (cW > usedW) {
             pockets.push({
               x0: startX,
-              x1: startX + usedL,
+              x1: extraCount > 0 ? cL / 2 : startX + tailUsedL,
               z0: startZ + usedW,
               z1: cW / 2,
             });
