@@ -92,6 +92,36 @@ type ContainerLayerResult = {
   pockets: PocketBox[];
 };
 
+type CornerSkid = { x: number; z: number; skidL: number; skidW: number };
+
+function computePalletCornerFill(
+  pockets: PocketBox[],
+  itemL: number,
+  itemW: number,
+): { itemSlots: PalletSlotOffset[]; skids: CornerSkid[] } {
+  const safeL = Math.max(5, itemL);
+  const safeW = Math.max(5, itemW);
+  const itemSlots: PalletSlotOffset[] = [];
+  const skids: CornerSkid[] = [];
+  for (const pk of pockets) {
+    const pkL = pk.x1 - pk.x0;
+    const pkW = pk.z1 - pk.z0;
+    const fitsNormal = pkL >= safeL && pkW >= safeW;
+    const fitsRot = pkL >= safeW && pkW >= safeL;
+    if (!fitsNormal && !fitsRot) continue;
+    const sub = computeContainerLayerSlots(pkL, pkW, safeL, safeW);
+    const cx = (pk.x0 + pk.x1) / 2;
+    const cz = (pk.z0 + pk.z1) / 2;
+    const skidL = Math.min(pkL - 2, sub.usedL + 4);
+    const skidW = Math.min(pkW - 2, sub.usedW + 4);
+    skids.push({ x: cx, z: cz, skidL: Math.max(20, skidL), skidW: Math.max(20, skidW) });
+    for (const s of sub.slots) {
+      itemSlots.push({ x: cx + s.x, z: cz + s.z, rotated: s.rotated });
+    }
+  }
+  return { itemSlots, skids };
+}
+
 function computeStandingPocketItems(
   pockets: PocketBox[],
   cH: number,
@@ -555,6 +585,17 @@ export function ContainerModule({
         ? computeStandingPocketItems(layerOpt.pockets, spec.effectiveHeightCm, first.length, first.width, effItemH).length
         : 0;
       fullPackages = Math.min(cap.maxPackagesByWeight, layerOpt.slots.length * maxLayers + standingCount);
+    } else if (hasActivePallet && cap.limitingFactor !== "weight") {
+      const pL = Math.max(40, first.palletLength || 120);
+      const pW = Math.max(40, first.palletWidth || 100);
+      const floorLayout = computeContainerLayerSlots(spec.innerL, spec.innerW, pL, pW);
+      const cornerFill = computePalletCornerFill(floorLayout.pockets, first.length, first.width);
+      if (cornerFill.itemSlots.length > 0) {
+        fullPackages = Math.min(
+          cap.maxPackagesByWeight,
+          cap.maxPackages + cornerFill.itemSlots.length * cap.layers,
+        );
+      }
     }
     const targetPackages =
       nextCorrection > 0 ? Math.max(1, Math.floor(fullPackages * (1 - nextCorrection / 100))) : fullPackages;
@@ -1085,6 +1126,22 @@ function Container3DSimulator({
         fullLayerOpt.slots.length * fullLayerOpt.maxLayers + fullLayerOpt.standingSlots.length,
       );
     }
+    if (
+      items.length === 1 &&
+      hasActivePallet &&
+      primaryFcl.limitingFactor !== "weight"
+    ) {
+      const pL = Math.max(40, first!.palletLength || 120);
+      const pW = Math.max(40, first!.palletWidth || 100);
+      const floorLayout = computeContainerLayerSlots(container.innerL, container.innerW, pL, pW);
+      const cornerFill = computePalletCornerFill(floorLayout.pockets, first!.length, first!.width);
+      if (cornerFill.itemSlots.length > 0) {
+        return Math.min(
+          primaryFcl.maxPackagesByWeight,
+          primaryFcl.maxPackages + cornerFill.itemSlots.length * primaryFcl.layers,
+        );
+      }
+    }
     return primaryFcl.maxPackages;
   }, [fullLayerOpt, items, loadMode, primaryFcl]);
   const totalPackageCount = useMemo(
@@ -1108,16 +1165,20 @@ function Container3DSimulator({
     const floorLayout = computeContainerLayerSlots(container.innerL, container.innerW, pL, pW);
     const targetFloorPallets = standardFloorPallets(shipment.containerType, pL, pW);
     const palletPositions = floorLayout.slots.slice(0, targetFloorPallets);
+    const cornerFill =
+      loadMode === "fcl" && items.length === 1
+        ? computePalletCornerFill(floorLayout.pockets, palletItem.length, palletItem.width)
+        : { itemSlots: [], skids: [] };
     const slotsPerPallet = computePalletLayerSlots(pL, pW, palletItem.length, palletItem.width).length;
     const palletsPerFloor = Math.max(1, palletPositions.length);
-    const packagesPerLayer = Math.max(1, palletsPerFloor * slotsPerPallet);
+    const packagesPerLayer = Math.max(1, palletsPerFloor * slotsPerPallet + cornerFill.itemSlots.length);
     const layersUsed = Math.max(1, Math.ceil(Math.min(previewUnits, totalPackageCount) / packagesPerLayer));
     const maxLayersByHeight = Math.max(
       1,
       Math.floor((Math.min(container.innerH, containerSpecs[shipment.containerType].doorHeightCm) - (palletItem.palletHeight || 15)) / Math.max(1, palletItem.height)),
     );
-    return { pL, pW, palletPositions, palletsPerFloor, slotsPerPallet, packagesPerLayer, layersUsed, maxLayersByHeight };
-  }, [container.innerH, container.innerL, container.innerW, items, previewUnits, shipment.containerType, totalPackageCount]);
+    return { pL, pW, palletPositions, cornerFill, palletsPerFloor, slotsPerPallet, packagesPerLayer, layersUsed, maxLayersByHeight };
+  }, [container.innerH, container.innerL, container.innerW, items, loadMode, previewUnits, shipment.containerType, totalPackageCount]);
 
   useEffect(() => {
     if (!mountRef.current) return;
@@ -1297,38 +1358,54 @@ function Container3DSimulator({
       if (hasPallet && item.palletEnabled) {
         const pL = Math.max(40, item.palletLength || 120);
         const pW = Math.max(40, item.palletWidth || 100);
+        const floorLayout = computeContainerLayerSlots(cL, cW, pL, pW);
         const palletPositions =
           visualPalletPlan?.palletPositions ??
-          computeContainerLayerSlots(cL, cW, pL, pW).slots.slice(
-            0,
-            standardFloorPallets(shipment.containerType, pL, pW),
-          );
+          floorLayout.slots.slice(0, standardFloorPallets(shipment.containerType, pL, pW));
+        const cornerSlots = visualPalletPlan?.cornerFill.itemSlots ?? [];
         const palletSlots = computePalletLayerSlots(pL, pW, item.length, item.width);
         const totalPalletsFloor = Math.max(1, palletPositions.length);
+        const perLayerTotal = totalPalletsFloor * palletSlots.length + cornerSlots.length;
 
         for (let index = 0; index < itemUnits; index += 1) {
-          const perLayerTotal = totalPalletsFloor * palletSlots.length;
           const layer = Math.floor(slot / perLayerTotal);
           if (layer >= fitH) break;
           maxOccupiedLayer = Math.max(maxOccupiedLayer, layer);
           const inLayerIdx = slot % perLayerTotal;
-          const palletIdx = Math.floor(inLayerIdx / palletSlots.length);
-          const slotIdx = inLayerIdx % palletSlots.length;
-          const pSlot = palletPositions[palletIdx] ?? { x: 0, z: 0, rotated: false };
-          const localSlot = palletSlots[slotIdx];
-          const offsetX = pSlot.rotated ? -localSlot.z : localSlot.x;
-          const offsetZ = pSlot.rotated ? localSlot.x : localSlot.z;
-          const isItemRot = pSlot.rotated ? !localSlot.rotated : localSlot.rotated;
-          const mesh = new THREE.Mesh(
-            isItemRot ? itemGeometryRotated : itemGeometryNormal,
-            itemMaterial,
-          );
-          mesh.position.set(
-            pSlot.x + offsetX,
-            item.height / 2 + layerYOffset(layer, baseItemHeight),
-            pSlot.z + offsetZ,
-          );
-          engine.cargoGroup.add(mesh);
+          const mainCount = totalPalletsFloor * palletSlots.length;
+          if (inLayerIdx < mainCount) {
+            const palletIdx = Math.floor(inLayerIdx / palletSlots.length);
+            const slotIdx = inLayerIdx % palletSlots.length;
+            const pSlot = palletPositions[palletIdx] ?? { x: 0, z: 0, rotated: false };
+            const localSlot = palletSlots[slotIdx];
+            const offsetX = pSlot.rotated ? -localSlot.z : localSlot.x;
+            const offsetZ = pSlot.rotated ? localSlot.x : localSlot.z;
+            const isItemRot = pSlot.rotated ? !localSlot.rotated : localSlot.rotated;
+            const mesh = new THREE.Mesh(
+              isItemRot ? itemGeometryRotated : itemGeometryNormal,
+              itemMaterial,
+            );
+            mesh.position.set(
+              pSlot.x + offsetX,
+              item.height / 2 + layerYOffset(layer, baseItemHeight),
+              pSlot.z + offsetZ,
+            );
+            engine.cargoGroup.add(mesh);
+          } else {
+            const cSlot = cornerSlots[inLayerIdx - mainCount];
+            if (cSlot) {
+              const mesh = new THREE.Mesh(
+                cSlot.rotated ? itemGeometryRotated : itemGeometryNormal,
+                itemMaterial,
+              );
+              mesh.position.set(
+                cSlot.x,
+                item.height / 2 + layerYOffset(layer, baseItemHeight),
+                cSlot.z,
+              );
+              engine.cargoGroup.add(mesh);
+            }
+          }
           slot += 1;
         }
         return;
@@ -1497,6 +1574,15 @@ function Container3DSimulator({
           );
           palletOutline.position.copy(pallet.position);
           engine.cargoGroup.add(palletOutline);
+        }
+        for (const skid of visualPalletPlan?.cornerFill.skids ?? []) {
+          const skidGeom = new THREE.BoxGeometry(skid.skidL, baseLift, skid.skidW);
+          const skidMesh = new THREE.Mesh(skidGeom, palletMat);
+          skidMesh.position.set(skid.x, tierY, skid.z);
+          engine.cargoGroup.add(skidMesh);
+          const skidOutline = new THREE.LineSegments(new THREE.EdgesGeometry(skidGeom), palletOutlineMat);
+          skidOutline.position.copy(skidMesh.position);
+          engine.cargoGroup.add(skidOutline);
         }
       }
     }
