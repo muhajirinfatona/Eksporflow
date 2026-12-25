@@ -474,11 +474,30 @@ export function ContainerModule({
       maxPayloadOverrideKg: nextCsc > 0 ? nextCsc : undefined,
       cylinderMethod: nextCyl,
     });
-    const targetKg = nextCorrection > 0 ? cap.safeFieldWeightKg : cap.maxWeightKg;
+    const spec = containerSpecs[targetContainer] || containerSpecs["20GP"];
+    const hasActivePallet = Boolean(
+      first.palletEnabled && !getPackagingPalletRule(first.packagingType).integratedPallet,
+    );
+    let fullPackages = cap.maxPackages;
+    if (!hasActivePallet && cap.layoutMode !== "cylinder_zigzag" && cap.limitingFactor !== "weight") {
+      const layerOpt = computeContainerLayerSlots(spec.innerL, spec.innerW, first.length, first.width);
+      const maxLayers = Math.max(1, Math.floor(spec.innerH / Math.max(5, first.height)));
+      const pkgLower = (first.packagingType || "").toLowerCase();
+      const allowStanding = !pkgLower.includes("drum") && !pkgLower.includes("ibc");
+      const standingCount = allowStanding
+        ? computeStandingPocketItems(layerOpt.pockets, spec.innerH, first.length, first.width, first.height).length
+        : 0;
+      fullPackages = Math.min(cap.maxPackagesByWeight, layerOpt.slots.length * maxLayers + standingCount);
+    }
+    const targetPackages =
+      nextCorrection > 0 ? Math.max(1, Math.floor(fullPackages * (1 - nextCorrection / 100))) : fullPackages;
+    const targetKg = targetPackages * Math.max(0.1, first.weight || 1);
     const qty =
       first.quantityUnit === "MT"
         ? Number((targetKg / 1000).toFixed(3))
-        : Math.round(targetKg);
+        : first.quantityUnit === "kg"
+          ? Math.round(targetKg)
+          : targetPackages;
     const roundedNet = Math.round(targetKg);
     if (
       first.quantity === qty &&
@@ -498,12 +517,37 @@ export function ContainerModule({
     ]);
   };
 
+  const primaryItem = shipment.lineItems[0];
+  const primaryLayoutKey = primaryItem
+    ? [
+        primaryItem.packagingType,
+        primaryItem.length,
+        primaryItem.width,
+        primaryItem.height,
+        primaryItem.weight,
+        primaryItem.quantityUnit,
+        primaryItem.palletEnabled,
+        primaryItem.palletLength,
+        primaryItem.palletWidth,
+        primaryItem.palletHeight,
+        primaryItem.palletWeight,
+      ].join("|")
+    : "";
+
   useEffect(() => {
     if (loadMode === "fcl" && shipment.lineItems.length === 1) {
       applyFclToPrimary(shipment.containerType);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [
+    loadMode,
+    shipment.lineItems.length,
+    primaryLayoutKey,
+    shipment.containerType,
+    fieldCorrectionPct,
+    cscPayloadKg,
+    cylinderMethod,
+  ]);
   const overload = container.weightUtilization > 100 || container.volumeUtilization > 100;
   const limitingReason =
     container.byPallet > Math.max(container.byVolume, container.byWeight)
