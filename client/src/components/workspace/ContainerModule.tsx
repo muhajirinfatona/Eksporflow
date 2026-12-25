@@ -1,4 +1,4 @@
-import { calculateFullContainerCapacity, containerSpecs, getPackagingPalletRule } from "@shared/container";
+import { calculateFullContainerCapacity, containerSpecs, getPackagingPalletRule, standardFloorPallets } from "@shared/container";
 import { formatNumber } from "@shared/format";
 import type { ScreenId } from "@shared/risk";
 import { emptyLineItem, type ContainerCalc, type LineItem, type Shipment } from "@shared/shipment";
@@ -1060,17 +1060,18 @@ function Container3DSimulator({
     if (!palletItem) return null;
     const pL = Math.max(40, palletItem.palletLength || 120);
     const pW = Math.max(40, palletItem.palletWidth || 100);
-    const pCols = Math.max(1, Math.round(container.innerL / Math.max(80, pL)));
-    const pRows = Math.max(1, Math.round(container.innerW / Math.max(80, pW)));
+    const floorLayout = computeContainerLayerSlots(container.innerL, container.innerW, pL, pW);
+    const targetFloorPallets = standardFloorPallets(shipment.containerType, pL, pW);
+    const palletPositions = floorLayout.slots.slice(0, targetFloorPallets);
     const slotsPerPallet = computePalletLayerSlots(pL, pW, palletItem.length, palletItem.width).length;
-    const palletsPerFloor = pCols * pRows;
+    const palletsPerFloor = Math.max(1, palletPositions.length);
     const packagesPerLayer = Math.max(1, palletsPerFloor * slotsPerPallet);
     const layersUsed = Math.max(1, Math.ceil(Math.min(previewUnits, totalPackageCount) / packagesPerLayer));
     const maxLayersByHeight = Math.max(
       1,
-      Math.floor((Math.min(container.innerH, containerSpecs[shipment.containerType].maxDoorHeightCm - 10) - (palletItem.palletHeight || 15)) / Math.max(1, palletItem.height)),
+      Math.floor((Math.min(container.innerH, containerSpecs[shipment.containerType].doorHeightCm) - (palletItem.palletHeight || 15)) / Math.max(1, palletItem.height)),
     );
-    return { pCols, pRows, pL, pW, palletsPerFloor, slotsPerPallet, packagesPerLayer, layersUsed, maxLayersByHeight };
+    return { pL, pW, palletPositions, palletsPerFloor, slotsPerPallet, packagesPerLayer, layersUsed, maxLayersByHeight };
   }, [container.innerH, container.innerL, container.innerW, items, previewUnits, shipment.containerType, totalPackageCount]);
 
   useEffect(() => {
@@ -1251,14 +1252,14 @@ function Container3DSimulator({
       if (hasPallet && item.palletEnabled) {
         const pL = Math.max(40, item.palletLength || 120);
         const pW = Math.max(40, item.palletWidth || 100);
-        const pCols = visualPalletPlan?.pCols ?? Math.max(1, Math.round(cL / Math.max(80, pL)));
-        const pRows = visualPalletPlan?.pRows ?? Math.max(1, Math.round(cW / Math.max(80, pW)));
-        const tileL = (cL - 4) / pCols;
-        const tileW = (cW - 4) / pRows;
+        const palletPositions =
+          visualPalletPlan?.palletPositions ??
+          computeContainerLayerSlots(cL, cW, pL, pW).slots.slice(
+            0,
+            standardFloorPallets(shipment.containerType, pL, pW),
+          );
         const palletSlots = computePalletLayerSlots(pL, pW, item.length, item.width);
-        const totalPalletsFloor = pCols * pRows;
-        const scaleX = Math.min(1, tileL / pL);
-        const scaleZ = Math.min(1, tileW / pW);
+        const totalPalletsFloor = Math.max(1, palletPositions.length);
 
         for (let index = 0; index < itemUnits; index += 1) {
           const perLayerTotal = totalPalletsFloor * palletSlots.length;
@@ -1268,19 +1269,19 @@ function Container3DSimulator({
           const inLayerIdx = slot % perLayerTotal;
           const palletIdx = Math.floor(inLayerIdx / palletSlots.length);
           const slotIdx = inLayerIdx % palletSlots.length;
-          const pRow = Math.floor(palletIdx / pCols);
-          const pCol = palletIdx % pCols;
-          const pCenterX = -(cL - 4) / 2 + tileL * (pCol + 0.5);
-          const pCenterZ = -(cW - 4) / 2 + tileW * (pRow + 0.5);
+          const pSlot = palletPositions[palletIdx] ?? { x: 0, z: 0, rotated: false };
           const localSlot = palletSlots[slotIdx];
+          const offsetX = pSlot.rotated ? -localSlot.z : localSlot.x;
+          const offsetZ = pSlot.rotated ? localSlot.x : localSlot.z;
+          const isItemRot = pSlot.rotated ? !localSlot.rotated : localSlot.rotated;
           const mesh = new THREE.Mesh(
-            localSlot.rotated ? itemGeometryRotated : itemGeometryNormal,
+            isItemRot ? itemGeometryRotated : itemGeometryNormal,
             itemMaterial,
           );
           mesh.position.set(
-            pCenterX + localSlot.x * scaleX,
+            pSlot.x + offsetX,
             item.height / 2 + layerYOffset(layer, baseItemHeight),
-            pCenterZ + localSlot.z * scaleZ,
+            pSlot.z + offsetZ,
           );
           engine.cargoGroup.add(mesh);
           slot += 1;
@@ -1417,38 +1418,40 @@ function Container3DSimulator({
     });
     if (hasPallet && maxOccupiedLayer >= 0) {
       const refPallet = palletItems[0];
-      const pCols = visualPalletPlan?.pCols ?? Math.max(1, Math.round(cL / Math.max(80, refPallet.palletLength || 120)));
-      const pRows = visualPalletPlan?.pRows ?? Math.max(1, Math.round(cW / Math.max(80, refPallet.palletWidth || 100)));
-      const tileL = (cL - 4) / pCols;
-      const tileW = (cW - 4) / pRows;
-      const palletGeom = new THREE.BoxGeometry(Math.max(10, tileL - 2), baseLift, Math.max(10, tileW - 2));
+      const pL = visualPalletPlan?.pL ?? Math.max(40, refPallet.palletLength || 120);
+      const pW = visualPalletPlan?.pW ?? Math.max(40, refPallet.palletWidth || 100);
+      const palletPositions =
+        visualPalletPlan?.palletPositions ??
+        computeContainerLayerSlots(cL, cW, pL, pW).slots.slice(
+          0,
+          standardFloorPallets(shipment.containerType, pL, pW),
+        );
+      const palletGeomNormal = new THREE.BoxGeometry(Math.max(10, pL - 2), baseLift, Math.max(10, pW - 2));
+      const palletGeomRotated = new THREE.BoxGeometry(Math.max(10, pW - 2), baseLift, Math.max(10, pL - 2));
+      const palletEdgesNormal = new THREE.EdgesGeometry(palletGeomNormal);
+      const palletEdgesRotated = new THREE.EdgesGeometry(palletGeomRotated);
       const palletMat = new THREE.MeshLambertMaterial({
         color: 0x8b5e3c,
         transparent: true,
         opacity: 0.85,
       });
+      const palletOutlineMat = new THREE.LineBasicMaterial({ color: 0xe7b778, transparent: true, opacity: 0.9 });
 
       for (let layer = 0; layer <= maxOccupiedLayer; layer += 1) {
         const shouldRenderPalletHere =
           layer === 0 || (middleInterval > 0 && layer % middleInterval === 0);
         if (!shouldRenderPalletHere) continue;
         const tierY = layerYOffset(layer, effectiveItemHeight) - baseLift / 2;
-        for (let r = 0; r < pRows; r += 1) {
-          for (let c = 0; c < pCols; c += 1) {
-            const pallet = new THREE.Mesh(palletGeom, palletMat);
-            pallet.position.set(
-              -(cL - 4) / 2 + tileL * (c + 0.5),
-              tierY,
-              -(cW - 4) / 2 + tileW * (r + 0.5),
-            );
-            engine.cargoGroup.add(pallet);
-            const palletOutline = new THREE.LineSegments(
-              new THREE.EdgesGeometry(palletGeom),
-              new THREE.LineBasicMaterial({ color: 0xe7b778, transparent: true, opacity: 0.9 }),
-            );
-            palletOutline.position.copy(pallet.position);
-            engine.cargoGroup.add(palletOutline);
-          }
+        for (const pSlot of palletPositions) {
+          const pallet = new THREE.Mesh(pSlot.rotated ? palletGeomRotated : palletGeomNormal, palletMat);
+          pallet.position.set(pSlot.x, tierY, pSlot.z);
+          engine.cargoGroup.add(pallet);
+          const palletOutline = new THREE.LineSegments(
+            pSlot.rotated ? palletEdgesRotated : palletEdgesNormal,
+            palletOutlineMat,
+          );
+          palletOutline.position.copy(pallet.position);
+          engine.cargoGroup.add(palletOutline);
         }
       }
     }
