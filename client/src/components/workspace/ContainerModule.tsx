@@ -601,10 +601,36 @@ export function ContainerModule({
       ].join("|")
     : "";
 
+  const didAutoUpgradeDrumPalletRef = useRef(false);
+
   useEffect(() => {
-    if (loadMode === "fcl" && shipment.lineItems.length === 1) {
-      applyFclToPrimary(shipment.containerType);
+    if (loadMode !== "fcl" || shipment.lineItems.length !== 1) return;
+    const first = shipment.lineItems[0];
+    const pkgLower = (first?.packagingType || "").toLowerCase();
+    const isDrumPkg = pkgLower.includes("drum");
+    if (
+      !didAutoUpgradeDrumPalletRef.current &&
+      isDrumPkg &&
+      first.palletEnabled &&
+      Math.abs((first.palletLength || 0) - 120) <= 1 &&
+      Math.abs((first.palletWidth || 0) - 100) <= 1 &&
+      first.length <= 59 &&
+      first.width <= 59
+    ) {
+      didAutoUpgradeDrumPalletRef.current = true;
+      updateLineItems([
+        {
+          ...first,
+          palletLength: 117,
+          palletWidth: 117,
+          palletHeight: 15,
+          palletWeight: 20,
+        },
+        ...shipment.lineItems.slice(1),
+      ]);
+      return;
     }
+    applyFclToPrimary(shipment.containerType);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     loadMode,
