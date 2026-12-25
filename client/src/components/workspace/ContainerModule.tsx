@@ -758,7 +758,6 @@ function Container3DSimulator({
     }
     const { innerL: cL, innerW: cW, innerH: cH } = container;
     const spec = containerSpecs[shipment.containerType];
-    const frameH = spec.doorHeightCm;
     const frame = new THREE.LineSegments(
       new THREE.EdgesGeometry(new THREE.BoxGeometry(cL, cH, cW)),
       new THREE.LineBasicMaterial({ color: 0x3b82f6 }),
@@ -769,9 +768,9 @@ function Container3DSimulator({
     floor.position.y = 0.5;
     engine.cargoGroup.add(floor);
     const primaryRotated = primaryFcl?.rotated ?? false;
-    const cellL = Math.max(25, ...items.map((item) => (primaryRotated ? item.width : item.length)));
-    const cellW = Math.max(25, ...items.map((item) => (primaryRotated ? item.length : item.width)));
-    const cellH = Math.max(20, ...items.map((item) => item.height));
+    const cellL = Math.max(10, ...items.map((item) => (primaryRotated ? item.width : item.length)));
+    const cellW = Math.max(10, ...items.map((item) => (primaryRotated ? item.length : item.width)));
+    const cellH = Math.max(5, ...items.map((item) => item.height));
     const palletItems = items.filter(
       (item) => item.palletEnabled && item.palletCount > 0 && !getPackagingPalletRule(item.packagingType).integratedPallet,
     );
@@ -891,9 +890,41 @@ function Container3DSimulator({
       }
 
       const itemGeometry = primaryRotated ? itemGeometryRotated : itemGeometryNormal;
+      const perLayerCapacity = Math.max(1, fitL * fitW);
+      const layerCounts: number[] = [];
+      if (!isZigZag && items.length === 1 && slot === 0) {
+        if (loadMode === "fcl" && primaryFcl?.layoutMode === "stowage_85") {
+          const minLayersNeeded = Math.max(1, Math.ceil(itemUnits / perLayerCapacity));
+          const targetLayers = Math.min(fitH, Math.max(minLayersNeeded, primaryFcl.layers));
+          const basePerLayer = Math.floor(itemUnits / targetLayers);
+          const extra = itemUnits % targetLayers;
+          for (let l = 0; l < targetLayers; l += 1) {
+            layerCounts.push(Math.min(perLayerCapacity, basePerLayer + (l < extra ? 1 : 0)));
+          }
+        } else {
+          let remaining = itemUnits;
+          while (remaining > 0 && layerCounts.length < fitH) {
+            const take = Math.min(perLayerCapacity, remaining);
+            layerCounts.push(take);
+            remaining -= take;
+          }
+          if (layerCounts.length >= 2) {
+            const lastIdx = layerCounts.length - 1;
+            const lastCount = layerCounts[lastIdx];
+            if (lastCount > 0 && lastCount < Math.max(3, Math.ceil(perLayerCapacity * 0.2))) {
+              const combined = layerCounts[lastIdx - 1] + lastCount;
+              layerCounts[lastIdx - 1] = Math.ceil(combined / 2);
+              layerCounts[lastIdx] = combined - layerCounts[lastIdx - 1];
+            }
+          }
+        }
+      }
+
       let zigLayer = 0;
       let zigRow = 0;
       let zigCol = 0;
+      let currentLayerIdx = 0;
+      let currentInLayerIdx = 0;
 
       for (let index = 0; index < itemUnits; index += 1) {
         if (isZigZag) {
@@ -921,10 +952,24 @@ function Container3DSimulator({
           }
           continue;
         }
-        const layer = Math.floor(slot / (fitL * fitW));
-        const row = Math.floor(slot / fitL) % fitW;
-        const col = slot % fitL;
-        if (layer >= fitH) break;
+        let layer: number;
+        let inLayerSlot: number;
+        if (layerCounts.length > 0) {
+          while (currentLayerIdx < layerCounts.length && currentInLayerIdx >= layerCounts[currentLayerIdx]) {
+            currentLayerIdx += 1;
+            currentInLayerIdx = 0;
+          }
+          if (currentLayerIdx >= layerCounts.length || currentLayerIdx >= fitH) break;
+          layer = currentLayerIdx;
+          inLayerSlot = currentInLayerIdx;
+          currentInLayerIdx += 1;
+        } else {
+          layer = Math.floor(slot / perLayerCapacity);
+          inLayerSlot = slot % perLayerCapacity;
+          if (layer >= fitH) break;
+        }
+        const row = Math.floor(inLayerSlot / fitL) % fitW;
+        const col = inLayerSlot % fitL;
         maxOccupiedLayer = Math.max(maxOccupiedLayer, layer);
         // Pola susun bata (interlocking) untuk karung/goni pada lapisan ganjil
         const brickShift = isSack && layer % 2 === 1 && col < fitL - 1 ? cellL * 0.25 : 0;
@@ -1049,7 +1094,7 @@ function Container3DSimulator({
           </span>
         </div>
         <span className="container-3d-badge">
-          {container.innerL} × {container.innerW} × {containerSpecs[shipment.containerType].doorHeightCm} cm (Pintu)
+          {container.innerL} × {container.innerW} × {container.innerH} cm
         </span>
       </div>
       <div className="container-3d-stats">
