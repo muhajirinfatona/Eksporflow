@@ -754,11 +754,19 @@ export function calculateContainer(input: ContainerInput): ContainerCalc {
   );
   const palletSlotsPerUnit = palletizedItems.length
     ? Math.min(
-        ...palletizedItems.map((item) => palletSlotsPerContainer(spec, item.palletLength, item.palletWidth)),
+        ...palletizedItems.map((item) =>
+          getPackagingPalletRule(item.packagingType).middlePalletInterval > 0
+            ? standardFloorPallets(input.containerType, item.palletLength, item.palletWidth)
+            : palletSlotsPerContainer(spec, item.palletLength, item.palletWidth),
+        ),
       )
     : 0;
+  const floorPalletsOccupied = palletizedItems.reduce((sum, item) => {
+    const rule = getPackagingPalletRule(item.packagingType);
+    return sum + (rule.middlePalletInterval > 0 ? Math.ceil(item.palletCount / 2) : item.palletCount);
+  }, 0);
   const byPallet = palletSlotsPerUnit > 0
-    ? Math.ceil(itemStats.palletCount / palletSlotsPerUnit)
+    ? Math.ceil(floorPalletsOccupied / palletSlotsPerUnit)
     : 0;
   const containers = Math.max(1, byVolume, byWeight, byPallet);
   const primaryItem = input.lineItems.find((item) => item.quantity > 0) ?? input.lineItems[0];
