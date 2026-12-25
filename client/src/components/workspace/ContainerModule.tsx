@@ -201,16 +201,32 @@ function computeContainerLayerSlots(
           }
         }
         const pockets: PocketBox[] = [];
-        if (tailCols > 0 && remTailW > 0) {
-          pockets.push({
-            x0: startX + k * aL + extraCols * aL,
-            x1: cL / 2,
-            z0: startZ + tailUsedW,
-            z1: cW / 2,
-          });
+        const mainL = k * aL;
+        const tailL = tailCols * aW;
+        if (tailCols > 0) {
+          if (remTailW > 0) {
+            const innerStartX = startX + mainL + extraCols * aL;
+            const innerEndX = startX + Math.max(mainL, tailL);
+            if (innerEndX > innerStartX) {
+              pockets.push({
+                x0: innerStartX,
+                x1: innerEndX,
+                z0: startZ + tailUsedW,
+                z1: cW / 2,
+              });
+            }
+          }
+          if (cL > usedL) {
+            pockets.push({
+              x0: startX + usedL,
+              x1: cL / 2,
+              z0: startZ,
+              z1: cW / 2,
+            });
+          }
         } else if (remL > 0) {
           pockets.push({
-            x0: startX + k * aL,
+            x0: startX + mainL,
             x1: cL / 2,
             z0: startZ,
             z1: cW / 2,
@@ -275,20 +291,53 @@ function computeContainerLayerSlots(
           }
         }
         const pockets: PocketBox[] = [];
-        if (tailRows > 0 && remTailL > 0) {
-          pockets.push({
-            x0: startX + tailUsedL,
-            x1: cL / 2,
-            z0: startZ + k * aW + extraRows * aW,
-            z1: cW / 2,
-          });
+        const mainW = k * aW;
+        const tailW = tailRows * aL;
+        const mainColL = colsMain * aL;
+        if (tailRows > 0) {
+          if (remTailL > 0) {
+            const innerStartZ = startZ + mainW + extraRows * aW;
+            const innerEndZ = startZ + Math.max(mainW, tailW);
+            if (innerEndZ > innerStartZ) {
+              pockets.push({
+                x0: startX + tailUsedL,
+                x1: cL / 2,
+                z0: innerStartZ,
+                z1: innerEndZ,
+              });
+            }
+          }
+          if (cL > usedL) {
+            pockets.push({
+              x0: startX + usedL,
+              x1: cL / 2,
+              z0: startZ,
+              z1: cW / 2,
+            });
+          }
+          if (cW > usedW) {
+            pockets.push({
+              x0: startX,
+              x1: startX + usedL,
+              z0: startZ + usedW,
+              z1: cW / 2,
+            });
+          }
         } else if (remW > 0) {
           pockets.push({
             x0: startX,
             x1: cL / 2,
-            z0: startZ + k * aW,
+            z0: startZ + mainW,
             z1: cW / 2,
           });
+          if (cL > mainColL) {
+            pockets.push({
+              x0: startX + mainColL,
+              x1: cL / 2,
+              z0: startZ,
+              z1: startZ + mainW,
+            });
+          }
         }
         const label =
           tailCols * tailRows > 0
@@ -1193,13 +1242,12 @@ function Container3DSimulator({
           const pCenterX = -(cL - 4) / 2 + tileL * (pCol + 0.5);
           const pCenterZ = -(cW - 4) / 2 + tileW * (pRow + 0.5);
           const localSlot = palletSlots[slotIdx];
-          const brickShift = isSack && layer % 2 === 1 ? (pCol % 2 === 0 ? 3 : -3) : 0;
           const mesh = new THREE.Mesh(
             localSlot.rotated ? itemGeometryRotated : itemGeometryNormal,
             itemMaterial,
           );
           mesh.position.set(
-            pCenterX + localSlot.x * scaleX + brickShift,
+            pCenterX + localSlot.x * scaleX,
             item.height / 2 + layerYOffset(layer, baseItemHeight),
             pCenterZ + localSlot.z * scaleZ,
           );
@@ -1289,14 +1337,12 @@ function Container3DSimulator({
         }
         const localSlot = layerOpt.slots[inLayerSlot] ?? { x: 0, z: 0, rotated: primaryRotated };
         maxOccupiedLayer = Math.max(maxOccupiedLayer, layer);
-        const maxSafeShift = Math.max(0, (cL - layerOpt.usedL) / 4);
-        const brickShift = isSack && layer % 2 === 1 ? Math.min(2, maxSafeShift) : 0;
         const mesh = new THREE.Mesh(
           localSlot.rotated ? itemGeometryRotated : itemGeometryNormal,
           itemMaterial,
         );
         mesh.position.set(
-          localSlot.x + brickShift,
+          localSlot.x,
           item.height / 2 + layerYOffset(layer, baseItemHeight),
           localSlot.z,
         );
@@ -1320,6 +1366,7 @@ function Container3DSimulator({
             m.premultiply(new THREE.Matrix4().makeRotationY(Math.PI / 2));
             g.applyMatrix4(m);
           }
+          g.scale(0.98, 0.97, 0.98);
           return g;
         };
         const geomCache = new Map<StandingSlot3D["orient"], THREE.BufferGeometry>();
