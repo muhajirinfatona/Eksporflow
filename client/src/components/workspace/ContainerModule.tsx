@@ -157,6 +157,13 @@ function computeMixedDrumFloorPlan(
 
 type CornerSkid = { x: number; z: number; skidL: number; skidW: number };
 
+const STANDARD_FILLER_PALLETS: ReadonlyArray<[number, number]> = [
+  [120, 100], // ISO Standard Export Pallet
+  [120, 80],  // EUR 1 Export Pallet
+  [80, 60],   // EUR 6 Half-Pallet (ISPM-15)
+  [60, 40],   // Quarter Export Pallet (ISPM-15)
+];
+
 function computePalletCornerFill(
   pockets: PocketBox[],
   itemL: number,
@@ -169,17 +176,49 @@ function computePalletCornerFill(
   for (const pk of pockets) {
     const pkL = pk.x1 - pk.x0;
     const pkW = pk.z1 - pk.z0;
-    const fitsNormal = pkL >= safeL && pkW >= safeW;
-    const fitsRot = pkL >= safeW && pkW >= safeL;
-    if (!fitsNormal && !fitsRot) continue;
-    const sub = computeContainerLayerSlots(pkL, pkW, safeL, safeW);
-    const cx = (pk.x0 + pk.x1) / 2;
-    const cz = (pk.z0 + pk.z1) / 2;
-    const skidL = Math.min(pkL - 2, sub.usedL + 6);
-    const skidW = Math.min(pkW - 2, sub.usedW + 6);
-    skids.push({ x: cx, z: cz, skidL: Math.max(20, skidL), skidW: Math.max(20, skidW) });
-    for (const s of sub.slots) {
-      itemSlots.push({ x: cx + s.x, z: cz + s.z, rotated: s.rotated });
+    let bestPick: {
+      effPL: number;
+      effPW: number;
+      nx: number;
+      nz: number;
+      localSlots: PalletSlotOffset[];
+      totalItems: number;
+    } | null = null;
+
+    for (const [baseL, baseW] of STANDARD_FILLER_PALLETS) {
+      const orientations: Array<[number, number]> =
+        baseL === baseW ? [[baseL, baseW]] : [[baseL, baseW], [baseW, baseL]];
+      for (const [effPL, effPW] of orientations) {
+        if (pkL < effPL || pkW < effPW) continue;
+        const localSlots = computePalletLayerSlots(effPL, effPW, safeL, safeW);
+        if (localSlots.length === 0) continue;
+        const nx = Math.floor(pkL / effPL);
+        const nz = Math.floor(pkW / effPW);
+        const totalItems = nx * nz * localSlots.length;
+        if (totalItems > (bestPick?.totalItems ?? 0)) {
+          bestPick = { effPL, effPW, nx, nz, localSlots, totalItems };
+        }
+      }
+    }
+
+    if (!bestPick) continue;
+    const { effPL, effPW, nx, nz, localSlots } = bestPick;
+    const startX = pk.x0 + (pkL - nx * effPL) / 2;
+    const startZ = pk.z0 + (pkW - nz * effPW) / 2;
+    for (let ix = 0; ix < nx; ix += 1) {
+      for (let iz = 0; iz < nz; iz += 1) {
+        const px = startX + effPL * (ix + 0.5);
+        const pz = startZ + effPW * (iz + 0.5);
+        skids.push({
+          x: px,
+          z: pz,
+          skidL: Math.max(20, effPL - 2),
+          skidW: Math.max(20, effPW - 2),
+        });
+        for (const s of localSlots) {
+          itemSlots.push({ x: px + s.x, z: pz + s.z, rotated: s.rotated });
+        }
+      }
     }
   }
   return { itemSlots, skids };
