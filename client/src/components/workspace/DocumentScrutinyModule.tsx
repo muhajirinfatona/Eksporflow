@@ -244,14 +244,14 @@ export function DocumentScrutinyModule({
             className={activeTab === "ocr_scrutiny" ? "active" : ""}
             onClick={() => setActiveTab("ocr_scrutiny")}
           >
-            <FileSearch size={14} /> Pemeriksaan Draf B/L (3-Way Matching)
+            <FileSearch size={14} /> Pemeriksaan Draf B/L (3-Way)
           </button>
           <button
             type="button"
             className={activeTab === "tt_billing" ? "active" : ""}
             onClick={() => setActiveTab("tt_billing")}
           >
-            <Stamp size={14} /> Otomatisasi Cap Scanned Copy &amp; Tagihan TT
+            <Stamp size={14} /> Cap Scanned Copy &amp; Tagihan T/T
           </button>
         </div>
 
@@ -282,13 +282,11 @@ export function DocumentScrutinyModule({
                 gap: 12,
               }}
             >
-              <div style={{ display: "flex", alignItems: "flex-start", gap: 10, maxWidth: 700 }}>
-                <BellRing size={18} style={{ color: "#dc2626", marginTop: 2, flexShrink: 0 }} />
-                <div style={{ fontSize: 12.5, color: "#7f1d1d", lineHeight: 1.5 }}>
-                  <b>Notifikasi Revisi Otomatis Aktif:</b> Sistem mendeteksi {issueCount}{" "}
-                  ketidaksesuaian antara Commercial Invoice / Packing List dengan Draft B/L{" "}
-                  <span className="mono-code">{draftBlNumber}</span>. Kirim permintaan koreksi sebelum
-                  pelayaran menerbitkan Final B/L guna menghindari denda revisi &amp; demurrage.
+              <div style={{ display: "flex", alignItems: "center", gap: 10, maxWidth: 680 }}>
+                <BellRing size={17} style={{ color: "#dc2626", flexShrink: 0 }} />
+                <div style={{ fontSize: 12.5, color: "#7f1d1d", lineHeight: 1.45 }}>
+                  <b>{issueCount} ketidaksesuaian</b> pada Draft B/L{" "}
+                  <span className="mono-code">{draftBlNumber}</span> — kirim koreksi sebelum Final B/L diterbitkan.
                 </div>
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -298,7 +296,7 @@ export function DocumentScrutinyModule({
                   style={{ background: "#dc2626" }}
                   onClick={handleCopyRevision}
                 >
-                  <Copy size={13} /> Salin Surat Revisi Forwarder
+                  <Copy size={13} /> Salin Surat Revisi
                 </button>
                 <a
                   href={`mailto:${encodeURIComponent(forwarderEmail)}?subject=${encodeURIComponent(
@@ -307,7 +305,7 @@ export function DocumentScrutinyModule({
                   className="ghost-button"
                   style={{ textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 6 }}
                 >
-                  <Mail size={13} /> Kirim ke Email Forwarder
+                  <Mail size={13} /> Email Forwarder
                 </a>
               </div>
             </section>
@@ -317,15 +315,10 @@ export function DocumentScrutinyModule({
           <section className="panel panel-padding">
             <div className="panel-head">
               <div>
-                <span className="eyebrow">AI DOCUMENT SCRUTINY</span>
                 <h3 style={{ display: "flex", alignItems: "center", gap: 8 }}>
                   <UploadCloud size={17} style={{ color: "#0f2942" }} />
-                  Validasi Silang Draft B/L vs Commercial Invoice &amp; Packing List
+                  Hasil Pencocokan 3-Way (B/L · CI · PL)
                 </h3>
-                <p className="muted-note" style={{ marginTop: 4 }}>
-                  Mencocokkan nomor B/L, consignee, berat kotor (VGM), dan nomor segel kontainer sebelum
-                  finalisasi pelayaran.
-                </p>
               </div>
 
               <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
@@ -336,7 +329,7 @@ export function DocumentScrutinyModule({
                   className="ghost-button"
                 >
                   <RefreshCw size={13} className={isSimulatingOcr ? "animate-spin" : ""} />{" "}
-                  Uji Simulasi Temuan
+                  Simulasi Temuan
                 </button>
                 <button
                   type="button"
@@ -344,34 +337,43 @@ export function DocumentScrutinyModule({
                   onClick={() => handleRunOcrScrutiny(true)}
                   className="save-button"
                 >
-                  <CheckCircle2 size={13} /> Verifikasi Draf Revisi (Lolos 100%)
+                  <CheckCircle2 size={13} /> Verifikasi Lolos 100%
                 </button>
               </div>
             </div>
 
-            <div className="clean-tabs" style={{ marginBottom: 14, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 10 }}>
-              <div className="clean-kv">
-                <span>Nomor Draft B/L</span>
-                <b className="mono-code">{draftBlNumber}</b>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
+              <div className="rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2.5">
+                <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500 block">
+                  Nomor Draft B/L
+                </span>
+                <b className="text-xs font-mono text-slate-900 block mt-1">{draftBlNumber}</b>
               </div>
-              <div className="clean-kv">
-                <span>Forwarder / Pelayaran</span>
-                <b>{forwarderName}</b>
+              <div className="rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2.5">
+                <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500 block">
+                  Forwarder / Pelayaran
+                </span>
+                <b className="text-xs text-slate-900 block mt-1 truncate" title={forwarderName}>
+                  {forwarderName}
+                </b>
               </div>
-              <div className="clean-kv ef-form">
-                <span>Email Forwarder (Notifikasi Revisi)</span>
+              <div className="rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2">
+                <label className="text-[10px] font-semibold uppercase tracking-wide text-slate-500 block mb-1">
+                  Email Forwarder
+                </label>
                 <input
                   type="email"
-                  className="ef-input-clean"
+                  className="w-full h-7 px-2 rounded border border-slate-200 bg-white text-xs text-slate-900 font-medium focus:border-sky-500 focus:outline-none"
                   value={forwarderEmail}
                   onChange={(e) => setForwarderEmail(e.target.value)}
-                  style={{ marginTop: 4 }}
                 />
               </div>
-              <div className="clean-kv">
-                <span>Status Pencocokan 3-Way</span>
-                <b>
-                  {issueCount === 0 ? "100% Konsisten (Siap Kunci B/L)" : `${issueCount} Item Perlu Koreksi`}
+              <div className="rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2.5">
+                <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500 block">
+                  Status 3-Way
+                </span>
+                <b className={`text-xs block mt-1 ${issueCount === 0 ? "text-emerald-700" : "text-amber-700"}`}>
+                  {issueCount === 0 ? "100% Konsisten" : `${issueCount} Item Perlu Koreksi`}
                 </b>
               </div>
             </div>
@@ -400,13 +402,12 @@ export function DocumentScrutinyModule({
                       background: bg,
                       border: `1px solid ${border}`,
                       display: "flex",
-                      flexWrap: "wrap",
-                      justifyContent: "space-between",
-                      gap: 12,
+                      flexDirection: "column",
+                      gap: 10,
                     }}
                   >
-                    <div style={{ flex: 1, minWidth: 260 }}>
-                      <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                         <StatusPill
                           tone={
                             disc.severity === "error"
@@ -424,61 +425,62 @@ export function DocumentScrutinyModule({
                             <CheckCircle2 size={11} />
                           )}
                           {disc.severity === "error"
-                            ? "KETIDAKSESUAIAN KRITIS"
+                            ? "Kritis"
                             : disc.severity === "warning"
-                              ? "PERINGATAN REVISI"
-                              : "TERVERIFIKASI COCOK"}
+                              ? "Perlu Revisi"
+                              : "Cocok"}
                         </StatusPill>
                         <b style={{ fontSize: 13.5, color: "#0f172a" }}>{disc.field}</b>
                       </div>
 
-                      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, fontSize: 12 }}>
-                        <div style={{ background: "#ffffff", padding: 8, borderRadius: 6, border: "1px solid #e2e8f0" }}>
-                          <span style={{ color: "#64748b", display: "block", fontSize: 11 }}>
-                            Data Internal (CI / PL)
-                          </span>
-                          <b className="mono-code" style={{ color: "#0f172a" }}>
-                            {disc.internalValue}
-                          </b>
-                        </div>
-                        <div style={{ background: "#ffffff", padding: 8, borderRadius: 6, border: "1px solid #e2e8f0" }}>
-                          <span style={{ color: "#64748b", display: "block", fontSize: 11 }}>
-                            Draft Pihak Ketiga (B/L)
-                          </span>
-                          <b
-                            className="mono-code"
-                            style={{
-                              color:
-                                disc.severity === "error"
-                                  ? "#dc2626"
-                                  : disc.severity === "warning"
-                                    ? "#b45309"
-                                    : "#047857",
-                            }}
-                          >
-                            {disc.draftBlValue}
-                          </b>
-                        </div>
-                      </div>
-                      <p style={{ margin: "8px 0 0", fontSize: 12, color: "#334155" }}>{disc.description}</p>
+                      <span
+                        style={{
+                          padding: "4px 10px",
+                          borderRadius: 6,
+                          background: "#ffffff",
+                          border: "1px solid #e2e8f0",
+                          fontSize: 11,
+                          color: disc.severity === "pass" ? "#047857" : "#991b1b",
+                          fontWeight: 600,
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 5,
+                        }}
+                      >
+                        <ShieldAlert size={12} />
+                        {disc.demurrageRisk}
+                      </span>
                     </div>
 
-                    <div
-                      style={{
-                        maxWidth: 260,
-                        alignSelf: "center",
-                        padding: 10,
-                        borderRadius: 8,
-                        background: "#ffffff",
-                        border: "1px solid #e2e8f0",
-                        fontSize: 11.5,
-                        color: disc.severity === "pass" ? "#047857" : "#991b1b",
-                        fontWeight: 600,
-                      }}
-                    >
-                      <ShieldAlert size={13} style={{ display: "inline", marginRight: 5 }} />
-                      {disc.demurrageRisk}
+                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, fontSize: 12 }}>
+                      <div style={{ background: "#ffffff", padding: "8px 10px", borderRadius: 6, border: "1px solid #e2e8f0" }}>
+                        <span style={{ color: "#64748b", display: "block", fontSize: 11 }}>
+                          Data Internal (CI / PL)
+                        </span>
+                        <b className="mono-code" style={{ color: "#0f172a" }}>
+                          {disc.internalValue}
+                        </b>
+                      </div>
+                      <div style={{ background: "#ffffff", padding: "8px 10px", borderRadius: 6, border: "1px solid #e2e8f0" }}>
+                        <span style={{ color: "#64748b", display: "block", fontSize: 11 }}>
+                          Draft B/L
+                        </span>
+                        <b
+                          className="mono-code"
+                          style={{
+                            color:
+                              disc.severity === "error"
+                                ? "#dc2626"
+                                : disc.severity === "warning"
+                                  ? "#b45309"
+                                  : "#047857",
+                          }}
+                        >
+                          {disc.draftBlValue}
+                        </b>
+                      </div>
                     </div>
+                    <p style={{ margin: 0, fontSize: 12, color: "#475569" }}>{disc.description}</p>
                   </div>
                 );
               })}
@@ -492,15 +494,10 @@ export function DocumentScrutinyModule({
         <section className="panel panel-padding">
           <div className="panel-head">
             <div>
-              <span className="eyebrow">OTOMATISASI CAP DIGITAL &amp; SETTLEMENT TELEGRAPHIC TRANSFER</span>
               <h3 style={{ display: "flex", alignItems: "center", gap: 8 }}>
                 <Stamp size={17} style={{ color: "#0f2942" }} />
-                Stempel &quot;SCANNED COPY&quot; &amp; Draf Email Penagihan Pelunasan T/T
+                Stempel &quot;SCANNED COPY&quot; &amp; Tagihan Pelunasan T/T
               </h3>
-              <p className="muted-note" style={{ marginTop: 4 }}>
-                Terapkan stempel non-negotiable ke dokumen CI/PL untuk penagihan sisa pelunasan sebelum
-                dokumen original / telex release dikirimkan ke buyer.
-              </p>
             </div>
 
             <button
