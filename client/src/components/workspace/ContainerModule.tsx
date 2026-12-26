@@ -905,14 +905,42 @@ export function ContainerModule({
     allowIbcDoubleStack,
     useMixedDrumPallet,
   ]);
-  const overload = container.weightUtilization > 100 || container.volumeUtilization > 100;
+  const displayContainer = (() => {
+    if (loadMode !== "fcl" || shipment.lineItems.length !== 1) return container;
+    const first = shipment.lineItems[0];
+    const spec = containerSpecs[shipment.containerType] || containerSpecs["20GP"];
+    const actualFloorPallets = first.palletEnabled
+      ? Math.max(container.palletSlotsPerContainer, first.palletCount)
+      : container.palletSlotsPerContainer;
+    const pkgCount =
+      first.quantityUnit === "MT"
+        ? Math.ceil((first.quantity * 1000) / Math.max(0.1, first.weight || 1))
+        : first.quantityUnit === "kg"
+          ? Math.ceil(first.quantity / Math.max(0.1, first.weight || 1))
+          : Math.ceil(first.quantity);
+    const maxPayload = cscPayloadKg > 0 ? cscPayloadKg : spec.weight;
+    return {
+      ...container,
+      containers: 1,
+      byVolume: 1,
+      byWeight: 1,
+      byPallet: 1,
+      palletSlotsPerContainer: actualFloorPallets,
+      packagesPerContainer: pkgCount,
+      weight: maxPayload,
+      volumeUtilization: spec.volume > 0 ? (container.totalVolume / spec.volume) * 100 : 0,
+      weightUtilization: maxPayload > 0 ? (container.totalWeight / maxPayload) * 100 : 0,
+    };
+  })();
+
+  const overload = displayContainer.weightUtilization > 100 || displayContainer.volumeUtilization > 100;
   const limitingReason =
-    container.byPallet > Math.max(container.byVolume, container.byWeight)
-      ? `Pallet meminta ${container.byPallet}`
-      : container.byVolume > container.byWeight
-        ? `Volume meminta ${container.byVolume}`
-        : container.byWeight > 1
-        ? `Berat meminta ${container.byWeight}`
+    displayContainer.byPallet > Math.max(displayContainer.byVolume, displayContainer.byWeight)
+      ? `Pallet meminta ${displayContainer.byPallet}`
+      : displayContainer.byVolume > displayContainer.byWeight
+        ? `Volume meminta ${displayContainer.byVolume}`
+        : displayContainer.byWeight > 1
+        ? `Berat meminta ${displayContainer.byWeight}`
         : "1 kontainer cukup";
   return (
     <div className="module-stack">
@@ -934,9 +962,9 @@ export function ContainerModule({
             <div className="container-shell">
               <div
                 className="container-fill"
-                style={{ width: `${Math.min(100, container.volumeUtilization)}%` }}
+                style={{ width: `${Math.min(100, displayContainer.volumeUtilization)}%` }}
               >
-                <span>{container.volumeUtilization.toFixed(0)}%</span>
+                <span>{displayContainer.volumeUtilization.toFixed(0)}%</span>
               </div>
               <div className="container-lines">
                 <i />
@@ -954,27 +982,27 @@ export function ContainerModule({
           <div className="load-numbers">
             <div>
               <span>KEMASAN / KONTAINER</span>
-              <strong>{formatNumber(container.packagesPerContainer, 0)}</strong>
-              <small>{container.primaryPackagingType || shipment.packageType}</small>
+              <strong>{formatNumber(displayContainer.packagesPerContainer, 0)}</strong>
+              <small>{displayContainer.primaryPackagingType || shipment.packageType}</small>
             </div>
             <div>
               <span>TOTAL VOLUME</span>
               <strong>
-                {formatNumber(container.totalVolume, 1)} <small>m³</small>
+                {formatNumber(displayContainer.totalVolume, 1)} <small>m³</small>
               </strong>
-              <small>Kapasitas {formatNumber(container.volume, 1)} m³ / unit</small>
+              <small>Kapasitas {formatNumber(displayContainer.volume, 1)} m³ / unit</small>
             </div>
             <div>
               <span>BERAT MUATAN</span>
               <strong>
-                {formatNumber(container.totalWeight, 0)} <small>kg</small>
+                {formatNumber(displayContainer.totalWeight, 0)} <small>kg</small>
               </strong>
-              <small>Batas {formatNumber(container.weight / 1000, 1)} ton / unit</small>
+              <small>Batas {formatNumber(displayContainer.weight / 1000, 1)} ton / unit</small>
             </div>
             <div>
               <span>ESTIMASI KONTAINER</span>
               <strong>
-                {container.containers} <small>unit</small>
+                {displayContainer.containers} <small>unit</small>
               </strong>
               <small>{limitingReason}</small>
             </div>
@@ -1001,8 +1029,8 @@ export function ContainerModule({
           <div>
             <span>POSISI PALLET</span>
             <b>
-              {container.palletSlotsPerContainer > 0
-                ? `${container.palletCount} / ${container.palletSlotsPerContainer * container.containers}`
+              {displayContainer.palletSlotsPerContainer > 0
+                ? `${displayContainer.palletCount} / ${displayContainer.palletSlotsPerContainer * displayContainer.containers}`
                 : "—"}
             </b>
           </div>
@@ -1287,18 +1315,18 @@ export function ContainerModule({
               <span className="eyebrow">CAPACITY USAGE</span>
               <h3>Utilisasi per kontainer</h3>
             </div>
-            <span className="muted-note">{container.name}</span>
+            <span className="muted-note">{displayContainer.name}</span>
           </div>
           <UsageBar
             label="Volume"
-            value={container.volumeUtilization}
-            detail={`${formatNumber(container.totalVolume, 1)} dari ${formatNumber(container.volume * container.containers, 1)} m³`}
+            value={displayContainer.volumeUtilization}
+            detail={`${formatNumber(displayContainer.totalVolume, 1)} dari ${formatNumber(displayContainer.volume * displayContainer.containers, 1)} m³`}
             tone="saffron"
           />
           <UsageBar
             label="Berat kotor"
-            value={container.weightUtilization}
-            detail={`${formatNumber(container.totalWeight, 0)} dari ${formatNumber((container.weight * container.containers) / 1000, 1)} ton`}
+            value={displayContainer.weightUtilization}
+            detail={`${formatNumber(displayContainer.totalWeight, 0)} dari ${formatNumber((displayContainer.weight * displayContainer.containers) / 1000, 1)} ton`}
             tone="mint"
           />
           <div className={`load-alert ${overload ? "warning" : "ok"}`}>
@@ -1310,8 +1338,8 @@ export function ContainerModule({
               <small>
                 {overload
                   ? "Sesuaikan kuantitas atau gunakan lebih dari 1 kontainer."
-                  : container.byPallet > Math.max(container.byVolume, container.byWeight)
-                    ? `Jumlah kontainer mengikuti posisi pallet: ${container.palletSlotsPerContainer} pallet per lantai kontainer.`
+                  : displayContainer.byPallet > Math.max(displayContainer.byVolume, displayContainer.byWeight)
+                    ? `Jumlah kontainer mengikuti posisi pallet: ${displayContainer.palletSlotsPerContainer} pallet per lantai kontainer.`
                     : "Berat kotor dan volume berada dalam batas aman kontainer."}
               </small>
             </span>
