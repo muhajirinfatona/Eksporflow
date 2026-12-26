@@ -38,7 +38,7 @@ function OpsCheck({ label, ok }: { label: string; ok: boolean }) {
     <div className="ops-check">
       <span className={`check-circle ${ok ? "done" : ""}`}>{ok && <Check size={13} />}</span>
       <b>{label}</b>
-      <StatusPill tone={ok ? "green" : "amber"}>{ok ? "Lengkap" : "Perlu isi"}</StatusPill>
+      <StatusPill tone={ok ? "green" : "amber"}>{ok ? "Lengkap" : "Belum lengkap"}</StatusPill>
     </div>
   );
 }
@@ -97,7 +97,7 @@ export function OperationsModule({
         <div className="panel-head">
           <div>
             <span className="eyebrow">
-              SHIPMENT CONTROL TOWER · PIPELINE TAHAP {currentPipelineMeta.step}/7 ({currentPipelineMeta.shortLabelId.toUpperCase()})
+              KONTROL PENGIRIMAN · TAHAP PIPELINE {currentPipelineMeta.step}/7 ({currentPipelineMeta.shortLabelId.toUpperCase()})
             </span>
             <h2 className="ops-title">
               {shipment.reference} · {shipment.buyer || "Buyer belum diisi"}
@@ -146,41 +146,41 @@ export function OperationsModule({
         <section className="panel panel-padding">
           <div className="panel-head">
             <div>
-              <span className="eyebrow">SHIPMENT REFERENCES</span>
-              <h3>Referensi booking & kontainer</h3>
+              <span className="eyebrow">REFERENSI PENGAPALAN</span>
+              <h3>Nomor Booking, Kontainer &amp; Pelabuhan</h3>
             </div>
             <StatusPill tone="blue">
-              <Truck size={11} /> Satu transaksi
+              <Truck size={11} /> 1 Transaksi
             </StatusPill>
           </div>
           <div className="form-grid two">
             <Field
-              label="PO buyer"
+              label="Nomor PO Buyer"
               value={shipment.poNumber}
               onChange={(value) => update("poNumber", value)}
             />
             <Field
-              label="Booking number"
+              label="Nomor Booking Kapal"
               value={shipment.bookingNumber}
               onChange={(value) => update("bookingNumber", value)}
             />
             <Field
-              label="Container number"
+              label="Nomor Kontainer"
               value={shipment.containerNumber}
               onChange={(value) => update("containerNumber", value)}
             />
             <Field
-              label="Seal number"
+              label="Nomor Segel (Seal)"
               value={shipment.sealNumber}
               onChange={(value) => update("sealNumber", value)}
             />
             <Field
-              label="Named place / port"
+              label="Pelabuhan / Titik Serah (Incoterm)"
               value={shipment.namedPlace}
               onChange={(value) => update("namedPlace", value)}
             />
             <Field
-              label="Tujuan akhir"
+              label="Pelabuhan Tujuan Akhir"
               value={shipment.destination}
               onChange={(value) => update("destination", value)}
             />
@@ -190,8 +190,8 @@ export function OperationsModule({
         <section className="panel panel-padding">
           <div className="panel-head">
             <div>
-              <span className="eyebrow">DOCUMENT ARCHIVE</span>
-              <h3>Lampiran &amp; Bukti Shipment</h3>
+              <span className="eyebrow">ARSIP DOKUMEN</span>
+              <h3>Lampiran &amp; Bukti Pengiriman</h3>
             </div>
             <label className="upload-button">
               <UploadCloud size={15} /> Unggah Berkas
@@ -224,7 +224,7 @@ export function OperationsModule({
               ))
             ) : (
               <div className="empty-attachment">
-                <FileDown size={17} /> Belum ada berkas lampiran tercatat.
+                <FileDown size={17} /> Belum ada berkas lampiran yang diunggah.
               </div>
             )}
           </div>
@@ -234,25 +234,25 @@ export function OperationsModule({
       <section className="panel panel-padding">
         <div className="panel-head">
           <div>
-            <span className="eyebrow">HANDOFF CHECKLIST</span>
-            <h3>Kontrol Sebelum Berangkat</h3>
+            <span className="eyebrow">DAFTAR PERIKSA SERAH TERIMA</span>
+            <h3>Checklist Kelengkapan Sebelum Berangkat</h3>
           </div>
         </div>
         <div className="ops-checks">
           <OpsCheck
-            label="PO buyer dan terms pembayaran"
+            label="PO buyer & syarat pembayaran"
             ok={Boolean(shipment.poNumber.trim() && shipment.paymentTerms.trim())}
           />
           <OpsCheck
-            label="Harga dan Incoterm sudah ditetapkan"
+            label="Harga jual & Incoterm ditetapkan"
             ok={Boolean(shipment.incoterm && shipment.unitPrice > 0)}
           />
           <OpsCheck
-            label="Packing List dan dokumen komersial"
+            label="Packing List & dokumen komersial"
             ok={Boolean(shipment.product.trim() && shipment.quantity > 0)}
           />
           <OpsCheck
-            label="Booking, container, dan seal"
+            label="Nomor booking, kontainer & segel"
             ok={Boolean(
               shipment.bookingNumber.trim() &&
                 shipment.containerNumber.trim() &&
@@ -262,7 +262,7 @@ export function OperationsModule({
         </div>
         <div className="row-actions" style={{ marginTop: 16 }}>
           <button type="button" className="ghost-button" onClick={() => navigate("documents")}>
-            <FileText size={14} /> Periksa B/L Draft &amp; Invoice
+            <FileText size={14} /> Periksa Draf B/L &amp; Invoice
           </button>
           <button type="button" className="save-button" onClick={() => navigate("risk")}>
             <ShieldAlert size={14} /> Lanjut ke Risk Center <ArrowUpRight size={14} />
