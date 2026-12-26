@@ -92,6 +92,69 @@ type ContainerLayerResult = {
   pockets: PocketBox[];
 };
 
+type MixedPalletSlot = {
+  x: number;
+  z: number;
+  pL: number;
+  pW: number;
+  rotated: boolean;
+};
+
+function computeMixedDrumFloorPlan(
+  cL: number,
+  cW: number,
+  containerType: Shipment["containerType"],
+  itemL: number,
+  itemW: number,
+): { pallets: MixedPalletSlot[]; itemSlots: PalletSlotOffset[]; label: string } {
+  const counts: Record<Shipment["containerType"], { p120: number; eurFront: number; eurEndRot: number }> = {
+    "20GP": { p120: 4, eurFront: 4, eurEndRot: 1 },
+    "40GP": { p120: 10, eurFront: 10, eurEndRot: 0 },
+    "40HC": { p120: 10, eurFront: 10, eurEndRot: 0 },
+    "45HC": { p120: 11, eurFront: 11, eurEndRot: 0 },
+    "20RF": { p120: 4, eurFront: 4, eurEndRot: 0 },
+    "40RF": { p120: 9, eurFront: 9, eurEndRot: 0 },
+  };
+  const cfg = counts[containerType] ?? counts["20GP"];
+  const startX = -cL / 2;
+  const startZ = -cW / 2;
+  const pallets: MixedPalletSlot[] = [];
+  const itemSlots: PalletSlotOffset[] = [];
+  const slots120 = computePalletLayerSlots(120, 120, itemL, itemW);
+  const slotsEur = computePalletLayerSlots(120, 80, itemL, itemW);
+
+  for (let i = 0; i < cfg.p120; i += 1) {
+    const px = startX + 120 * (i + 0.5);
+    const pz = startZ + 60;
+    pallets.push({ x: px, z: pz, pL: 120, pW: 120, rotated: false });
+    for (const s of slots120) {
+      itemSlots.push({ x: px + s.x, z: pz + s.z, rotated: s.rotated });
+    }
+  }
+  for (let i = 0; i < cfg.eurFront; i += 1) {
+    const px = startX + 120 * (i + 0.5);
+    const pz = startZ + 120 + 40;
+    pallets.push({ x: px, z: pz, pL: 120, pW: 80, rotated: false });
+    for (const s of slotsEur) {
+      itemSlots.push({ x: px + s.x, z: pz + s.z, rotated: s.rotated });
+    }
+  }
+  for (let i = 0; i < cfg.eurEndRot; i += 1) {
+    const px = startX + cfg.p120 * 120 + 80 * (i + 0.5);
+    const pz = startZ + 60;
+    pallets.push({ x: px, z: pz, pL: 80, pW: 120, rotated: true });
+    for (const s of slotsEur) {
+      itemSlots.push({ x: px - s.z, z: pz + s.x, rotated: !s.rotated });
+    }
+  }
+  const totalEur = cfg.eurFront + cfg.eurEndRot;
+  return {
+    pallets,
+    itemSlots,
+    label: `${cfg.p120}×(120×120) + ${totalEur}×(120×80)`,
+  };
+}
+
 type CornerSkid = { x: number; z: number; skidL: number; skidW: number };
 
 function computePalletCornerFill(
@@ -560,6 +623,7 @@ export function ContainerModule({
   const [cylinderMethod, setCylinderMethod] = useState<"forklift_grid" | "manual_zigzag">("forklift_grid");
   const [allowLayFlat, setAllowLayFlat] = useState<boolean>(false);
   const [allowIbcDoubleStack, setAllowIbcDoubleStack] = useState<boolean>(false);
+  const [useMixedDrumPallet, setUseMixedDrumPallet] = useState<boolean>(false);
 
   const fclOptions = {
     fieldCorrectionPct,
@@ -567,6 +631,7 @@ export function ContainerModule({
     cylinderMethod,
     allowLayFlat,
     allowIbcDoubleStack,
+    useMixedDrumPallet,
   };
 
   const applyFclToPrimary = (
@@ -576,6 +641,7 @@ export function ContainerModule({
     nextCyl = cylinderMethod,
     nextLayFlat = allowLayFlat,
     nextIbcDouble = allowIbcDoubleStack,
+    nextMixedDrum = useMixedDrumPallet,
   ) => {
     const first = shipment.lineItems[0];
     if (!first) return;
@@ -590,8 +656,20 @@ export function ContainerModule({
     const hasActivePallet = Boolean(
       first.palletEnabled && !getPackagingPalletRule(first.packagingType).integratedPallet,
     );
+    const pkgLowerFirst = (first.packagingType || "").toLowerCase();
+    const isDrumFirst = pkgLowerFirst.includes("drum");
     let fullPackages = cap.maxPackages;
-    if (
+    let targetPalletCount = first.palletEnabled ? cap.palletCount : 0;
+    if (nextMixedDrum && isDrumFirst && hasActivePallet) {
+      const mix = computeMixedDrumFloorPlan(spec.innerL, spec.innerW, targetContainer, first.length, first.width);
+      const tiers = Math.max(1, Math.floor((spec.effectiveHeightCm - 2) / (first.height + 15)));
+      const spaceMax = mix.itemSlots.length * tiers;
+      const maxPayload = nextCsc > 0 ? nextCsc : spec.weight;
+      const totalPal = mix.pallets.length * tiers;
+      const weightMax = Math.floor(Math.max(0, maxPayload - totalPal * 20 - 50) / Math.max(0.1, first.weight || 1));
+      fullPackages = Math.max(1, Math.min(spaceMax, weightMax));
+      targetPalletCount = totalPal;
+    } else if (
       !hasActivePallet &&
       cap.layoutMode !== "cylinder_zigzag" &&
       cap.layoutMode !== "cylinder_grid" &&
@@ -635,7 +713,7 @@ export function ContainerModule({
     if (
       first.quantity === qty &&
       (first.netWeightKg ?? roundedNet) === roundedNet &&
-      first.palletCount === (first.palletEnabled ? cap.palletCount : 0)
+      first.palletCount === targetPalletCount
     ) {
       return;
     }
@@ -644,7 +722,7 @@ export function ContainerModule({
         ...first,
         quantity: qty,
         netWeightKg: roundedNet,
-        palletCount: first.palletEnabled ? cap.palletCount : 0,
+        palletCount: targetPalletCount,
       },
       ...shipment.lineItems.slice(1),
     ]);
@@ -719,6 +797,7 @@ export function ContainerModule({
     cylinderMethod,
     allowLayFlat,
     allowIbcDoubleStack,
+    useMixedDrumPallet,
   ]);
   const overload = container.weightUtilization > 100 || container.volumeUtilization > 100;
   const limitingReason =
@@ -968,6 +1047,20 @@ export function ContainerModule({
                       <span>IBC 2 tingkat bersyarat</span>
                     </label>
                   )}
+                  {isCyl && shipment.lineItems[0].palletEnabled && (
+                    <label className="fcl-inline-select" style={{ cursor: "pointer" }}>
+                      <input
+                        type="checkbox"
+                        checked={useMixedDrumPallet}
+                        onChange={(e) => {
+                          const val = e.target.checked;
+                          setUseMixedDrumPallet(val);
+                          applyFclToPrimary(shipment.containerType, fieldCorrectionPct, cscPayloadKg, cylinderMethod, allowLayFlat, allowIbcDoubleStack, val);
+                        }}
+                      />
+                      <span>Campur Standar V6 (120×120 + 120×80)</span>
+                    </label>
+                  )}
                   {isCyl && !shipment.lineItems[0].palletEnabled && (
                     <label className="fcl-inline-select">
                       <span>Cara muat:</span>
@@ -1168,6 +1261,9 @@ function Container3DSimulator({
     fieldCorrectionPct?: number;
     maxPayloadOverrideKg?: number;
     cylinderMethod?: "auto" | "forklift_grid" | "manual_zigzag";
+    allowLayFlat?: boolean;
+    allowIbcDoubleStack?: boolean;
+    useMixedDrumPallet?: boolean;
   };
 }) {
   const mountRef = useRef<HTMLDivElement>(null);
@@ -1243,6 +1339,15 @@ function Container3DSimulator({
     if (
       items.length === 1 &&
       hasActivePallet &&
+      fclOptions?.useMixedDrumPallet &&
+      (first?.packagingType || "").toLowerCase().includes("drum")
+    ) {
+      const mix = computeMixedDrumFloorPlan(container.innerL, container.innerW, shipment.containerType, first!.length, first!.width);
+      return Math.min(primaryFcl.maxPackagesByWeight, mix.itemSlots.length * primaryFcl.layers);
+    }
+    if (
+      items.length === 1 &&
+      hasActivePallet &&
       primaryFcl.limitingFactor !== "weight"
     ) {
       const pL = Math.max(40, first!.palletLength || 120);
@@ -1274,6 +1379,29 @@ function Container3DSimulator({
       (item) => item.palletEnabled && item.palletCount > 0 && !getPackagingPalletRule(item.packagingType).integratedPallet,
     );
     if (!palletItem) return null;
+    if (
+      loadMode === "fcl" &&
+      items.length === 1 &&
+      fclOptions?.useMixedDrumPallet &&
+      palletItem.packagingType.toLowerCase().includes("drum")
+    ) {
+      const mix = computeMixedDrumFloorPlan(container.innerL, container.innerW, shipment.containerType, palletItem.length, palletItem.width);
+      const tiers = Math.max(1, Math.floor((containerSpecs[shipment.containerType].effectiveHeightCm - 2) / (palletItem.height + 15)));
+      return {
+        pL: 120,
+        pW: 100,
+        palletPositions: [] as PalletSlotOffset[],
+        mixedPallets: mix.pallets,
+        mixedItemSlots: mix.itemSlots,
+        mixedLabel: mix.label,
+        cornerFill: { itemSlots: [], skids: [] },
+        palletsPerFloor: mix.pallets.length,
+        slotsPerPallet: Math.round(mix.itemSlots.length / Math.max(1, mix.pallets.length)),
+        packagesPerLayer: mix.itemSlots.length,
+        layersUsed: tiers,
+        maxLayersByHeight: tiers,
+      };
+    }
     const pL = Math.max(40, palletItem.palletLength || 120);
     const pW = Math.max(40, palletItem.palletWidth || 100);
     const floorLayout = computeContainerLayerSlots(container.innerL, container.innerW, pL, pW);
@@ -1470,6 +1598,31 @@ function Container3DSimulator({
       const evenCols = Math.max(1, Math.floor((cL - 0.5 * zigD) / zigD));
 
       if (hasPallet && item.palletEnabled) {
+        if (visualPalletPlan && "mixedPallets" in visualPalletPlan && visualPalletPlan.mixedItemSlots) {
+          const mixedSlots = visualPalletPlan.mixedItemSlots;
+          const perLayerTotal = Math.max(1, mixedSlots.length);
+          for (let index = 0; index < itemUnits; index += 1) {
+            const layer = Math.floor(slot / perLayerTotal);
+            if (layer >= fitH) break;
+            maxOccupiedLayer = Math.max(maxOccupiedLayer, layer);
+            const inLayerIdx = slot % perLayerTotal;
+            const mSlot = mixedSlots[inLayerIdx];
+            if (mSlot) {
+              const mesh = new THREE.Mesh(
+                mSlot.rotated ? itemGeometryRotated : itemGeometryNormal,
+                itemMaterial,
+              );
+              mesh.position.set(
+                mSlot.x,
+                item.height / 2 + layerYOffset(layer, baseItemHeight),
+                mSlot.z,
+              );
+              engine.cargoGroup.add(mesh);
+            }
+            slot += 1;
+          }
+          return;
+        }
         const pL = Math.max(40, item.palletLength || 120);
         const pW = Math.max(40, item.palletWidth || 100);
         const floorLayout = computeContainerLayerSlots(cL, cW, pL, pW);
@@ -1678,6 +1831,18 @@ function Container3DSimulator({
           layer === 0 || (middleInterval > 0 && layer % middleInterval === 0);
         if (!shouldRenderPalletHere) continue;
         const tierY = layerYOffset(layer, effectiveItemHeight) - baseLift / 2;
+        if (visualPalletPlan && "mixedPallets" in visualPalletPlan && visualPalletPlan.mixedPallets) {
+          for (const mp of visualPalletPlan.mixedPallets) {
+            const mpGeom = new THREE.BoxGeometry(Math.max(10, mp.pL - 2), baseLift, Math.max(10, mp.pW - 2));
+            const mpMesh = new THREE.Mesh(mpGeom, palletMat);
+            mpMesh.position.set(mp.x, tierY, mp.z);
+            engine.cargoGroup.add(mpMesh);
+            const mpOutline = new THREE.LineSegments(new THREE.EdgesGeometry(mpGeom), palletOutlineMat);
+            mpOutline.position.copy(mpMesh.position);
+            engine.cargoGroup.add(mpOutline);
+          }
+          continue;
+        }
         for (const pSlot of palletPositions) {
           const pallet = new THREE.Mesh(pSlot.rotated ? palletGeomRotated : palletGeomNormal, palletMat);
           pallet.position.set(pSlot.x, tierY, pSlot.z);
@@ -1783,6 +1948,9 @@ function Container3DSimulator({
           <b>
             {visualPalletPlan
               ? (() => {
+                  if ("mixedLabel" in visualPalletPlan && visualPalletPlan.mixedLabel) {
+                    return `${visualPalletPlan.mixedLabel} × ${visualPalletPlan.layersUsed} tingkat`;
+                  }
                   const pkgL = (items[0]?.packagingType || "").toLowerCase();
                   const unitLbl = pkgL.includes("drum") ? "drum" : pkgL.includes("karung") || pkgL.includes("goni") || pkgL.includes("sack") ? "karung" : pkgL.includes("karton") ? "karton" : "kemasan";
                   return `${visualPalletPlan.palletsPerFloor} palet/lantai × ${visualPalletPlan.slotsPerPallet} ${unitLbl}/palet × ${visualPalletPlan.layersUsed} tingkat`;
