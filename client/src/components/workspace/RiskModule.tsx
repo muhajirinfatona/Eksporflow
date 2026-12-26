@@ -223,8 +223,8 @@ export function RiskModule({
       </div>
 
       {activeTab === "controls" && (
-      <div className="content-grid two-thirds items-start">
-        <section className="panel panel-padding">
+      <div className="content-grid two-thirds items-stretch">
+        <section className="panel panel-padding h-full flex flex-col">
           <div className="panel-head">
             <div>
               <span className="eyebrow">PEMERIKSAAN PRA-PENGAPALAN</span>
@@ -232,7 +232,7 @@ export function RiskModule({
             </div>
             <ShieldAlert size={18} className="panel-spark" />
           </div>
-          <div className="risk-list">
+          <div className="risk-list flex-1 flex flex-col justify-between">
             {checks.map((check) => (
               <button
                 type="button"
@@ -262,7 +262,7 @@ export function RiskModule({
           </div>
         </section>
 
-        <div className="module-stack">
+        <div className="module-stack h-full flex flex-col justify-between">
           <section className="panel panel-padding">
             <div className="panel-head">
               <div>
@@ -387,15 +387,15 @@ export function RiskModule({
 
       {activeTab === "timeline" && (
       <>
-      <div className="content-grid two-thirds items-start">
-        <section className="panel panel-padding">
+      <div className="content-grid two-thirds items-stretch">
+        <section className="panel panel-padding h-full flex flex-col">
           <div className="panel-head">
             <div>
               <span className="eyebrow">PANDUAN OPERASIONAL</span>
               <h3>Guardrails operasional ekspor</h3>
             </div>
           </div>
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-slate-100 flex-1 flex flex-col justify-between">
             <div className="py-3 first:pt-0 last:pb-0">
               <b className="block text-[13px] font-semibold text-slate-900">
                 Konsistensi Dokumen (3-Way Check)
@@ -431,7 +431,7 @@ export function RiskModule({
           </div>
         </section>
 
-        <section className="panel panel-padding">
+        <section className="panel panel-padding h-full flex flex-col justify-between">
           <div className="panel-head">
             <div>
               <span className="eyebrow">RINGKASAN AUDIT</span>
