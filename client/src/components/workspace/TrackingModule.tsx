@@ -58,17 +58,17 @@ const TILE_CONFIGS: Record<
   { url: string; attribution: string; overlayUrl?: string }
 > = {
   street: {
-    url: "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
-    attribution: "&copy; OpenStreetMap &copy; CARTO",
+    url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    attribution: "&copy; OpenStreetMap contributors",
   },
   satellite: {
     url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
     attribution: "&copy; Esri World Imagery",
   },
   nautical: {
-    url: "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
+    url: "https://server.arcgisonline.com/ArcGIS/rest/services/Ocean/World_Ocean_Base/MapServer/tile/{z}/{y}/{x}",
     overlayUrl: "https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png",
-    attribution: "&copy; OpenStreetMap &copy; CARTO &copy; OpenSeaMap",
+    attribution: "&copy; Esri Ocean &copy; OpenSeaMap",
   },
 };
 
