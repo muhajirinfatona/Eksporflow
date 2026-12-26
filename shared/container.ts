@@ -1462,11 +1462,10 @@ export function solveMixedStandardPalletFloor(
     if (total > best.totalPerLayer || (total === best.totalPerLayer && totalPals < best.palletCountPerFloor)) {
       const pallets: MixedPalletSlot[] = [];
       const counts = { p120x120: 0, p120x100: 0, p120x80: 0, p110x110: 0, p80x60: 0 };
-      const zA = -innerW / 2 + wA / 2;
       for (const p of stripA.picked) {
         pallets.push({
           x: -innerL / 2 + p.xStart + p.tile.pL / 2,
-          z: zA,
+          z: -innerW / 2 + wA - p.tile.pW / 2,
           pL: p.tile.pL,
           pW: p.tile.pW,
           perPalletLayer: p.tile.cap,
@@ -1478,11 +1477,10 @@ export function solveMixedStandardPalletFloor(
         else counts.p80x60 += 1;
       }
       if (wB > 0) {
-        const zB = -innerW / 2 + wA + Math.min(wB, 110) / 2;
         for (const p of stripB.picked) {
           pallets.push({
             x: -innerL / 2 + p.xStart + p.tile.pL / 2,
-            z: zB,
+            z: -innerW / 2 + wA + p.tile.pW / 2,
             pL: p.tile.pL,
             pW: p.tile.pW,
             perPalletLayer: p.tile.cap,

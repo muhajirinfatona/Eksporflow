@@ -1962,8 +1962,8 @@ function Container3DSimulator({
           0,
           standardFloorPallets(shipment.containerType, pL, pW),
         );
-      const palletGeomNormal = new THREE.BoxGeometry(Math.max(10, pL - 2), baseLift, Math.max(10, pW - 2));
-      const palletGeomRotated = new THREE.BoxGeometry(Math.max(10, pW - 2), baseLift, Math.max(10, pL - 2));
+      const palletGeomNormal = new THREE.BoxGeometry(Math.max(10, pL - 0.2), baseLift, Math.max(10, pW - 0.2));
+      const palletGeomRotated = new THREE.BoxGeometry(Math.max(10, pW - 0.2), baseLift, Math.max(10, pL - 0.2));
       const palletEdgesNormal = new THREE.EdgesGeometry(palletGeomNormal);
       const palletEdgesRotated = new THREE.EdgesGeometry(palletGeomRotated);
       const palletMat = new THREE.MeshLambertMaterial({
@@ -1980,7 +1980,7 @@ function Container3DSimulator({
         const tierY = layerYOffset(layer, effectiveItemHeight) - baseLift / 2;
         if (visualPalletPlan && "mixedPallets" in visualPalletPlan && visualPalletPlan.mixedPallets) {
           for (const mp of visualPalletPlan.mixedPallets) {
-            const mpGeom = new THREE.BoxGeometry(Math.max(10, mp.pL - 2), baseLift, Math.max(10, mp.pW - 2));
+            const mpGeom = new THREE.BoxGeometry(Math.max(10, mp.pL - 0.2), baseLift, Math.max(10, mp.pW - 0.2));
             const mpMesh = new THREE.Mesh(mpGeom, palletMat);
             mpMesh.position.set(mp.x, tierY, mp.z);
             engine.cargoGroup.add(mpMesh);
