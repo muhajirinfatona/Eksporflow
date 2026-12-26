@@ -143,7 +143,7 @@ export function AuditVaultModule({
               {isReady ? "Siap Audit" : "Perlu Dilengkapi"}
             </span>
             <span className="mono-code text-[11px] font-semibold text-slate-600 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-md">
-              Revisi v{version} · {refLabel}
+              Revisi v{version}
             </span>
           </div>
           <h2 className="mt-1.5 mb-1 text-lg font-bold text-slate-900">Digital Audit Vault</h2>
@@ -156,9 +156,6 @@ export function AuditVaultModule({
             </button>
             <button type="button" className="ghost-button" onClick={handlePrintDossier}>
               <Printer size={14} /> Cetak Indeks
-            </button>
-            <button type="button" className="ghost-button" onClick={() => navigate("documents")}>
-              Lengkapi Dokumen Inti <ArrowUpRight size={14} />
             </button>
           </div>
         </div>
@@ -236,50 +233,56 @@ export function AuditVaultModule({
 
       {activeTab === "folders" && (
         <section className="panel panel-padding">
-          {/* Filter Folder Cepat */}
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => setFolderFilter("all")}
-                className={`px-3 py-1.5 rounded-lg border text-[12px] font-semibold transition-colors ${
-                  folderFilter === "all"
-                    ? "bg-slate-900 text-white border-slate-900"
-                    : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
-                }`}
-              >
-                Semua Folder ({vault.folders.length})
-              </button>
-              {vault.folders.map((f) => {
-                const shortTitle = f.label.split("·")[1]?.split("&")[0]?.split("(")[0]?.trim() || f.label;
-                const code = f.label.split("·")[0]?.trim() || "";
-                const readyCount = f.items.filter((i) => i.status === "Tersedia").length;
-                return (
-                  <button
-                    key={f.id}
-                    type="button"
-                    onClick={() => setFolderFilter(f.id)}
-                    className={`px-3 py-1.5 rounded-lg border text-[12px] font-medium transition-colors ${
-                      folderFilter === f.id
-                        ? "bg-slate-900 text-white border-slate-900"
-                        : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
-                    }`}
-                  >
-                    {code} {shortTitle} ({readyCount}/{f.items.length})
-                  </button>
-                );
-              })}
-            </div>
+          {/* Filter Folder Cepat (1 baris rapi) */}
+          <div className="flex flex-wrap items-center gap-1.5 mb-4">
+            <button
+              type="button"
+              onClick={() => setFolderFilter("all")}
+              className={`px-2.5 py-1.5 rounded-lg border text-[11.5px] font-semibold whitespace-nowrap transition-colors ${
+                folderFilter === "all"
+                  ? "bg-slate-900 text-white border-slate-900"
+                  : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
+              }`}
+            >
+              Semua ({vault.folders.length})
+            </button>
+            {vault.folders.map((f) => {
+              const shortLabel =
+                f.id === "01_pra_transaksi"
+                  ? "01 Pra-Transaksi"
+                  : f.id === "02_komersial"
+                    ? "02 Komersial"
+                    : f.id === "03_kepabeanan_lartas"
+                      ? "03 Kepabeanan"
+                      : f.id === "04_logistik_bl"
+                        ? "04 Logistik"
+                        : "05 Pembayaran";
+              const readyCount = f.items.filter((i) => i.status === "Tersedia").length;
+              return (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => setFolderFilter(f.id)}
+                  className={`px-2.5 py-1.5 rounded-lg border text-[11.5px] font-medium whitespace-nowrap transition-colors ${
+                    folderFilter === f.id
+                      ? "bg-slate-900 text-white border-slate-900"
+                      : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
+                  }`}
+                >
+                  {shortLabel} ({readyCount}/{f.items.length})
+                </button>
+              );
+            })}
           </div>
 
           <div className="border border-slate-200 rounded-xl overflow-x-auto bg-white">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                  <th className="py-3 px-4">Dokumen &amp; Folder DJBC</th>
-                  <th className="py-3 px-4">Nomor Referensi</th>
-                  <th className="py-3 px-4">Sumber &amp; Tanggal</th>
-                  <th className="py-3 px-4 text-right">Status &amp; Aksi</th>
+                  <th className="py-3 px-5 w-[38%]">Dokumen &amp; Folder DJBC</th>
+                  <th className="py-3 px-5 w-[24%]">Nomor Referensi</th>
+                  <th className="py-3 px-5 w-[18%]">Sumber &amp; Tanggal</th>
+                  <th className="py-3 px-5 w-[20%] text-right">Status &amp; Aksi</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 text-[12.5px]">
@@ -299,7 +302,7 @@ export function AuditVaultModule({
 
                   return [
                     <tr key={`hdr-${folder.id}`} className="bg-slate-50/70">
-                      <td colSpan={4} className="py-2.5 px-4">
+                      <td colSpan={4} className="py-2.5 px-5">
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-2">
                             {folderComplete ? (
@@ -329,7 +332,7 @@ export function AuditVaultModule({
                       const available = item.status === "Tersedia";
                       return (
                         <tr key={item.id} className="hover:bg-slate-50/60 transition-colors">
-                          <td className="py-3.5 px-4 align-middle">
+                          <td className="py-4 px-5 align-middle">
                             <div className="flex items-center gap-2.5">
                               {available ? (
                                 <CheckCircle2 size={15} className="text-emerald-600 shrink-0" />
@@ -339,17 +342,21 @@ export function AuditVaultModule({
                               <span className="font-semibold text-slate-900">{item.title}</span>
                             </div>
                           </td>
-                          <td className="py-3.5 px-4 align-middle">
+                          <td className="py-4 px-5 align-middle">
                             <span className="mono-code text-[12px] text-slate-700">
                               {item.reference}
                             </span>
                           </td>
-                          <td className="py-3.5 px-4 align-middle text-[12px] text-slate-500">
-                            <span className="font-medium text-slate-700">{item.source}</span> ·{" "}
-                            {item.timestamp}
+                          <td className="py-4 px-5 align-middle">
+                            <div className="text-[12px] font-medium text-slate-700 whitespace-nowrap">
+                              {item.source}
+                            </div>
+                            <div className="text-[11px] text-slate-400 mt-0.5 whitespace-nowrap">
+                              {item.timestamp}
+                            </div>
                           </td>
-                          <td className="py-3.5 px-4 align-middle text-right">
-                            <div className="inline-flex items-center justify-end gap-2">
+                          <td className="py-4 px-5 align-middle text-right">
+                            <div className="inline-flex items-center justify-end gap-2.5">
                               <span
                                 className={`inline-flex items-center px-2.5 py-0.5 rounded-full border text-[11px] font-semibold whitespace-nowrap ${
                                   available
@@ -362,7 +369,7 @@ export function AuditVaultModule({
                               {!available && !isCustom && (
                                 <button
                                   type="button"
-                                  className="table-inline-btn"
+                                  className="text-[12px] font-semibold text-blue-600 hover:text-blue-700 hover:underline whitespace-nowrap"
                                   onClick={() => navigate(targetScreen)}
                                 >
                                   Lengkapi →
