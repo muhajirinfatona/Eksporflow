@@ -5,6 +5,7 @@ import {
   calculateContainer,
   calculateFullContainerCapacity,
   calculateStuffingOptimizationMatrix,
+  evaluateAllContainersV6,
   getPackagingPreset,
   getPackagingPalletRule,
   getPalletPreset,
@@ -328,5 +329,73 @@ describe("resolveUncefactCode & Packaging Presets", () => {
     expect(briket40HC.maxPackagesByWeight).toBe(2650);
     expect(briket40HC.maxPackages).toBe(2650);
     expect(briket40HC.limitingFactor).toBe("weight");
+  });
+
+  it("sesuai Panduan Muatan Kontainer V6 Bab 11 & 12: sarang lebah 2 arah Reefer (68/137), IBC 2 tingkat (26), dan 6 kontainer sekaligus", () => {
+    const drum20RF = calculateFullContainerCapacity("20RF", {
+      packagingType: "Drum Baja 200L",
+      length: 58.5,
+      width: 58.5,
+      height: 88,
+      weight: 215,
+      palletEnabled: false,
+      palletLength: 120,
+      palletWidth: 100,
+      palletHeight: 15,
+      palletWeight: 20,
+    });
+    expect(drum20RF.layoutMode).toBe("cylinder_zigzag");
+    expect(drum20RF.maxPackages).toBe(68);
+
+    const drum40RF = calculateFullContainerCapacity("40RF", {
+      packagingType: "Drum Baja 200L",
+      length: 58.5,
+      width: 58.5,
+      height: 88,
+      weight: 215,
+      palletEnabled: false,
+      palletLength: 120,
+      palletWidth: 100,
+      palletHeight: 15,
+      palletWeight: 20,
+    });
+    expect(drum40RF.maxPackages).toBe(137);
+    expect(drum40RF.limitingFactor).toBe("weight");
+
+    const ibc40HCDouble = calculateFullContainerCapacity(
+      "40HC",
+      {
+        packagingType: "IBC Tank 1000L",
+        length: 120,
+        width: 100,
+        height: 116,
+        weight: 1060,
+        palletEnabled: false,
+        palletLength: 120,
+        palletWidth: 100,
+        palletHeight: 15,
+        palletWeight: 20,
+      },
+      { allowIbcDoubleStack: true },
+    );
+    expect(ibc40HCDouble.maxPackages).toBe(26);
+    expect(ibc40HCDouble.limitingFactor).toBe("weight");
+
+    const matrix = evaluateAllContainersV6({
+      packagingType: "Drum Baja 200L",
+      length: 58.5,
+      width: 58.5,
+      height: 88,
+      weight: 215,
+      palletEnabled: true,
+      palletLength: 120,
+      palletWidth: 100,
+      palletHeight: 15,
+      palletWeight: 20,
+    });
+    expect(matrix).toHaveLength(6);
+    const gp20 = matrix.find((r) => r.containerType === "20GP");
+    expect(gp20?.looseMax).toBe(80);
+    expect(gp20?.palletMax).toBe(80);
   });
 });

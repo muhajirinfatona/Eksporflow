@@ -1,4 +1,4 @@
-import { calculateFullContainerCapacity, containerSpecs, getPackagingPalletRule, recommendPalletConfig, standardFloorPallets } from "@shared/container";
+import { calculateFullContainerCapacity, containerSpecs, evaluateAllContainersV6, getPackagingPalletRule, recommendPalletConfig, standardFloorPallets } from "@shared/container";
 import { formatNumber } from "@shared/format";
 import type { ScreenId } from "@shared/risk";
 import { emptyLineItem, type ContainerCalc, type LineItem, type Shipment } from "@shared/shipment";
@@ -112,9 +112,9 @@ function computePalletCornerFill(
     const sub = computeContainerLayerSlots(pkL, pkW, safeL, safeW);
     const cx = (pk.x0 + pk.x1) / 2;
     const cz = (pk.z0 + pk.z1) / 2;
-    const skidL = Math.min(pkL - 2, sub.usedL + 4);
-    const skidW = Math.min(pkW - 2, sub.usedW + 4);
-    skids.push({ x: cx, z: cz, skidL: Math.max(20, skidL), skidW: Math.max(20, skidW) });
+    const skidL = Math.max(20, pkL - 1);
+    const skidW = Math.max(20, pkW - 1);
+    skids.push({ x: cx, z: cz, skidL, skidW });
     for (const s of sub.slots) {
       itemSlots.push({ x: cx + s.x, z: cz + s.z, rotated: s.rotated });
     }
@@ -558,11 +558,15 @@ export function ContainerModule({
   const [fieldCorrectionPct, setFieldCorrectionPct] = useState<number>(5);
   const [cscPayloadKg, setCscPayloadKg] = useState<number>(0);
   const [cylinderMethod, setCylinderMethod] = useState<"forklift_grid" | "manual_zigzag">("forklift_grid");
+  const [allowLayFlat, setAllowLayFlat] = useState<boolean>(false);
+  const [allowIbcDoubleStack, setAllowIbcDoubleStack] = useState<boolean>(false);
 
   const fclOptions = {
     fieldCorrectionPct,
     maxPayloadOverrideKg: cscPayloadKg > 0 ? cscPayloadKg : undefined,
     cylinderMethod,
+    allowLayFlat,
+    allowIbcDoubleStack,
   };
 
   const applyFclToPrimary = (
@@ -570,6 +574,8 @@ export function ContainerModule({
     nextCorrection = fieldCorrectionPct,
     nextCsc = cscPayloadKg,
     nextCyl = cylinderMethod,
+    nextLayFlat = allowLayFlat,
+    nextIbcDouble = allowIbcDoubleStack,
   ) => {
     const first = shipment.lineItems[0];
     if (!first) return;
@@ -577,6 +583,8 @@ export function ContainerModule({
       fieldCorrectionPct: nextCorrection,
       maxPayloadOverrideKg: nextCsc > 0 ? nextCsc : undefined,
       cylinderMethod: nextCyl,
+      allowLayFlat: nextLayFlat,
+      allowIbcDoubleStack: nextIbcDouble,
     });
     const spec = containerSpecs[targetContainer] || containerSpecs["20GP"];
     const hasActivePallet = Boolean(
@@ -709,6 +717,8 @@ export function ContainerModule({
     fieldCorrectionPct,
     cscPayloadKg,
     cylinderMethod,
+    allowLayFlat,
+    allowIbcDoubleStack,
   ]);
   const overload = container.weightUtilization > 100 || container.volumeUtilization > 100;
   const limitingReason =
@@ -912,32 +922,75 @@ export function ContainerModule({
         />
         {loadMode === "fcl" && shipment.lineItems[0] && (() => {
           const fcl = calculateFullContainerCapacity(shipment.containerType, shipment.lineItems[0], fclOptions);
+          const v6Matrix = evaluateAllContainersV6(shipment.lineItems[0], fclOptions);
           const pkgLower = (shipment.lineItems[0].packagingType || "").toLowerCase();
           const isCyl = pkgLower.includes("drum") || pkgLower.includes("pail") || pkgLower.includes("roll") || pkgLower.includes("gulung");
+          const isIbc = !pkgLower.includes("jumbo") && !pkgLower.includes("fibc") && pkgLower.includes("ibc");
+          const canLayFlat = !isCyl && !isIbc && !pkgLower.includes("jumbo") && !pkgLower.includes("fibc") && !shipment.lineItems[0].palletEnabled;
           return (
             <div className="fcl-summary-card">
               <div className="fcl-summary-head">
                 <div className="fcl-summary-title">
                   <span className="fcl-formula-badge">{fcl.statusLabel}</span>
+                  {fcl.isTheoreticalTight && (
+                    <span className="fcl-formula-badge" style={{ background: "#fef3c7", color: "#92400e", borderColor: "#f59e0b" }}>
+                      Teoretis (Celah Sempit)
+                    </span>
+                  )}
                   <span>{fcl.formulaLabel}</span>
                 </div>
-                {isCyl && !shipment.lineItems[0].palletEnabled && (
-                  <label className="fcl-inline-select">
-                    <span>Cara muat:</span>
-                    <select
-                      value={cylinderMethod}
-                      onChange={(e) => {
-                        const val = e.target.value as "forklift_grid" | "manual_zigzag";
-                        setCylinderMethod(val);
-                        applyFclToPrimary(shipment.containerType, fieldCorrectionPct, cscPayloadKg, val);
-                      }}
-                    >
-                      <option value="forklift_grid">Forklift (Grid Lurus)</option>
-                      <option value="manual_zigzag">Manual / Clamp (Zig-Zag)</option>
-                    </select>
-                  </label>
-                )}
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center" }}>
+                  {canLayFlat && (
+                    <label className="fcl-inline-select" style={{ cursor: "pointer" }}>
+                      <input
+                        type="checkbox"
+                        checked={allowLayFlat}
+                        onChange={(e) => {
+                          const val = e.target.checked;
+                          setAllowLayFlat(val);
+                          applyFclToPrimary(shipment.containerType, fieldCorrectionPct, cscPayloadKg, cylinderMethod, val, allowIbcDoubleStack);
+                        }}
+                      />
+                      <span>Boleh direbahkan</span>
+                    </label>
+                  )}
+                  {isIbc && (
+                    <label className="fcl-inline-select" style={{ cursor: "pointer" }}>
+                      <input
+                        type="checkbox"
+                        checked={allowIbcDoubleStack}
+                        onChange={(e) => {
+                          const val = e.target.checked;
+                          setAllowIbcDoubleStack(val);
+                          applyFclToPrimary(shipment.containerType, fieldCorrectionPct, cscPayloadKg, cylinderMethod, allowLayFlat, val);
+                        }}
+                      />
+                      <span>IBC 2 tingkat bersyarat</span>
+                    </label>
+                  )}
+                  {isCyl && !shipment.lineItems[0].palletEnabled && (
+                    <label className="fcl-inline-select">
+                      <span>Cara muat:</span>
+                      <select
+                        value={cylinderMethod}
+                        onChange={(e) => {
+                          const val = e.target.value as "forklift_grid" | "manual_zigzag";
+                          setCylinderMethod(val);
+                          applyFclToPrimary(shipment.containerType, fieldCorrectionPct, cscPayloadKg, val, allowLayFlat, allowIbcDoubleStack);
+                        }}
+                      >
+                        <option value="forklift_grid">Forklift (Grid Lurus)</option>
+                        <option value="manual_zigzag">Manual / Clamp (Zig-Zag)</option>
+                      </select>
+                    </label>
+                  )}
+                </div>
               </div>
+              {fcl.tightClearanceNote && (
+                <p style={{ margin: "6px 0 0", fontSize: 12, color: "#b45309" }}>
+                  ⚠ {fcl.tightClearanceNote}
+                </p>
+              )}
               <div className="fcl-kpi-grid">
                 <div>
                   <span>BATAS RUANG</span>
@@ -959,9 +1012,53 @@ export function ContainerModule({
                 </div>
               </div>
               <details className="fcl-field-guide">
+                <summary>Perbandingan 6 Kontainer &amp; Cara Muat Maksimum (Panduan V6 Bab 11)</summary>
+                <div style={{ overflowX: "auto", marginTop: 8 }}>
+                  <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12 }}>
+                    <thead>
+                      <tr style={{ textAlign: "left", borderBottom: "1px solid #cbd5e1", color: "#475569" }}>
+                        <th style={{ padding: "6px 8px" }}>Kontainer</th>
+                        <th style={{ padding: "6px 8px" }}>Tanpa Palet</th>
+                        <th style={{ padding: "6px 8px" }}>Palet Terbaik</th>
+                        <th style={{ padding: "6px 8px" }}>Tertinggi</th>
+                        <th style={{ padding: "6px 8px" }}>Pembatas</th>
+                        <th style={{ padding: "6px 8px" }}>VGM (kg)</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {v6Matrix.map((row) => (
+                        <tr
+                          key={row.containerType}
+                          style={{
+                            borderBottom: "1px solid #e2e8f0",
+                            background: row.containerType === shipment.containerType ? "#eff6ff" : "transparent",
+                            fontWeight: row.containerType === shipment.containerType ? 600 : 400,
+                          }}
+                        >
+                          <td style={{ padding: "6px 8px" }}>{row.containerName}</td>
+                          <td style={{ padding: "6px 8px" }}>
+                            {formatNumber(row.looseMax)} {row.looseLimiting === "weight" ? "B" : ""}
+                          </td>
+                          <td style={{ padding: "6px 8px" }}>
+                            {formatNumber(row.palletMax)} {row.palletLimiting === "weight" ? "B" : ""} · <small>{row.palletLabel}</small>
+                          </td>
+                          <td style={{ padding: "6px 8px" }}>
+                            {formatNumber(row.bestMax)}{row.isTheoreticalTight ? " (Teoretis)" : ""}
+                          </td>
+                          <td style={{ padding: "6px 8px" }}>
+                            {row.bestLimiting === "weight" ? "Berat" : "Ruang"}
+                          </td>
+                          <td style={{ padding: "6px 8px" }}>{formatNumber(row.bestVgmKg)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </details>
+              <details className="fcl-field-guide">
                 <summary>Panduan Uji Lapangan, VGM (SOLAS) &amp; Pusat Gravitasi (CTU Code)</summary>
                 <p>
-                  Mengacu <b>Panduan Muatan Kontainer V5</b>: tinggi efektif <b>{fcl.effectiveHeightCm} cm</b> (ruang bebas atas 15 cm), dunnage <b>{fcl.dunnageKg} kg</b>, tara kontainer <b>{formatNumber(fcl.tareKg)} kg</b> (estimasi <b>VGM {formatNumber(fcl.vgmKg)} kg</b>). Toleransi pusat gravitasi <b>CTU Code</b>: memanjang <b>±{fcl.cogToleranceLCm} cm</b>, melintang <b>±{fcl.cogToleranceWCm} cm</b> (≤ 60% massa di setengah panjang kontainer). Palet kayu solid wajib stempel <b>ISPM 15</b>; isi celah &gt; 15 cm dengan airbag/balok.
+                  Mengacu <b>Panduan Muatan Kontainer V6</b>: tinggi efektif <b>{fcl.effectiveHeightCm} cm</b> (dry/HC: dalam − 15 cm; reefer: garis batas muat), dunnage <b>{fcl.dunnageKg} kg</b>, tara kontainer <b>{formatNumber(fcl.tareKg)} kg</b> (estimasi <b>VGM {formatNumber(fcl.vgmKg)} kg</b>). Toleransi pusat gravitasi <b>CTU Code</b>: memanjang <b>±{fcl.cogToleranceLCm} cm</b>, melintang <b>±{fcl.cogToleranceWCm} cm</b> (≤ 60% massa di setengah panjang kontainer). Palet kayu solid wajib stempel <b>ISPM 15</b>; isi celah &gt; 15 cm dengan airbag/balok.
                 </p>
               </details>
             </div>
@@ -1685,7 +1782,11 @@ function Container3DSimulator({
           <span>GRID SIMULASI {primaryFcl?.rotated ? "(ROTASI 90°)" : "(OPTIMAL)"}</span>
           <b>
             {visualPalletPlan
-              ? `${visualPalletPlan.palletsPerFloor} pallet/lantai × ${visualPalletPlan.slotsPerPallet} karton/layer × ${visualPalletPlan.layersUsed} layer`
+              ? (() => {
+                  const pkgL = (items[0]?.packagingType || "").toLowerCase();
+                  const unitLbl = pkgL.includes("drum") ? "drum" : pkgL.includes("karung") || pkgL.includes("goni") || pkgL.includes("sack") ? "karung" : pkgL.includes("karton") ? "karton" : "kemasan";
+                  return `${visualPalletPlan.palletsPerFloor} palet/lantai × ${visualPalletPlan.slotsPerPallet} ${unitLbl}/palet × ${visualPalletPlan.layersUsed} tingkat`;
+                })()
               : fullLayerOpt && loadMode === "fcl" && primaryFcl?.layoutMode !== "cylinder_zigzag"
               ? `${fullLayerOpt.label} × ${fullLayerOpt.maxLayers} lapis${fullLayerOpt.standingSlots.length > 0 ? ` (+${fullLayerOpt.standingSlots.length} berdiri)` : ""}`
               : primaryFcl
