@@ -940,6 +940,29 @@ function calcMixedFloorPerLayer(
       best = { perLayer: total, rotated: b * n2Rows > a * n1Rows, cols: a + b, rows: a > 0 ? n1Rows : n2Rows };
     }
   }
+  // Uji juga pemotongan 3-blok (L-cut): blok utama a×r + sisa panjang (P - a*u) + sisa lebar (L - r*v)
+  const tryLCut = (u: number, v: number, isRot: boolean) => {
+    const maxA = Math.floor(P / u);
+    const maxR = Math.floor(L / v);
+    for (let a = 1; a <= maxA; a += 1) {
+      const remP = P - a * u;
+      const tailCols = Math.floor(remP / v);
+      const tailRows = Math.floor(L / u);
+      const tailCount = tailCols * tailRows;
+      for (let r = 1; r <= maxR; r += 1) {
+        const remL = L - r * v;
+        const sideCols = Math.floor((a * u) / v);
+        const sideRows = Math.floor(remL / u);
+        const total = a * r + tailCount + sideCols * sideRows;
+        if (total > best.perLayer) {
+          best = { perLayer: total, rotated: isRot, cols: a + tailCols, rows: r + sideRows };
+        }
+      }
+    }
+  };
+  tryLCut(p, l, false);
+  tryLCut(l, p, true);
+
   return best;
 }
 
@@ -964,7 +987,12 @@ export function calcPackagesPerPalletLayer(
     const extraAlongW = remW >= aL ? Math.floor(palletL / aW) * Math.floor(remW / aL) : 0;
     return main + Math.max(extraAlongL, extraAlongW);
   };
-  return Math.max(1, evalOrientation(itemL, itemW), evalOrientation(itemW, itemL));
+  return Math.max(
+    1,
+    evalOrientation(itemL, itemW),
+    evalOrientation(itemW, itemL),
+    calcMixedFloorPerLayer(palletL, palletW, itemL, itemW).perLayer,
+  );
 }
 
 export interface FullContainerCapacity {
@@ -1177,9 +1205,29 @@ export function calculateFullContainerCapacity(
     packagesPerLayer = Math.max(1, floorBest.perLayer);
     maxPackagesBySpace = Math.max(1, packagesPerLayer * layers);
     if (opts.allowLayFlat) {
-      const alt1 = calcMixedFloorPerLayer(spec.innerL, spec.innerW, iL, iH).perLayer * Math.max(1, Math.floor(tEff / iW));
-      const alt2 = calcMixedFloorPerLayer(spec.innerL, spec.innerW, iW, iH).perLayer * Math.max(1, Math.floor(tEff / iL));
-      maxPackagesBySpace = Math.max(maxPackagesBySpace, alt1, alt2);
+      const orientations: Array<[number, number, number]> = [
+        [iL, iW, iH],
+        [iL, iH, iW],
+        [iW, iH, iL],
+      ];
+      for (const [aL, aW, aH] of orientations) {
+        const basePerLayer = calcMixedFloorPerLayer(spec.innerL, spec.innerW, aL, aW).perLayer;
+        const maxBaseLayers = Math.floor(tEff / aH);
+        if (maxBaseLayers <= 0 || basePerLayer <= 0) continue;
+        maxPackagesBySpace = Math.max(maxPackagesBySpace, basePerLayer * maxBaseLayers);
+        for (let k = 1; k <= maxBaseLayers; k += 1) {
+          const remH = tEff - k * aH;
+          for (const [bL, bW, bH] of orientations) {
+            const topLayers = Math.floor(remH / bH);
+            if (topLayers <= 0) continue;
+            const topPerLayer = calcMixedFloorPerLayer(spec.innerL, spec.innerW, bL, bW).perLayer;
+            maxPackagesBySpace = Math.max(
+              maxPackagesBySpace,
+              basePerLayer * k + topPerLayer * topLayers,
+            );
+          }
+        }
+      }
     }
     formulaLabel = `Karton Floor Loading (${packagesPerLayer}/lapis × ${layers} lapis${useRotated ? ", rotasi" : ""})`;
   }
@@ -1291,6 +1339,151 @@ const MIXED_DRUM_PALLET_PLANS: Record<ContainerType, { p120x120: number; p120x80
  * Hitung keenam kontainer sekaligus (20' Dry, 40' Dry, 40' HC, 45' HC, 20' RF, 40' RF)
  * dengan menguji tanpa palet, palet EUR/ISO/117×117, dan campuran palet standar.
  */
+export interface MixedPalletSlot {
+  x: number;
+  z: number;
+  pL: number;
+  pW: number;
+  perPalletLayer: number;
+}
+
+export interface MixedStandardPalletPlan {
+  pallets: MixedPalletSlot[];
+  totalPerLayer: number;
+  palletCountPerFloor: number;
+  countsBySize: { p120x120: number; p120x100: number; p120x80: number };
+  label: string;
+}
+
+/**
+ * Mencari susunan campuran palet standar ekspor (120×120, 120×100, 120×80)
+ * dalam satu lantai kontainer untuk memaksimalkan total unit muatan.
+ */
+export function solveMixedStandardPalletFloor(
+  innerL: number,
+  innerW: number,
+  itemL: number,
+  itemW: number,
+): MixedStandardPalletPlan {
+  const safeL = Math.max(1, itemL);
+  const safeW = Math.max(1, itemW);
+  const L_int = Math.floor(innerL + 0.01);
+  const tiles: Array<{ pL: number; pW: number; type: "120x120" | "120x100" | "120x80"; cap: number }> = [
+    { pL: 120, pW: 120, type: "120x120", cap: calcPackagesPerPalletLayer(120, 120, safeL, safeW) },
+    { pL: 120, pW: 100, type: "120x100", cap: calcPackagesPerPalletLayer(120, 100, safeL, safeW) },
+    { pL: 100, pW: 120, type: "120x100", cap: calcPackagesPerPalletLayer(100, 120, safeL, safeW) },
+    { pL: 120, pW: 80, type: "120x80", cap: calcPackagesPerPalletLayer(120, 80, safeL, safeW) },
+    { pL: 80, pW: 120, type: "120x80", cap: calcPackagesPerPalletLayer(80, 120, safeL, safeW) },
+  ];
+
+  const solveStrip = (wStrip: number) => {
+    const allowed = tiles.filter((t) => t.pW <= wStrip + 0.01 && t.cap > 0);
+    const items = new Int32Array(L_int + 1);
+    const pals = new Int32Array(L_int + 1);
+    const choice = new Int8Array(L_int + 1).fill(-1);
+    for (let x = 1; x <= L_int; x += 1) {
+      items[x] = items[x - 1];
+      pals[x] = pals[x - 1];
+      for (let ti = 0; ti < allowed.length; ti += 1) {
+        const t = allowed[ti];
+        if (x < t.pL) continue;
+        const candItems = items[x - t.pL] + t.cap;
+        const candPals = pals[x - t.pL] + 1;
+        if (candItems > items[x] || (candItems === items[x] && candPals < pals[x])) {
+          items[x] = candItems;
+          pals[x] = candPals;
+          choice[x] = ti;
+        }
+      }
+    }
+    const picked: Array<{ xStart: number; tile: (typeof tiles)[number] }> = [];
+    let cur = L_int;
+    while (cur > 0) {
+      const ci = choice[cur];
+      if (ci < 0) {
+        cur -= 1;
+      } else {
+        const t = allowed[ci];
+        picked.push({ xStart: cur - t.pL, tile: t });
+        cur -= t.pL;
+      }
+    }
+    picked.reverse();
+    return { totalItems: items[L_int], picked };
+  };
+
+  const widthPairs: Array<[number, number]> = [
+    [120, 100],
+    [120, 80],
+    [100, 100],
+    [100, 80],
+    [80, 80],
+    [120, 0],
+    [100, 0],
+    [80, 0],
+  ];
+
+  let best: MixedStandardPalletPlan = {
+    pallets: [],
+    totalPerLayer: 0,
+    palletCountPerFloor: 0,
+    countsBySize: { p120x120: 0, p120x100: 0, p120x80: 0 },
+    label: "Campur palet standar",
+  };
+
+  for (const [wA, wB] of widthPairs) {
+    if (wA + wB > innerW + 0.01) continue;
+    const stripA = solveStrip(wA);
+    const stripB = wB > 0 ? solveStrip(wB) : { totalItems: 0, picked: [] };
+    const total = stripA.totalItems + stripB.totalItems;
+    const totalPals = stripA.picked.length + stripB.picked.length;
+    if (total > best.totalPerLayer || (total === best.totalPerLayer && totalPals < best.palletCountPerFloor)) {
+      const pallets: MixedPalletSlot[] = [];
+      const counts = { p120x120: 0, p120x100: 0, p120x80: 0 };
+      const zA = -innerW / 2 + wA / 2;
+      for (const p of stripA.picked) {
+        pallets.push({
+          x: -innerL / 2 + p.xStart + p.tile.pL / 2,
+          z: zA,
+          pL: p.tile.pL,
+          pW: p.tile.pW,
+          perPalletLayer: p.tile.cap,
+        });
+        if (p.tile.type === "120x120") counts.p120x120 += 1;
+        else if (p.tile.type === "120x100") counts.p120x100 += 1;
+        else counts.p120x80 += 1;
+      }
+      if (wB > 0) {
+        const zB = -innerW / 2 + wA + wB / 2;
+        for (const p of stripB.picked) {
+          pallets.push({
+            x: -innerL / 2 + p.xStart + p.tile.pL / 2,
+            z: zB,
+            pL: p.tile.pL,
+            pW: p.tile.pW,
+            perPalletLayer: p.tile.cap,
+          });
+          if (p.tile.type === "120x120") counts.p120x120 += 1;
+          else if (p.tile.type === "120x100") counts.p120x100 += 1;
+          else counts.p120x80 += 1;
+        }
+      }
+      const parts: string[] = [];
+      if (counts.p120x120 > 0) parts.push(`${counts.p120x120}×(120×120)`);
+      if (counts.p120x100 > 0) parts.push(`${counts.p120x100}×(120×100)`);
+      if (counts.p120x80 > 0) parts.push(`${counts.p120x80}×(120×80)`);
+      best = {
+        pallets,
+        totalPerLayer: total,
+        palletCountPerFloor: pallets.length,
+        countsBySize: counts,
+        label: `Campur ${parts.join(" + ")}`,
+      };
+    }
+  }
+  return best;
+}
+
 export function evaluateAllContainersV6(
   item: Pick<
     LineItem,
@@ -1333,31 +1526,55 @@ export function evaluateAllContainersV6(
         }
       }
 
-      // Uji campuran palet standar V6 Bab 11.3 (mis. 120×120 + 120×80 untuk drum)
-      if (isDrum && item.length <= 59 && item.width <= 59) {
-        const mix = MIXED_DRUM_PALLET_PLANS[ct];
-        const per120 = calcPackagesPerPalletLayer(120, 120, item.length, item.width);
-        const perEur = calcPackagesPerPalletLayer(120, 80, item.length, item.width);
-        const tiers = Math.max(1, Math.floor((spec.effectiveHeightCm - 2) / (item.height + 15)));
-        const floorPallets = mix.p120x120 + mix.p120x80;
-        const spaceMax = (mix.p120x120 * per120 + mix.p120x80 * perEur) * tiers;
-        const maxPayload = options.maxPayloadOverrideKg && options.maxPayloadOverrideKg > 0 ? options.maxPayloadOverrideKg : spec.weight;
-        const totalPallets = floorPallets * tiers;
-        const weightMax = Math.floor(Math.max(0, maxPayload - totalPallets * 20 - dunnageKg) / Math.max(0.1, item.weight || 1));
-        const mixMax = Math.min(spaceMax, weightMax);
-        if (mixMax > bestPallet.maxPackages) {
-          const mixWeight = mixMax * (item.weight || 1);
+      // Uji campuran palet standar ekspor (120×120, 120×100, 120×80) sesuai Pelengkap Panduan V6
+      const maxPayload = options.maxPayloadOverrideKg && options.maxPayloadOverrideKg > 0 ? options.maxPayloadOverrideKg : spec.weight;
+      const itemOrientations: Array<[number, number, number]> =
+        options.allowLayFlat && !isDrum
+          ? [
+              [item.length, item.width, item.height],
+              [item.length, item.height, item.width],
+              [item.width, item.height, item.length],
+            ]
+          : [[item.length, item.width, item.height]];
+
+      for (const [oL, oW, oH] of itemOrientations) {
+        const mixed = solveMixedStandardPalletFloor(spec.innerL, spec.innerW, oL, oW);
+        if (mixed.pallets.length === 0) continue;
+        const tiers = isDrum ? Math.max(1, Math.floor(spec.effectiveHeightCm / (oH + 15))) : 1;
+        const layersPerTier = isDrum ? 1 : Math.max(1, Math.floor((spec.effectiveHeightCm - 15) / oH));
+        const palletCaps: number[] = [];
+        for (let t = 0; t < tiers; t += 1) {
+          for (const p of mixed.pallets) {
+            palletCaps.push(p.perPalletLayer * layersPerTier);
+          }
+        }
+        palletCaps.sort((a, b) => b - a);
+        const spaceMax = palletCaps.reduce((s, c) => s + c, 0);
+        let bestWithMixed = 0;
+        let usedPallets = palletCaps.length;
+        let cumCap = 0;
+        for (let p = 1; p <= palletCaps.length; p += 1) {
+          cumCap += palletCaps[p - 1];
+          const wMax = Math.floor(Math.max(0, maxPayload - p * 20 - dunnageKg) / Math.max(0.1, item.weight || 1));
+          const fit = Math.min(cumCap, wMax);
+          if (fit > bestWithMixed) {
+            bestWithMixed = fit;
+            usedPallets = p;
+          }
+        }
+        if (bestWithMixed > bestPallet.maxPackages) {
+          const mixWeight = bestWithMixed * (item.weight || 1);
           bestPallet = {
             ...bestPallet,
             maxPackagesBySpace: spaceMax,
-            maxPackagesByWeight: weightMax,
-            maxPackages: mixMax,
-            palletCount: totalPallets,
-            limitingFactor: spaceMax < weightMax ? "space" : "weight",
-            vgmKg: mixWeight + totalPallets * 20 + dunnageKg + spec.tareKg,
+            maxPackagesByWeight: Math.floor(Math.max(0, maxPayload - usedPallets * 20 - dunnageKg) / Math.max(0.1, item.weight || 1)),
+            maxPackages: bestWithMixed,
+            palletCount: usedPallets,
+            limitingFactor: bestWithMixed < spaceMax ? "weight" : "space",
+            vgmKg: mixWeight + usedPallets * 20 + dunnageKg + spec.tareKg,
             isTheoreticalTight: false,
           };
-          bestPalletLabel = `Campur ${mix.p120x120}×(120×120) + ${mix.p120x80}×(120×80)`;
+          bestPalletLabel = `${mixed.label} (${usedPallets} palet)`;
         }
       }
     }

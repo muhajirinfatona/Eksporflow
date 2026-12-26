@@ -252,8 +252,8 @@ describe("resolveUncefactCode & Packaging Presets", () => {
       palletWeight: 20,
     });
     expect(karungV5.layoutMode).toBe("sack_compressed");
-    expect(karungV5.maxPackagesBySpace).toBe(714);
-    expect(karungV5.maxPackages).toBe(714);
+    expect(karungV5.maxPackagesBySpace).toBe(728);
+    expect(karungV5.maxPackages).toBe(728);
 
     // 3. Panduan V5 Bagian 4.3 & 5: Drum 200L (D=58.5 cm, H=88 cm, 215 kg) di 20' Dry -> 80 drum (lurus 10x4x2)
     const drumLoose = calculateFullContainerCapacity("20GP", {
@@ -397,5 +397,76 @@ describe("resolveUncefactCode & Packaging Presets", () => {
     const gp20 = matrix.find((r) => r.containerType === "20GP");
     expect(gp20?.looseMax).toBe(80);
     expect(gp20?.palletMax).toBe(80);
+  });
+
+  it("memenuhi angka Pelengkap Panduan V6 (campur palet standar 120×120, 120×100, 120×80)", () => {
+    // Karton 40×30×30 tegak (20 kg)
+    const box40x30 = evaluateAllContainersV6({
+      packagingType: "Karton Box",
+      length: 40,
+      width: 30,
+      height: 30,
+      weight: 20,
+      palletEnabled: true,
+      palletLength: 120,
+      palletWidth: 100,
+      palletHeight: 15,
+      palletWeight: 20,
+    });
+    const byType = (ct: string) => box40x30.find((r) => r.containerType === ct)!;
+    expect(byType("20GP").looseMax).toBe(777);
+    expect(byType("20GP").palletMax).toBe(588);
+    expect(byType("40GP").looseMax).toBe(1435);
+    expect(byType("40GP").palletMax).toBe(1320);
+    expect(byType("40HC").looseMax).toBe(1427);
+    expect(byType("40HC").palletMax).toBe(1411);
+    expect(byType("45HC").looseMax).toBe(1382);
+    expect(byType("45HC").palletMax).toBe(1366);
+    expect(byType("20RF").looseMax).toBe(686);
+    expect(byType("20RF").palletMax).toBe(564);
+    expect(byType("40RF").looseMax).toBe(1476);
+    expect(byType("40RF").palletMax).toBe(1428);
+
+    // Karton 40×30×30 boleh rebah (20 kg) -> 20GP: 620, 40GP: 1400, 20RF: 580
+    const box40x30Rebah = evaluateAllContainersV6(
+      {
+        packagingType: "Karton Box",
+        length: 40,
+        width: 30,
+        height: 30,
+        weight: 20,
+        palletEnabled: true,
+        palletLength: 120,
+        palletWidth: 100,
+        palletHeight: 15,
+        palletWeight: 20,
+      },
+      { allowLayFlat: true },
+    );
+    expect(box40x30Rebah.find((r) => r.containerType === "20GP")?.palletMax).toBe(620);
+    expect(box40x30Rebah.find((r) => r.containerType === "40GP")?.palletMax).toBe(1400);
+    expect(box40x30Rebah.find((r) => r.containerType === "20RF")?.palletMax).toBe(580);
+
+    // Karung 60×40×15 (25 kg) berpalet -> 20GP: 637, 40GP: 1135 (16 palet), 40HC: 1131, 45HC: 1096, 20RF: 611, 40RF: 1170
+    const sack = evaluateAllContainersV6({
+      packagingType: "Karung Terkompresi",
+      length: 60,
+      width: 40,
+      height: 15,
+      weight: 25,
+      palletEnabled: true,
+      palletLength: 120,
+      palletWidth: 100,
+      palletHeight: 15,
+      palletWeight: 20,
+    });
+    const sackByType = (ct: string) => sack.find((r) => r.containerType === ct)!;
+    expect(sackByType("20GP").palletMax).toBe(637);
+    expect(sackByType("40GP").palletMax).toBe(1135);
+    expect(sackByType("40GP").palletCount).toBe(16);
+    expect(sackByType("40HC").palletMax).toBe(1131);
+    expect(sackByType("45HC").palletMax).toBe(1096);
+    expect(sackByType("20RF").palletMax).toBe(611);
+    expect(sackByType("40RF").palletMax).toBe(1170);
   });
 });
