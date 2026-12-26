@@ -24,7 +24,6 @@ import {
   Wallet,
 } from "lucide-react";
 import { toast } from "sonner";
-import { StatusPill } from "./Primitives";
 
 const LEGAL_ITEMS: { key: keyof LegalChecklist; label: string; detail: string }[] = [
   {
@@ -271,17 +270,24 @@ export function RiskModule({
               </div>
               <FileSearch size={18} className="panel-spark" />
             </div>
-            <div className="screening-status">
-              <div className={hasPoEvidence ? "verified" : "pending"}>
-                <MailCheck size={15} />
-                <span>
-                  <b>PO / Purchase Order</b>
-                  <small>
-                    {hasPoEvidence
-                      ? "Berkas PO terdeteksi di arsip lampiran transaksi."
-                      : "Tambahkan berkas PO dengan nama file yang jelas."}
-                  </small>
-                </span>
+            <div className="flex flex-col gap-2.5 mb-3.5">
+              <div className="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-white">
+                <div className="flex items-start gap-2.5 min-w-0">
+                  <MailCheck
+                    size={16}
+                    className={`mt-0.5 shrink-0 ${hasPoEvidence ? "text-emerald-600" : "text-amber-600"}`}
+                  />
+                  <div className="min-w-0">
+                    <b className="block text-[13px] font-semibold text-slate-900">
+                      PO / Purchase Order
+                    </b>
+                    <small className="block mt-0.5 text-[11.5px] text-slate-500 leading-snug">
+                      {hasPoEvidence
+                        ? "Berkas PO terdeteksi di arsip lampiran transaksi."
+                        : "Tambahkan berkas PO dengan nama file yang jelas."}
+                    </small>
+                  </div>
+                </div>
                 <span
                   className={`inline-flex items-center px-2.5 py-0.5 rounded-full border text-[11px] font-semibold shrink-0 whitespace-nowrap ${
                     hasPoEvidence
@@ -292,16 +298,23 @@ export function RiskModule({
                   {hasPoEvidence ? "Tercatat" : "Belum"}
                 </span>
               </div>
-              <div className={hasEmailEvidence ? "verified" : "pending"}>
-                <MessageCircle size={15} />
-                <span>
-                  <b>Konfirmasi email / korespondensi buyer</b>
-                  <small>
-                    {hasEmailEvidence
-                      ? "Bukti komunikasi terdeteksi di arsip lampiran transaksi."
-                      : "Tambahkan export email atau konfirmasi tertulis buyer."}
-                  </small>
-                </span>
+              <div className="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-white">
+                <div className="flex items-start gap-2.5 min-w-0">
+                  <MessageCircle
+                    size={16}
+                    className={`mt-0.5 shrink-0 ${hasEmailEvidence ? "text-emerald-600" : "text-amber-600"}`}
+                  />
+                  <div className="min-w-0">
+                    <b className="block text-[13px] font-semibold text-slate-900">
+                      Konfirmasi email / korespondensi buyer
+                    </b>
+                    <small className="block mt-0.5 text-[11.5px] text-slate-500 leading-snug">
+                      {hasEmailEvidence
+                        ? "Bukti komunikasi terdeteksi di arsip lampiran transaksi."
+                        : "Tambahkan export email atau konfirmasi tertulis buyer."}
+                    </small>
+                  </div>
+                </div>
                 <span
                   className={`inline-flex items-center px-2.5 py-0.5 rounded-full border text-[11px] font-semibold shrink-0 whitespace-nowrap ${
                     hasEmailEvidence
@@ -337,18 +350,26 @@ export function RiskModule({
             </div>
             <ShieldCheck size={18} className="panel-spark" />
           </div>
-          <div className="legal-checklist">
+          <div className="flex flex-col gap-2.5">
             {LEGAL_ITEMS.map((item) => (
-              <label className="legal-check-row" key={item.key}>
-                <input
-                  type="checkbox"
-                  checked={Boolean(legalChecklist[item.key])}
-                  onChange={() => toggleLegalCheck(item.key)}
-                />
-                <span>
-                  <b>{item.label}</b>
-                  <small>{item.detail}</small>
-                </span>
+              <label
+                className="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 cursor-pointer transition-colors"
+                key={item.key}
+              >
+                <div className="flex items-start gap-2.5 min-w-0">
+                  <input
+                    type="checkbox"
+                    className="mt-0.5 h-4 w-4 rounded border-slate-300 shrink-0"
+                    checked={Boolean(legalChecklist[item.key])}
+                    onChange={() => toggleLegalCheck(item.key)}
+                  />
+                  <div className="min-w-0">
+                    <b className="block text-[13px] font-semibold text-slate-900">{item.label}</b>
+                    <small className="block mt-0.5 text-[11.5px] text-slate-500 leading-snug">
+                      {item.detail}
+                    </small>
+                  </div>
+                </div>
                 <span
                   className={`inline-flex items-center px-2.5 py-0.5 rounded-full border text-[11px] font-semibold shrink-0 whitespace-nowrap ${
                     legalChecklist[item.key]
@@ -420,118 +441,99 @@ export function RiskModule({
             <span className="eyebrow">TIMELINE CHECKPOINT PRA-PENGIRIMAN (H-7 S/D CLOSING PEB)</span>
             <h3>Pelacak Batas Waktu ETD &amp; Pengajuan PEB</h3>
           </div>
-          <StatusPill tone={preShipmentTimeline.completionPercent === 100 ? "green" : "amber"}>
+          <span
+            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-[11.5px] font-semibold shrink-0 whitespace-nowrap ${
+              preShipmentTimeline.completionPercent === 100
+                ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                : "bg-amber-50 text-amber-800 border-amber-200"
+            }`}
+          >
             <Clock size={12} /> {preShipmentTimeline.completedCount}/
             {preShipmentTimeline.milestones.length} Tahap Selesai (
             {preShipmentTimeline.completionPercent}%)
-          </StatusPill>
+          </span>
         </div>
 
-        <div
-          className="ef-form"
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-            gap: 12,
-            marginBottom: 14,
-            padding: 12,
-            borderRadius: 10,
-            background: "#f8fafc",
-            border: "1px solid #e2e8f0",
-          }}
-        >
-          <label style={{ fontSize: 12, color: "#475569" }}>
-            <span style={{ display: "flex", alignItems: "center", gap: 6, fontWeight: 600 }}>
+        <div className="ef-form grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+          <label className="text-[12px] text-slate-600">
+            <span className="flex items-center gap-1.5 font-semibold text-slate-700 mb-1">
               <CalendarClock size={13} /> Rencana ETD Kapal (H-0)
             </span>
             <input
               type="date"
               value={preShipmentTimeline.etdDate}
               onChange={(e) => updatePreShipmentSchedule({ etdDate: e.target.value })}
-              style={{ marginTop: 4 }}
             />
           </label>
-          <label style={{ fontSize: 12, color: "#475569" }}>
-            <span style={{ display: "flex", alignItems: "center", gap: 6, fontWeight: 600 }}>
+          <label className="text-[12px] text-slate-600">
+            <span className="flex items-center gap-1.5 font-semibold text-slate-700 mb-1">
               <CalendarClock size={13} /> Batas Closing PEB &amp; Gate-In (H-2)
             </span>
             <input
               type="date"
               value={preShipmentTimeline.pebClosingDate}
               onChange={(e) => updatePreShipmentSchedule({ pebClosingDate: e.target.value })}
-              style={{ marginTop: 4 }}
             />
           </label>
         </div>
 
-        <div className="module-stack" style={{ gap: 8 }}>
+        <div className="flex flex-col gap-2.5">
           {preShipmentTimeline.milestones.map((ms) => {
-            const pillTone =
+            const badgeClass =
               ms.urgency === "completed"
-                ? "green"
+                ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                 : ms.urgency === "overdue"
-                  ? "red"
+                  ? "bg-red-50 text-red-700 border-red-200"
                   : ms.urgency === "due_soon"
-                    ? "amber"
-                    : "blue";
+                    ? "bg-amber-50 text-amber-800 border-amber-200"
+                    : "bg-blue-50 text-blue-700 border-blue-200";
             const dueLabel =
               ms.urgency === "completed"
                 ? "Selesai"
                 : ms.daysUntilDue < 0
                   ? `Lewat ${Math.abs(ms.daysUntilDue)} hari`
                   : ms.daysUntilDue === 0
-                    ? "Jatuh Tempo Hari Ini!"
+                    ? "Jatuh Tempo Hari Ini"
                     : `H-${ms.daysUntilDue}`;
 
             return (
               <div
                 key={ms.id}
-                className={`legal-check-row ${ms.completed ? "done" : ""}`}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: 12,
-                }}
+                className={`flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 p-3.5 rounded-xl border transition-colors ${
+                  ms.completed
+                    ? "bg-emerald-50/30 border-emerald-200"
+                    : "bg-white border-slate-200 hover:bg-slate-50"
+                }`}
               >
-                <label
-                  style={{
-                    display: "flex",
-                    alignItems: "flex-start",
-                    gap: 10,
-                    cursor: "pointer",
-                    flex: 1,
-                  }}
-                >
+                <label className="flex items-start gap-3 cursor-pointer flex-1 min-w-0">
                   <input
                     type="checkbox"
+                    className="mt-1 h-4 w-4 rounded border-slate-300 shrink-0"
                     checked={ms.completed}
                     onChange={() => toggleTimelineStep(ms.id)}
                   />
-                  <div>
-                    <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                      <span
-                        className="mono-code"
-                        style={{
-                          fontSize: 11,
-                          fontWeight: 700,
-                          color: "#0f2942",
-                          background: "#e2e8f0",
-                          padding: "1px 6px",
-                          borderRadius: 4,
-                        }}
-                      >
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="mono-code text-[11px] font-bold text-slate-800 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded">
                         {ms.tag}
                       </span>
-                      <b>{ms.title}</b>
-                      <small style={{ color: "#64748b" }}>Target: {ms.dueDateIso}</small>
+                      <b className="text-[13px] font-semibold text-slate-900">{ms.title}</b>
+                      <small className="text-[11.5px] text-slate-500">
+                        Target: {ms.dueDateIso}
+                      </small>
                     </div>
-                    <small style={{ display: "block", marginTop: 2 }}>{ms.detail}</small>
+                    <small className="block mt-1 text-[12px] text-slate-500 leading-relaxed">
+                      {ms.detail}
+                    </small>
                   </div>
                 </label>
 
-                <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
-                  <StatusPill tone={pillTone}>{dueLabel}</StatusPill>
+                <div className="flex items-center gap-2 shrink-0">
+                  <span
+                    className={`inline-flex items-center px-2.5 py-0.5 rounded-full border text-[11px] font-semibold whitespace-nowrap ${badgeClass}`}
+                  >
+                    {dueLabel}
+                  </span>
                   <button
                     type="button"
                     className="table-inline-btn"
