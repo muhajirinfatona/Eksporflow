@@ -373,10 +373,10 @@ export function DocumentScrutinyModule({
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                    <th className="py-2.5 px-4">Parameter &amp; Catatan</th>
-                    <th className="py-2.5 px-4">Data Internal (CI / PL)</th>
-                    <th className="py-2.5 px-4">Draft B/L</th>
-                    <th className="py-2.5 px-4">Status &amp; Risiko</th>
+                    <th className="py-3 px-5">Parameter &amp; Catatan</th>
+                    <th className="py-3 px-5">Data Internal (CI / PL)</th>
+                    <th className="py-3 px-5">Draft B/L</th>
+                    <th className="py-3 px-5">Status &amp; Risiko</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200 text-[12.5px]">
@@ -403,24 +403,24 @@ export function DocumentScrutinyModule({
                             : "hover:bg-slate-50/70 transition-colors"
                         }
                       >
-                        <td className="py-3.5 px-4 align-middle max-w-xs">
+                        <td className="py-5 px-5 align-middle max-w-xs">
                           <div className="font-semibold text-slate-900">{disc.field}</div>
-                          <p className="mt-1 mb-0 text-[11.5px] text-slate-500 leading-relaxed">
+                          <p className="mt-1.5 mb-0 text-[11.5px] text-slate-500 leading-relaxed">
                             {disc.description}
                           </p>
                         </td>
-                        <td className="py-3.5 px-4 align-middle">
+                        <td className="py-5 px-5 align-middle">
                           <span className="mono-code font-semibold text-slate-800">
                             {disc.internalValue}
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 align-middle">
+                        <td className="py-5 px-5 align-middle">
                           <span className={`mono-code font-semibold ${draftValueClass}`}>
                             {disc.draftBlValue}
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 align-middle">
-                          <div className="flex flex-col items-start gap-1.5">
+                        <td className="py-5 px-5 align-middle">
+                          <div className="flex flex-col items-start gap-2">
                             <span
                               className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[11px] font-semibold ${badgeClass}`}
                             >
@@ -437,16 +437,8 @@ export function DocumentScrutinyModule({
                                   ? "Perlu Revisi"
                                   : "Cocok"}
                             </span>
-                            <span className="inline-flex items-center gap-1 text-[11px] text-slate-500 leading-snug">
-                              <ShieldAlert
-                                size={11}
-                                className={
-                                  disc.severity === "pass"
-                                    ? "text-emerald-600 shrink-0"
-                                    : "text-red-500 shrink-0"
-                                }
-                              />
-                              <span>{disc.demurrageRisk}</span>
+                            <span className="text-[11.5px] text-slate-500 leading-snug">
+                              {disc.demurrageRisk}
                             </span>
                           </div>
                         </td>
