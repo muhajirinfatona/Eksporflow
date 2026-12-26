@@ -254,6 +254,15 @@ function computeContainerLayerSlots(
               z1: cW / 2,
             });
           }
+          const mainUsedW = rowsMain * aW;
+          if (mainUsedW < tailUsedW) {
+            pockets.push({
+              x0: startX,
+              x1: startX + mainL,
+              z0: startZ + mainUsedW,
+              z1: cW / 2,
+            });
+          }
         } else if (remL > 0) {
           pockets.push({
             x0: startX + mainL,
@@ -351,6 +360,14 @@ function computeContainerLayerSlots(
               x1: extraCount > 0 ? cL / 2 : startX + tailUsedL,
               z0: startZ + usedW,
               z1: cW / 2,
+            });
+          }
+          if (mainColL < tailUsedL) {
+            pockets.push({
+              x0: startX + mainColL,
+              x1: cL / 2,
+              z0: startZ,
+              z1: startZ + mainW,
             });
           }
         } else if (remW > 0) {
