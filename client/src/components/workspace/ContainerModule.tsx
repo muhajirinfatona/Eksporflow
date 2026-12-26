@@ -1,4 +1,4 @@
-import { calculateFullContainerCapacity, containerSpecs, evaluateAllContainersV6, getPackagingPalletRule, recommendPalletConfig, standardFloorPallets } from "@shared/container";
+import { calculateFullContainerCapacity, containerSpecs, evaluateAllContainersV6, getPackagingPalletRule, PALLET_PRESETS, recommendPalletConfig, standardFloorPallets } from "@shared/container";
 import { formatNumber } from "@shared/format";
 import type { ScreenId } from "@shared/risk";
 import { emptyLineItem, type ContainerCalc, type LineItem, type Shipment } from "@shared/shipment";
@@ -745,7 +745,7 @@ export function ContainerModule({
       ].join("|")
     : "";
 
-  const didAutoUpgradeDrumPalletRef = useRef(false);
+  const lastAutoPalletKeyRef = useRef<string>("");
   const lastAutoMixKeyRef = useRef<string>("");
 
   useEffect(() => {
@@ -790,33 +790,55 @@ export function ContainerModule({
         return;
       }
     }
+    const autoPalletKey = `${shipment.containerType}|${first.packagingType}|${first.length}|${first.width}|${first.height}|${first.weight}|${first.palletEnabled}`;
+    const rule = getPackagingPalletRule(first.packagingType);
     if (
-      !didAutoUpgradeDrumPalletRef.current &&
-      isDrumPkg &&
-      first.palletEnabled
+      first.palletEnabled &&
+      !rule.integratedPallet &&
+      !(isDrumPkg && useMixedDrumPallet) &&
+      lastAutoPalletKeyRef.current !== autoPalletKey
     ) {
-      const currentCap = calculateFullContainerCapacity(shipment.containerType, first, fclOptions);
-      const bestRec = recommendPalletConfig(first, shipment.containerType);
-      const bestCap = calculateFullContainerCapacity(
-        shipment.containerType,
-        {
-          ...first,
-          palletLength: bestRec.palletLength,
-          palletWidth: bestRec.palletWidth,
-          palletHeight: bestRec.palletHeight,
-          palletWeight: bestRec.palletWeight,
-        },
-        fclOptions,
+      lastAutoPalletKeyRef.current = autoPalletKey;
+      const spec = containerSpecs[shipment.containerType] || containerSpecs["20GP"];
+      const evalTotal = (pL: number, pW: number, pH: number, pWeight: number) => {
+        const cap = calculateFullContainerCapacity(
+          shipment.containerType,
+          { ...first, palletLength: pL, palletWidth: pW, palletHeight: pH, palletWeight: pWeight },
+          fclOptions,
+        );
+        const floorLayout = computeContainerLayerSlots(spec.innerL, spec.innerW, pL, pW);
+        const corner =
+          cap.limitingFactor !== "weight"
+            ? computePalletCornerFill(floorLayout.pockets, first.length, first.width)
+            : { itemSlots: [], skids: [] };
+        return Math.min(cap.maxPackagesByWeight, cap.maxPackages + corner.itemSlots.length * cap.layers);
+      };
+      const currentTotal = evalTotal(
+        Math.max(40, first.palletLength || 120),
+        Math.max(40, first.palletWidth || 100),
+        Math.max(5, first.palletHeight || 15),
+        Math.max(1, first.palletWeight || 20),
       );
-      if (bestCap.maxPackages > currentCap.maxPackages) {
-        didAutoUpgradeDrumPalletRef.current = true;
+      let bestPreset = null as (typeof PALLET_PRESETS)[number] | null;
+      let bestTotal = currentTotal;
+      for (const preset of PALLET_PRESETS) {
+        const minMargin = rule.onePackagePerPallet ? 10 : 0;
+        const pL = Math.max(preset.length, Math.min(spec.innerL, first.length + minMargin));
+        const pW = Math.max(preset.width, Math.min(spec.innerW, first.width + minMargin));
+        const candidateTotal = evalTotal(pL, pW, preset.height, preset.tareWeight);
+        if (candidateTotal > bestTotal) {
+          bestTotal = candidateTotal;
+          bestPreset = { ...preset, length: pL, width: pW };
+        }
+      }
+      if (bestPreset) {
         updateLineItems([
           {
             ...first,
-            palletLength: bestRec.palletLength,
-            palletWidth: bestRec.palletWidth,
-            palletHeight: bestRec.palletHeight,
-            palletWeight: bestRec.palletWeight,
+            palletLength: bestPreset.length,
+            palletWidth: bestPreset.width,
+            palletHeight: bestPreset.height,
+            palletWeight: bestPreset.tareWeight,
           },
           ...shipment.lineItems.slice(1),
         ]);
