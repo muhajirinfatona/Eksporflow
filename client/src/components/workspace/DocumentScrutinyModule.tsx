@@ -403,23 +403,23 @@ export function DocumentScrutinyModule({
                             : "hover:bg-slate-50/70 transition-colors"
                         }
                       >
-                        <td className="py-3.5 px-4 align-top max-w-xs">
+                        <td className="py-3.5 px-4 align-middle max-w-xs">
                           <div className="font-semibold text-slate-900">{disc.field}</div>
                           <p className="mt-1 mb-0 text-[11.5px] text-slate-500 leading-relaxed">
                             {disc.description}
                           </p>
                         </td>
-                        <td className="py-3.5 px-4 align-top">
+                        <td className="py-3.5 px-4 align-middle">
                           <span className="mono-code font-semibold text-slate-800">
                             {disc.internalValue}
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 align-top">
+                        <td className="py-3.5 px-4 align-middle">
                           <span className={`mono-code font-semibold ${draftValueClass}`}>
                             {disc.draftBlValue}
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 align-top">
+                        <td className="py-3.5 px-4 align-middle">
                           <div className="flex flex-col items-start gap-1.5">
                             <span
                               className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[11px] font-semibold ${badgeClass}`}
