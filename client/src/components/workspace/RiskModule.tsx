@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { ApprovalDecision } from "@/hooks/useWorkspaceFlow";
 import { buildPreShipmentTimeline } from "@shared/exportCompliance";
 import { formatMoney } from "@shared/format";
@@ -68,6 +69,8 @@ export function RiskModule({
   evaluation: RiskEvaluation;
   effectiveApprovalStatus: ApprovalDecision;
 }) {
+  const [activeTab, setActiveTab] = useState<"controls" | "timeline">("controls");
+
   const addScreeningEvidence = (file?: File) => {
     if (!file) return;
     if (!/pdf|image|msword|officedocument|text/.test(file.type) && !/\.(pdf|png|jpe?g|docx?|txt)$/i.test(file.name)) {
@@ -179,6 +182,47 @@ export function RiskModule({
         </div>
       </section>
 
+      <div className="panel panel-padding py-2.5 px-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="inline-flex flex-wrap items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
+          <button
+            type="button"
+            onClick={() => setActiveTab("controls")}
+            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-[12.5px] font-semibold transition-all ${
+              activeTab === "controls"
+                ? "bg-white text-slate-900 shadow-sm"
+                : "text-slate-600 hover:text-slate-900"
+            }`}
+          >
+            <ShieldCheck size={14} />
+            <span>Kontrol Risiko &amp; Verifikasi</span>
+            <span className="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-semibold">
+              {passed}/{total}
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("timeline")}
+            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-[12.5px] font-semibold transition-all ${
+              activeTab === "timeline"
+                ? "bg-white text-slate-900 shadow-sm"
+                : "text-slate-600 hover:text-slate-900"
+            }`}
+          >
+            <CalendarClock size={14} />
+            <span>Timeline H-7 PEB &amp; Audit</span>
+            <span className="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-semibold">
+              {preShipmentTimeline.completedCount}/{preShipmentTimeline.milestones.length}
+            </span>
+          </button>
+        </div>
+        <span className="text-[12px] text-slate-500">
+          {activeTab === "controls"
+            ? "Fokus: pemeriksaan kepatuhan, legal checklist & bukti PO"
+            : "Fokus: jadwal closing PEB, guardrails & ringkasan audit"}
+        </span>
+      </div>
+
+      {activeTab === "controls" && (
       <div className="content-grid two-thirds items-start">
         <section className="panel panel-padding">
           <div className="panel-head">
@@ -222,43 +266,42 @@ export function RiskModule({
           <section className="panel panel-padding">
             <div className="panel-head">
               <div>
-                <span className="eyebrow">PANDUAN OPERASIONAL</span>
-                <h3>Guardrails operasional ekspor</h3>
+                <span className="eyebrow">VERIFIKASI LEGAL &amp; KEPATUHAN</span>
+                <h3>Checklist Verifikasi Internal</h3>
               </div>
+              <ShieldCheck size={18} className="panel-spark" />
             </div>
-            <div className="divide-y divide-slate-100">
-              <div className="py-3 first:pt-0 last:pb-0">
-                <b className="block text-[13px] font-semibold text-slate-900">
-                  Konsistensi Dokumen (3-Way Check)
-                </b>
-                <p className="mt-1 mb-0 text-[12px] text-slate-500 leading-relaxed">
-                  Pastikan kuantitas, HS Code, dan pelabuhan tujuan identik di Invoice, Packing List, dan B/L.
-                </p>
-              </div>
-              <div className="py-3 first:pt-0 last:pb-0">
-                <b className="block text-[13px] font-semibold text-slate-900">
-                  Dokumentasi Stuffing &amp; Segel
-                </b>
-                <p className="mt-1 mb-0 text-[12px] text-slate-500 leading-relaxed">
-                  Simpan foto kontainer dan nomor seal resmi untuk perlindungan klaim asuransi.
-                </p>
-              </div>
-              <div className="py-3 first:pt-0 last:pb-0">
-                <b className="block text-[13px] font-semibold text-slate-900">
-                  Validasi Kepabeanan &amp; Lartas
-                </b>
-                <p className="mt-1 mb-0 text-[12px] text-slate-500 leading-relaxed">
-                  Konfirmasi HS Code dan regulasi impor negara tujuan bersama PPJK sebelum pengajuan PEB.
-                </p>
-              </div>
-              <div className="py-3 first:pt-0 last:pb-0">
-                <b className="block text-[13px] font-semibold text-slate-900">
-                  Otorisasi Harga &amp; Margin
-                </b>
-                <p className="mt-1 mb-0 text-[12px] text-slate-500 leading-relaxed">
-                  Perubahan Incoterm atau diskon di atas batas standar wajib disetujui manajemen.
-                </p>
-              </div>
+            <div className="flex flex-col gap-2.5">
+              {LEGAL_ITEMS.map((item) => (
+                <label
+                  className="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 cursor-pointer transition-colors"
+                  key={item.key}
+                >
+                  <div className="flex items-start gap-2.5 min-w-0">
+                    <input
+                      type="checkbox"
+                      className="mt-0.5 h-4 w-4 rounded border-slate-300 shrink-0"
+                      checked={Boolean(legalChecklist[item.key])}
+                      onChange={() => toggleLegalCheck(item.key)}
+                    />
+                    <div className="min-w-0">
+                      <b className="block text-[13px] font-semibold text-slate-900">{item.label}</b>
+                      <small className="block mt-0.5 text-[11.5px] text-slate-500 leading-snug">
+                        {item.detail}
+                      </small>
+                    </div>
+                  </div>
+                  <span
+                    className={`inline-flex items-center px-2.5 py-0.5 rounded-full border text-[11px] font-semibold shrink-0 whitespace-nowrap ${
+                      legalChecklist[item.key]
+                        ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                        : "bg-amber-50 text-amber-800 border-amber-200"
+                    }`}
+                  >
+                    {legalChecklist[item.key] ? "Terverifikasi" : "Tinjau"}
+                  </span>
+                </label>
+              ))}
             </div>
           </section>
 
@@ -340,47 +383,51 @@ export function RiskModule({
           </section>
         </div>
       </div>
+      )}
 
+      {activeTab === "timeline" && (
+      <>
       <div className="content-grid two-thirds items-start">
         <section className="panel panel-padding">
           <div className="panel-head">
             <div>
-              <span className="eyebrow">VERIFIKASI LEGAL &amp; KEPATUHAN</span>
-              <h3>Checklist Verifikasi Internal</h3>
+              <span className="eyebrow">PANDUAN OPERASIONAL</span>
+              <h3>Guardrails operasional ekspor</h3>
             </div>
-            <ShieldCheck size={18} className="panel-spark" />
           </div>
-          <div className="flex flex-col gap-2.5">
-            {LEGAL_ITEMS.map((item) => (
-              <label
-                className="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 cursor-pointer transition-colors"
-                key={item.key}
-              >
-                <div className="flex items-start gap-2.5 min-w-0">
-                  <input
-                    type="checkbox"
-                    className="mt-0.5 h-4 w-4 rounded border-slate-300 shrink-0"
-                    checked={Boolean(legalChecklist[item.key])}
-                    onChange={() => toggleLegalCheck(item.key)}
-                  />
-                  <div className="min-w-0">
-                    <b className="block text-[13px] font-semibold text-slate-900">{item.label}</b>
-                    <small className="block mt-0.5 text-[11.5px] text-slate-500 leading-snug">
-                      {item.detail}
-                    </small>
-                  </div>
-                </div>
-                <span
-                  className={`inline-flex items-center px-2.5 py-0.5 rounded-full border text-[11px] font-semibold shrink-0 whitespace-nowrap ${
-                    legalChecklist[item.key]
-                      ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                      : "bg-amber-50 text-amber-800 border-amber-200"
-                  }`}
-                >
-                  {legalChecklist[item.key] ? "Terverifikasi" : "Tinjau"}
-                </span>
-              </label>
-            ))}
+          <div className="divide-y divide-slate-100">
+            <div className="py-3 first:pt-0 last:pb-0">
+              <b className="block text-[13px] font-semibold text-slate-900">
+                Konsistensi Dokumen (3-Way Check)
+              </b>
+              <p className="mt-1 mb-0 text-[12px] text-slate-500 leading-relaxed">
+                Pastikan kuantitas, HS Code, dan pelabuhan tujuan identik di Invoice, Packing List, dan B/L.
+              </p>
+            </div>
+            <div className="py-3 first:pt-0 last:pb-0">
+              <b className="block text-[13px] font-semibold text-slate-900">
+                Dokumentasi Stuffing &amp; Segel
+              </b>
+              <p className="mt-1 mb-0 text-[12px] text-slate-500 leading-relaxed">
+                Simpan foto kontainer dan nomor seal resmi untuk perlindungan klaim asuransi.
+              </p>
+            </div>
+            <div className="py-3 first:pt-0 last:pb-0">
+              <b className="block text-[13px] font-semibold text-slate-900">
+                Validasi Kepabeanan &amp; Lartas
+              </b>
+              <p className="mt-1 mb-0 text-[12px] text-slate-500 leading-relaxed">
+                Konfirmasi HS Code dan regulasi impor negara tujuan bersama PPJK sebelum pengajuan PEB.
+              </p>
+            </div>
+            <div className="py-3 first:pt-0 last:pb-0">
+              <b className="block text-[13px] font-semibold text-slate-900">
+                Otorisasi Harga &amp; Margin
+              </b>
+              <p className="mt-1 mb-0 text-[12px] text-slate-500 leading-relaxed">
+                Perubahan Incoterm atau diskon di atas batas standar wajib disetujui manajemen.
+              </p>
+            </div>
           </div>
         </section>
 
@@ -547,6 +594,8 @@ export function RiskModule({
           })}
         </div>
       </section>
+      </>
+      )}
 
 
     </div>
