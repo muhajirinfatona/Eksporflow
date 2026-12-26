@@ -40,10 +40,10 @@ describe("calculateContainer", () => {
     const calc = calculateContainer(initialShipment);
     expect(calc.byVolume).toBe(2); // 82,8 / 76,3
     expect(calc.byWeight).toBe(2); // 30.120 / 26.600
-    // 40HC hanya muat 20 pallet ISO 120x100 per lantai; 60 pallet perlu 3 unit.
+    // 40HC muat 22 pallet ISO 120x100 per lantai (susunan campur); 60 pallet perlu 3 unit.
     expect(calc.byPallet).toBe(3);
-    expect(calc.palletSlotsPerContainer).toBe(20);
-    expect(calc.packagesPerContainer).toBe(800); // 40 karton per pallet × 20 pallet
+    expect(calc.palletSlotsPerContainer).toBe(22);
+    expect(calc.packagesPerContainer).toBe(880); // 40 karton per pallet × 22 pallet
     expect(calc.packageCapacityByGeometry).toBe(2100);
     expect(calc.packageCapacityByWeight).toBe(2383);
     expect(calc.containers).toBe(3);

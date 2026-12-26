@@ -755,9 +755,7 @@ export function calculateContainer(input: ContainerInput): ContainerCalc {
   const palletSlotsPerUnit = palletizedItems.length
     ? Math.min(
         ...palletizedItems.map((item) =>
-          getPackagingPalletRule(item.packagingType).middlePalletInterval > 0
-            ? standardFloorPallets(input.containerType, item.palletLength, item.palletWidth)
-            : palletSlotsPerContainer(spec, item.palletLength, item.palletWidth),
+          standardFloorPallets(input.containerType, item.palletLength, item.palletWidth),
         ),
       )
     : 0;
