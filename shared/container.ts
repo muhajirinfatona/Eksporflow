@@ -1364,17 +1364,25 @@ export function solveMixedStandardPalletFloor(
   innerW: number,
   itemL: number,
   itemW: number,
+  includeExtraStandardPallets = false,
 ): MixedStandardPalletPlan {
   const safeL = Math.max(1, itemL);
   const safeW = Math.max(1, itemW);
   const L_int = Math.floor(innerL + 0.01);
-  const tiles: Array<{ pL: number; pW: number; type: "120x120" | "120x100" | "120x80"; cap: number }> = [
+  const tiles: Array<{ pL: number; pW: number; type: "120x120" | "120x100" | "120x80" | "110x110" | "80x60"; cap: number }> = [
     { pL: 120, pW: 120, type: "120x120", cap: calcPackagesPerPalletLayer(120, 120, safeL, safeW) },
     { pL: 120, pW: 100, type: "120x100", cap: calcPackagesPerPalletLayer(120, 100, safeL, safeW) },
     { pL: 100, pW: 120, type: "120x100", cap: calcPackagesPerPalletLayer(100, 120, safeL, safeW) },
     { pL: 120, pW: 80, type: "120x80", cap: calcPackagesPerPalletLayer(120, 80, safeL, safeW) },
     { pL: 80, pW: 120, type: "120x80", cap: calcPackagesPerPalletLayer(80, 120, safeL, safeW) },
   ];
+  if (includeExtraStandardPallets) {
+    tiles.push(
+      { pL: 110, pW: 110, type: "110x110", cap: calcPackagesPerPalletLayer(110, 110, safeL, safeW) },
+      { pL: 80, pW: 60, type: "80x60", cap: calcPackagesPerPalletLayer(80, 60, safeL, safeW) },
+      { pL: 60, pW: 80, type: "80x60", cap: calcPackagesPerPalletLayer(60, 80, safeL, safeW) },
+    );
+  }
 
   const solveStrip = (wStrip: number) => {
     const allowed = tiles.filter((t) => t.pW <= wStrip + 0.01 && t.cap > 0);
@@ -1412,16 +1420,30 @@ export function solveMixedStandardPalletFloor(
     return { totalItems: items[L_int], picked };
   };
 
-  const widthPairs: Array<[number, number]> = [
-    [120, 100],
-    [120, 80],
-    [100, 100],
-    [100, 80],
-    [80, 80],
-    [120, 0],
-    [100, 0],
-    [80, 0],
-  ];
+  const widthPairs: Array<[number, number]> = includeExtraStandardPallets
+    ? [
+        [120, Math.max(0, innerW - 120)],
+        [110, Math.max(0, innerW - 110)],
+        [100, Math.max(0, innerW - 100)],
+        [120, 100],
+        [120, 80],
+        [100, 100],
+        [100, 80],
+        [80, 80],
+        [120, 0],
+        [100, 0],
+        [80, 0],
+      ]
+    : [
+        [120, 100],
+        [120, 80],
+        [100, 100],
+        [100, 80],
+        [80, 80],
+        [120, 0],
+        [100, 0],
+        [80, 0],
+      ];
 
   let best: MixedStandardPalletPlan = {
     pallets: [],
@@ -1439,7 +1461,7 @@ export function solveMixedStandardPalletFloor(
     const totalPals = stripA.picked.length + stripB.picked.length;
     if (total > best.totalPerLayer || (total === best.totalPerLayer && totalPals < best.palletCountPerFloor)) {
       const pallets: MixedPalletSlot[] = [];
-      const counts = { p120x120: 0, p120x100: 0, p120x80: 0 };
+      const counts = { p120x120: 0, p120x100: 0, p120x80: 0, p110x110: 0, p80x60: 0 };
       const zA = -innerW / 2 + wA / 2;
       for (const p of stripA.picked) {
         pallets.push({
@@ -1451,10 +1473,12 @@ export function solveMixedStandardPalletFloor(
         });
         if (p.tile.type === "120x120") counts.p120x120 += 1;
         else if (p.tile.type === "120x100") counts.p120x100 += 1;
-        else counts.p120x80 += 1;
+        else if (p.tile.type === "120x80") counts.p120x80 += 1;
+        else if (p.tile.type === "110x110") counts.p110x110 += 1;
+        else counts.p80x60 += 1;
       }
       if (wB > 0) {
-        const zB = -innerW / 2 + wA + wB / 2;
+        const zB = -innerW / 2 + wA + Math.min(wB, 110) / 2;
         for (const p of stripB.picked) {
           pallets.push({
             x: -innerL / 2 + p.xStart + p.tile.pL / 2,
@@ -1465,18 +1489,22 @@ export function solveMixedStandardPalletFloor(
           });
           if (p.tile.type === "120x120") counts.p120x120 += 1;
           else if (p.tile.type === "120x100") counts.p120x100 += 1;
-          else counts.p120x80 += 1;
+          else if (p.tile.type === "120x80") counts.p120x80 += 1;
+          else if (p.tile.type === "110x110") counts.p110x110 += 1;
+          else counts.p80x60 += 1;
         }
       }
       const parts: string[] = [];
       if (counts.p120x120 > 0) parts.push(`${counts.p120x120}×(120×120)`);
       if (counts.p120x100 > 0) parts.push(`${counts.p120x100}×(120×100)`);
       if (counts.p120x80 > 0) parts.push(`${counts.p120x80}×(120×80)`);
+      if (counts.p110x110 > 0) parts.push(`${counts.p110x110}×(110×110)`);
+      if (counts.p80x60 > 0) parts.push(`${counts.p80x60}×(80×60)`);
       best = {
         pallets,
         totalPerLayer: total,
         palletCountPerFloor: pallets.length,
-        countsBySize: counts,
+        countsBySize: { p120x120: counts.p120x120, p120x100: counts.p120x100, p120x80: counts.p120x80 },
         label: `Campur ${parts.join(" + ")}`,
       };
     }

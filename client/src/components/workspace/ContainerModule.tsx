@@ -736,7 +736,7 @@ export function ContainerModule({
       const pW = Math.max(40, first.palletWidth || 100);
       const isCustom117 = Math.abs(pL - 117) <= 1 && Math.abs(pW - 117) <= 1;
       if (!isCustom117 && !isDrumFirst) {
-        const mixed = solveMixedStandardPalletFloor(spec.innerL, spec.innerW, first.length, first.width);
+        const mixed = solveMixedStandardPalletFloor(spec.innerL, spec.innerW, first.length, first.width, true);
         const mixedSpace = mixed.totalPerLayer * cap.layers;
         if (mixedSpace > cap.maxPackagesBySpace) {
           const maxPayload = nextCsc > 0 ? nextCsc : spec.weight;
@@ -1461,7 +1461,7 @@ function Container3DSimulator({
       const isCustom117 = Math.abs(pL - 117) <= 1 && Math.abs(pW - 117) <= 1;
       const isDrumPkg = (first!.packagingType || "").toLowerCase().includes("drum");
       if (!isCustom117 && !isDrumPkg) {
-        const mixed = solveMixedStandardPalletFloor(container.innerL, container.innerW, first!.length, first!.width);
+        const mixed = solveMixedStandardPalletFloor(container.innerL, container.innerW, first!.length, first!.width, true);
         const mixedSpace = mixed.totalPerLayer * primaryFcl.layers;
         if (mixedSpace > primaryFcl.maxPackagesBySpace) {
           const spec = containerSpecs[shipment.containerType] || containerSpecs["20GP"];
@@ -1526,7 +1526,7 @@ function Container3DSimulator({
     const uniformPerLayer = Math.max(1, palletPositions.length) * slotsPerPallet;
 
     if (loadMode === "fcl" && items.length === 1 && !isCustom117 && !isDrumPkg) {
-      const mixed = solveMixedStandardPalletFloor(container.innerL, container.innerW, palletItem.length, palletItem.width);
+      const mixed = solveMixedStandardPalletFloor(container.innerL, container.innerW, palletItem.length, palletItem.width, true);
       if (mixed.pallets.length > 0 && mixed.totalPerLayer > uniformPerLayer) {
         const mixedItemSlots: PalletSlotOffset[] = [];
         for (const mp of mixed.pallets) {
