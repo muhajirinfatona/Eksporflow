@@ -365,8 +365,8 @@ export function TrackingModule({
     <div className="module-stack" style={{ gap: 16 }}>
       {/* Compact Query Bar */}
       <section className="panel panel-padding">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
-          <div className="md:col-span-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1fr_1.15fr_1.45fr_auto] gap-3 items-end">
+          <div>
             <label className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-1.5 block">
               Nomor Kontainer
             </label>
@@ -382,7 +382,7 @@ export function TrackingModule({
             />
           </div>
 
-          <div className="md:col-span-3">
+          <div>
             <label className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-1.5 block">
               Nomor Bill of Lading (B/L)
             </label>
@@ -395,14 +395,14 @@ export function TrackingModule({
             />
           </div>
 
-          <div className="md:col-span-2">
+          <div>
             <label className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-1.5 block">
-              Shipping Line
+              Shipping Line (Pelayaran)
             </label>
             <select
               value={carrier}
               onChange={(e) => setCarrier(e.target.value)}
-              className="w-full h-9 text-xs font-medium bg-slate-50 border border-slate-200 rounded-lg px-2.5 text-slate-900 focus:bg-white focus:border-sky-500 focus:outline-none"
+              className="w-full h-9 text-xs font-medium bg-slate-50 border border-slate-200 rounded-lg px-3 text-slate-900 focus:bg-white focus:border-sky-500 focus:outline-none"
             >
               <option value="Maersk Line & MSC">Maersk Line &amp; MSC</option>
               <option value="CMA CGM">CMA CGM</option>
@@ -413,12 +413,12 @@ export function TrackingModule({
             </select>
           </div>
 
-          <div className="md:col-span-4 flex gap-2">
+          <div className="flex gap-2 sm:col-span-2 lg:col-span-1">
             <button
               type="button"
               onClick={handleSearch}
               disabled={isSearching}
-              className="flex-1 h-9 whitespace-nowrap text-xs font-semibold px-3.5 rounded-lg bg-slate-900 text-white hover:bg-slate-800 disabled:opacity-70 flex items-center justify-center gap-1.5 shadow-sm transition-colors"
+              className="flex-1 lg:flex-initial h-9 whitespace-nowrap text-xs font-semibold px-4 rounded-lg bg-slate-900 text-white hover:bg-slate-800 disabled:opacity-70 flex items-center justify-center gap-1.5 shadow-sm transition-colors"
             >
               {isSearching ? <Loader2 size={14} className="animate-spin" /> : <Search size={14} />}
               {isSearching ? "Melacak..." : "Lacak Kapal"}
@@ -556,8 +556,8 @@ export function TrackingModule({
       </section>
 
       {/* Bottom Grid: Milestone Timeline + Vessel & Container Details */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
-        <section className="panel panel-padding lg:col-span-2">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-stretch">
+        <section className="panel panel-padding lg:col-span-2 flex flex-col">
           <div className="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
             <h3 className="font-bold text-sm text-slate-900 flex items-center gap-2">
               <Clock size={16} className="text-sky-600" />
@@ -566,18 +566,19 @@ export function TrackingModule({
             <span className="text-[11px] font-medium text-slate-500">6 Tahap Pelayaran</span>
           </div>
 
-          <div className="relative border-l-2 border-slate-200 ml-3 pl-5 space-y-3 text-xs">
+          <div className="relative pl-7 space-y-2.5 text-xs flex-1">
+            <div className="absolute left-[11px] top-3 bottom-3 w-0.5 bg-slate-200" />
             {waypoints.map((wp, index) => (
               <div
                 key={index}
-                className={`relative rounded-lg p-2.5 -ml-1 transition-colors ${
+                className={`relative rounded-lg px-3 py-2.5 transition-colors ${
                   wp.status === "current"
                     ? "bg-sky-50 border border-sky-200"
-                    : "hover:bg-slate-50"
+                    : "border border-transparent hover:bg-slate-50"
                 }`}
               >
                 <div
-                  className={`absolute -left-[25px] top-3.5 w-3.5 h-3.5 rounded-full border-2 border-white ${
+                  className={`absolute -left-[22px] top-3.5 w-3.5 h-3.5 rounded-full border-2 border-white ${
                     wp.status === "completed"
                       ? "bg-emerald-500"
                       : wp.status === "current"
@@ -614,7 +615,7 @@ export function TrackingModule({
           </div>
         </section>
 
-        <section className="panel panel-padding space-y-4">
+        <section className="panel panel-padding flex flex-col justify-between gap-4">
           <div className="border-b border-slate-200 pb-3">
             <span className="text-[10px] font-bold uppercase tracking-wider text-sky-700 block">
               VESSEL &amp; BOOKING TELEMETRY
@@ -653,7 +654,7 @@ export function TrackingModule({
             </div>
           </div>
 
-          <div className="pt-2 border-t border-slate-200 grid grid-cols-1 gap-2">
+          <div className="pt-2 border-t border-slate-200 space-y-2">
             <button
               type="button"
               onClick={handleOpenCarrierPortal}
@@ -665,27 +666,41 @@ export function TrackingModule({
               </span>
               <ArrowUpRight size={14} />
             </button>
-            <button
-              type="button"
-              onClick={handleOpenVesselFinder}
-              className="w-full py-2 px-3 rounded-lg border border-sky-200 bg-sky-50 hover:bg-sky-100 text-sky-900 text-xs font-semibold flex items-center justify-between transition-colors"
-            >
-              <span className="flex items-center gap-1.5">
-                <Compass size={14} className="text-sky-600" />
-                Cek AIS Live di VesselFinder
-              </span>
-              <ArrowUpRight size={14} className="text-sky-600" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowUpdateForm((v) => !v)}
-              className="w-full py-2 px-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold flex items-center justify-between transition-colors"
-            >
-              <span className="flex items-center gap-1.5">
-                <Edit3 size={14} className="text-slate-600" />
-                {showUpdateForm ? "Tutup Form Update Posisi" : "Perbarui Posisi / ETA Manual"}
-              </span>
-            </button>
+
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={handleOpenVesselFinder}
+                className="py-2 px-2.5 rounded-lg border border-sky-200 bg-sky-50 hover:bg-sky-100 text-sky-900 text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
+              >
+                <Compass size={13} className="text-sky-600 shrink-0" />
+                VesselFinder AIS
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowUpdateForm((v) => !v)}
+                className="py-2 px-2.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
+              >
+                <Edit3 size={13} className="text-slate-600 shrink-0" />
+                {showUpdateForm ? "Tutup Update" : "Update Posisi"}
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate("scrutiny")}
+                className="py-2 px-2.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
+              >
+                <FileText size={13} className="text-sky-600 shrink-0" />
+                Validasi B/L
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate("shipment")}
+                className="py-2 px-2.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
+              >
+                <Truck size={13} className="text-sky-600 shrink-0" />
+                Logistik
+              </button>
+            </div>
             {showUpdateForm && (
               <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 space-y-2 text-xs">
                 <div>
@@ -741,28 +756,6 @@ export function TrackingModule({
                 </div>
               </div>
             )}
-            <button
-              type="button"
-              onClick={() => navigate("scrutiny")}
-              className="w-full py-2 px-3 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 text-xs font-semibold flex items-center justify-between transition-colors"
-            >
-              <span className="flex items-center gap-1.5">
-                <FileText size={14} className="text-sky-600" />
-                Validasi Dokumen (B/L)
-              </span>
-              <ArrowUpRight size={14} className="text-slate-400" />
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate("shipment")}
-              className="w-full py-2 px-3 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 text-xs font-semibold flex items-center justify-between transition-colors"
-            >
-              <span className="flex items-center gap-1.5">
-                <Truck size={14} className="text-sky-600" />
-                Logistik &amp; Pengiriman
-              </span>
-              <ArrowUpRight size={14} className="text-slate-400" />
-            </button>
           </div>
         </section>
       </div>
