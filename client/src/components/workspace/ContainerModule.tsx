@@ -175,9 +175,9 @@ function computePalletCornerFill(
     const sub = computeContainerLayerSlots(pkL, pkW, safeL, safeW);
     const cx = (pk.x0 + pk.x1) / 2;
     const cz = (pk.z0 + pk.z1) / 2;
-    const skidL = Math.max(20, pkL - 1);
-    const skidW = Math.max(20, pkW - 1);
-    skids.push({ x: cx, z: cz, skidL, skidW });
+    const skidL = Math.min(pkL - 2, sub.usedL + 6);
+    const skidW = Math.min(pkW - 2, sub.usedW + 6);
+    skids.push({ x: cx, z: cz, skidL: Math.max(20, skidL), skidW: Math.max(20, skidW) });
     for (const s of sub.slots) {
       itemSlots.push({ x: cx + s.x, z: cz + s.z, rotated: s.rotated });
     }
@@ -746,12 +746,50 @@ export function ContainerModule({
     : "";
 
   const didAutoUpgradeDrumPalletRef = useRef(false);
+  const lastAutoMixKeyRef = useRef<string>("");
 
   useEffect(() => {
     if (loadMode !== "fcl" || shipment.lineItems.length !== 1) return;
     const first = shipment.lineItems[0];
     const pkgLower = (first?.packagingType || "").toLowerCase();
     const isDrumPkg = pkgLower.includes("drum");
+    const mixCheckKey = `${shipment.containerType}|${primaryLayoutKey}`;
+    if (isDrumPkg && first.palletEnabled && lastAutoMixKeyRef.current !== mixCheckKey) {
+      lastAutoMixKeyRef.current = mixCheckKey;
+      const spec = containerSpecs[shipment.containerType] || containerSpecs["20GP"];
+      const bestRec = recommendPalletConfig(first, shipment.containerType);
+      const bestCap = calculateFullContainerCapacity(
+        shipment.containerType,
+        {
+          ...first,
+          palletLength: bestRec.palletLength,
+          palletWidth: bestRec.palletWidth,
+          palletHeight: bestRec.palletHeight,
+          palletWeight: bestRec.palletWeight,
+        },
+        fclOptions,
+      );
+      const mix = computeMixedDrumFloorPlan(spec.innerL, spec.innerW, shipment.containerType, first.length, first.width);
+      const tiers = Math.max(1, Math.floor((spec.effectiveHeightCm - 2) / (first.height + 15)));
+      const maxPayload = cscPayloadKg > 0 ? cscPayloadKg : spec.weight;
+      const totalPal = mix.pallets.length * tiers;
+      const weightMax = Math.floor(Math.max(0, maxPayload - totalPal * 20 - 50) / Math.max(0.1, first.weight || 1));
+      const mixedMax = Math.min(mix.itemSlots.length * tiers, weightMax);
+      const shouldUseMixed = mixedMax > bestCap.maxPackages;
+      if (shouldUseMixed !== useMixedDrumPallet) {
+        setUseMixedDrumPallet(shouldUseMixed);
+        applyFclToPrimary(
+          shipment.containerType,
+          fieldCorrectionPct,
+          cscPayloadKg,
+          cylinderMethod,
+          allowLayFlat,
+          allowIbcDoubleStack,
+          shouldUseMixed,
+        );
+        return;
+      }
+    }
     if (
       !didAutoUpgradeDrumPalletRef.current &&
       isDrumPkg &&
@@ -1373,7 +1411,7 @@ function Container3DSimulator({
       }, 0),
     [fclVisualMaxPackages, items, loadMode],
   );
-  const previewUnits = Math.min(900, totalPackageCount);
+  const previewUnits = Math.min(6000, totalPackageCount);
   const visualPalletPlan = useMemo(() => {
     const palletItem = items.find(
       (item) => item.palletEnabled && item.palletCount > 0 && !getPackagingPalletRule(item.packagingType).integratedPallet,
