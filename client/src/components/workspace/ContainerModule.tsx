@@ -1,4 +1,4 @@
-import { calculateFullContainerCapacity, containerSpecs, evaluateAllContainersV6, getPackagingPalletRule, PALLET_PRESETS, recommendPalletConfig, standardFloorPallets } from "@shared/container";
+import { calculateFullContainerCapacity, containerSpecs, evaluateAllContainersV6, getPackagingPalletRule, PALLET_PRESETS, recommendPalletConfig, solveMixedStandardPalletFloor, standardFloorPallets } from "@shared/container";
 import { formatNumber } from "@shared/format";
 import type { ScreenId } from "@shared/risk";
 import { emptyLineItem, type ContainerCalc, type LineItem, type Shipment } from "@shared/shipment";
@@ -734,13 +734,16 @@ export function ContainerModule({
     } else if (hasActivePallet && cap.limitingFactor !== "weight") {
       const pL = Math.max(40, first.palletLength || 120);
       const pW = Math.max(40, first.palletWidth || 100);
-      const floorLayout = computeContainerLayerSlots(spec.innerL, spec.innerW, pL, pW);
-      const cornerFill = computePalletCornerFill(floorLayout.pockets, first.length, first.width);
-      if (cornerFill.itemSlots.length > 0) {
-        fullPackages = Math.min(
-          cap.maxPackagesByWeight,
-          cap.maxPackages + cornerFill.itemSlots.length * cap.layers,
-        );
+      const isCustom117 = Math.abs(pL - 117) <= 1 && Math.abs(pW - 117) <= 1;
+      if (!isCustom117 && !isDrumFirst) {
+        const mixed = solveMixedStandardPalletFloor(spec.innerL, spec.innerW, first.length, first.width);
+        const mixedSpace = mixed.totalPerLayer * cap.layers;
+        if (mixedSpace > cap.maxPackagesBySpace) {
+          const maxPayload = nextCsc > 0 ? nextCsc : spec.weight;
+          const weightCap = Math.floor(Math.max(0, maxPayload - mixed.palletCountPerFloor * 20 - 50) / Math.max(0.1, first.weight || 1));
+          fullPackages = Math.min(mixedSpace, weightCap);
+          targetPalletCount = mixed.palletCountPerFloor;
+        }
       }
     }
     const targetPackages =
@@ -1455,13 +1458,20 @@ function Container3DSimulator({
     ) {
       const pL = Math.max(40, first!.palletLength || 120);
       const pW = Math.max(40, first!.palletWidth || 100);
-      const floorLayout = computeContainerLayerSlots(container.innerL, container.innerW, pL, pW);
-      const cornerFill = computePalletCornerFill(floorLayout.pockets, first!.length, first!.width);
-      if (cornerFill.itemSlots.length > 0) {
-        return Math.min(
-          primaryFcl.maxPackagesByWeight,
-          primaryFcl.maxPackages + cornerFill.itemSlots.length * primaryFcl.layers,
-        );
+      const isCustom117 = Math.abs(pL - 117) <= 1 && Math.abs(pW - 117) <= 1;
+      const isDrumPkg = (first!.packagingType || "").toLowerCase().includes("drum");
+      if (!isCustom117 && !isDrumPkg) {
+        const mixed = solveMixedStandardPalletFloor(container.innerL, container.innerW, first!.length, first!.width);
+        const mixedSpace = mixed.totalPerLayer * primaryFcl.layers;
+        if (mixedSpace > primaryFcl.maxPackagesBySpace) {
+          const spec = containerSpecs[shipment.containerType] || containerSpecs["20GP"];
+          const maxPayload =
+            fclOptions?.maxPayloadOverrideKg && fclOptions.maxPayloadOverrideKg > 0
+              ? fclOptions.maxPayloadOverrideKg
+              : spec.weight;
+          const weightCap = Math.floor(Math.max(0, maxPayload - mixed.palletCountPerFloor * 20 - 50) / Math.max(0.1, first!.weight || 1));
+          return Math.min(mixedSpace, weightCap);
+        }
       }
     }
     return primaryFcl.maxPackages;
@@ -1507,16 +1517,50 @@ function Container3DSimulator({
     }
     const pL = Math.max(40, palletItem.palletLength || 120);
     const pW = Math.max(40, palletItem.palletWidth || 100);
+    const isCustom117 = Math.abs(pL - 117) <= 1 && Math.abs(pW - 117) <= 1;
+    const isDrumPkg = palletItem.packagingType.toLowerCase().includes("drum");
     const floorLayout = computeContainerLayerSlots(container.innerL, container.innerW, pL, pW);
     const targetFloorPallets = standardFloorPallets(shipment.containerType, pL, pW);
     const palletPositions = floorLayout.slots.slice(0, targetFloorPallets);
-    const cornerFill =
-      loadMode === "fcl" && items.length === 1
-        ? computePalletCornerFill(floorLayout.pockets, palletItem.length, palletItem.width)
-        : { itemSlots: [], skids: [] };
     const slotsPerPallet = computePalletLayerSlots(pL, pW, palletItem.length, palletItem.width).length;
+    const uniformPerLayer = Math.max(1, palletPositions.length) * slotsPerPallet;
+
+    if (loadMode === "fcl" && items.length === 1 && !isCustom117 && !isDrumPkg) {
+      const mixed = solveMixedStandardPalletFloor(container.innerL, container.innerW, palletItem.length, palletItem.width);
+      if (mixed.pallets.length > 0 && mixed.totalPerLayer > uniformPerLayer) {
+        const mixedItemSlots: PalletSlotOffset[] = [];
+        for (const mp of mixed.pallets) {
+          const localSlots = computePalletLayerSlots(mp.pL, mp.pW, palletItem.length, palletItem.width);
+          for (const ls of localSlots) {
+            mixedItemSlots.push({ x: mp.x + ls.x, z: mp.z + ls.z, rotated: ls.rotated });
+          }
+        }
+        const packagesPerLayer = Math.max(1, mixedItemSlots.length);
+        const layersUsed = Math.max(1, Math.ceil(Math.min(previewUnits, totalPackageCount) / packagesPerLayer));
+        const maxLayersByHeight = Math.max(
+          1,
+          Math.floor((Math.min(container.innerH, containerSpecs[shipment.containerType].doorHeightCm) - (palletItem.palletHeight || 15)) / Math.max(1, palletItem.height)),
+        );
+        return {
+          pL,
+          pW,
+          palletPositions: [] as PalletSlotOffset[],
+          mixedPallets: mixed.pallets,
+          mixedItemSlots,
+          mixedLabel: mixed.label,
+          cornerFill: { itemSlots: [], skids: [] },
+          palletsPerFloor: mixed.pallets.length,
+          slotsPerPallet: Math.round(packagesPerLayer / Math.max(1, mixed.pallets.length)),
+          packagesPerLayer,
+          layersUsed,
+          maxLayersByHeight,
+        };
+      }
+    }
+
+    const cornerFill: { itemSlots: PalletSlotOffset[]; skids: CornerSkid[] } = { itemSlots: [], skids: [] };
     const palletsPerFloor = Math.max(1, palletPositions.length);
-    const packagesPerLayer = Math.max(1, palletsPerFloor * slotsPerPallet + cornerFill.itemSlots.length);
+    const packagesPerLayer = Math.max(1, palletsPerFloor * slotsPerPallet);
     const layersUsed = Math.max(1, Math.ceil(Math.min(previewUnits, totalPackageCount) / packagesPerLayer));
     const maxLayersByHeight = Math.max(
       1,
