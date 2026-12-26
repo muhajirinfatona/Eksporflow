@@ -17,7 +17,36 @@ import {
   Crosshair,
   Maximize2,
   Map as MapIcon,
+  ExternalLink,
+  Edit3,
 } from "lucide-react";
+
+const CARRIER_PORTALS: Record<string, { label: string; getUrl: (c: string, bl: string) => string }> = {
+  "Maersk Line / Mediterranean Shipping Co": {
+    label: "Buka Portal Resmi Maersk",
+    getUrl: (c) => `https://www.maersk.com/tracking/${encodeURIComponent(c.trim())}`,
+  },
+  "CMA CGM": {
+    label: "Buka Portal Resmi CMA CGM",
+    getUrl: (c) => `https://www.cma-cgm.com/ebusiness/tracking/search?Reference=${encodeURIComponent(c.trim())}`,
+  },
+  "COSCO Shipping": {
+    label: "Buka Portal Resmi COSCO",
+    getUrl: () => "https://elines.coscoshipping.com/ebusiness/cargotracking",
+  },
+  "Ocean Network Express (ONE)": {
+    label: "Buka Portal Resmi ONE",
+    getUrl: () => "https://ecomm.one-line.com/one-ecom/manage-shipment/cargo-tracking",
+  },
+  "Hapag-Lloyd": {
+    label: "Buka Portal Resmi Hapag-Lloyd",
+    getUrl: (c) => `https://www.hapag-lloyd.com/en/online-business/track/track-by-container-solution.html?container=${encodeURIComponent(c.trim())}`,
+  },
+  "Evergreen Marine": {
+    label: "Buka Portal Resmi Evergreen",
+    getUrl: () => "https://ct.shipmentlink.com/servlet/TDB1_CargoTracking.do",
+  },
+};
 import { toast } from "sonner";
 import type { Shipment } from "@shared/shipment";
 import type { ScreenId } from "@shared/risk";
@@ -85,22 +114,26 @@ export function TrackingModule({
   const [isSearching, setIsSearching] = useState<boolean>(false);
   const [isCopied, setIsCopied] = useState<boolean>(false);
   const [mapStyle, setMapStyle] = useState<MapStyleMode>("street");
+  const [showUpdateForm, setShowUpdateForm] = useState<boolean>(false);
+  const [vesselName, setVesselName] = useState<string>("MV MAERSK MC-KINNEY MOLLER");
+  const [voyageNumber, setVoyageNumber] = useState<string>("2408W");
+  const [shipLat, setShipLat] = useState<number>(12.4705);
+  const [shipLon, setShipLon] = useState<number>(44.3172);
+  const [etaDate, setEtaDate] = useState<string>("28 Nov 2026 · 14:00 CET");
 
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
   const tileLayerRef = useRef<L.TileLayer | null>(null);
   const overlayLayerRef = useRef<L.TileLayer | null>(null);
+  const shipMarkerRef = useRef<L.Marker | null>(null);
 
   const originPort = shipment.namedPlace || "Tanjung Priok, Jakarta (IDTPP)";
   const destPort = shipment.destination || "Port of Rotterdam, Belanda (NLRTM)";
-  const vesselName = "MV MAERSK MC-KINNEY MOLLER";
-  const voyageNumber = "2408W";
   const speedKnots = "18.4 kts";
   const heading = "312° (NW)";
-  const coordinates = "12° 28' 14\" N, 44° 19' 02\" E";
+  const coordinates = `${shipLat.toFixed(4)}°, ${shipLon.toFixed(4)}°`;
   const seaZone = "Gulf of Aden / Red Sea Approach";
   const weather = "Moderate · Wave 1.4m · Wind 14 kts ENE";
-  const etaDate = "28 Nov 2026 · 14:00 CET";
   const remainingDistance = "2,640 NM";
   const progressPercent = 68;
 
@@ -228,7 +261,7 @@ export function TrackingModule({
       iconSize: [30, 30],
       iconAnchor: [15, 15],
     });
-    L.marker([12.4705, 44.3172], { icon: shipIcon })
+    shipMarkerRef.current = L.marker([shipLat, shipLon], { icon: shipIcon })
       .addTo(map)
       .bindPopup(
         `<b>${vesselName}</b><br/>Voyage: ${voyageNumber}<br/>Posisi: ${coordinates}<br/>Kecepatan: ${speedKnots} · ${heading}`
@@ -241,9 +274,20 @@ export function TrackingModule({
     return () => {
       map.remove();
       mapInstanceRef.current = null;
+      shipMarkerRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Live update ship marker when coordinates / vessel info change
+  useEffect(() => {
+    const marker = shipMarkerRef.current;
+    if (!marker) return;
+    marker.setLatLng([shipLat, shipLon]);
+    marker.setPopupContent(
+      `<b>${vesselName}</b><br/>Voyage: ${voyageNumber}<br/>Posisi: ${coordinates}<br/>Kecepatan: ${speedKnots} · ${heading}`
+    );
+  }, [shipLat, shipLon, vesselName, voyageNumber, coordinates]);
 
   // Switch tile layers when mapStyle changes
   useEffect(() => {
@@ -274,7 +318,21 @@ export function TrackingModule({
   }, [mapStyle]);
 
   const handleFocusShip = () => {
-    mapInstanceRef.current?.flyTo([12.4705, 44.3172], 6, { duration: 0.9 });
+    mapInstanceRef.current?.flyTo([shipLat, shipLon], 6, { duration: 0.9 });
+  };
+
+  const handleOpenCarrierPortal = () => {
+    const portal = CARRIER_PORTALS[carrier] || CARRIER_PORTALS["Maersk Line / Mediterranean Shipping Co"];
+    navigator.clipboard.writeText(containerNumber || blNumber);
+    toast.success("Nomor Kontainer Disalin ke Clipboard", {
+      description: `Membuka ${portal.label} — tinggal paste nomor jika diminta.`,
+    });
+    window.open(portal.getUrl(containerNumber, blNumber), "_blank", "noopener,noreferrer");
+  };
+
+  const handleOpenVesselFinder = () => {
+    const url = `https://www.vesselfinder.com/vessels?name=${encodeURIComponent(vesselName)}`;
+    window.open(url, "_blank", "noopener,noreferrer");
   };
 
   const handleFitFullRoute = () => {
@@ -597,6 +655,93 @@ export function TrackingModule({
           </div>
 
           <div className="pt-2 border-t border-slate-200 grid grid-cols-1 gap-2">
+            <button
+              type="button"
+              onClick={handleOpenCarrierPortal}
+              className="w-full py-2 px-3 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold flex items-center justify-between shadow-sm transition-colors"
+            >
+              <span className="flex items-center gap-1.5">
+                <ExternalLink size={14} />
+                {(CARRIER_PORTALS[carrier] || CARRIER_PORTALS["Maersk Line / Mediterranean Shipping Co"]).label}
+              </span>
+              <ArrowUpRight size={14} />
+            </button>
+            <button
+              type="button"
+              onClick={handleOpenVesselFinder}
+              className="w-full py-2 px-3 rounded-lg border border-sky-200 bg-sky-50 hover:bg-sky-100 text-sky-900 text-xs font-semibold flex items-center justify-between transition-colors"
+            >
+              <span className="flex items-center gap-1.5">
+                <Compass size={14} className="text-sky-600" />
+                Cek AIS Live di VesselFinder
+              </span>
+              <ArrowUpRight size={14} className="text-sky-600" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowUpdateForm((v) => !v)}
+              className="w-full py-2 px-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold flex items-center justify-between transition-colors"
+            >
+              <span className="flex items-center gap-1.5">
+                <Edit3 size={14} className="text-slate-600" />
+                {showUpdateForm ? "Tutup Form Update Posisi" : "Perbarui Posisi / ETA Manual"}
+              </span>
+            </button>
+            {showUpdateForm && (
+              <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 space-y-2 text-xs">
+                <div>
+                  <label className="text-[10px] font-semibold text-slate-500 block mb-1">Nama Kapal</label>
+                  <input
+                    type="text"
+                    value={vesselName}
+                    onChange={(e) => setVesselName(e.target.value)}
+                    className="w-full h-8 px-2 rounded border border-slate-200 bg-white font-mono text-xs"
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="text-[10px] font-semibold text-slate-500 block mb-1">Latitude</label>
+                    <input
+                      type="number"
+                      step="0.01"
+                      value={shipLat}
+                      onChange={(e) => setShipLat(Number(e.target.value) || 0)}
+                      className="w-full h-8 px-2 rounded border border-slate-200 bg-white font-mono text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[10px] font-semibold text-slate-500 block mb-1">Longitude</label>
+                    <input
+                      type="number"
+                      step="0.01"
+                      value={shipLon}
+                      onChange={(e) => setShipLon(Number(e.target.value) || 0)}
+                      className="w-full h-8 px-2 rounded border border-slate-200 bg-white font-mono text-xs"
+                    />
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="text-[10px] font-semibold text-slate-500 block mb-1">Voyage</label>
+                    <input
+                      type="text"
+                      value={voyageNumber}
+                      onChange={(e) => setVoyageNumber(e.target.value)}
+                      className="w-full h-8 px-2 rounded border border-slate-200 bg-white font-mono text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[10px] font-semibold text-slate-500 block mb-1">ETA</label>
+                    <input
+                      type="text"
+                      value={etaDate}
+                      onChange={(e) => setEtaDate(e.target.value)}
+                      className="w-full h-8 px-2 rounded border border-slate-200 bg-white font-mono text-xs"
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
             <button
               type="button"
               onClick={() => navigate("scrutiny")}
