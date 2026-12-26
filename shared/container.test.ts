@@ -5,6 +5,7 @@ import {
   calculateContainer,
   calculateFullContainerCapacity,
   calculateStuffingOptimizationMatrix,
+  containerSpecs,
   evaluateAllContainersV6,
   getPackagingPreset,
   getPackagingPalletRule,
@@ -12,6 +13,7 @@ import {
   recommendPalletConfig,
   checkPalletCompliance,
   resolveUncefactCode,
+  solveMixedStandardPalletFloor,
 } from "./container";
 import { initialShipment } from "./shipment";
 
@@ -468,5 +470,49 @@ describe("resolveUncefactCode & Packaging Presets", () => {
     expect(sackByType("45HC").palletMax).toBe(1096);
     expect(sackByType("20RF").palletMax).toBe(611);
     expect(sackByType("40RF").palletMax).toBe(1170);
+  });
+
+  it("audit seluruh preset kemasan di ke-6 kontainer: bebas overlap, dalam batas dimensi, dan VGM valid", () => {
+    const cts = ["20GP", "40GP", "40HC", "45HC", "20RF", "40RF"] as const;
+    for (const p of PACKAGING_PRESETS) {
+      if (p.id === "custom-package") continue;
+      const weight = p.recommendedMaxPayloadKg || 20;
+      const item = {
+        packagingType: p.name,
+        length: p.length,
+        width: p.width,
+        height: p.height,
+        weight,
+        palletEnabled: true,
+        palletLength: 120,
+        palletWidth: 100,
+        palletHeight: 15,
+        palletWeight: 20,
+      };
+      const v6 = evaluateAllContainersV6(item);
+      expect(v6).toHaveLength(6);
+      for (const ct of cts) {
+        const spec = containerSpecs[ct];
+        const row = v6.find((r) => r.containerType === ct)!;
+        expect(row.looseMax).toBeGreaterThan(0);
+        expect(row.palletMax).toBeGreaterThan(0);
+        expect(row.bestMax).toBeGreaterThanOrEqual(Math.max(row.looseMax, row.palletMax));
+        expect(row.looseVgmKg).toBeLessThanOrEqual(spec.grossKg);
+        expect(row.palletVgmKg).toBeLessThanOrEqual(spec.grossKg);
+
+        const mix = solveMixedStandardPalletFloor(spec.innerL, spec.innerW, p.length, p.width, true);
+        for (let i = 0; i < mix.pallets.length; i += 1) {
+          const a = mix.pallets[i];
+          expect(Math.abs(a.x) + a.pL / 2).toBeLessThanOrEqual(spec.innerL / 2 + 0.05);
+          expect(Math.abs(a.z) + a.pW / 2).toBeLessThanOrEqual(spec.innerW / 2 + 0.05);
+          for (let j = i + 1; j < mix.pallets.length; j += 1) {
+            const b = mix.pallets[j];
+            const ox = Math.min(a.x + a.pL / 2, b.x + b.pL / 2) - Math.max(a.x - a.pL / 2, b.x - b.pL / 2);
+            const oz = Math.min(a.z + a.pW / 2, b.z + b.pW / 2) - Math.max(a.z - a.pW / 2, b.z - b.pW / 2);
+            expect(ox > 0.05 && oz > 0.05).toBe(false);
+          }
+        }
+      }
+    }
   });
 });
