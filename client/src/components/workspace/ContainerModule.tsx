@@ -203,8 +203,8 @@ function computePalletCornerFill(
 
     if (!bestPick) continue;
     const { effPL, effPW, nx, nz, localSlots } = bestPick;
-    const startX = pk.x0 + (pkL - nx * effPL) / 2;
-    const startZ = pk.z0 + (pkW - nz * effPW) / 2;
+    const startX = pk.x0;
+    const startZ = pk.z0;
     for (let ix = 0; ix < nx; ix += 1) {
       for (let iz = 0; iz < nz; iz += 1) {
         const px = startX + effPL * (ix + 0.5);
@@ -571,7 +571,11 @@ function computePalletLayerSlots(
 
   const opt1 = evalOrientation(itemL, itemW, false);
   const opt2 = evalOrientation(itemW, itemL, true);
-  const best = opt2.length > opt1.length ? opt2 : opt1;
+  const stripOpt = computeContainerLayerSlots(pL, pW, itemL, itemW).slots;
+  let best = opt2.length > opt1.length ? opt2 : opt1;
+  if (stripOpt.length > best.length) {
+    best = stripOpt;
+  }
   return best.length > 0 ? best : [{ x: 0, z: 0, rotated: false }];
 }
 
