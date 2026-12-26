@@ -57,7 +57,7 @@ export function DocumentScrutinyModule({
   const forwarderName =
     shipment.vesselName?.trim()
       ? `Forwarder · Vessel ${shipment.vesselName.trim()}`
-      : "Mediterranean Shipping Company (MSC) / Freight Forwarder";
+      : "MSC / Freight Forwarder";
   const internalGrossWeightKg = Math.round(container.totalWeight || 24800);
   const blGrossWeight = draftBlResolved
     ? `${internalGrossWeightKg.toLocaleString("en-US")} kg`
@@ -270,26 +270,17 @@ export function DocumentScrutinyModule({
         <div className="module-stack" style={{ gap: 14 }}>
           {/* Alert Notifikasi Revisi Otomatis Sebelum Kunci Final */}
           {issueCount > 0 && (
-            <section
-              className="panel panel-padding"
-              style={{
-                background: "#fef2f2",
-                borderColor: "#fca5a5",
-                display: "flex",
-                flexWrap: "wrap",
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: 12,
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "center", gap: 10, maxWidth: 680 }}>
-                <BellRing size={17} style={{ color: "#dc2626", flexShrink: 0 }} />
-                <div style={{ fontSize: 12.5, color: "#7f1d1d", lineHeight: 1.45 }}>
-                  <b>{issueCount} ketidaksesuaian</b> pada Draft B/L{" "}
-                  <span className="mono-code">{draftBlNumber}</span> — kirim koreksi sebelum Final B/L diterbitkan.
+            <section className="panel panel-padding border-l-4 border-l-red-500 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3 max-w-2xl">
+                <div className="w-8 h-8 rounded-lg bg-red-50 border border-red-100 flex items-center justify-center shrink-0">
+                  <BellRing size={16} className="text-red-600" />
+                </div>
+                <div className="text-[13px] text-slate-700 leading-snug">
+                  <b className="text-slate-900">{issueCount} ketidaksesuaian</b> pada Draft B/L{" "}
+                  <span className="mono-code text-slate-900 font-semibold">{draftBlNumber}</span> — kirim koreksi sebelum Final B/L diterbitkan.
                 </div>
               </div>
-              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <div className="flex items-center gap-2">
                 <button
                   type="button"
                   className="save-button"
@@ -378,112 +369,92 @@ export function DocumentScrutinyModule({
               </div>
             </div>
 
-            <div className="module-stack" style={{ gap: 10 }}>
-              {discrepancies.map((disc) => {
-                const bg =
-                  disc.severity === "error"
-                    ? "#fef2f2"
-                    : disc.severity === "warning"
-                      ? "#fffbeb"
-                      : "#f0fdf4";
-                const border =
-                  disc.severity === "error"
-                    ? "#fca5a5"
-                    : disc.severity === "warning"
-                      ? "#fcd34d"
-                      : "#86efac";
+            <div className="border border-slate-200 rounded-xl overflow-x-auto bg-white">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    <th className="py-2.5 px-4">Parameter &amp; Catatan</th>
+                    <th className="py-2.5 px-4">Data Internal (CI / PL)</th>
+                    <th className="py-2.5 px-4">Draft B/L</th>
+                    <th className="py-2.5 px-4">Status &amp; Risiko</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200 text-[12.5px]">
+                  {discrepancies.map((disc) => {
+                    const badgeClass =
+                      disc.severity === "error"
+                        ? "bg-red-50 text-red-700 border-red-200"
+                        : disc.severity === "warning"
+                          ? "bg-amber-50 text-amber-800 border-amber-200"
+                          : "bg-emerald-50 text-emerald-700 border-emerald-200";
+                    const draftValueClass =
+                      disc.severity === "error"
+                        ? "text-red-600"
+                        : disc.severity === "warning"
+                          ? "text-amber-700"
+                          : "text-emerald-700";
 
-                return (
-                  <div
-                    key={disc.id}
-                    style={{
-                      padding: 14,
-                      borderRadius: 10,
-                      background: bg,
-                      border: `1px solid ${border}`,
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: 10,
-                    }}
-                  >
-                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
-                      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                        <StatusPill
-                          tone={
-                            disc.severity === "error"
-                              ? "red"
-                              : disc.severity === "warning"
-                                ? "amber"
-                                : "green"
-                          }
-                        >
-                          {disc.severity === "error" ? (
-                            <AlertTriangle size={11} />
-                          ) : disc.severity === "warning" ? (
-                            <Info size={11} />
-                          ) : (
-                            <CheckCircle2 size={11} />
-                          )}
-                          {disc.severity === "error"
-                            ? "Kritis"
-                            : disc.severity === "warning"
-                              ? "Perlu Revisi"
-                              : "Cocok"}
-                        </StatusPill>
-                        <b style={{ fontSize: 13.5, color: "#0f172a" }}>{disc.field}</b>
-                      </div>
-
-                      <span
-                        style={{
-                          padding: "4px 10px",
-                          borderRadius: 6,
-                          background: "#ffffff",
-                          border: "1px solid #e2e8f0",
-                          fontSize: 11,
-                          color: disc.severity === "pass" ? "#047857" : "#991b1b",
-                          fontWeight: 600,
-                          display: "inline-flex",
-                          alignItems: "center",
-                          gap: 5,
-                        }}
+                    return (
+                      <tr
+                        key={disc.id}
+                        className={
+                          disc.severity === "error"
+                            ? "bg-red-50/20 hover:bg-slate-50/70 transition-colors"
+                            : "hover:bg-slate-50/70 transition-colors"
+                        }
                       >
-                        <ShieldAlert size={12} />
-                        {disc.demurrageRisk}
-                      </span>
-                    </div>
-
-                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, fontSize: 12 }}>
-                      <div style={{ background: "#ffffff", padding: "8px 10px", borderRadius: 6, border: "1px solid #e2e8f0" }}>
-                        <span style={{ color: "#64748b", display: "block", fontSize: 11 }}>
-                          Data Internal (CI / PL)
-                        </span>
-                        <b className="mono-code" style={{ color: "#0f172a" }}>
-                          {disc.internalValue}
-                        </b>
-                      </div>
-                      <div style={{ background: "#ffffff", padding: "8px 10px", borderRadius: 6, border: "1px solid #e2e8f0" }}>
-                        <span style={{ color: "#64748b", display: "block", fontSize: 11 }}>
-                          Draft B/L
-                        </span>
-                        <b
-                          className="mono-code"
-                          style={{
-                            color:
-                              disc.severity === "error"
-                                ? "#dc2626"
+                        <td className="py-3.5 px-4 align-top max-w-xs">
+                          <div className="font-semibold text-slate-900">{disc.field}</div>
+                          <p className="mt-1 mb-0 text-[11.5px] text-slate-500 leading-relaxed">
+                            {disc.description}
+                          </p>
+                        </td>
+                        <td className="py-3.5 px-4 align-top">
+                          <span className="mono-code font-semibold text-slate-800">
+                            {disc.internalValue}
+                          </span>
+                        </td>
+                        <td className="py-3.5 px-4 align-top">
+                          <span className={`mono-code font-semibold ${draftValueClass}`}>
+                            {disc.draftBlValue}
+                          </span>
+                        </td>
+                        <td className="py-3.5 px-4 align-top">
+                          <div className="flex flex-col items-start gap-1.5">
+                            <span
+                              className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[11px] font-semibold ${badgeClass}`}
+                            >
+                              {disc.severity === "error" ? (
+                                <AlertTriangle size={11} />
+                              ) : disc.severity === "warning" ? (
+                                <Info size={11} />
+                              ) : (
+                                <CheckCircle2 size={11} />
+                              )}
+                              {disc.severity === "error"
+                                ? "Kritis"
                                 : disc.severity === "warning"
-                                  ? "#b45309"
-                                  : "#047857",
-                          }}
-                        >
-                          {disc.draftBlValue}
-                        </b>
-                      </div>
-                    </div>
-                    <p style={{ margin: 0, fontSize: 12, color: "#475569" }}>{disc.description}</p>
-                  </div>
-                );
-              })}
+                                  ? "Perlu Revisi"
+                                  : "Cocok"}
+                            </span>
+                            <span className="inline-flex items-center gap-1 text-[11px] text-slate-500 leading-snug">
+                              <ShieldAlert
+                                size={11}
+                                className={
+                                  disc.severity === "pass"
+                                    ? "text-emerald-600 shrink-0"
+                                    : "text-red-500 shrink-0"
+                                }
+                              />
+                              <span>{disc.demurrageRisk}</span>
+                            </span>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
           </section>
         </div>
