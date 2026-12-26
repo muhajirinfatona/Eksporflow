@@ -107,38 +107,87 @@ export function RiskModule({
     updatePreShipmentSchedule({ completedIds: next });
   };
 
+  const statusMeta =
+    riskLevel === "Review complete — verify"
+      ? {
+          title: "Siap Pengapalan — Verifikasi Akhir",
+          badge: "Risiko Terkendali",
+          accentBorder: "border-l-emerald-600",
+          badgeClass: "bg-emerald-50 text-emerald-700 border-emerald-200",
+          barClass: "bg-emerald-600",
+          scoreText: "text-emerald-700",
+        }
+      : riskLevel === "Review required"
+        ? {
+            title: "Perlu Tinjauan Kontrol",
+            badge: "Perlu Tinjauan",
+            accentBorder: "border-l-amber-500",
+            badgeClass: "bg-amber-50 text-amber-800 border-amber-200",
+            barClass: "bg-amber-500",
+            scoreText: "text-amber-700",
+          }
+        : {
+            title: "Perlu Perhatian Tinggi",
+            badge: "Prioritas Tinggi",
+            accentBorder: "border-l-red-500",
+            badgeClass: "bg-red-50 text-red-700 border-red-200",
+            barClass: "bg-red-500",
+            scoreText: "text-red-600",
+          };
+
+  const refLabel = shipment.reference?.trim() || "Transaksi Aktif";
+
   return (
     <div className="module-stack">
-      <div
-        className={`risk-hero ${
-          riskLevel === "Review complete — verify"
-            ? "safe"
-            : riskLevel === "Review required"
-              ? "review"
-              : "high"
-        }`}
+      <section
+        className={`panel panel-padding border-l-4 ${statusMeta.accentBorder} flex flex-wrap items-center justify-between gap-4`}
       >
-        <div>
-          <span className="eyebrow light">EXPORT RISK CONTROL · REVIEW &amp; EVIDENCE</span>
-          <h2>{riskLevel}</h2>
-          <p>
-            {passed} dari {total} kontrol internal terpenuhi untuk transaksi {shipment.reference}.
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="eyebrow">KONTROL RISIKO EKSPOR</span>
+            <span
+              className={`inline-flex items-center px-2.5 py-0.5 rounded-full border text-[11px] font-semibold ${statusMeta.badgeClass}`}
+            >
+              {statusMeta.badge}
+            </span>
+          </div>
+          <h2 className="mt-1.5 mb-1 text-lg font-bold text-slate-900">{statusMeta.title}</h2>
+          <p className="m-0 text-[13px] text-slate-600">
+            <b className="text-slate-900">{passed} dari {total}</b> kontrol internal terpenuhi untuk{" "}
+            <span className="font-semibold text-slate-800">{refLabel}</span>.
           </p>
         </div>
-        <div className="risk-score">
-          <strong>{readinessPercent}%</strong>
-          <span>Skor Kontrol</span>
+
+        <div className="flex items-center gap-4 shrink-0 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3">
+          <div className="w-28">
+            <div className="flex items-center justify-between text-[11px] text-slate-500 mb-1.5">
+              <span>Kesiapan</span>
+              <span className="font-semibold text-slate-700">{passed}/{total}</span>
+            </div>
+            <div className="h-2 w-full rounded-full bg-slate-200 overflow-hidden">
+              <div
+                className={`h-full rounded-full transition-all ${statusMeta.barClass}`}
+                style={{ width: `${readinessPercent}%` }}
+              />
+            </div>
+          </div>
+          <div className="text-right border-l border-slate-200 pl-4">
+            <strong className={`block text-2xl font-bold leading-none ${statusMeta.scoreText}`}>
+              {readinessPercent}%
+            </strong>
+            <span className="block mt-1 text-[11px] text-slate-500 font-medium">Skor Kontrol</span>
+          </div>
         </div>
-      </div>
+      </section>
 
       <div className="content-grid two-thirds">
         <section className="panel panel-padding">
           <div className="panel-head">
             <div>
-              <span className="eyebrow">PRE-DEPARTURE CHECKS</span>
+              <span className="eyebrow">PEMERIKSAAN PRA-PENGAPALAN</span>
               <h3>Temuan aktif &amp; alasan sumber</h3>
             </div>
-            <ShieldAlert size={19} className="panel-spark" />
+            <ShieldAlert size={18} className="panel-spark" />
           </div>
           <div className="risk-list">
             {checks.map((check) => (
@@ -155,9 +204,15 @@ export function RiskModule({
                   <b>{check.label}</b>
                   <small>{check.detail}</small>
                 </span>
-                <StatusPill tone={check.ok ? "green" : "amber"}>
+                <span
+                  className={`inline-flex items-center px-2.5 py-0.5 rounded-full border text-[11px] font-semibold shrink-0 ${
+                    check.ok
+                      ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                      : "bg-amber-50 text-amber-800 border-amber-200"
+                  }`}
+                >
                   {check.ok ? "Sesuai" : "Tinjau"}
-                </StatusPill>
+                </span>
                 <ChevronRight size={15} />
               </button>
             ))}
@@ -167,26 +222,42 @@ export function RiskModule({
         <section className="panel panel-padding">
           <div className="panel-head">
             <div>
-              <span className="eyebrow">RISK PLAYBOOK</span>
+              <span className="eyebrow">PANDUAN OPERASIONAL</span>
               <h3>Guardrails operasional ekspor</h3>
             </div>
           </div>
-          <div className="guardrail-list">
-            <div>
-              <b>Konsistensi Dokumen (3-Way Check)</b>
-              <p>Pastikan kuantitas, HS Code, dan pelabuhan tujuan identik di Invoice, Packing List, dan B/L.</p>
+          <div className="divide-y divide-slate-100">
+            <div className="py-3 first:pt-0 last:pb-0">
+              <b className="block text-[13px] font-semibold text-slate-900">
+                Konsistensi Dokumen (3-Way Check)
+              </b>
+              <p className="mt-1 mb-0 text-[12px] text-slate-500 leading-relaxed">
+                Pastikan kuantitas, HS Code, dan pelabuhan tujuan identik di Invoice, Packing List, dan B/L.
+              </p>
             </div>
-            <div>
-              <b>Dokumentasi Stuffing &amp; Segel</b>
-              <p>Simpan foto kontainer dan nomor seal resmi untuk perlindungan klaim asuransi.</p>
+            <div className="py-3 first:pt-0 last:pb-0">
+              <b className="block text-[13px] font-semibold text-slate-900">
+                Dokumentasi Stuffing &amp; Segel
+              </b>
+              <p className="mt-1 mb-0 text-[12px] text-slate-500 leading-relaxed">
+                Simpan foto kontainer dan nomor seal resmi untuk perlindungan klaim asuransi.
+              </p>
             </div>
-            <div>
-              <b>Validasi Kepabeanan &amp; Lartas</b>
-              <p>Konfirmasi HS Code dan regulasi impor negara tujuan bersama PPJK sebelum pengajuan PEB.</p>
+            <div className="py-3 first:pt-0 last:pb-0">
+              <b className="block text-[13px] font-semibold text-slate-900">
+                Validasi Kepabeanan &amp; Lartas
+              </b>
+              <p className="mt-1 mb-0 text-[12px] text-slate-500 leading-relaxed">
+                Konfirmasi HS Code dan regulasi impor negara tujuan bersama PPJK sebelum pengajuan PEB.
+              </p>
             </div>
-            <div>
-              <b>Otorisasi Harga &amp; Margin</b>
-              <p>Perubahan Incoterm atau diskon di atas batas standar wajib disetujui manajemen.</p>
+            <div className="py-3 first:pt-0 last:pb-0">
+              <b className="block text-[13px] font-semibold text-slate-900">
+                Otorisasi Harga &amp; Margin
+              </b>
+              <p className="mt-1 mb-0 text-[12px] text-slate-500 leading-relaxed">
+                Perubahan Incoterm atau diskon di atas batas standar wajib disetujui manajemen.
+              </p>
             </div>
           </div>
         </section>
@@ -196,7 +267,7 @@ export function RiskModule({
         <section className="panel panel-padding">
           <div className="panel-head">
             <div>
-              <span className="eyebrow">LEGAL REVIEW GATE</span>
+              <span className="eyebrow">VERIFIKASI LEGAL &amp; KEPATUHAN</span>
               <h3>Checklist Verifikasi Internal</h3>
             </div>
             <ShieldCheck size={18} className="panel-spark" />
@@ -213,9 +284,15 @@ export function RiskModule({
                   <b>{item.label}</b>
                   <small>{item.detail}</small>
                 </span>
-                <StatusPill tone={legalChecklist[item.key] ? "green" : "amber"}>
-                  {legalChecklist[item.key] ? "Checked" : "Review"}
-                </StatusPill>
+                <span
+                  className={`inline-flex items-center px-2.5 py-0.5 rounded-full border text-[11px] font-semibold shrink-0 ${
+                    legalChecklist[item.key]
+                      ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                      : "bg-amber-50 text-amber-800 border-amber-200"
+                  }`}
+                >
+                  {legalChecklist[item.key] ? "Terverifikasi" : "Tinjau"}
+                </span>
               </label>
             ))}
           </div>
@@ -224,8 +301,8 @@ export function RiskModule({
         <section className="panel panel-padding">
           <div className="panel-head">
             <div>
-              <span className="eyebrow">BUYER / PO EVIDENCE</span>
-              <h3>Bukti Dokumen Transaksi</h3>
+              <span className="eyebrow">BUKTI DOKUMEN TRANSAKSI</span>
+              <h3>Kelengkapan Arsip Buyer &amp; PO</h3>
             </div>
             <FileSearch size={18} className="panel-spark" />
           </div>
@@ -240,9 +317,15 @@ export function RiskModule({
                     : "Tambahkan berkas PO dengan nama file yang jelas."}
                 </small>
               </span>
-              <StatusPill tone={hasPoEvidence ? "green" : "amber"}>
+              <span
+                className={`inline-flex items-center px-2.5 py-0.5 rounded-full border text-[11px] font-semibold shrink-0 ${
+                  hasPoEvidence
+                    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                    : "bg-amber-50 text-amber-800 border-amber-200"
+                }`}
+              >
                 {hasPoEvidence ? "Tercatat" : "Belum"}
-              </StatusPill>
+              </span>
             </div>
             <div className={hasEmailEvidence ? "verified" : "pending"}>
               <MessageCircle size={15} />
@@ -254,9 +337,15 @@ export function RiskModule({
                     : "Tambahkan export email atau konfirmasi tertulis buyer."}
                 </small>
               </span>
-              <StatusPill tone={hasEmailEvidence ? "green" : "amber"}>
+              <span
+                className={`inline-flex items-center px-2.5 py-0.5 rounded-full border text-[11px] font-semibold shrink-0 ${
+                  hasEmailEvidence
+                    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                    : "bg-amber-50 text-amber-800 border-amber-200"
+                }`}
+              >
                 {hasEmailEvidence ? "Tercatat" : "Belum"}
-              </StatusPill>
+              </span>
             </div>
           </div>
           <label className="upload-button screening-upload">
@@ -409,8 +498,8 @@ export function RiskModule({
       <section className="panel panel-padding">
         <div className="panel-head">
           <div>
-            <span className="eyebrow">AUDIT SNAPSHOT</span>
-            <h3>Ringkasan kontrol {shipment.reference}</h3>
+            <span className="eyebrow">RINGKASAN AUDIT</span>
+            <h3>Ringkasan kontrol {refLabel}</h3>
           </div>
           <span className="muted-note">
             Penawaran aktif {formatMoney(pricing.active.offer, shipment.currency)}
