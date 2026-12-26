@@ -180,7 +180,7 @@ export function RiskModule({
         </div>
       </section>
 
-      <div className="content-grid two-thirds">
+      <div className="content-grid two-thirds items-start">
         <section className="panel panel-padding">
           <div className="panel-head">
             <div>
@@ -205,7 +205,7 @@ export function RiskModule({
                   <small>{check.detail}</small>
                 </span>
                 <span
-                  className={`inline-flex items-center px-2.5 py-0.5 rounded-full border text-[11px] font-semibold shrink-0 ${
+                  className={`inline-flex items-center px-2.5 py-0.5 rounded-full border text-[11px] font-semibold shrink-0 whitespace-nowrap ${
                     check.ok
                       ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                       : "bg-amber-50 text-amber-800 border-amber-200"
@@ -219,51 +219,116 @@ export function RiskModule({
           </div>
         </section>
 
-        <section className="panel panel-padding">
-          <div className="panel-head">
-            <div>
-              <span className="eyebrow">PANDUAN OPERASIONAL</span>
-              <h3>Guardrails operasional ekspor</h3>
+        <div className="module-stack">
+          <section className="panel panel-padding">
+            <div className="panel-head">
+              <div>
+                <span className="eyebrow">PANDUAN OPERASIONAL</span>
+                <h3>Guardrails operasional ekspor</h3>
+              </div>
             </div>
-          </div>
-          <div className="divide-y divide-slate-100">
-            <div className="py-3 first:pt-0 last:pb-0">
-              <b className="block text-[13px] font-semibold text-slate-900">
-                Konsistensi Dokumen (3-Way Check)
-              </b>
-              <p className="mt-1 mb-0 text-[12px] text-slate-500 leading-relaxed">
-                Pastikan kuantitas, HS Code, dan pelabuhan tujuan identik di Invoice, Packing List, dan B/L.
-              </p>
+            <div className="divide-y divide-slate-100">
+              <div className="py-3 first:pt-0 last:pb-0">
+                <b className="block text-[13px] font-semibold text-slate-900">
+                  Konsistensi Dokumen (3-Way Check)
+                </b>
+                <p className="mt-1 mb-0 text-[12px] text-slate-500 leading-relaxed">
+                  Pastikan kuantitas, HS Code, dan pelabuhan tujuan identik di Invoice, Packing List, dan B/L.
+                </p>
+              </div>
+              <div className="py-3 first:pt-0 last:pb-0">
+                <b className="block text-[13px] font-semibold text-slate-900">
+                  Dokumentasi Stuffing &amp; Segel
+                </b>
+                <p className="mt-1 mb-0 text-[12px] text-slate-500 leading-relaxed">
+                  Simpan foto kontainer dan nomor seal resmi untuk perlindungan klaim asuransi.
+                </p>
+              </div>
+              <div className="py-3 first:pt-0 last:pb-0">
+                <b className="block text-[13px] font-semibold text-slate-900">
+                  Validasi Kepabeanan &amp; Lartas
+                </b>
+                <p className="mt-1 mb-0 text-[12px] text-slate-500 leading-relaxed">
+                  Konfirmasi HS Code dan regulasi impor negara tujuan bersama PPJK sebelum pengajuan PEB.
+                </p>
+              </div>
+              <div className="py-3 first:pt-0 last:pb-0">
+                <b className="block text-[13px] font-semibold text-slate-900">
+                  Otorisasi Harga &amp; Margin
+                </b>
+                <p className="mt-1 mb-0 text-[12px] text-slate-500 leading-relaxed">
+                  Perubahan Incoterm atau diskon di atas batas standar wajib disetujui manajemen.
+                </p>
+              </div>
             </div>
-            <div className="py-3 first:pt-0 last:pb-0">
-              <b className="block text-[13px] font-semibold text-slate-900">
-                Dokumentasi Stuffing &amp; Segel
-              </b>
-              <p className="mt-1 mb-0 text-[12px] text-slate-500 leading-relaxed">
-                Simpan foto kontainer dan nomor seal resmi untuk perlindungan klaim asuransi.
-              </p>
+          </section>
+
+          <section className="panel panel-padding">
+            <div className="panel-head">
+              <div>
+                <span className="eyebrow">BUKTI DOKUMEN TRANSAKSI</span>
+                <h3>Kelengkapan Arsip Buyer &amp; PO</h3>
+              </div>
+              <FileSearch size={18} className="panel-spark" />
             </div>
-            <div className="py-3 first:pt-0 last:pb-0">
-              <b className="block text-[13px] font-semibold text-slate-900">
-                Validasi Kepabeanan &amp; Lartas
-              </b>
-              <p className="mt-1 mb-0 text-[12px] text-slate-500 leading-relaxed">
-                Konfirmasi HS Code dan regulasi impor negara tujuan bersama PPJK sebelum pengajuan PEB.
-              </p>
+            <div className="screening-status">
+              <div className={hasPoEvidence ? "verified" : "pending"}>
+                <MailCheck size={15} />
+                <span>
+                  <b>PO / Purchase Order</b>
+                  <small>
+                    {hasPoEvidence
+                      ? "Berkas PO terdeteksi di arsip lampiran transaksi."
+                      : "Tambahkan berkas PO dengan nama file yang jelas."}
+                  </small>
+                </span>
+                <span
+                  className={`inline-flex items-center px-2.5 py-0.5 rounded-full border text-[11px] font-semibold shrink-0 whitespace-nowrap ${
+                    hasPoEvidence
+                      ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                      : "bg-amber-50 text-amber-800 border-amber-200"
+                  }`}
+                >
+                  {hasPoEvidence ? "Tercatat" : "Belum"}
+                </span>
+              </div>
+              <div className={hasEmailEvidence ? "verified" : "pending"}>
+                <MessageCircle size={15} />
+                <span>
+                  <b>Konfirmasi email / korespondensi buyer</b>
+                  <small>
+                    {hasEmailEvidence
+                      ? "Bukti komunikasi terdeteksi di arsip lampiran transaksi."
+                      : "Tambahkan export email atau konfirmasi tertulis buyer."}
+                  </small>
+                </span>
+                <span
+                  className={`inline-flex items-center px-2.5 py-0.5 rounded-full border text-[11px] font-semibold shrink-0 whitespace-nowrap ${
+                    hasEmailEvidence
+                      ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                      : "bg-amber-50 text-amber-800 border-amber-200"
+                  }`}
+                >
+                  {hasEmailEvidence ? "Tercatat" : "Belum"}
+                </span>
+              </div>
             </div>
-            <div className="py-3 first:pt-0 last:pb-0">
-              <b className="block text-[13px] font-semibold text-slate-900">
-                Otorisasi Harga &amp; Margin
-              </b>
-              <p className="mt-1 mb-0 text-[12px] text-slate-500 leading-relaxed">
-                Perubahan Incoterm atau diskon di atas batas standar wajib disetujui manajemen.
-              </p>
-            </div>
-          </div>
-        </section>
+            <label className="upload-button screening-upload">
+              <UploadCloud size={15} /> Tambah bukti pemeriksaan
+              <input
+                type="file"
+                accept=".pdf,.png,.jpg,.jpeg,.doc,.docx,.txt"
+                onChange={(event) => {
+                  addScreeningEvidence(event.target.files?.[0]);
+                  event.currentTarget.value = "";
+                }}
+              />
+            </label>
+          </section>
+        </div>
       </div>
 
-      <div className="content-grid two-thirds">
+      <div className="content-grid two-thirds items-start">
         <section className="panel panel-padding">
           <div className="panel-head">
             <div>
@@ -285,7 +350,7 @@ export function RiskModule({
                   <small>{item.detail}</small>
                 </span>
                 <span
-                  className={`inline-flex items-center px-2.5 py-0.5 rounded-full border text-[11px] font-semibold shrink-0 ${
+                  className={`inline-flex items-center px-2.5 py-0.5 rounded-full border text-[11px] font-semibold shrink-0 whitespace-nowrap ${
                     legalChecklist[item.key]
                       ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                       : "bg-amber-50 text-amber-800 border-amber-200"
@@ -301,64 +366,50 @@ export function RiskModule({
         <section className="panel panel-padding">
           <div className="panel-head">
             <div>
-              <span className="eyebrow">BUKTI DOKUMEN TRANSAKSI</span>
-              <h3>Kelengkapan Arsip Buyer &amp; PO</h3>
-            </div>
-            <FileSearch size={18} className="panel-spark" />
-          </div>
-          <div className="screening-status">
-            <div className={hasPoEvidence ? "verified" : "pending"}>
-              <MailCheck size={15} />
-              <span>
-                <b>PO / Purchase Order</b>
-                <small>
-                  {hasPoEvidence
-                    ? "Berkas PO terdeteksi di arsip lampiran transaksi."
-                    : "Tambahkan berkas PO dengan nama file yang jelas."}
-                </small>
-              </span>
-              <span
-                className={`inline-flex items-center px-2.5 py-0.5 rounded-full border text-[11px] font-semibold shrink-0 ${
-                  hasPoEvidence
-                    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                    : "bg-amber-50 text-amber-800 border-amber-200"
-                }`}
-              >
-                {hasPoEvidence ? "Tercatat" : "Belum"}
-              </span>
-            </div>
-            <div className={hasEmailEvidence ? "verified" : "pending"}>
-              <MessageCircle size={15} />
-              <span>
-                <b>Konfirmasi email / korespondensi buyer</b>
-                <small>
-                  {hasEmailEvidence
-                    ? "Bukti komunikasi terdeteksi di arsip lampiran transaksi."
-                    : "Tambahkan export email atau konfirmasi tertulis buyer."}
-                </small>
-              </span>
-              <span
-                className={`inline-flex items-center px-2.5 py-0.5 rounded-full border text-[11px] font-semibold shrink-0 ${
-                  hasEmailEvidence
-                    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                    : "bg-amber-50 text-amber-800 border-amber-200"
-                }`}
-              >
-                {hasEmailEvidence ? "Tercatat" : "Belum"}
-              </span>
+              <span className="eyebrow">RINGKASAN AUDIT</span>
+              <h3>Ringkasan kontrol {refLabel}</h3>
             </div>
           </div>
-          <label className="upload-button screening-upload">
-            <UploadCloud size={15} /> Tambah bukti pemeriksaan
-            <input
-              type="file"
-              accept=".pdf,.png,.jpg,.jpeg,.doc,.docx,.txt"
-              onChange={(event) => {
-                addScreeningEvidence(event.target.files?.[0]);
-                event.currentTarget.value = "";
-              }}
-            />
-          </label>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <span className="block text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                Status Shipment
+              </span>
+              <b className="block mt-1 text-[13px] text-slate-900">{shipment.shipmentStatus}</b>
+            </div>
+            <div className="bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <span className="block text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                Incoterm
+              </span>
+              <b className="block mt-1 text-[13px] text-slate-900">{shipment.incoterm}</b>
+            </div>
+            <div className="bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <span className="block text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                Checklist Internal
+              </span>
+              <b className="block mt-1 text-[13px] text-slate-900">
+                {Object.values(legalChecklist).filter(Boolean).length} / 4 ditandai
+              </b>
+            </div>
+            <div className="bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <span className="block text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                Persetujuan Quote
+              </span>
+              <b className="block mt-1 text-[13px] text-slate-900">{effectiveApprovalStatus}</b>
+            </div>
+          </div>
+          <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-[12px] text-slate-500">
+            <span>Penawaran Aktif</span>
+            <b className="text-slate-900">{formatMoney(pricing.active.offer, shipment.currency)}</b>
+          </div>
+          <div className="flex flex-col gap-2 mt-4">
+            <button type="button" className="save-button w-full justify-center" onClick={() => navigate("finance")}>
+              <Wallet size={14} /> Lanjut ke Keuangan &amp; AR <ArrowUpRight size={14} />
+            </button>
+            <button type="button" className="ghost-button w-full justify-center" onClick={() => navigate("advisor")}>
+              <Bot size={14} /> Diskusikan Temuan di AI Advisor
+            </button>
+          </div>
         </section>
       </div>
 
@@ -495,43 +546,7 @@ export function RiskModule({
         </div>
       </section>
 
-      <section className="panel panel-padding">
-        <div className="panel-head">
-          <div>
-            <span className="eyebrow">RINGKASAN AUDIT</span>
-            <h3>Ringkasan kontrol {refLabel}</h3>
-          </div>
-          <span className="muted-note">
-            Penawaran aktif {formatMoney(pricing.active.offer, shipment.currency)}
-          </span>
-        </div>
-        <div className="audit-grid">
-          <div>
-            <span>STATUS SHIPMENT</span>
-            <b>{shipment.shipmentStatus}</b>
-          </div>
-          <div>
-            <span>INCOTERM</span>
-            <b>{shipment.incoterm} · Incoterms® 2020</b>
-          </div>
-          <div>
-            <span>CHECKLIST INTERNAL</span>
-            <b>{Object.values(legalChecklist).filter(Boolean).length} / 4 ditandai</b>
-          </div>
-          <div>
-            <span>PERSETUJUAN QUOTE</span>
-            <b>{effectiveApprovalStatus}</b>
-          </div>
-        </div>
-        <div className="row-actions" style={{ marginTop: 16 }}>
-          <button type="button" className="ghost-button" onClick={() => navigate("advisor")}>
-            <Bot size={14} /> Diskusikan Temuan di AI Advisor
-          </button>
-          <button type="button" className="save-button" onClick={() => navigate("finance")}>
-            <Wallet size={14} /> Lanjut ke Keuangan &amp; AR <ArrowUpRight size={14} />
-          </button>
-        </div>
-      </section>
+
     </div>
   );
 }
