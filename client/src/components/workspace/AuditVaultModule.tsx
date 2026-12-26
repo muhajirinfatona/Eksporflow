@@ -1,4 +1,3 @@
-import { StatusPill } from "@/components/workspace/Primitives";
 import type { WorkspaceFlow } from "@/hooks/useWorkspaceFlow";
 import {
   buildAuditVaultSummary,
@@ -8,13 +7,14 @@ import {
 import type { ScreenId } from "@shared/risk";
 import type { Shipment } from "@shared/shipment";
 import {
+  ArrowUpRight,
   CheckCircle2,
+  Clock,
   Download,
   FilePlus2,
   FolderArchive,
   FolderOpen,
   Printer,
-  ShieldCheck,
   Trash2,
 } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -35,6 +35,8 @@ export function AuditVaultModule({
   version,
   navigate,
 }: AuditVaultModuleProps) {
+  const [activeTab, setActiveTab] = useState<"folders" | "manual">("folders");
+  const [folderFilter, setFolderFilter] = useState<"all" | AuditVaultFolderId>("all");
   const [selectedFolder, setSelectedFolder] = useState<AuditVaultFolderId>("03_kepabeanan_lartas");
   const [docTitle, setDocTitle] = useState("");
   const [docNumber, setDocNumber] = useState("");
@@ -51,6 +53,13 @@ export function AuditVaultModule({
   );
 
   const customDocs = shipment.auditVaultDocs || [];
+  const refLabel = shipment.reference?.trim() || "Transaksi Ekspor";
+  const isReady = vault.readinessPercent >= 80;
+
+  const visibleFolders =
+    folderFilter === "all"
+      ? vault.folders
+      : vault.folders.filter((f) => f.id === folderFilter);
 
   const handleAddArchiveDoc = (e: React.FormEvent) => {
     e.preventDefault();
@@ -114,205 +123,331 @@ export function AuditVaultModule({
   };
 
   return (
-    <div className="module-stack" style={{ gap: 16 }}>
-      {/* Space DS Module Header */}
-      <section className="ef-module-hero">
-        <div className="ef-module-hero-copy">
-          <span className="eyebrow" style={{ color: "var(--brand-primary)" }}>
-            ARSIP DIGITAL &amp; KEPATUHAN
-          </span>
-          <h2>Digital Audit Vault</h2>
-          <p className="lead">
-            Arsip terpusat untuk dokumen kepabeanan, perizinan ekspor, dan bukti transaksi siap audit DJBC &amp; perbankan.
-          </p>
-          <div className="ef-hero-actions">
-            <button type="button" className="ef-hero-btn-primary" onClick={handleDownloadManifest}>
-              <Download size={15} /> Ekspor Manifest Audit (.JSON)
-            </button>
-            <button type="button" className="ef-hero-btn-ghost" onClick={handlePrintDossier}>
-              <Printer size={15} /> Cetak Indeks Dossier
-            </button>
-            <button type="button" className="ef-hero-btn-ghost" onClick={() => navigate("documents")}>
-              Lengkapi Dokumen Inti →
-            </button>
-          </div>
-        </div>
-
-        <div className="ef-hero-kpis">
-          <div className="ef-hero-kpi-card">
-            <span>KESIAPAN AUDIT DJBC</span>
-            <strong>{vault.readinessPercent}%</strong>
-            <small>
-              {vault.readyCount} dari {vault.totalItems} bukti tersedia
-            </small>
-          </div>
-          <div className="ef-hero-kpi-card">
-            <span>REVISI TRANSAKSI AKTIF</span>
-            <strong>v{version}</strong>
-            <small>{shipment.reference || "Draft"}</small>
-          </div>
-        </div>
-      </section>
-
-      {/* Panel Tambah Arsip Khusus (PEB / NPE / Bukti PIB / B/L Final) */}
-      <section className="panel panel-padding">
-        <div className="panel-head">
-          <div>
-            <span className="eyebrow">INDEKS TAMBAHAN ARSIP KEPABEANAN</span>
-            <h3>Catat Nomor Arsip PEB, NPE, Resi Bank, atau Dokumen Pendukung</h3>
-          </div>
-          <StatusPill tone={vault.readinessPercent >= 80 ? "green" : "amber"}>
-            <ShieldCheck size={12} /> Indeks {vault.readinessPercent}% Siap Audit
-          </StatusPill>
-        </div>
-
-        <form
-          onSubmit={handleAddArchiveDoc}
-          className="ef-form"
-          style={{
-            display: "grid",
-            gridTemplateColumns: "1.2fr 1.4fr 1fr auto",
-            gap: 10,
-            alignItems: "end",
-          }}
-        >
-          <label style={{ fontSize: 12, color: "#475569" }}>
-            Folder Audit Tujuan
-            <select
-              value={selectedFolder}
-              onChange={(e) => setSelectedFolder(e.target.value as AuditVaultFolderId)}
-              style={{ marginTop: 4 }}
+    <div className="module-stack">
+      {/* Header Ringkasan Enterprise */}
+      <section
+        className={`panel panel-padding border-l-4 ${
+          isReady ? "border-l-emerald-600" : "border-l-amber-500"
+        } flex flex-wrap items-center justify-between gap-4`}
+      >
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="eyebrow">ARSIP DIGITAL &amp; KEPATUHAN DJBC</span>
+            <span
+              className={`inline-flex items-center px-2.5 py-0.5 rounded-full border text-[11px] font-semibold ${
+                isReady
+                  ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                  : "bg-amber-50 text-amber-800 border-amber-200"
+              }`}
             >
-              {vault.folders.map((f) => (
-                <option key={f.id} value={f.id}>
-                  {f.label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label style={{ fontSize: 12, color: "#475569" }}>
-            Nama Dokumen (Contoh: NPE Jalur Hijau / Final Original B/L)
-            <input
-              type="text"
-              placeholder="Contoh: PEB & NPE Persetujuan Muat DJBC"
-              value={docTitle}
-              onChange={(e) => setDocTitle(e.target.value)}
-              style={{ marginTop: 4 }}
-            />
-          </label>
-          <label style={{ fontSize: 12, color: "#475569" }}>
-            Nomor Referensi / Registrasi
-            <input
-              type="text"
-              className="mono-code"
-              placeholder="Contoh: PEB-040300-20260911"
-              value={docNumber}
-              onChange={(e) => setDocNumber(e.target.value)}
-              style={{ marginTop: 4 }}
-            />
-          </label>
-          <button type="submit" className="save-button" style={{ height: 38 }}>
-            <FilePlus2 size={14} /> Simpan ke Vault
-          </button>
-        </form>
+              {isReady ? "Siap Audit" : "Perlu Dilengkapi"}
+            </span>
+            <span className="mono-code text-[11px] font-semibold text-slate-600 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-md">
+              Revisi v{version} · {refLabel}
+            </span>
+          </div>
+          <h2 className="mt-1.5 mb-1 text-lg font-bold text-slate-900">Digital Audit Vault</h2>
+          <p className="m-0 text-[13px] text-slate-600">
+            Arsip terpusat 5 folder kepabeanan, perizinan ekspor, dan bukti transaksi siap audit DJBC &amp; perbankan.
+          </p>
+          <div className="flex flex-wrap items-center gap-2 mt-3.5">
+            <button type="button" className="save-button" onClick={handleDownloadManifest}>
+              <Download size={14} /> Ekspor Manifest (.JSON)
+            </button>
+            <button type="button" className="ghost-button" onClick={handlePrintDossier}>
+              <Printer size={14} /> Cetak Indeks
+            </button>
+            <button type="button" className="ghost-button" onClick={() => navigate("documents")}>
+              Lengkapi Dokumen Inti <ArrowUpRight size={14} />
+            </button>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-4 shrink-0 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3">
+          <div className="w-28">
+            <div className="flex items-center justify-between text-[11px] text-slate-500 mb-1.5">
+              <span>Kelengkapan</span>
+              <span className="font-semibold text-slate-700">
+                {vault.readyCount}/{vault.totalItems}
+              </span>
+            </div>
+            <div className="h-2 w-full rounded-full bg-slate-200 overflow-hidden">
+              <div
+                className={`h-full rounded-full transition-all ${
+                  isReady ? "bg-emerald-600" : "bg-amber-500"
+                }`}
+                style={{ width: `${vault.readinessPercent}%` }}
+              />
+            </div>
+          </div>
+          <div className="text-right border-l border-slate-200 pl-4">
+            <strong
+              className={`block text-2xl font-bold leading-none ${
+                isReady ? "text-emerald-700" : "text-amber-700"
+              }`}
+            >
+              {vault.readinessPercent}%
+            </strong>
+            <span className="block mt-1 text-[11px] text-slate-500 font-medium">Siap Audit</span>
+          </div>
+        </div>
       </section>
 
-      {/* 5 Structured DJBC Audit Folders */}
-      <div className="module-stack" style={{ gap: 12 }}>
-        {vault.folders.map((folder) => {
-          const readyInFolder = folder.items.filter((i) => i.status === "Tersedia").length;
-          return (
-            <section key={folder.id} className="panel panel-padding">
-              <div className="panel-head" style={{ marginBottom: 10 }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                  <div
-                    style={{
-                      width: 34,
-                      height: 34,
-                      borderRadius: 8,
-                      background: "#eff6ff",
-                      color: "#0f2942",
-                      display: "grid",
-                      placeItems: "center",
-                    }}
-                  >
-                    {readyInFolder === folder.items.length ? (
-                      <FolderOpen size={17} />
-                    ) : (
-                      <FolderArchive size={17} />
-                    )}
-                  </div>
-                  <div>
-                    <h3 style={{ margin: 0, fontSize: 14.5 }}>{folder.label}</h3>
-                    <small style={{ color: "#64748b" }}>{folder.description}</small>
-                  </div>
-                </div>
-                <StatusPill tone={readyInFolder === folder.items.length ? "green" : "amber"}>
-                  {readyInFolder} / {folder.items.length} Lengkap
-                </StatusPill>
-              </div>
+      {/* Tab Switcher */}
+      <div className="panel panel-padding py-2.5 px-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="inline-flex flex-wrap items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
+          <button
+            type="button"
+            onClick={() => setActiveTab("folders")}
+            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-[12.5px] font-semibold transition-all ${
+              activeTab === "folders"
+                ? "bg-white text-slate-900 shadow-sm"
+                : "text-slate-600 hover:text-slate-900"
+            }`}
+          >
+            <FolderArchive size={14} />
+            <span>5 Folder Audit DJBC</span>
+            <span className="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-semibold">
+              {vault.readyCount}/{vault.totalItems}
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("manual")}
+            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-[12.5px] font-semibold transition-all ${
+              activeTab === "manual"
+                ? "bg-white text-slate-900 shadow-sm"
+                : "text-slate-600 hover:text-slate-900"
+            }`}
+          >
+            <FilePlus2 size={14} />
+            <span>Catat Arsip Manual</span>
+            <span className="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-semibold">
+              {customDocs.length}
+            </span>
+          </button>
+        </div>
+        <span className="text-[12px] text-slate-500">
+          {activeTab === "folders"
+            ? "Telusuri kelengkapan dokumen per folder kepabeanan"
+            : "Tambahkan nomor registrasi PEB, NPE, atau resi bank"}
+        </span>
+      </div>
 
-              <div className="module-stack" style={{ gap: 8 }}>
-                {folder.items.map((item) => {
-                  const isCustom = item.source === "Arsip Manual";
-                  return (
-                    <div
-                      key={item.id}
-                      style={{
-                        display: "flex",
-                        flexWrap: "wrap",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        gap: 10,
-                        padding: "10px 12px",
-                        borderRadius: 8,
-                        background: item.status === "Tersedia" ? "#f8fafc" : "#fffbeb",
-                        border: "1px solid #e2e8f0",
-                      }}
-                    >
-                      <div style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
-                        <CheckCircle2
-                          size={15}
-                          style={{
-                            marginTop: 2,
-                            color: item.status === "Tersedia" ? "#10b981" : "#d97706",
-                          }}
-                        />
-                        <div>
-                          <div style={{ fontSize: 13, fontWeight: 600, color: "#0f172a" }}>
-                            {item.title}
-                          </div>
-                          <div style={{ fontSize: 11.5, color: "#64748b", marginTop: 2 }}>
-                            <span className="mono-code">{item.reference}</span> · Sumber:{" "}
-                            <b>{item.source}</b> · {item.timestamp}
+      {activeTab === "folders" && (
+        <div className="module-stack">
+          {/* Filter Folder Cepat */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setFolderFilter("all")}
+              className={`px-3 py-1.5 rounded-lg border text-[12px] font-semibold transition-colors ${
+                folderFilter === "all"
+                  ? "bg-slate-900 text-white border-slate-900"
+                  : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
+              }`}
+            >
+              Semua Folder ({vault.folders.length})
+            </button>
+            {vault.folders.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => setFolderFilter(f.id)}
+                className={`px-3 py-1.5 rounded-lg border text-[12px] font-medium transition-colors ${
+                  folderFilter === f.id
+                    ? "bg-slate-900 text-white border-slate-900"
+                    : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
+                }`}
+              >
+                {f.label.split("·")[0].trim()} · {f.items.filter((i) => i.status === "Tersedia").length}/
+                {f.items.length}
+              </button>
+            ))}
+          </div>
+
+          {visibleFolders.map((folder) => {
+            const readyInFolder = folder.items.filter((i) => i.status === "Tersedia").length;
+            const folderComplete = readyInFolder === folder.items.length;
+
+            return (
+              <section key={folder.id} className="panel panel-padding">
+                <div className="panel-head mb-3">
+                  <div className="flex items-center gap-3">
+                    <div className="w-9 h-9 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 grid place-items-center shrink-0">
+                      {folderComplete ? <FolderOpen size={17} /> : <FolderArchive size={17} />}
+                    </div>
+                    <div>
+                      <h3 className="m-0 text-[14.5px] font-semibold text-slate-900">{folder.label}</h3>
+                      <small className="text-[12px] text-slate-500">{folder.description}</small>
+                    </div>
+                  </div>
+                  <span
+                    className={`inline-flex items-center px-2.5 py-0.5 rounded-full border text-[11px] font-semibold shrink-0 whitespace-nowrap ${
+                      folderComplete
+                        ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                        : "bg-amber-50 text-amber-800 border-amber-200"
+                    }`}
+                  >
+                    {readyInFolder} / {folder.items.length} Lengkap
+                  </span>
+                </div>
+
+                <div className="border border-slate-200 rounded-xl overflow-hidden divide-y divide-slate-100 bg-white">
+                  {folder.items.map((item) => {
+                    const isCustom = item.source === "Arsip Manual";
+                    const available = item.status === "Tersedia";
+
+                    return (
+                      <div
+                        key={item.id}
+                        className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 px-4 py-3 hover:bg-slate-50/70 transition-colors"
+                      >
+                        <div className="flex items-start gap-3 min-w-0">
+                          {available ? (
+                            <CheckCircle2 size={16} className="mt-0.5 text-emerald-600 shrink-0" />
+                          ) : (
+                            <Clock size={16} className="mt-0.5 text-amber-600 shrink-0" />
+                          )}
+                          <div className="min-w-0">
+                            <div className="text-[13px] font-semibold text-slate-900">
+                              {item.title}
+                            </div>
+                            <div className="text-[11.5px] text-slate-500 mt-0.5">
+                              <span className="mono-code text-slate-700">{item.reference}</span> · Sumber:{" "}
+                              <b className="text-slate-700">{item.source}</b> · {item.timestamp}
+                            </div>
                           </div>
                         </div>
-                      </div>
 
-                      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                        <StatusPill tone={item.status === "Tersedia" ? "green" : "amber"}>
-                          {item.status}
-                        </StatusPill>
-                        {isCustom && (
-                          <button
-                            type="button"
-                            className="ghost-button"
-                            style={{ padding: "4px 8px", color: "#dc2626" }}
-                            title="Hapus item arsip manual ini"
-                            onClick={() => handleRemoveCustomDoc(item.id)}
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span
+                            className={`inline-flex items-center px-2.5 py-0.5 rounded-full border text-[11px] font-semibold whitespace-nowrap ${
+                              available
+                                ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                : "bg-amber-50 text-amber-800 border-amber-200"
+                            }`}
                           >
-                            <Trash2 size={13} />
-                          </button>
-                        )}
+                            {item.status}
+                          </span>
+                          {isCustom && (
+                            <button
+                              type="button"
+                              className="ghost-button"
+                              style={{ padding: "4px 8px", color: "#dc2626" }}
+                              title="Hapus item arsip manual ini"
+                              onClick={() => handleRemoveCustomDoc(item.id)}
+                            >
+                              <Trash2 size={13} />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            );
+          })}
+        </div>
+      )}
+
+      {activeTab === "manual" && (
+        <div className="module-stack">
+          <section className="panel panel-padding">
+            <div className="panel-head">
+              <div>
+                <span className="eyebrow">INDEKS TAMBAHAN ARSIP KEPABEANAN</span>
+                <h3>Catat Nomor Arsip PEB, NPE, Resi Bank, atau Dokumen Pendukung</h3>
+              </div>
+            </div>
+
+            <form
+              onSubmit={handleAddArchiveDoc}
+              className="ef-form grid grid-cols-1 md:grid-cols-12 gap-3 items-end"
+            >
+              <label className="md:col-span-4 text-[12px] text-slate-600">
+                <span className="block font-semibold text-slate-700 mb-1">Folder Audit Tujuan</span>
+                <select
+                  value={selectedFolder}
+                  onChange={(e) => setSelectedFolder(e.target.value as AuditVaultFolderId)}
+                >
+                  {vault.folders.map((f) => (
+                    <option key={f.id} value={f.id}>
+                      {f.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="md:col-span-4 text-[12px] text-slate-600">
+                <span className="block font-semibold text-slate-700 mb-1">Nama Dokumen</span>
+                <input
+                  type="text"
+                  placeholder="Contoh: PEB & NPE Persetujuan Muat DJBC"
+                  value={docTitle}
+                  onChange={(e) => setDocTitle(e.target.value)}
+                />
+              </label>
+              <label className="md:col-span-3 text-[12px] text-slate-600">
+                <span className="block font-semibold text-slate-700 mb-1">Nomor Referensi</span>
+                <input
+                  type="text"
+                  className="mono-code"
+                  placeholder="Contoh: PEB-040300-20260911"
+                  value={docNumber}
+                  onChange={(e) => setDocNumber(e.target.value)}
+                />
+              </label>
+              <div className="md:col-span-1 flex justify-end">
+                <button type="submit" className="save-button w-full justify-center" style={{ height: 38 }}>
+                  <FilePlus2 size={14} /> Simpan
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <section className="panel panel-padding">
+            <div className="panel-head">
+              <div>
+                <span className="eyebrow">RIWAYAT CATATAN MANUAL</span>
+                <h3>Daftar Dokumen yang Dicatat Manual ({customDocs.length})</h3>
+              </div>
+            </div>
+            {customDocs.length === 0 ? (
+              <div className="border border-dashed border-slate-200 rounded-xl p-6 text-center text-[12.5px] text-slate-500 bg-slate-50/50">
+                Belum ada catatan arsip manual. Gunakan formulir di atas untuk mencatat nomor PEB, NPE, atau resi transfer.
+              </div>
+            ) : (
+              <div className="border border-slate-200 rounded-xl overflow-hidden divide-y divide-slate-100 bg-white">
+                {customDocs.map((doc) => (
+                  <div
+                    key={doc.id}
+                    className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 px-4 py-3"
+                  >
+                    <div>
+                      <div className="text-[13px] font-semibold text-slate-900">{doc.title}</div>
+                      <div className="text-[11.5px] text-slate-500 mt-0.5">
+                        <span className="mono-code text-slate-700">
+                          {doc.docNumber || "Tanpa nomor referensi"}
+                        </span>{" "}
+                        · Folder: {doc.folder} · {doc.addedAt}
                       </div>
                     </div>
-                  );
-                })}
+                    <button
+                      type="button"
+                      className="ghost-button"
+                      style={{ padding: "4px 10px", color: "#dc2626" }}
+                      onClick={() => handleRemoveCustomDoc(doc.id)}
+                    >
+                      <Trash2 size={13} /> Hapus
+                    </button>
+                  </div>
+                ))}
               </div>
-            </section>
-          );
-        })}
-      </div>
+            )}
+          </section>
+        </div>
+      )}
     </div>
   );
 }
