@@ -22,7 +22,7 @@ import {
 } from "lucide-react";
 
 const CARRIER_PORTALS: Record<string, { label: string; getUrl: (c: string, bl: string) => string }> = {
-  "Maersk Line / Mediterranean Shipping Co": {
+  "Maersk Line & MSC": {
     label: "Buka Portal Resmi Maersk",
     getUrl: (c) => `https://www.maersk.com/tracking/${encodeURIComponent(c.trim())}`,
   },
@@ -110,7 +110,7 @@ export function TrackingModule({
     shipment.containerNumber || "MSKU-892014-7"
   );
   const [blNumber, setBlNumber] = useState<string>("MEDU-JKT-892104-E");
-  const [carrier, setCarrier] = useState<string>("Maersk Line / Mediterranean Shipping Co");
+  const [carrier, setCarrier] = useState<string>("Maersk Line & MSC");
   const [isSearching, setIsSearching] = useState<boolean>(false);
   const [isCopied, setIsCopied] = useState<boolean>(false);
   const [mapStyle, setMapStyle] = useState<MapStyleMode>("street");
@@ -127,8 +127,8 @@ export function TrackingModule({
   const overlayLayerRef = useRef<L.TileLayer | null>(null);
   const shipMarkerRef = useRef<L.Marker | null>(null);
 
-  const originPort = shipment.namedPlace || "Tanjung Priok, Jakarta (IDTPP)";
-  const destPort = shipment.destination || "Port of Rotterdam, Belanda (NLRTM)";
+  const originPort = "Tanjung Priok, Jakarta (IDTPP)";
+  const destPort = shipment.destination || shipment.namedPlace || "Port of Rotterdam, Belanda (NLRTM)";
   const speedKnots = "18.4 kts";
   const heading = "312° (NW)";
   const coordinates = `${shipLat.toFixed(4)}°, ${shipLon.toFixed(4)}°`;
@@ -265,8 +265,7 @@ export function TrackingModule({
       .addTo(map)
       .bindPopup(
         `<b>${vesselName}</b><br/>Voyage: ${voyageNumber}<br/>Posisi: ${coordinates}<br/>Kecepatan: ${speedKnots} · ${heading}`
-      )
-      .openPopup();
+      );
 
     const allPoints = [...COMPLETED_ROUTE, ...REMAINING_ROUTE];
     map.fitBounds(L.latLngBounds(allPoints), { padding: [32, 32] });
@@ -322,7 +321,7 @@ export function TrackingModule({
   };
 
   const handleOpenCarrierPortal = () => {
-    const portal = CARRIER_PORTALS[carrier] || CARRIER_PORTALS["Maersk Line / Mediterranean Shipping Co"];
+    const portal = CARRIER_PORTALS[carrier] || CARRIER_PORTALS["Maersk Line & MSC"];
     navigator.clipboard.writeText(containerNumber || blNumber);
     toast.success("Nomor Kontainer Disalin ke Clipboard", {
       description: `Membuka ${portal.label} — tinggal paste nomor jika diminta.`,
@@ -396,16 +395,16 @@ export function TrackingModule({
             />
           </div>
 
-          <div className="md:col-span-3">
+          <div className="md:col-span-2">
             <label className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-1.5 block">
-              Shipping Line (Pelayaran)
+              Shipping Line
             </label>
             <select
               value={carrier}
               onChange={(e) => setCarrier(e.target.value)}
-              className="w-full h-9 text-xs font-medium bg-slate-50 border border-slate-200 rounded-lg px-3 text-slate-900 focus:bg-white focus:border-sky-500 focus:outline-none"
+              className="w-full h-9 text-xs font-medium bg-slate-50 border border-slate-200 rounded-lg px-2.5 text-slate-900 focus:bg-white focus:border-sky-500 focus:outline-none"
             >
-              <option value="Maersk Line / Mediterranean Shipping Co">Maersk Line &amp; MSC</option>
+              <option value="Maersk Line & MSC">Maersk Line &amp; MSC</option>
               <option value="CMA CGM">CMA CGM</option>
               <option value="COSCO Shipping">COSCO Shipping</option>
               <option value="Ocean Network Express (ONE)">Ocean Network Express (ONE)</option>
@@ -414,12 +413,12 @@ export function TrackingModule({
             </select>
           </div>
 
-          <div className="md:col-span-3 flex gap-2">
+          <div className="md:col-span-4 flex gap-2">
             <button
               type="button"
               onClick={handleSearch}
               disabled={isSearching}
-              className="flex-1 h-9 text-xs font-semibold px-3 rounded-lg bg-slate-900 text-white hover:bg-slate-800 disabled:opacity-70 flex items-center justify-center gap-1.5 shadow-sm transition-colors"
+              className="flex-1 h-9 whitespace-nowrap text-xs font-semibold px-3.5 rounded-lg bg-slate-900 text-white hover:bg-slate-800 disabled:opacity-70 flex items-center justify-center gap-1.5 shadow-sm transition-colors"
             >
               {isSearching ? <Loader2 size={14} className="animate-spin" /> : <Search size={14} />}
               {isSearching ? "Melacak..." : "Lacak Kapal"}
@@ -429,10 +428,10 @@ export function TrackingModule({
               type="button"
               onClick={handleCopyTrackingLink}
               title="Salin link pelacakan publik untuk buyer"
-              className="h-9 px-3 rounded-lg border border-sky-200 bg-sky-50 hover:bg-sky-100 text-sky-800 text-xs font-semibold flex items-center gap-1.5 shrink-0 transition-colors"
+              className="h-9 whitespace-nowrap px-3.5 rounded-lg border border-sky-200 bg-sky-50 hover:bg-sky-100 text-sky-800 text-xs font-semibold flex items-center gap-1.5 shrink-0 transition-colors"
             >
               {isCopied ? <Check size={14} /> : <Share2 size={14} />}
-              <span className="hidden xl:inline">{isCopied ? "Tersalin" : "Bagi ke Buyer"}</span>
+              <span>{isCopied ? "Tersalin" : "Bagi ke Buyer"}</span>
             </button>
           </div>
         </div>
@@ -503,7 +502,7 @@ export function TrackingModule({
         </div>
 
         {/* Clean Structured Telemetry Strip Below Map */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mt-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-3.5">
           <div className="rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2.5">
             <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500 flex items-center gap-1">
               <Ship size={12} className="text-sky-600" /> Kapal &amp; Voyage
@@ -662,7 +661,7 @@ export function TrackingModule({
             >
               <span className="flex items-center gap-1.5">
                 <ExternalLink size={14} />
-                {(CARRIER_PORTALS[carrier] || CARRIER_PORTALS["Maersk Line / Mediterranean Shipping Co"]).label}
+                {(CARRIER_PORTALS[carrier] || CARRIER_PORTALS["Maersk Line & MSC"]).label}
               </span>
               <ArrowUpRight size={14} />
             </button>
