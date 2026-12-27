@@ -233,46 +233,49 @@ export function AuditVaultModule({
 
       {activeTab === "folders" && (
         <section className="panel panel-padding">
-          {/* Filter Folder Cepat (1 baris rapi) */}
-          <div className="flex flex-wrap items-center gap-1.5 mb-4">
-            <button
-              type="button"
-              onClick={() => setFolderFilter("all")}
-              className={`px-2.5 py-1.5 rounded-lg border text-[11.5px] font-semibold whitespace-nowrap transition-colors ${
-                folderFilter === "all"
-                  ? "bg-slate-900 text-white border-slate-900"
-                  : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
-              }`}
-            >
-              Semua ({vault.folders.length})
-            </button>
-            {vault.folders.map((f) => {
-              const shortLabel =
-                f.id === "01_pra_transaksi"
-                  ? "01 Pra-Transaksi"
-                  : f.id === "02_komersial"
-                    ? "02 Komersial"
-                    : f.id === "03_kepabeanan_lartas"
-                      ? "03 Kepabeanan"
-                      : f.id === "04_logistik_bl"
-                        ? "04 Logistik"
-                        : "05 Pembayaran";
-              const readyCount = f.items.filter((i) => i.status === "Tersedia").length;
-              return (
-                <button
-                  key={f.id}
-                  type="button"
-                  onClick={() => setFolderFilter(f.id)}
-                  className={`px-2.5 py-1.5 rounded-lg border text-[11.5px] font-medium whitespace-nowrap transition-colors ${
-                    folderFilter === f.id
-                      ? "bg-slate-900 text-white border-slate-900"
-                      : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
-                  }`}
-                >
-                  {shortLabel} ({readyCount}/{f.items.length})
-                </button>
-              );
-            })}
+          {/* Filter Folder Cepat (Segmented Bar Interaktif) */}
+          <div className="mb-4 flex flex-wrap items-center gap-2">
+            <span className="text-[11.5px] font-semibold text-slate-500">Filter:</span>
+            <div className="inline-flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
+              <button
+                type="button"
+                onClick={() => setFolderFilter("all")}
+                className={`px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold whitespace-nowrap cursor-pointer transition-all ${
+                  folderFilter === "all"
+                    ? "bg-blue-600 text-white shadow-sm"
+                    : "text-slate-700 hover:bg-white hover:text-blue-700 hover:shadow-xs"
+                }`}
+              >
+                Semua ({vault.folders.length})
+              </button>
+              {vault.folders.map((f) => {
+                const shortLabel =
+                  f.id === "01_pra_transaksi"
+                    ? "01 Pra-Transaksi"
+                    : f.id === "02_komersial"
+                      ? "02 Komersial"
+                      : f.id === "03_kepabeanan_lartas"
+                        ? "03 Kepabeanan"
+                        : f.id === "04_logistik_bl"
+                          ? "04 Logistik"
+                          : "05 Pembayaran";
+                const readyCount = f.items.filter((i) => i.status === "Tersedia").length;
+                return (
+                  <button
+                    key={f.id}
+                    type="button"
+                    onClick={() => setFolderFilter(f.id)}
+                    className={`px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold whitespace-nowrap cursor-pointer transition-all ${
+                      folderFilter === f.id
+                        ? "bg-blue-600 text-white shadow-sm"
+                        : "text-slate-700 hover:bg-white hover:text-blue-700 hover:shadow-xs"
+                    }`}
+                  >
+                    {shortLabel} ({readyCount}/{f.items.length})
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           <div className="border border-slate-200 rounded-xl overflow-x-auto bg-white">
