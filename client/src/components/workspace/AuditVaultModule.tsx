@@ -132,7 +132,7 @@ export function AuditVaultModule({
       >
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="eyebrow">ARSIP DIGITAL &amp; KEPATUHAN DJBC</span>
+            <span className="eyebrow">STATUS KELENGKAPAN ARSIP</span>
             <span
               className={`inline-flex items-center px-2.5 py-0.5 rounded-full border text-[11px] font-semibold ${
                 isReady
@@ -146,11 +146,13 @@ export function AuditVaultModule({
               Revisi v{version}
             </span>
           </div>
-          <h2 className="mt-1.5 mb-1 text-lg font-bold text-slate-900">Digital Audit Vault</h2>
-          <p className="m-0 text-[13px] text-slate-600">
-            Arsip terpusat 5 folder kepabeanan, perizinan ekspor, dan bukti transaksi siap audit DJBC &amp; perbankan.
+          <p className="mt-2 mb-0 text-[13.5px] text-slate-700">
+            <b className="text-slate-900">
+              {vault.readyCount} dari {vault.totalItems}
+            </b>{" "}
+            dokumen wajib tersedia untuk <span className="font-semibold text-slate-900">{refLabel}</span>.
           </p>
-          <div className="flex flex-wrap items-center gap-2 mt-3.5">
+          <div className="flex flex-wrap items-center gap-2 mt-3">
             <button type="button" className="save-button" onClick={handleDownloadManifest}>
               <Download size={14} /> Ekspor Manifest (.JSON)
             </button>
