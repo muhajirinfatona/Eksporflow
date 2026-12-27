@@ -282,16 +282,25 @@ export function AuditVaultModule({
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                  <th className="py-3 px-5 w-[38%]">Dokumen &amp; Folder DJBC</th>
-                  <th className="py-3 px-5 w-[24%]">Nomor Referensi</th>
-                  <th className="py-3 px-5 w-[18%]">Sumber &amp; Tanggal</th>
-                  <th className="py-3 px-5 w-[20%] text-right">Status &amp; Aksi</th>
+                  <th className="py-3 px-5 w-[34%]">Dokumen Audit</th>
+                  <th className="py-3 px-4 w-[16%]">Folder</th>
+                  <th className="py-3 px-4 w-[22%]">Nomor Referensi</th>
+                  <th className="py-3 px-4 w-[14%]">Status</th>
+                  <th className="py-3 px-5 w-[14%] text-right">Aksi</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 text-[12.5px]">
                 {visibleFolders.flatMap((folder) => {
-                  const readyInFolder = folder.items.filter((i) => i.status === "Tersedia").length;
-                  const folderComplete = readyInFolder === folder.items.length;
+                  const folderTag =
+                    folder.id === "01_pra_transaksi"
+                      ? "01 · Pra-Transaksi"
+                      : folder.id === "02_komersial"
+                        ? "02 · Komersial"
+                        : folder.id === "03_kepabeanan_lartas"
+                          ? "03 · Kepabeanan"
+                          : folder.id === "04_logistik_bl"
+                            ? "04 · Logistik"
+                            : "05 · Pembayaran";
                   const targetScreen: ScreenId =
                     folder.id === "01_pra_transaksi"
                       ? "po_intake"
@@ -303,98 +312,77 @@ export function AuditVaultModule({
                             ? "scrutiny"
                             : "finance";
 
-                  return [
-                    <tr key={`hdr-${folder.id}`} className="bg-slate-50/70">
-                      <td colSpan={4} className="py-2.5 px-5">
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2">
-                            {folderComplete ? (
-                              <FolderOpen size={14} className="text-emerald-600 shrink-0" />
+                  return folder.items.map((item) => {
+                    const isCustom = item.source === "Arsip Manual";
+                    const available = item.status === "Tersedia";
+                    return (
+                      <tr key={item.id} className="hover:bg-slate-50/70 transition-colors">
+                        <td className="py-4 px-5 align-middle">
+                          <div className="flex items-start gap-2.5">
+                            {available ? (
+                              <CheckCircle2 size={15} className="mt-0.5 text-emerald-600 shrink-0" />
                             ) : (
-                              <FolderArchive size={14} className="text-slate-600 shrink-0" />
+                              <Clock size={15} className="mt-0.5 text-amber-600 shrink-0" />
                             )}
-                            <b className="text-[12.5px] font-semibold text-slate-800">{folder.label}</b>
-                            <span className="hidden md:inline text-[11.5px] text-slate-500">
-                              — {folder.description}
-                            </span>
+                            <div className="min-w-0">
+                              <div className="font-semibold text-slate-900 leading-snug">
+                                {item.title}
+                              </div>
+                              <div className="text-[11px] text-slate-400 mt-0.5">
+                                {item.source} · {item.timestamp}
+                              </div>
+                            </div>
                           </div>
+                        </td>
+                        <td className="py-4 px-4 align-middle">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-[11px] font-medium text-slate-700 whitespace-nowrap">
+                            {folderTag}
+                          </span>
+                        </td>
+                        <td className="py-4 px-4 align-middle">
+                          <span className="mono-code text-[12px] text-slate-700">
+                            {item.reference}
+                          </span>
+                        </td>
+                        <td className="py-4 px-4 align-middle">
                           <span
-                            className={`inline-flex items-center px-2 py-0.5 rounded-full border text-[10.5px] font-semibold whitespace-nowrap ${
-                              folderComplete
+                            className={`inline-flex items-center px-2.5 py-0.5 rounded-full border text-[11px] font-semibold whitespace-nowrap ${
+                              available
                                 ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                                 : "bg-amber-50 text-amber-800 border-amber-200"
                             }`}
                           >
-                            {readyInFolder} / {folder.items.length} Lengkap
+                            {item.status}
                           </span>
-                        </div>
-                      </td>
-                    </tr>,
-                    ...folder.items.map((item) => {
-                      const isCustom = item.source === "Arsip Manual";
-                      const available = item.status === "Tersedia";
-                      return (
-                        <tr key={item.id} className="hover:bg-slate-50/60 transition-colors">
-                          <td className="py-4 px-5 align-middle">
-                            <div className="flex items-center gap-2.5">
-                              {available ? (
-                                <CheckCircle2 size={15} className="text-emerald-600 shrink-0" />
-                              ) : (
-                                <Clock size={15} className="text-amber-600 shrink-0" />
-                              )}
-                              <span className="font-semibold text-slate-900">{item.title}</span>
-                            </div>
-                          </td>
-                          <td className="py-4 px-5 align-middle">
-                            <span className="mono-code text-[12px] text-slate-700">
-                              {item.reference}
+                        </td>
+                        <td className="py-4 px-5 align-middle text-right">
+                          {!available && !isCustom ? (
+                            <button
+                              type="button"
+                              className="text-[12px] font-semibold text-blue-600 hover:text-blue-700 hover:underline whitespace-nowrap cursor-pointer"
+                              onClick={() => navigate(targetScreen)}
+                            >
+                              Lengkapi →
+                            </button>
+                          ) : isCustom ? (
+                            <button
+                              type="button"
+                              className="ghost-button"
+                              style={{ padding: "4px 8px", color: "#dc2626" }}
+                              title="Hapus item arsip manual ini"
+                              onClick={() => handleRemoveCustomDoc(item.id)}
+                            >
+                              <Trash2 size={13} />
+                            </button>
+                          ) : (
+                            <span className="text-[11.5px] font-medium text-slate-400">
+                              Lengkap
                             </span>
-                          </td>
-                          <td className="py-4 px-5 align-middle">
-                            <div className="text-[12px] font-medium text-slate-700 whitespace-nowrap">
-                              {item.source}
-                            </div>
-                            <div className="text-[11px] text-slate-400 mt-0.5 whitespace-nowrap">
-                              {item.timestamp}
-                            </div>
-                          </td>
-                          <td className="py-4 px-5 align-middle text-right">
-                            <div className="inline-flex items-center justify-end gap-2.5">
-                              <span
-                                className={`inline-flex items-center px-2.5 py-0.5 rounded-full border text-[11px] font-semibold whitespace-nowrap ${
-                                  available
-                                    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                                    : "bg-amber-50 text-amber-800 border-amber-200"
-                                }`}
-                              >
-                                {item.status}
-                              </span>
-                              {!available && !isCustom && (
-                                <button
-                                  type="button"
-                                  className="text-[12px] font-semibold text-blue-600 hover:text-blue-700 hover:underline whitespace-nowrap"
-                                  onClick={() => navigate(targetScreen)}
-                                >
-                                  Lengkapi →
-                                </button>
-                              )}
-                              {isCustom && (
-                                <button
-                                  type="button"
-                                  className="ghost-button"
-                                  style={{ padding: "4px 8px", color: "#dc2626" }}
-                                  title="Hapus item arsip manual ini"
-                                  onClick={() => handleRemoveCustomDoc(item.id)}
-                                >
-                                  <Trash2 size={13} />
-                                </button>
-                              )}
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    }),
-                  ];
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  });
                 })}
               </tbody>
             </table>
