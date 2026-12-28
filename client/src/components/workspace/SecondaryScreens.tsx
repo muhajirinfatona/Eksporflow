@@ -3624,78 +3624,102 @@ export function KnowledgeView({
 
   return (
     <div className="module-stack">
-      <div className="content-grid two-thirds">
-        <section className="panel panel-padding">
-          <div className="panel-head">
+      <div className="content-grid two-thirds items-stretch">
+        <section className="panel panel-padding h-full flex flex-col">
+          <div className="panel-head mb-3">
             <div>
-              <span className="eyebrow">ADVISOR · GOVERNANCE SUMBER</span>
-              <h3>Daftar pengetahuan tim ({flow.publishedKnowledge.length} aktif di AI Advisor)</h3>
+              <span className="eyebrow">SOP &amp; PANDUAN TIM</span>
+              <h3>Daftar pengetahuan tim ({flow.publishedKnowledge.length} aktif)</h3>
             </div>
-            <button type="button" className="save-button" onClick={() => navigate("advisor")}>
+            <button type="button" className="save-button shrink-0" onClick={() => navigate("advisor")}>
               <BookOpen size={14} /> Buka AI Advisor
             </button>
           </div>
-          <div className="clean-tabs" style={{ marginBottom: 12 }}>
-            {(["ALL", "Published", "In review"] as const).map((tab) => (
-              <button
-                key={tab}
-                type="button"
-                className={filter === tab ? "active" : ""}
-                onClick={() => setFilter(tab)}
-              >
-                {tab === "ALL" ? `Semua (${flow.knowledge.length})` : tab}
-              </button>
-            ))}
+
+          <div className="mb-3.5 inline-flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200 self-start">
+            {(["ALL", "Published", "In review"] as const).map((tab) => {
+              const label =
+                tab === "ALL"
+                  ? `Semua (${flow.knowledge.length})`
+                  : tab === "Published"
+                    ? "Aktif"
+                    : "Tinjauan";
+              return (
+                <button
+                  key={tab}
+                  type="button"
+                  onClick={() => setFilter(tab)}
+                  className={`px-3 py-1.5 rounded-lg text-[12px] font-semibold whitespace-nowrap cursor-pointer transition-all ${
+                    filter === tab
+                      ? "bg-white text-slate-900 shadow-sm"
+                      : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  {label}
+                </button>
+              );
+            })}
           </div>
-          <div className="clean-table-wrap">
-            <table className="clean-table">
+
+          <div className="border border-slate-200 rounded-xl overflow-x-auto bg-white flex-1">
+            <table className="w-full text-left border-collapse">
               <thead>
-                <tr>
-                  <th>Judul Sumber</th>
-                  <th>Scope</th>
-                  <th>Versi &amp; Berlaku</th>
-                  <th>Governance</th>
-                  <th>Status di Advisor</th>
+                <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  <th className="py-3 px-4">Judul SOP</th>
+                  <th className="py-3 px-4">Cakupan</th>
+                  <th className="py-3 px-4">Versi</th>
+                  <th className="py-3 px-4">Peninjau</th>
+                  <th className="py-3 px-4 text-right">Status &amp; Aksi</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-slate-200 text-[12.5px]">
                 {visible.length === 0 ? (
                   <tr>
-                    <td colSpan={5} style={{ textAlign: "center", padding: "28px 16px" }}>
-                      <div className="empty-state-card compact">
-                        <div className="empty-state-icon">
-                          <BookOpen size={24} className="text-blue-500" />
+                    <td colSpan={5} className="py-10 px-6 text-center">
+                      <div className="flex flex-col items-center gap-2 max-w-sm mx-auto">
+                        <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center">
+                          <BookOpen size={18} className="text-blue-600" />
                         </div>
-                        <h4>Belum Ada Dokumen SOP / Regulasi Tim</h4>
-                        <p>
-                          Unggah pedoman operasional internal, instruksi kerja fumigasi, atau checklist pabean agar AI Advisor dapat memverifikasi kepatuhan transaksi secara kontekstual.
+                        <h4 className="m-0 text-[13.5px] font-semibold text-slate-900">
+                          Belum Ada Dokumen SOP Tim
+                        </h4>
+                        <p className="m-0 text-[12px] text-slate-500 leading-relaxed">
+                          Tambahkan pedoman internal atau checklist pabean di panel kanan agar dibaca AI Advisor.
                         </p>
                       </div>
                     </td>
                   </tr>
                 ) : (
                   visible.map((row) => (
-                    <tr key={row.id}>
-                      <td>
-                        <b>{row.title}</b>
+                    <tr key={row.id} className="hover:bg-slate-50/70 transition-colors">
+                      <td className="py-3.5 px-4 align-middle font-semibold text-slate-900">
+                        {row.title}
                       </td>
-                      <td>{row.scope}</td>
-                      <td>{row.version}</td>
-                      <td>{row.governance}</td>
-                      <td>
-                        <div className="row-actions">
-                          <StatusPill tone={row.status === "Published" ? "green" : "amber"}>
-                            {row.status}
-                          </StatusPill>
+                      <td className="py-3.5 px-4 align-middle text-slate-600">{row.scope}</td>
+                      <td className="py-3.5 px-4 align-middle text-slate-600">{row.version}</td>
+                      <td className="py-3.5 px-4 align-middle text-slate-600">{row.governance}</td>
+                      <td className="py-3.5 px-4 align-middle text-right">
+                        <div className="inline-flex items-center justify-end gap-2">
+                          <span
+                            className={`inline-flex items-center px-2.5 py-0.5 rounded-full border text-[11px] font-semibold whitespace-nowrap ${
+                              row.status === "Published"
+                                ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                : "bg-amber-50 text-amber-800 border-amber-200"
+                            }`}
+                          >
+                            {row.status === "Published" ? "Aktif" : "Tinjauan"}
+                          </span>
                           <button
                             type="button"
-                            className="table-inline-btn"
+                            className="text-[12px] font-semibold text-blue-600 hover:text-blue-700 hover:underline whitespace-nowrap cursor-pointer"
                             onClick={() => {
                               flow.toggleKnowledgeStatus(row.id);
-                              toast.success(`Status SOP diubah ke ${row.status === "Published" ? "In review" : "Published"}`);
+                              toast.success(
+                                `Status SOP diubah ke ${row.status === "Published" ? "Tinjauan" : "Aktif"}`,
+                              );
                             }}
                           >
-                            {row.status === "Published" ? "Tarik Review" : "Publish"}
+                            {row.status === "Published" ? "Tarik" : "Aktifkan"}
                           </button>
                         </div>
                       </td>
@@ -3707,22 +3731,28 @@ export function KnowledgeView({
           </div>
         </section>
 
-        <section className="panel panel-padding">
-          <span className="eyebrow">TAMBAH PEDOMAN TIM</span>
-          <h3 className="card-heading-spaced">Daftarkan SOP rujukan baru</h3>
-          <div className="module-stack" style={{ gap: 10 }}>
-            <Field
-              label="Judul SOP / panduan pasar"
-              value={title}
-              onChange={setTitle}
-              placeholder="Contoh: Checklist Fumigasi ISPM-15 Pasar Australia"
-            />
-            <Field label="Scope pasar / komoditas" value={scope} onChange={setScope} />
-            <Field label="Reviewer penanggung jawab" value={reviewer} onChange={setReviewer} />
-            <button type="button" className="save-button" onClick={handleAddSop}>
-              <Plus size={14} /> Simpan &amp; Hubungkan ke Advisor
-            </button>
+        <section className="panel panel-padding h-full flex flex-col justify-between">
+          <div>
+            <span className="eyebrow">TAMBAH SOP BARU</span>
+            <h3 className="card-heading-spaced">Daftarkan SOP rujukan baru</h3>
+            <div className="module-stack" style={{ gap: 12 }}>
+              <Field
+                label="Judul SOP / panduan pasar"
+                value={title}
+                onChange={setTitle}
+                placeholder="Contoh: Checklist Fumigasi ISPM-15 Australia"
+              />
+              <Field label="Cakupan pasar / komoditas" value={scope} onChange={setScope} />
+              <Field label="Peninjau / penanggung jawab" value={reviewer} onChange={setReviewer} />
+            </div>
           </div>
+          <button
+            type="button"
+            className="save-button w-full justify-center mt-4"
+            onClick={handleAddSop}
+          >
+            <Plus size={14} /> Simpan &amp; Hubungkan ke Advisor
+          </button>
         </section>
       </div>
     </div>
