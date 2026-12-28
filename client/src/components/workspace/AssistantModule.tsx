@@ -22,7 +22,6 @@ import {
   GraduationCap,
   Lock,
   Plus,
-  Sparkles,
   Trash2,
 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -345,19 +344,11 @@ export function AssistantModule({
             />
           </>
         ) : (
-          <div className="flex flex-col gap-4">
-            <div className="p-3.5 rounded-xl bg-blue-50/60 border border-blue-200 text-[12.5px] text-slate-700 leading-relaxed">
-              <div className="flex items-center gap-2 font-semibold text-slate-900 mb-1">
-                <Sparkles size={14} className="text-blue-600" />
-                <span>Ajarkan Standar &amp; Kondisi Lapangan Perusahaan Anda</span>
-              </div>
-              Tambahkan aturan internal (batas margin, syarat pembayaran buyer baru, atau SOP stuffing gudang). AI Advisor akan otomatis mematuhi seluruh aturan yang berstatus <b>Aktif</b>.
-            </div>
-
+          <div className="flex flex-col gap-3.5">
             {/* Template Cepat 1-Klik */}
             <div>
-              <span className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2">
-                Template Cepat (Klik untuk Tambahkan)
+              <span className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                Template Cepat
               </span>
               <div className="flex flex-wrap gap-1.5">
                 {RULE_TEMPLATES.map((tpl) => (
@@ -379,10 +370,10 @@ export function AssistantModule({
               className="ef-form p-4 rounded-xl border border-slate-200 bg-slate-50/70 grid grid-cols-1 sm:grid-cols-2 gap-3"
             >
               <label className="text-[12px] text-slate-600">
-                <span className="block font-semibold text-slate-700 mb-1">Judul Aturan / SOP</span>
+                <span className="block font-semibold text-slate-700 mb-1">Judul Aturan</span>
                 <input
                   type="text"
-                  placeholder="Contoh: Toleransi Susut Gudang 1.5%"
+                  placeholder="Toleransi Susut 1.5%"
                   value={ruleTitle}
                   onChange={(e) => setRuleTitle(e.target.value)}
                 />
@@ -401,30 +392,28 @@ export function AssistantModule({
                 </select>
               </label>
               <label className="sm:col-span-2 text-[12px] text-slate-600">
-                <span className="block font-semibold text-slate-700 mb-1">
-                  Instruksi / Kondisi Lapangan untuk AI
-                </span>
+                <span className="block font-semibold text-slate-700 mb-1">Aturan untuk AI</span>
                 <textarea
-                  rows={3}
-                  placeholder="Contoh: Jika pengiriman ke pelabuhan Rotterdam saat musim hujan, wajibkan silica gel & plastik wrapping pada setiap pallet."
+                  rows={2}
+                  placeholder="Contoh: Wajib wrapping pallet & silica gel saat musim hujan."
                   value={ruleInstruction}
                   onChange={(e) => setRuleInstruction(e.target.value)}
                 />
               </label>
               <label className="text-[12px] text-slate-600">
                 <span className="block font-semibold text-slate-700 mb-1">
-                  Kata Kunci Pemicu <span className="font-normal text-slate-400">(opsional)</span>
+                  Kata Kunci <span className="font-normal text-slate-400">(opsional)</span>
                 </span>
                 <input
                   type="text"
-                  placeholder="Contoh: rotterdam, pallet, hujan, wrapping"
+                  placeholder="pallet, hujan, wrapping"
                   value={ruleKeywords}
                   onChange={(e) => setRuleKeywords(e.target.value)}
                 />
               </label>
               <div className="flex items-end justify-end">
                 <button type="submit" className="save-button w-full sm:w-auto justify-center">
-                  <Plus size={14} /> Simpan &amp; Latih AI
+                  <Plus size={14} /> Simpan Aturan
                 </button>
               </div>
             </form>
@@ -433,15 +422,15 @@ export function AssistantModule({
             <div>
               <div className="flex items-center justify-between mb-2">
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                  Aturan Perusahaan Terlatih ({customRules.length})
+                  Aturan Terlatih ({customRules.length})
                 </span>
                 <span className="text-[11.5px] text-slate-500">
-                  {activeRules.length} aktif digunakan AI
+                  {activeRules.length} aktif
                 </span>
               </div>
               {customRules.length === 0 ? (
-                <div className="border border-dashed border-slate-200 rounded-xl p-5 text-center text-[12.5px] text-slate-500 bg-white">
-                  Belum ada aturan perusahaan. Gunakan template cepat atau formulir di atas untuk melatih AI Advisor sesuai standar perusahaan Anda.
+                <div className="border border-dashed border-slate-200 rounded-xl p-4 text-center text-[12px] text-slate-500 bg-white">
+                  Belum ada aturan perusahaan.
                 </div>
               ) : (
                 <div className="border border-slate-200 rounded-xl overflow-hidden divide-y divide-slate-100 bg-white">
