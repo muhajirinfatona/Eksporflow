@@ -307,18 +307,23 @@ export function AIChatBox({
         !displayMessages.some((m) => m.role === "user") &&
         suggestedPrompts &&
         suggestedPrompts.length > 0 && (
-          <div className="px-4 pb-3 flex flex-wrap gap-1.5">
-            {suggestedPrompts.map((prompt, index) => (
-              <button
-                key={index}
-                type="button"
-                onClick={() => onSendMessage(prompt)}
-                disabled={isLoading}
-                className="rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-300 hover:text-blue-700 px-3 py-1.5 text-[11.5px] font-medium text-slate-600 transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {prompt}
-              </button>
-            ))}
+          <div className="px-4 pb-3 flex flex-col gap-1.5">
+            <span className="text-[11px] font-semibold text-slate-400">
+              Pertanyaan cepat (klik untuk kirim):
+            </span>
+            <div className="flex flex-wrap gap-1.5">
+              {suggestedPrompts.map((prompt, index) => (
+                <button
+                  key={index}
+                  type="button"
+                  onClick={() => onSendMessage(prompt)}
+                  disabled={isLoading}
+                  className="rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-300 hover:text-blue-700 px-3 py-1.5 text-[11.5px] font-medium text-slate-600 transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {prompt}
+                </button>
+              ))}
+            </div>
           </div>
         )}
 

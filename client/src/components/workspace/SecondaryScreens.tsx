@@ -3627,10 +3627,7 @@ export function KnowledgeView({
       <div className="content-grid two-thirds items-stretch">
         <section className="panel panel-padding h-full flex flex-col">
           <div className="panel-head mb-3">
-            <div>
-              <span className="eyebrow">SOP &amp; PANDUAN TIM</span>
-              <h3>Daftar pengetahuan tim ({flow.publishedKnowledge.length} aktif)</h3>
-            </div>
+            <h3 className="m-0">Daftar Pengetahuan Tim ({flow.publishedKnowledge.length} aktif)</h3>
             <button type="button" className="save-button shrink-0" onClick={() => navigate("advisor")}>
               <BookOpen size={14} /> Buka AI Advisor
             </button>
@@ -3733,8 +3730,7 @@ export function KnowledgeView({
 
         <section className="panel panel-padding h-full flex flex-col justify-between">
           <div>
-            <span className="eyebrow">TAMBAH SOP BARU</span>
-            <h3 className="card-heading-spaced">Daftarkan SOP rujukan baru</h3>
+            <h3 className="card-heading-spaced">Tambah SOP Baru</h3>
             <div className="module-stack" style={{ gap: 12 }}>
               <Field
                 label="Judul SOP / panduan pasar"

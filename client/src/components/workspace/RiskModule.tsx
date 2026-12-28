@@ -226,10 +226,7 @@ export function RiskModule({
       <div className="content-grid two-thirds items-stretch">
         <section className="panel panel-padding h-full flex flex-col">
           <div className="panel-head">
-            <div>
-              <span className="eyebrow">PEMERIKSAAN PRA-PENGAPALAN</span>
-              <h3>Temuan aktif &amp; alasan sumber</h3>
-            </div>
+            <h3 className="m-0">Temuan Aktif &amp; Sumber</h3>
             <ShieldAlert size={18} className="panel-spark" />
           </div>
           <div className="risk-list flex-1 flex flex-col justify-between">
@@ -265,10 +262,7 @@ export function RiskModule({
         <div className="module-stack h-full flex flex-col justify-between">
           <section className="panel panel-padding">
             <div className="panel-head">
-              <div>
-                <span className="eyebrow">VERIFIKASI LEGAL &amp; KEPATUHAN</span>
-                <h3>Checklist Verifikasi Internal</h3>
-              </div>
+              <h3 className="m-0">Checklist Verifikasi Internal</h3>
               <ShieldCheck size={18} className="panel-spark" />
             </div>
             <div className="flex flex-col gap-2.5">
@@ -307,10 +301,7 @@ export function RiskModule({
 
           <section className="panel panel-padding">
             <div className="panel-head">
-              <div>
-                <span className="eyebrow">BUKTI DOKUMEN TRANSAKSI</span>
-                <h3>Kelengkapan Arsip Buyer &amp; PO</h3>
-              </div>
+              <h3 className="m-0">Kelengkapan Arsip Buyer &amp; PO</h3>
               <FileSearch size={18} className="panel-spark" />
             </div>
             <div className="flex flex-col gap-2.5 mb-3.5">
@@ -390,10 +381,7 @@ export function RiskModule({
       <div className="content-grid two-thirds items-stretch">
         <section className="panel panel-padding h-full flex flex-col">
           <div className="panel-head">
-            <div>
-              <span className="eyebrow">PANDUAN OPERASIONAL</span>
-              <h3>Guardrails operasional ekspor</h3>
-            </div>
+            <h3 className="m-0">Panduan Operasional Ekspor</h3>
           </div>
           <div className="divide-y divide-slate-100 flex-1 flex flex-col justify-between">
             <div className="py-3 first:pt-0 last:pb-0">
@@ -433,10 +421,7 @@ export function RiskModule({
 
         <section className="panel panel-padding h-full flex flex-col justify-between">
           <div className="panel-head">
-            <div>
-              <span className="eyebrow">RINGKASAN AUDIT</span>
-              <h3>Ringkasan kontrol {refLabel}</h3>
-            </div>
+            <h3 className="m-0">Ringkasan Kontrol</h3>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="bg-slate-50 border border-slate-200 rounded-xl p-3">
@@ -484,10 +469,7 @@ export function RiskModule({
       {/* Timeline Checkpoint Pra-Pengiriman (H-7 hingga Closing PEB) */}
       <section className="panel panel-padding">
         <div className="panel-head">
-          <div>
-            <span className="eyebrow">TIMELINE CHECKPOINT PRA-PENGIRIMAN (H-7 S/D CLOSING PEB)</span>
-            <h3>Pelacak Batas Waktu ETD &amp; Pengajuan PEB</h3>
-          </div>
+          <h3 className="m-0">Jadwal ETD &amp; Batas Closing PEB</h3>
           <span
             className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-[11.5px] font-semibold shrink-0 whitespace-nowrap ${
               preShipmentTimeline.completionPercent === 100

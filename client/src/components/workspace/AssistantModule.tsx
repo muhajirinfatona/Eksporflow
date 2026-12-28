@@ -241,9 +241,52 @@ export function AssistantModule({
   return (
     <div className="copilot-layout items-stretch">
       <section className="panel panel-padding copilot-panel flex flex-col">
-        <div className="panel-head mb-3">
-          <div>
-            <h2 className="ops-title m-0">AI Advisor EksporFlow</h2>
+        {/* Segmented Tab Bar + Pengetahuan Tim */}
+        <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
+          <div className="inline-flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
+            <button
+              type="button"
+              onClick={() => setMode("transaction")}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12px] font-semibold whitespace-nowrap cursor-pointer transition-all ${
+                mode === "transaction"
+                  ? "bg-white text-slate-900 shadow-sm"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              <Bot size={13} />
+              <span>Konsultasi Transaksi</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setMode("learn")}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12px] font-semibold whitespace-nowrap cursor-pointer transition-all ${
+                mode === "learn"
+                  ? "bg-white text-slate-900 shadow-sm"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              <BookOpen size={13} />
+              <span>Ekspor Umum</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setMode("train")}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12px] font-semibold whitespace-nowrap cursor-pointer transition-all ${
+                mode === "train"
+                  ? "bg-blue-600 text-white shadow-sm"
+                  : "text-slate-700 hover:bg-white/70 hover:text-blue-700"
+              }`}
+            >
+              <GraduationCap size={13} />
+              <span>Latih AI Perusahaan</span>
+              <span
+                className={`px-1.5 py-0.5 rounded-md text-[10.5px] font-bold ${
+                  mode === "train" ? "bg-blue-500 text-white" : "bg-slate-200 text-slate-700"
+                }`}
+              >
+                {activeRules.length}
+              </span>
+            </button>
           </div>
           <button
             type="button"
@@ -251,53 +294,6 @@ export function AssistantModule({
             onClick={() => navigate("knowledge")}
           >
             Pengetahuan Tim →
-          </button>
-        </div>
-
-        {/* Segmented Tab Bar (Tanpa Scrollbar Horizontal) */}
-        <div className="mb-3.5 inline-flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
-          <button
-            type="button"
-            onClick={() => setMode("transaction")}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12px] font-semibold whitespace-nowrap cursor-pointer transition-all ${
-              mode === "transaction"
-                ? "bg-white text-slate-900 shadow-sm"
-                : "text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            <Bot size={13} />
-            <span>Konsultasi Transaksi</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setMode("learn")}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12px] font-semibold whitespace-nowrap cursor-pointer transition-all ${
-              mode === "learn"
-                ? "bg-white text-slate-900 shadow-sm"
-                : "text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            <BookOpen size={13} />
-            <span>Ekspor Umum</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setMode("train")}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12px] font-semibold whitespace-nowrap cursor-pointer transition-all ${
-              mode === "train"
-                ? "bg-blue-600 text-white shadow-sm"
-                : "text-slate-700 hover:bg-white/70 hover:text-blue-700"
-            }`}
-          >
-            <GraduationCap size={13} />
-            <span>Latih AI Perusahaan</span>
-            <span
-              className={`px-1.5 py-0.5 rounded-md text-[10.5px] font-bold ${
-                mode === "train" ? "bg-blue-500 text-white" : "bg-slate-200 text-slate-700"
-              }`}
-            >
-              {activeRules.length}
-            </span>
           </button>
         </div>
 
@@ -486,10 +482,7 @@ export function AssistantModule({
       <aside className="copilot-aside">
         <section className="panel panel-padding">
           <div className="panel-head">
-            <div>
-              <span className="eyebrow">REKOMENDASI AKTIF</span>
-              <h3>Tindakan prioritas</h3>
-            </div>
+            <h3 className="m-0">Tindakan Prioritas</h3>
             <Compass size={17} className="panel-spark text-slate-500" />
           </div>
           <div className="copilot-recommendations">
@@ -508,10 +501,7 @@ export function AssistantModule({
 
         <section className="panel panel-padding copilot-context">
           <div className="panel-head">
-            <div>
-              <span className="eyebrow">RINGKASAN KONTEKS TRANSAKSI</span>
-              <h3>Data yang dibaca Advisor</h3>
-            </div>
+            <h3 className="m-0">Konteks Transaksi</h3>
           </div>
           <div className="grid grid-cols-2 gap-2.5">
             <div className="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
