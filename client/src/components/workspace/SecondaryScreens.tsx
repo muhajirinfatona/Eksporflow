@@ -3958,13 +3958,10 @@ export function ProductsView({
 
   return (
     <div className="module-stack">
-      <div className="content-grid two-thirds">
-        <section className="panel panel-padding">
-          <div className="panel-head">
-            <div>
-              <span className="eyebrow">DATA UTAMA · SPESIFIKASI PRODUK</span>
-              <h3>Katalog Produk Ekspor ({flow.products.length})</h3>
-            </div>
+      <div className="content-grid two-thirds items-stretch">
+        <section className="panel panel-padding h-full flex flex-col">
+          <div className="panel-head mb-3">
+            <h3 className="m-0">Daftar Produk ({flow.products.length})</h3>
             <div className="row-actions">
               <button type="button" className="ghost-button" onClick={() => navigate("cargo")}>
                 Muatan 3D
@@ -3974,95 +3971,122 @@ export function ProductsView({
               </button>
             </div>
           </div>
-          <div className="master-list">
+
+          <div className="flex-1 flex flex-col">
             {flow.products.length === 0 ? (
-              <div className="empty-state-card">
-                <div className="empty-state-icon">
-                  <Package size={26} className="text-blue-500" />
+              <div className="flex-1 flex flex-col items-center justify-center text-center border border-dashed border-slate-200 rounded-xl p-8 bg-slate-50/50">
+                <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center mb-2.5">
+                  <Package size={18} className="text-blue-600" />
                 </div>
-                <h4>Katalog Komoditas Masih Kosong</h4>
-                <p>
-                  Tambahkan data komoditas beserta HS Code 8-10 digit, dimensi kemasan (PxLxT), dan estimasi susut muatan untuk otomasi kalkulasi kontainer dan dokumen ekspor.
+                <h4 className="m-0 text-[13.5px] font-semibold text-slate-900">
+                  Belum Ada Data Produk
+                </h4>
+                <p className="mt-1 mb-0 text-[12px] text-slate-500 max-w-xs">
+                  Tambahkan spesifikasi produk dan HS Code pada formulir di sebelah kanan.
                 </p>
-                <div className="empty-state-tip">
-                  <Info size={13} className="text-slate-500" />
-                  <span>Tip: Sektor komoditas umum (Kopi, Perikanan, Rempah, Furnitur) dapat diisi otomatis via tombol <b>Panduan Ekspor</b>.</span>
-                </div>
               </div>
             ) : (
-              flow.products.map((prod) => (
-                <div className="master-card" key={prod.id}>
-                  <div className="master-card-icon product">
-                    <Package size={16} />
+              <div className="border border-slate-200 rounded-xl overflow-hidden divide-y divide-slate-100 bg-white">
+                {flow.products.map((prod) => (
+                  <div
+                    key={prod.id}
+                    className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 px-4 py-3.5 hover:bg-slate-50/70 transition-colors"
+                  >
+                    <div className="flex items-start gap-3 min-w-0">
+                      <div className="w-8 h-8 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center shrink-0 mt-0.5">
+                        <Package size={15} className="text-slate-600" />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-[13px] font-semibold text-slate-900">
+                          {prod.name} · <span className="mono-code text-slate-600">{prod.sku}</span>
+                        </div>
+                        <div className="text-[11.5px] text-slate-500 mt-0.5">
+                          HS {prod.hsCode || "—"} · {prod.packagingType} ({prod.weight} kg)
+                        </div>
+                        <div className="text-[11.5px] font-medium text-slate-700 mt-0.5">
+                          {formatMoney(prod.unitPrice, shipment.currency)} / {prod.unit}
+                        </div>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleAddToShipment(prod)}
+                      className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-blue-50 hover:text-blue-700 hover:border-blue-300 text-[12px] font-semibold text-slate-700 whitespace-nowrap cursor-pointer transition-colors shrink-0"
+                    >
+                      + Pakai di Transaksi
+                    </button>
                   </div>
-                  <div>
-                    <b>
-                      {prod.name} · <span className="mono-code">{prod.sku}</span>
-                    </b>
-                    <small>
-                      HS {prod.hsCode || "—"} · {prod.packagingType} ({prod.weight} kg)
-                    </small>
-                    <em>
-                      {formatMoney(prod.unitPrice, shipment.currency)} / {prod.unit}
-                    </em>
-                  </div>
-                  <button type="button" onClick={() => handleAddToShipment(prod)}>
-                    + Tambah ke Transaksi
-                  </button>
-                </div>
-              ))
+                ))}
+              </div>
             )}
           </div>
         </section>
 
-        <section className="panel panel-padding">
-          <span className="eyebrow">TAMBAH SPESIFIKASI</span>
-          <h3 className="card-heading-spaced">Produk katalog baru</h3>
-          <div className="module-stack" style={{ gap: 10 }}>
-            <Field label="Nama produk" value={prodName} onChange={setProdName} />
-            <Field label="HS Code referensi" value={prodHs} onChange={setProdHs} />
-            <Field
-              label="Harga referensi / unit"
-              type="number"
-              prefix={shipment.currency}
-              value={prodPrice}
-              onChange={setProdPrice}
-            />
-            <Field
-              label="Berat kotor per koli"
-              type="number"
-              suffix="kg"
-              value={prodWeight}
-              onChange={setProdWeight}
-            />
-            <button type="button" className="save-button" onClick={createCatalogItem}>
-              <Plus size={14} /> Simpan ke Katalog
-            </button>
+        <section className="panel panel-padding h-full flex flex-col justify-between">
+          <div>
+            <h3 className="card-heading-spaced">Tambah Produk Baru</h3>
+            <div className="module-stack" style={{ gap: 12 }}>
+              <Field
+                label="Nama produk"
+                value={prodName}
+                onChange={setProdName}
+                placeholder="Contoh: Kopi Arabika Biji Mentah"
+              />
+              <Field
+                label="HS Code referensi"
+                value={prodHs}
+                onChange={setProdHs}
+                placeholder="Contoh: 0901.11.10"
+              />
+              <Field
+                label="Harga referensi / unit"
+                type="number"
+                prefix={shipment.currency}
+                value={prodPrice}
+                onChange={setProdPrice}
+              />
+              <Field
+                label="Berat kotor per koli"
+                type="number"
+                suffix="kg"
+                value={prodWeight}
+                onChange={setProdWeight}
+              />
+            </div>
+
+            <div className="mt-4 pt-3.5 border-t border-slate-100">
+              <span className="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">
+                Isi Cepat Contoh HS Code
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  { name: "Kopi Arabika Biji Mentah", hs: "0901.11.10" },
+                  { name: "Briket Arang Tempurung", hs: "4402.90.10" },
+                  { name: "Vanili Tidak Ditumbuk", hs: "0905.10.00" },
+                ].map((sample) => (
+                  <button
+                    key={sample.hs}
+                    type="button"
+                    onClick={() => {
+                      setProdName(sample.name);
+                      setProdHs(sample.hs);
+                    }}
+                    className="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-300 hover:text-blue-700 text-[11px] font-medium text-slate-600 cursor-pointer transition-colors"
+                  >
+                    {sample.name.split(" ").slice(0, 2).join(" ")} · {sample.hs}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
 
-          {/* Fitur 2.2: AI Advisor & Verifikator HS Code */}
-          <div className="mt-4 p-3 bg-teal-50/70 border border-teal-200 rounded-lg text-xs space-y-2">
-            <div className="flex items-center gap-1.5 font-bold text-teal-800">
-              <Bot size={14} /> AI Advisor & Verifikator HS Code (2.2)
-            </div>
-            <p className="text-slate-600 text-[11px] leading-relaxed">
-              Pengecekan kesesuaian klasifikasi kode tarif (HS Code) terhadap deskripsi katalog produk UMKM dan rekomendasi alternatif legal efisiensi bea masuk/keluar.
-            </p>
-            <div className="bg-white/90 p-2 rounded border border-teal-200/80 space-y-1 text-[11px]">
-              <div className="flex justify-between">
-                <span className="text-slate-600">Kopi Arabika Biji Mentah:</span>
-                <b className="font-mono text-slate-900">0901.11.10 (Bea Keluar 0%)</b>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-600">Briket Arang Tempurung:</span>
-                <b className="font-mono text-slate-900">4402.90.10 (Export Free)</b>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-600">Vanili Tidak Ditumbuk:</span>
-                <b className="font-mono text-slate-900">0905.10.00 (Form AK Preferensi)</b>
-              </div>
-            </div>
-          </div>
+          <button
+            type="button"
+            className="save-button w-full justify-center mt-4"
+            onClick={createCatalogItem}
+          >
+            <Plus size={14} /> Simpan ke Katalog
+          </button>
         </section>
       </div>
     </div>
