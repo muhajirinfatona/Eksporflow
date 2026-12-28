@@ -4279,37 +4279,46 @@ export function BankView({
   return (
     <div className="module-stack">
       <FinanceSubNav active="bank" navigate={navigate} />
-      <div className="content-grid two-thirds">
-        <section className="panel panel-padding">
-          <span className="eyebrow">BANK MATCHING · {shipment.reference}</span>
-          <h3 className="card-heading-spaced">Pencocokan mutasi pembayaran masuk</h3>
-          <div className="clean-table-wrap">
-            <table className="clean-table">
+      <div className="content-grid two-thirds items-stretch">
+        <section className="panel panel-padding h-full flex flex-col">
+          <h3 className="card-heading-spaced">Pencocokan Mutasi Pembayaran</h3>
+          <div className="border border-slate-200 rounded-xl overflow-x-auto bg-white flex-1">
+            <table className="w-full text-left border-collapse">
               <thead>
-                <tr>
-                  <th>Referensi Bank</th>
-                  <th>Tahap Pembayaran</th>
-                  <th>Nilai ({shipment.currency})</th>
-                  <th>Status</th>
-                  <th>Konfirmasi</th>
+                <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  <th className="py-3 px-4 w-[42%]">Tahap &amp; Referensi</th>
+                  <th className="py-3 px-4 w-[18%]">Nilai ({shipment.currency})</th>
+                  <th className="py-3 px-4 w-[18%]">Status</th>
+                  <th className="py-3 px-4 w-[22%] text-right">Konfirmasi</th>
                 </tr>
               </thead>
-              <tbody>
-                <tr className={flow.finance.dpConfirmed ? "active-row" : ""}>
-                  <td className="mono-code">TRX-DP-{shipment.reference}</td>
-                  <td>Uang Muka Buyer (30% DP) · {shipment.buyer}</td>
-                  <td>
-                    <b>{formatMoney(dpEstimate, shipment.currency)}</b>
+              <tbody className="divide-y divide-slate-200 text-[12.5px]">
+                <tr className={flow.finance.dpConfirmed ? "bg-emerald-50/20" : "hover:bg-slate-50/70 transition-colors"}>
+                  <td className="py-4 px-4 align-middle">
+                    <div className="font-semibold text-slate-900">Uang Muka Buyer (30% DP)</div>
+                    <div className="text-[11.5px] text-slate-500 mt-0.5">
+                      <span className="mono-code text-slate-700">TRX-DP-{shipment.reference}</span> ·{" "}
+                      {shipment.buyer}
+                    </div>
                   </td>
-                  <td>
-                    <StatusPill tone={flow.finance.dpConfirmed ? "green" : "amber"}>
+                  <td className="py-4 px-4 align-middle font-bold text-slate-900 whitespace-nowrap">
+                    {formatMoney(dpEstimate, shipment.currency)}
+                  </td>
+                  <td className="py-4 px-4 align-middle">
+                    <span
+                      className={`inline-flex items-center px-2.5 py-0.5 rounded-full border text-[11px] font-semibold whitespace-nowrap ${
+                        flow.finance.dpConfirmed
+                          ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                          : "bg-amber-50 text-amber-800 border-amber-200"
+                      }`}
+                    >
                       {flow.finance.dpConfirmed ? "Cocok" : "Menunggu"}
-                    </StatusPill>
+                    </span>
                   </td>
-                  <td>
+                  <td className="py-4 px-4 align-middle text-right">
                     <button
                       type="button"
-                      className={flow.finance.dpConfirmed ? "ghost-button" : "save-button"}
+                      className={`${flow.finance.dpConfirmed ? "ghost-button" : "save-button"} whitespace-nowrap`}
                       onClick={() => {
                         flow.toggleDpConfirmed();
                         toast.success(
@@ -4323,21 +4332,32 @@ export function BankView({
                     </button>
                   </td>
                 </tr>
-                <tr className={flow.finance.settlementConfirmed ? "active-row" : ""}>
-                  <td className="mono-code">TRX-BAL-{shipment.reference}</td>
-                  <td>Pelunasan Dokumen Pengapalan (70%) · {shipment.buyer}</td>
-                  <td>
-                    <b>{formatMoney(settlementEstimate, shipment.currency)}</b>
+                <tr className={flow.finance.settlementConfirmed ? "bg-emerald-50/20" : "hover:bg-slate-50/70 transition-colors"}>
+                  <td className="py-4 px-4 align-middle">
+                    <div className="font-semibold text-slate-900">Pelunasan Pengapalan (70%)</div>
+                    <div className="text-[11.5px] text-slate-500 mt-0.5">
+                      <span className="mono-code text-slate-700">TRX-BAL-{shipment.reference}</span> ·{" "}
+                      {shipment.buyer}
+                    </div>
                   </td>
-                  <td>
-                    <StatusPill tone={flow.finance.settlementConfirmed ? "green" : "gray"}>
+                  <td className="py-4 px-4 align-middle font-bold text-slate-900 whitespace-nowrap">
+                    {formatMoney(settlementEstimate, shipment.currency)}
+                  </td>
+                  <td className="py-4 px-4 align-middle">
+                    <span
+                      className={`inline-flex items-center px-2.5 py-0.5 rounded-full border text-[11px] font-semibold whitespace-nowrap ${
+                        flow.finance.settlementConfirmed
+                          ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                          : "bg-slate-100 text-slate-600 border-slate-200"
+                      }`}
+                    >
                       {flow.finance.settlementConfirmed ? "Cocok" : "Belum masuk"}
-                    </StatusPill>
+                    </span>
                   </td>
-                  <td>
+                  <td className="py-4 px-4 align-middle text-right">
                     <button
                       type="button"
-                      className={flow.finance.settlementConfirmed ? "ghost-button" : "save-button"}
+                      className={`${flow.finance.settlementConfirmed ? "ghost-button" : "save-button"} whitespace-nowrap`}
                       onClick={() => {
                         flow.toggleSettlementConfirmed();
                         toast.success(
@@ -4356,41 +4376,44 @@ export function BankView({
           </div>
         </section>
 
-        <section className="panel panel-padding">
-          <span className="eyebrow">KURS REALISASI &amp; SELISIH</span>
-          <h3 className="card-heading-spaced">Parameter kurs pembayaran</h3>
-          <div className="clean-kv">
-            <span>Total Penawaran</span>
-            <b>{formatMoney(pricing.active.offer, shipment.currency)}</b>
+        <section className="panel panel-padding h-full flex flex-col justify-between">
+          <div>
+            <h3 className="card-heading-spaced">Parameter Kurs Pembayaran</h3>
+            <div className="clean-kv">
+              <span>Total Penawaran</span>
+              <b>{formatMoney(pricing.active.offer, shipment.currency)}</b>
+            </div>
+            <div className="clean-kv">
+              <span>Total Kas Terkonfirmasi</span>
+              <b>{formatMoney(flow.paidAmount, shipment.currency)}</b>
+            </div>
+            <div className="clean-kv">
+              <span>Kurs Referensi Quote</span>
+              <b>IDR {formatNumber(shipment.exchangeRate)}</b>
+            </div>
+            <div className="mt-3">
+              <Field
+                label="Kurs realisasi bank (IDR)"
+                type="number"
+                suffix="IDR"
+                value={flow.finance.realizedRate}
+                onChange={(val) => flow.setRealizedRate(Number(val) || 0)}
+              />
+            </div>
+            <div className="clean-kv mt-2">
+              <span>Selisih kurs per {shipment.currency}</span>
+              <b className={fxDeltaPerUnit >= 0 ? "positive-delta" : ""}>
+                {fxDeltaPerUnit >= 0 ? "+" : ""}IDR {formatNumber(fxDeltaPerUnit)}
+              </b>
+            </div>
           </div>
-          <div className="clean-kv">
-            <span>Total Kas Terkonfirmasi</span>
-            <b>{formatMoney(flow.paidAmount, shipment.currency)}</b>
-          </div>
-          <div className="clean-kv">
-            <span>Kurs Referensi Quote</span>
-            <b>IDR {formatNumber(shipment.exchangeRate)}</b>
-          </div>
-          <div style={{ marginTop: 12 }}>
-            <Field
-              label="Kurs realisasi bank (IDR)"
-              type="number"
-              suffix="IDR"
-              value={flow.finance.realizedRate}
-              onChange={(val) => flow.setRealizedRate(Number(val) || 0)}
-            />
-          </div>
-          <div className="clean-kv" style={{ marginTop: 8 }}>
-            <span>Selisih kurs per {shipment.currency}</span>
-            <b className={fxDeltaPerUnit >= 0 ? "positive-delta" : ""}>
-              {fxDeltaPerUnit >= 0 ? "+" : ""}IDR {formatNumber(fxDeltaPerUnit)}
-            </b>
-          </div>
-          <div className="row-actions" style={{ marginTop: 12 }}>
-            <button type="button" className="save-button" onClick={() => navigate("journals")}>
-              Lihat Jurnal Kas &amp; AR →
-            </button>
-          </div>
+          <button
+            type="button"
+            className="save-button w-full justify-center mt-4"
+            onClick={() => navigate("journals")}
+          >
+            Lihat Jurnal Kas &amp; AR →
+          </button>
         </section>
       </div>
     </div>
