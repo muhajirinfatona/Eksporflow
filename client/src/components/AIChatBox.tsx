@@ -191,7 +191,7 @@ export function AIChatBox({
     <div
       ref={containerRef}
       className={cn(
-        "flex flex-col bg-card text-card-foreground rounded-lg border shadow-sm",
+        "flex flex-col bg-white text-card-foreground rounded-xl border border-slate-200",
         className
       )}
       style={{ height }}
@@ -302,11 +302,31 @@ export function AIChatBox({
         )}
       </div>
 
+      {/* Quick Prompts when no user message sent yet */}
+      {displayMessages.length > 0 &&
+        !displayMessages.some((m) => m.role === "user") &&
+        suggestedPrompts &&
+        suggestedPrompts.length > 0 && (
+          <div className="px-4 pb-3 flex flex-wrap gap-1.5">
+            {suggestedPrompts.map((prompt, index) => (
+              <button
+                key={index}
+                type="button"
+                onClick={() => onSendMessage(prompt)}
+                disabled={isLoading}
+                className="rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-300 hover:text-blue-700 px-3 py-1.5 text-[11.5px] font-medium text-slate-600 transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {prompt}
+              </button>
+            ))}
+          </div>
+        )}
+
       {/* Input Area */}
       <form
         ref={inputAreaRef}
         onSubmit={handleSubmit}
-        className="flex gap-2 p-4 border-t bg-background/50 items-end"
+        className="flex gap-2 p-3.5 border-t border-slate-200 bg-slate-50/50 items-end"
       >
         <Textarea
           ref={textareaRef}

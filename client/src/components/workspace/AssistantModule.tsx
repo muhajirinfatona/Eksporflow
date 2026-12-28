@@ -239,30 +239,19 @@ export function AssistantModule({
   const recommendations = computeRecommendations(shipment, pricing, container);
 
   return (
-    <div className="copilot-layout">
-      <section className="panel panel-padding copilot-panel">
+    <div className="copilot-layout items-stretch">
+      <section className="panel panel-padding copilot-panel flex flex-col">
         <div className="panel-head mb-3">
           <div>
-            <span className="eyebrow">KONSULTASI &amp; PELATIHAN AI</span>
-            <h2 className="ops-title">AI Advisor EksporFlow</h2>
+            <h2 className="ops-title m-0">AI Advisor EksporFlow</h2>
           </div>
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-blue-200 bg-blue-50 text-blue-700 text-[11px] font-semibold whitespace-nowrap">
-              <Bot size={12} />
-              {mode === "transaction"
-                ? "Konteks Transaksi"
-                : mode === "learn"
-                  ? "Ekspor Umum"
-                  : `Latih AI (${activeRules.length} Aktif)`}
-            </span>
-            <button
-              type="button"
-              className="text-[12px] font-semibold text-blue-600 hover:text-blue-700 hover:underline whitespace-nowrap cursor-pointer"
-              onClick={() => navigate("knowledge")}
-            >
-              Pengetahuan Tim →
-            </button>
-          </div>
+          <button
+            type="button"
+            className="text-[12px] font-semibold text-blue-600 hover:text-blue-700 hover:underline whitespace-nowrap cursor-pointer"
+            onClick={() => navigate("knowledge")}
+          >
+            Pengetahuan Tim →
+          </button>
         </div>
 
         {/* Segmented Tab Bar (Tanpa Scrollbar Horizontal) */}
@@ -329,11 +318,11 @@ export function AssistantModule({
             )}
 
             <AIChatBox
-              className="advisor-chat-box"
+              className="advisor-chat-box flex-1 min-h-[400px]"
               messages={messages}
               onSendMessage={sendMessage}
               isLoading={assistant.isPending}
-              height="clamp(340px, 56vh, 460px)"
+              height="100%"
               placeholder="Contoh: risiko terbesar sebelum saya kirim quotation ini apa?"
               emptyStateMessage="Mulai percakapan dengan AI Advisor EksporFlow"
               suggestedPrompts={[
