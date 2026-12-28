@@ -485,7 +485,7 @@ export function DashboardView({
       {/* ROW 2: Ocean Freight Tracking (65%) + Market Share (35%) */}
       <div className="space-home-middle-grid">
         {/* Left Card: Ocean Freight Tracking */}
-        <div className="space-vessel-tracker-card" style={{ justifyContent: "space-between" }}>
+        <div className="space-vessel-tracker-card">
           <div className="space-chart-v2-head">
             <div>
               <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: "#0F172A" }}>
@@ -609,6 +609,7 @@ export function DashboardView({
               borderRadius: 10,
               border: "1px solid #E2E8F0",
               gap: 16,
+              marginTop: "auto",
             }}
           >
             <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
@@ -639,7 +640,7 @@ export function DashboardView({
         </div>
 
         {/* Right Card: Pangsa Pasar Ekspor (Balanced 1:1 Height with Vessel Tracker) */}
-        <div className="space-traffic-card-v2" style={{ justifyContent: "space-between" }}>
+        <div className="space-traffic-card-v2">
             <div className="space-payment-v2-head" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <div>
                 <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: "#0F172A" }}>
@@ -912,7 +913,7 @@ export function DashboardView({
                         {s.polCode} → {s.podCode}
                       </span>
                       <span style={{ fontSize: 11.5, color: "#64748B", whiteSpace: "nowrap" }}>
-                        ETD {s.etd} · ETA {s.eta.replace(" 2026", "")}
+                        ETD {s.etd} · ETA {s.eta.replace(" 2026", " '26").replace(" 2027", " '27")}
                       </span>
                     </div>
                   </td>
@@ -940,18 +941,20 @@ export function DashboardView({
                         className="space-btn-table-ghost"
                         onClick={() => navigate("documents")}
                         title={isEn ? "View Export Documents (PEB, B/L, COO)" : "Lihat Dokumen Ekspor (PEB, B/L, COO)"}
+                        aria-label={isEn ? "View Export Documents" : "Lihat Dokumen Ekspor"}
+                        style={{ width: 28, height: 28, padding: 0, justifyContent: "center" }}
                       >
-                        <FileText size={11.5} />
-                        <span>{isEn ? "Docs" : "Dokumen"}</span>
+                        <FileText size={12.5} />
                       </button>
                       <button
                         type="button"
                         className="space-btn-table-ghost"
                         onClick={() => navigate("cargo")}
                         title={isEn ? "Cargo & Container Plan" : "Rencana Muatan & Kontainer"}
+                        aria-label={isEn ? "Cargo & Container Plan" : "Rencana Muatan & Kontainer"}
+                        style={{ width: 28, height: 28, padding: 0, justifyContent: "center" }}
                       >
-                        <Package size={11.5} />
-                        <span>{isEn ? "Cargo" : "Muatan"}</span>
+                        <Package size={12.5} />
                       </button>
                       <button
                         type="button"
