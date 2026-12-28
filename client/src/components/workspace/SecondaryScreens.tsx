@@ -3626,36 +3626,34 @@ export function KnowledgeView({
     <div className="module-stack">
       <div className="content-grid two-thirds items-stretch">
         <section className="panel panel-padding h-full flex flex-col">
-          <div className="panel-head mb-3">
-            <h3 className="m-0">Daftar Pengetahuan Tim ({flow.publishedKnowledge.length} aktif)</h3>
+          <div className="mb-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div className="inline-flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
+              {(["ALL", "Published", "In review"] as const).map((tab) => {
+                const label =
+                  tab === "ALL"
+                    ? `Semua (${flow.knowledge.length})`
+                    : tab === "Published"
+                      ? `Aktif (${flow.publishedKnowledge.length})`
+                      : "Tinjauan";
+                return (
+                  <button
+                    key={tab}
+                    type="button"
+                    onClick={() => setFilter(tab)}
+                    className={`px-3 py-1.5 rounded-lg text-[12px] font-semibold whitespace-nowrap cursor-pointer transition-all ${
+                      filter === tab
+                        ? "bg-white text-slate-900 shadow-sm"
+                        : "text-slate-600 hover:text-slate-900"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
             <button type="button" className="save-button shrink-0" onClick={() => navigate("advisor")}>
               <BookOpen size={14} /> Buka AI Advisor
             </button>
-          </div>
-
-          <div className="mb-3.5 inline-flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200 self-start">
-            {(["ALL", "Published", "In review"] as const).map((tab) => {
-              const label =
-                tab === "ALL"
-                  ? `Semua (${flow.knowledge.length})`
-                  : tab === "Published"
-                    ? "Aktif"
-                    : "Tinjauan";
-              return (
-                <button
-                  key={tab}
-                  type="button"
-                  onClick={() => setFilter(tab)}
-                  className={`px-3 py-1.5 rounded-lg text-[12px] font-semibold whitespace-nowrap cursor-pointer transition-all ${
-                    filter === tab
-                      ? "bg-white text-slate-900 shadow-sm"
-                      : "text-slate-600 hover:text-slate-900"
-                  }`}
-                >
-                  {label}
-                </button>
-              );
-            })}
           </div>
 
           <div className="border border-slate-200 rounded-xl overflow-x-auto bg-white flex-1">
