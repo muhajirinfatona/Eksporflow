@@ -4104,105 +4104,124 @@ export function FinanceView({
   navigate: (screen: ScreenId) => void;
   flow: WorkspaceFlow;
 }) {
+  const statusBadgeClass =
+    flow.finance.arStatus === "Posted"
+      ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+      : flow.finance.arStatus === "Reversed"
+        ? "bg-red-50 text-red-700 border-red-200"
+        : "bg-amber-50 text-amber-800 border-amber-200";
+
   return (
     <div className="module-stack">
       <FinanceSubNav active="finance" navigate={navigate} />
 
-      <div className="clean-grid-4">
-        <section className="panel panel-padding clean-stat-card">
-          <span className="eyebrow">TOTAL TAGIHAN QUOTE</span>
-          <strong>{formatMoney(pricing.active.offer, shipment.currency)}</strong>
-          <small>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <section className="panel panel-padding">
+          <span className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            Total Tagihan
+          </span>
+          <strong className="block mt-1.5 text-2xl font-bold text-slate-900">
+            {formatMoney(pricing.active.offer, shipment.currency)}
+          </strong>
+          <small className="block mt-1 text-[12px] text-slate-500">
             {shipment.reference} · {shipment.buyer}
           </small>
         </section>
-        <section className="panel panel-padding clean-stat-card">
-          <span className="eyebrow">PEMBAYARAN TERKONFIRMASI</span>
-          <strong>{formatMoney(flow.paidAmount, shipment.currency)}</strong>
-          <small>
+        <section className="panel panel-padding border-t-2 border-t-amber-400">
+          <span className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            Pembayaran Diterima
+          </span>
+          <strong className="block mt-1.5 text-2xl font-bold text-slate-900">
+            {formatMoney(flow.paidAmount, shipment.currency)}
+          </strong>
+          <small className="block mt-1 text-[12px] text-slate-500">
             {flow.finance.dpConfirmed ? "DP 30% masuk" : "DP belum dikonfirmasi"}
             {flow.finance.settlementConfirmed ? " + Pelunasan 70%" : ""}
           </small>
         </section>
-        <section className="panel panel-padding clean-stat-card">
-          <span className="eyebrow">SISA PIUTANG (AR)</span>
-          <strong>{formatMoney(flow.remainingReceivable, shipment.currency)}</strong>
-          <small>Kurs ref. IDR {formatNumber(shipment.exchangeRate)}</small>
+        <section className="panel panel-padding border-t-2 border-t-emerald-500">
+          <span className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            Sisa Piutang (AR)
+          </span>
+          <strong className="block mt-1.5 text-2xl font-bold text-slate-900">
+            {formatMoney(flow.remainingReceivable, shipment.currency)}
+          </strong>
+          <small className="block mt-1 text-[12px] text-slate-500">
+            Kurs ref. IDR {formatNumber(shipment.exchangeRate)}
+          </small>
         </section>
-        <section className="panel panel-padding clean-stat-card">
-          <span className="eyebrow">STATUS LEDGER AR</span>
-          <strong>{flow.finance.arStatus}</strong>
-          <small>{shipment.paymentTerms}</small>
+        <section className="panel panel-padding border-t-2 border-t-blue-500">
+          <span className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            Status Ledger AR
+          </span>
+          <strong className="block mt-1.5 text-xl font-bold text-slate-900 whitespace-nowrap">
+            {flow.finance.arStatus}
+          </strong>
+          <small className="block mt-1.5 text-[11.5px] text-slate-500 leading-snug">
+            {shipment.paymentTerms}
+          </small>
         </section>
       </div>
 
-      <div className="content-grid two-thirds">
-        <section className="panel panel-padding">
-          <div className="panel-head">
-            <div>
-              <span className="eyebrow">ACCOUNTS RECEIVABLE · TERHUBUNG</span>
-              <h3>Rencana tagihan &amp; status posting {shipment.reference}</h3>
-            </div>
-            <StatusPill
-              tone={
-                flow.finance.arStatus === "Posted"
-                  ? "green"
-                  : flow.finance.arStatus === "Reversed"
-                    ? "red"
-                    : "amber"
-              }
+      <div className="content-grid two-thirds items-stretch">
+        <section className="panel panel-padding h-full flex flex-col">
+          <div className="panel-head mb-3.5">
+            <h3 className="m-0">Rencana Tagihan &amp; Posting AR</h3>
+            <span
+              className={`inline-flex items-center px-2.5 py-0.5 rounded-full border text-[11px] font-semibold whitespace-nowrap ${statusBadgeClass}`}
             >
               {flow.finance.arStatus}
-            </StatusPill>
+            </span>
           </div>
-          <div className="clean-table-wrap">
-            <table className="clean-table">
+          <div className="border border-slate-200 rounded-xl overflow-x-auto bg-white flex-1">
+            <table className="w-full text-left border-collapse">
               <thead>
-                <tr>
-                  <th>Transaksi / Buyer</th>
-                  <th>Dokumen Sumber</th>
-                  <th>Total Tagihan</th>
-                  <th>Terbayar</th>
-                  <th>Tindakan Finance</th>
+                <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  <th className="py-3 px-4 w-[42%]">Transaksi &amp; Dokumen</th>
+                  <th className="py-3 px-4 w-[20%]">Total Tagihan</th>
+                  <th className="py-3 px-4 w-[18%]">Terbayar</th>
+                  <th className="py-3 px-4 w-[20%] text-right">Aksi</th>
                 </tr>
               </thead>
-              <tbody>
-                <tr className="active-row">
-                  <td>
-                    <b>{shipment.reference}</b>
-                    <span className="row-sub">{shipment.buyer}</span>
-                  </td>
-                  <td className="mono-code">CI-{shipment.reference}</td>
-                  <td>
-                    <b>{formatMoney(pricing.active.offer, shipment.currency)}</b>
-                  </td>
-                  <td>{formatMoney(flow.paidAmount, shipment.currency)}</td>
-                  <td>
-                    <div className="row-actions">
-                      {flow.finance.arStatus !== "Posted" ? (
-                        <button
-                          type="button"
-                          className="save-button"
-                          onClick={() => {
-                            flow.setArStatus("Posted");
-                            toast.success("Piutang AR diposting ke Jurnal & Bagan Akun");
-                          }}
-                        >
-                          Posting AR
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          className="ghost-button"
-                          onClick={() => {
-                            flow.setArStatus("Reversed");
-                            toast.success("Jurnal pembalik (Reversal) dicatat");
-                          }}
-                        >
-                          <RotateCcw size={13} /> Buat Reversal
-                        </button>
-                      )}
+              <tbody className="divide-y divide-slate-200 text-[12.5px]">
+                <tr className="hover:bg-slate-50/70 transition-colors">
+                  <td className="py-4 px-4 align-middle">
+                    <div className="font-semibold text-slate-900">{shipment.reference}</div>
+                    <div className="text-[11.5px] text-slate-500 mt-0.5">
+                      {shipment.buyer} ·{" "}
+                      <span className="mono-code text-slate-700">CI-{shipment.reference}</span>
                     </div>
+                  </td>
+                  <td className="py-4 px-4 align-middle font-bold text-slate-900 whitespace-nowrap">
+                    {formatMoney(pricing.active.offer, shipment.currency)}
+                  </td>
+                  <td className="py-4 px-4 align-middle font-medium text-slate-700 whitespace-nowrap">
+                    {formatMoney(flow.paidAmount, shipment.currency)}
+                  </td>
+                  <td className="py-4 px-4 align-middle text-right">
+                    {flow.finance.arStatus !== "Posted" ? (
+                      <button
+                        type="button"
+                        className="save-button whitespace-nowrap"
+                        onClick={() => {
+                          flow.setArStatus("Posted");
+                          toast.success("Piutang AR diposting ke Jurnal & Bagan Akun");
+                        }}
+                      >
+                        Posting AR
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        className="ghost-button whitespace-nowrap"
+                        onClick={() => {
+                          flow.setArStatus("Reversed");
+                          toast.success("Jurnal pembalik (Reversal) dicatat");
+                        }}
+                      >
+                        <RotateCcw size={13} /> Buat Reversal
+                      </button>
+                    )}
                   </td>
                 </tr>
               </tbody>
@@ -4210,9 +4229,8 @@ export function FinanceView({
           </div>
         </section>
 
-        <section className="panel panel-padding">
-          <span className="eyebrow">ALUR KEUANGAN TERHUBUNG</span>
-          <h3 className="card-heading-spaced">Langkah selanjutnya</h3>
+        <section className="panel panel-padding h-full flex flex-col">
+          <h3 className="card-heading-spaced">Langkah Selanjutnya</h3>
           <div className="quick-links">
             <QuickLink
               icon={<Landmark size={16} />}
