@@ -3793,13 +3793,10 @@ export function PartnersView({
 
   return (
     <div className="module-stack">
-      <div className="content-grid two-thirds">
-        <section className="panel panel-padding">
-          <div className="panel-head">
-            <div>
-              <span className="eyebrow">DATA UTAMA · BUYER &amp; KONTAK</span>
-              <h3>Direktori Mitra Transaksi ({flow.partners.length})</h3>
-            </div>
+      <div className="content-grid two-thirds items-stretch">
+        <section className="panel panel-padding h-full flex flex-col">
+          <div className="panel-head mb-3">
+            <h3 className="m-0">Direktori Mitra ({flow.partners.length})</h3>
             <div className="row-actions">
               <button
                 type="button"
@@ -3817,58 +3814,98 @@ export function PartnersView({
               </button>
             </div>
           </div>
-          <div className="master-list">
+
+          <div className="flex-1 flex flex-col">
             {flow.partners.length === 0 ? (
-              <div className="empty-state-card">
-                <div className="empty-state-icon">
-                  <Users size={26} className="text-blue-500" />
+              <div className="flex-1 flex flex-col items-center justify-center text-center border border-dashed border-slate-200 rounded-xl p-8 bg-slate-50/50">
+                <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center mb-2.5">
+                  <Users size={18} className="text-blue-600" />
                 </div>
-                <h4>Belum Ada Data Rekanan &amp; Buyer</h4>
-                <p>
-                  Daftarkan buyer luar negeri, forwarder rekanan, atau surveyor independen pada formulir di sebelah kanan untuk mempercepat pembuatan Sales Contract dan validasi 3-way match.
+                <h4 className="m-0 text-[13.5px] font-semibold text-slate-900">
+                  Belum Ada Data Mitra
+                </h4>
+                <p className="mt-1 mb-0 text-[12px] text-slate-500 max-w-xs">
+                  Tambahkan profil buyer pada formulir di sebelah kanan atau klik Simpan Buyer Aktif.
                 </p>
-                <div className="empty-state-tip">
-                  <Info size={13} className="text-slate-500" />
-                  <span>Tip: Anda juga dapat menggunakan <b>Panduan Ekspor</b> di bilah atas untuk memuat profil buyer instan.</span>
-                </div>
               </div>
             ) : (
-              flow.partners.map((buyer) => (
-                <div
-                  className={`master-card ${buyer.name === shipment.buyer ? "selected" : ""}`}
-                  key={buyer.id}
-                >
-                  <div className="master-card-icon">
-                    <UserRound size={16} />
-                  </div>
-                  <div>
-                    <b>{buyer.name}</b>
-                    <small>
-                      {buyer.country} · {buyer.destination}
-                    </small>
-                    <em>{buyer.terms}</em>
-                  </div>
-                  <button type="button" onClick={() => handleApply(buyer)}>
-                    {buyer.name === shipment.buyer ? "Sedang Dipakai" : "Pakai di Transaksi"}
-                  </button>
-                </div>
-              ))
+              <div className="border border-slate-200 rounded-xl overflow-hidden divide-y divide-slate-100 bg-white">
+                {flow.partners.map((buyer) => {
+                  const isActive = buyer.name === shipment.buyer;
+                  return (
+                    <div
+                      key={buyer.id}
+                      className={`flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 px-4 py-3.5 transition-colors ${
+                        isActive ? "bg-blue-50/40" : "hover:bg-slate-50/70"
+                      }`}
+                    >
+                      <div className="flex items-start gap-3 min-w-0">
+                        <div className="w-8 h-8 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center shrink-0 mt-0.5">
+                          <UserRound size={15} className="text-slate-600" />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="text-[13px] font-semibold text-slate-900">{buyer.name}</div>
+                          <div className="text-[11.5px] text-slate-500 mt-0.5">
+                            {buyer.country} · {buyer.destination}
+                          </div>
+                          <div className="text-[11px] text-slate-400 mt-0.5">{buyer.terms}</div>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleApply(buyer)}
+                        className={`px-3 py-1.5 rounded-lg border text-[12px] font-semibold whitespace-nowrap cursor-pointer transition-colors shrink-0 ${
+                          isActive
+                            ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                            : "bg-white text-slate-700 border-slate-200 hover:bg-blue-50 hover:text-blue-700 hover:border-blue-300"
+                        }`}
+                      >
+                        {isActive ? "Sedang Dipakai" : "Pakai di Transaksi"}
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
             )}
           </div>
         </section>
 
-        <section className="panel panel-padding">
-          <span className="eyebrow">TAMBAH MITRA BARU</span>
-          <h3 className="card-heading-spaced">Profil buyer ekspor</h3>
-          <div className="module-stack" style={{ gap: 10 }}>
-            <Field label="Nama legal perusahaan" value={newName} onChange={setNewName} />
-            <Field label="Negara tujuan" value={newCountry} onChange={setNewCountry} />
-            <Field label="Pelabuhan / kota tujuan" value={newDest} onChange={setNewDest} />
-            <Field label="Terms pembayaran standar" value={newTerms} onChange={setNewTerms} />
-            <button type="button" className="save-button" onClick={handleAdd}>
-              <Plus size={14} /> Simpan ke Direktori Mitra
-            </button>
+        <section className="panel panel-padding h-full flex flex-col justify-between">
+          <div>
+            <h3 className="card-heading-spaced">Tambah Mitra Baru</h3>
+            <div className="module-stack" style={{ gap: 12 }}>
+              <Field
+                label="Nama legal perusahaan"
+                value={newName}
+                onChange={setNewName}
+                placeholder="Contoh: Hamburg Roasters B.V."
+              />
+              <Field
+                label="Negara tujuan"
+                value={newCountry}
+                onChange={setNewCountry}
+                placeholder="Contoh: Jerman"
+              />
+              <Field
+                label="Pelabuhan / kota tujuan"
+                value={newDest}
+                onChange={setNewDest}
+                placeholder="Contoh: Hamburg Port"
+              />
+              <Field
+                label="Terms pembayaran standar"
+                value={newTerms}
+                onChange={setNewTerms}
+              />
+            </div>
           </div>
+          <button
+            type="button"
+            className="save-button w-full justify-center mt-4"
+            onClick={handleAdd}
+          >
+            <Plus size={14} /> Simpan ke Direktori Mitra
+          </button>
         </section>
       </div>
     </div>
