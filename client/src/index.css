@@ -24096,7 +24096,7 @@ table.unlk-items-table th.active-cell {
 
 .space-invoices-table-v2 {
   width: 100%;
-  min-width: 1280px;
+  min-width: 900px;
   border-collapse: collapse;
 }
 .space-invoices-table-v2 thead th {
@@ -24106,13 +24106,21 @@ table.unlk-items-table th.active-cell {
   font-weight: 600;
   color: #475569;
   letter-spacing: 0.02em;
-  padding: 11px 16px;
+  padding: 11px 10px;
   border-top: 1px solid #E2E8F0;
   border-bottom: 1px solid #E2E8F0;
   white-space: nowrap;
 }
+.space-invoices-table-v2 thead th:first-child,
+.space-invoices-table-v2 td:first-child {
+  padding-left: 16px;
+}
+.space-invoices-table-v2 thead th:last-child,
+.space-invoices-table-v2 td:last-child {
+  padding-right: 16px;
+}
 .space-invoices-table-v2 td {
-  padding: 13px 16px;
+  padding: 12px 10px;
   font-size: 12.5px;
   color: #334155;
   border-bottom: 1px solid #F1F5F9;
@@ -24783,9 +24791,19 @@ table.unlk-items-table th.active-cell {
 }
 
 .space-checklist-items {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 1060px) {
+  .space-checklist-items {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .space-checklist-items {
+    grid-template-columns: 1fr;
+  }
 }
 .space-check-row {
   display: flex;

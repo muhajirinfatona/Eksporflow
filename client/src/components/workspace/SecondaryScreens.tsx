@@ -482,10 +482,10 @@ export function DashboardView({
         </div>
       </div>
 
-      {/* ROW 2: Ocean Freight Tracking (65%) + Market Share & Compliance (35%) */}
+      {/* ROW 2: Ocean Freight Tracking (65%) + Market Share (35%) */}
       <div className="space-home-middle-grid">
         {/* Left Card: Ocean Freight Tracking */}
-        <div className="space-vessel-tracker-card">
+        <div className="space-vessel-tracker-card" style={{ justifyContent: "space-between" }}>
           <div className="space-chart-v2-head">
             <div>
               <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: "#0F172A" }}>
@@ -638,10 +638,8 @@ export function DashboardView({
           </div>
         </div>
 
-        {/* Right Column: Market Share & Compliance */}
-        <div className="space-home-right-col" style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-          {/* Card 1: Pangsa Pasar Ekspor (Professional Donut Pie Chart) */}
-          <div className="space-traffic-card-v2">
+        {/* Right Card: Pangsa Pasar Ekspor (Balanced 1:1 Height with Vessel Tracker) */}
+        <div className="space-traffic-card-v2" style={{ justifyContent: "space-between" }}>
             <div className="space-payment-v2-head" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <div>
                 <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: "#0F172A" }}>
@@ -738,49 +736,48 @@ export function DashboardView({
               </div>
             </div>
           </div>
+      </div>
 
-          {/* Card 2: Dokumen Wajib Ekspor */}
-          <div className="space-export-matrix-card">
-            <div className="space-matrix-header">
-              <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: "#0F172A" }}>
-                {isEn ? "Mandatory Export Documents" : "Dokumen Wajib Ekspor"}
-              </h3>
-              <span className="status-pill green">{isEn ? "6/6 Valid" : "6/6 Valid"}</span>
-            </div>
+      {/* ROW 2B: Mandatory Export Documents (Full-Width 4-Column Horizontal Bar) */}
+      <div className="space-export-matrix-card">
+        <div className="space-matrix-header">
+          <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: "#0F172A" }}>
+            {isEn ? "Mandatory Export Documents" : "Dokumen Wajib Ekspor"}
+          </h3>
+          <span className="status-pill green">{isEn ? "6/6 Valid" : "6/6 Valid"}</span>
+        </div>
 
-            <div className="space-checklist-items">
-              <div className="space-check-row">
-                <span className="space-check-name">
-                  <CheckCircle2 size={15} style={{ color: "#10B981" }} />
-                  {isEn ? "PEB & NPE (Customs)" : "PEB & NPE (Kepabeanan)"}
-                </span>
-                <span className="space-check-status green">{isEn ? "Green Lane" : "Jalur Hijau"}</span>
-              </div>
+        <div className="space-checklist-items">
+          <div className="space-check-row">
+            <span className="space-check-name">
+              <CheckCircle2 size={15} style={{ color: "#10B981", flexShrink: 0 }} />
+              <span>{isEn ? "PEB & NPE (Customs)" : "PEB & NPE (Kepabeanan)"}</span>
+            </span>
+            <span className="space-check-status green">{isEn ? "Green Lane" : "Jalur Hijau"}</span>
+          </div>
 
-              <div className="space-check-row">
-                <span className="space-check-name">
-                  <CheckCircle2 size={15} style={{ color: "#10B981" }} />
-                  Bill of Lading (B/L)
-                </span>
-                <span className="space-check-status green">On Board</span>
-              </div>
+          <div className="space-check-row">
+            <span className="space-check-name">
+              <CheckCircle2 size={15} style={{ color: "#10B981", flexShrink: 0 }} />
+              <span>Bill of Lading (B/L)</span>
+            </span>
+            <span className="space-check-status green">On Board</span>
+          </div>
 
-              <div className="space-check-row">
-                <span className="space-check-name">
-                  <CheckCircle2 size={15} style={{ color: "#10B981" }} />
-                  Certificate of Origin (COO)
-                </span>
-                <span className="space-check-status green">{isEn ? "Ministry of Trade" : "Kemendag"}</span>
-              </div>
+          <div className="space-check-row">
+            <span className="space-check-name">
+              <CheckCircle2 size={15} style={{ color: "#10B981", flexShrink: 0 }} />
+              <span>Certificate of Origin (COO)</span>
+            </span>
+            <span className="space-check-status green">{isEn ? "Ministry of Trade" : "Kemendag"}</span>
+          </div>
 
-              <div className="space-check-row">
-                <span className="space-check-name">
-                  <CheckCircle2 size={15} style={{ color: "#10B981" }} />
-                  {isEn ? "Quarantine & Fumigation" : "Karantina & Fumigasi"}
-                </span>
-                <span className="space-check-status green">{isEn ? "Passed" : "Lolos"}</span>
-              </div>
-            </div>
+          <div className="space-check-row">
+            <span className="space-check-name">
+              <CheckCircle2 size={15} style={{ color: "#10B981", flexShrink: 0 }} />
+              <span>{isEn ? "Quarantine & Fumigation" : "Karantina & Fumigasi"}</span>
+            </span>
+            <span className="space-check-status green">{isEn ? "Passed" : "Lolos"}</span>
           </div>
         </div>
       </div>
@@ -867,14 +864,13 @@ export function DashboardView({
           <table className="space-invoices-table-v2">
             <thead>
               <tr>
-                <th style={{ minWidth: 140 }}>{isEn ? "B/L No. & Contract" : "No. B/L & Kontrak"}</th>
-                <th style={{ minWidth: 175 }}>{isEn ? "Buyer & Destination" : "Buyer & Destinasi"}</th>
-                <th style={{ minWidth: 175 }}>{isEn ? "Commodity & Container" : "Komoditas & Kontainer"}</th>
-                <th style={{ minWidth: 150 }}>{isEn ? "Shipping Route" : "Rute Pelayaran"}</th>
-                <th style={{ minWidth: 135 }}>{isEn ? "Vessel Schedule" : "Jadwal Kapal"}</th>
-                <th style={{ minWidth: 160 }}>{isEn ? "Customs Status" : "Status Kepabeanan"}</th>
-                <th style={{ minWidth: 115, textAlign: "right" }}>{isEn ? "Export Value" : "Nilai Ekspor"}</th>
-                <th style={{ minWidth: 250, textAlign: "right" }}>{isEn ? "Quick Actions" : "Aksi Cepat"}</th>
+                <th>{isEn ? "B/L No. & Contract" : "No. B/L & Kontrak"}</th>
+                <th>{isEn ? "Buyer & Destination" : "Buyer & Destinasi"}</th>
+                <th>{isEn ? "Commodity & Container" : "Komoditas & Kontainer"}</th>
+                <th>{isEn ? "Route & Schedule" : "Rute & Jadwal"}</th>
+                <th>{isEn ? "Customs Status" : "Status Kepabeanan"}</th>
+                <th style={{ textAlign: "right" }}>{isEn ? "Export Value" : "Nilai Ekspor"}</th>
+                <th style={{ textAlign: "right" }}>{isEn ? "Quick Actions" : "Aksi Cepat"}</th>
               </tr>
             </thead>
             <tbody>
@@ -916,17 +912,7 @@ export function DashboardView({
                         {s.polCode} → {s.podCode}
                       </span>
                       <span style={{ fontSize: 11.5, color: "#64748B", whiteSpace: "nowrap" }}>
-                        {s.polName} → {s.podName}
-                      </span>
-                    </div>
-                  </td>
-                  <td>
-                    <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-                      <span style={{ fontSize: 12.5, fontWeight: 600, color: "#0F172A", whiteSpace: "nowrap" }}>
-                        ETD: {s.etd} '26
-                      </span>
-                      <span style={{ fontSize: 11.5, color: "#64748B", whiteSpace: "nowrap" }}>
-                        ETA: {s.eta.replace(" 2026", " '26")}
+                        ETD {s.etd} · ETA {s.eta.replace(" 2026", "")}
                       </span>
                     </div>
                   </td>
