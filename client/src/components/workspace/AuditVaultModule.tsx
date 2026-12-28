@@ -395,18 +395,15 @@ export function AuditVaultModule({
       {activeTab === "manual" && (
         <div className="module-stack">
           <section className="panel panel-padding">
-            <div className="panel-head">
-              <div>
-                <span className="eyebrow">INDEKS TAMBAHAN ARSIP KEPABEANAN</span>
-                <h3>Catat Nomor Arsip PEB, NPE, Resi Bank, atau Dokumen Pendukung</h3>
-              </div>
+            <div className="panel-head mb-3">
+              <h3 className="m-0">Catat Nomor Arsip</h3>
             </div>
 
             <form
               onSubmit={handleAddArchiveDoc}
-              className="ef-form grid grid-cols-1 md:grid-cols-12 gap-3 items-end"
+              className="ef-form grid grid-cols-1 md:grid-cols-2 gap-3.5 items-end"
             >
-              <label className="md:col-span-4 text-[12px] text-slate-600">
+              <label className="text-[12px] text-slate-600">
                 <span className="block font-semibold text-slate-700 mb-1">Folder Audit Tujuan</span>
                 <select
                   value={selectedFolder}
@@ -419,7 +416,7 @@ export function AuditVaultModule({
                   ))}
                 </select>
               </label>
-              <label className="md:col-span-4 text-[12px] text-slate-600">
+              <label className="text-[12px] text-slate-600">
                 <span className="block font-semibold text-slate-700 mb-1">Nama Dokumen</span>
                 <input
                   type="text"
@@ -428,7 +425,7 @@ export function AuditVaultModule({
                   onChange={(e) => setDocTitle(e.target.value)}
                 />
               </label>
-              <label className="md:col-span-3 text-[12px] text-slate-600">
+              <label className="text-[12px] text-slate-600">
                 <span className="block font-semibold text-slate-700 mb-1">Nomor Referensi</span>
                 <input
                   type="text"
@@ -438,24 +435,21 @@ export function AuditVaultModule({
                   onChange={(e) => setDocNumber(e.target.value)}
                 />
               </label>
-              <div className="md:col-span-1 flex justify-end">
-                <button type="submit" className="save-button w-full justify-center" style={{ height: 38 }}>
-                  <FilePlus2 size={14} /> Simpan
+              <div className="flex justify-end">
+                <button type="submit" className="save-button w-full md:w-auto justify-center" style={{ height: 38 }}>
+                  <FilePlus2 size={14} /> Simpan ke Vault
                 </button>
               </div>
             </form>
           </section>
 
           <section className="panel panel-padding">
-            <div className="panel-head">
-              <div>
-                <span className="eyebrow">RIWAYAT CATATAN MANUAL</span>
-                <h3>Daftar Dokumen yang Dicatat Manual ({customDocs.length})</h3>
-              </div>
+            <div className="panel-head mb-3">
+              <h3 className="m-0">Catatan Manual ({customDocs.length})</h3>
             </div>
             {customDocs.length === 0 ? (
-              <div className="border border-dashed border-slate-200 rounded-xl p-6 text-center text-[12.5px] text-slate-500 bg-slate-50/50">
-                Belum ada catatan arsip manual. Gunakan formulir di atas untuk mencatat nomor PEB, NPE, atau resi transfer.
+              <div className="border border-dashed border-slate-200 rounded-xl p-5 text-center text-[12px] text-slate-500 bg-slate-50/50">
+                Belum ada catatan arsip manual.
               </div>
             ) : (
               <div className="border border-slate-200 rounded-xl overflow-hidden divide-y divide-slate-100 bg-white">
