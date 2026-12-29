@@ -2331,7 +2331,7 @@ export function TransactionsModule({
                       switchableOrders.find(
                         (t) => (t.reference && t.reference === displayReference) || t.id === activeShipmentId
                       )?.id ?? "";
-                    if (switchableOrders.length <= 1) return null;
+                    if (switchableOrders.length === 0) return null;
                     return (
                       <select
                         aria-label={isEn ? "Switch active order" : "Pilih pesanan aktif"}
