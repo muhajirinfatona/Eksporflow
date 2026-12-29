@@ -19766,9 +19766,10 @@ table.unlk-items-table th.active-cell {
 }
 
 .buyer-tab-btn {
-  padding: 12px 10px 11px;
+  padding: 10px 14px 9px;
   border: none;
   border-bottom: 2px solid transparent;
+  border-radius: 8px 8px 0 0;
   background: transparent;
   box-shadow: none;
   font-size: 12.5px;
@@ -19776,17 +19777,20 @@ table.unlk-items-table th.active-cell {
   color: #64748b;
   cursor: pointer;
   white-space: nowrap;
-  transition: color 0.14s ease, border-color 0.14s ease;
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .buyer-tab-btn:hover {
-  color: #0f172a;
+  color: #1d4ed8;
+  background: #eff6ff;
+  border-bottom-color: #93c5fd;
 }
 
 .buyer-tab-btn.active {
-  color: #0f172a;
+  color: #1d4ed8;
   font-weight: 600;
-  border-bottom-color: #1d4ed8;
+  background: #eff6ff;
+  border-bottom-color: #2563eb;
 }
 
 .buyer-outbox-topbar-right {
