@@ -627,6 +627,8 @@ export function BuyerCorrespondenceModule({
     update("paymentTerms", meta.buildTermsText(dpPercent, "en"));
   };
 
+  const [showExtraHeaders, setShowExtraHeaders] = useState(false);
+
   const handleDpPercentChange = (nextDp: number) => {
     const clamped = Math.max(0, Math.min(100, nextDp));
     setDpPercent(clamped);
@@ -1161,15 +1163,25 @@ export function BuyerCorrespondenceModule({
               <h4>Tulis Email</h4>
               <span className="buyer-stage-pill">{activePreset.stage}</span>
             </div>
-            <button
-              type="button"
-              className="buyer-ghost-link"
-              onClick={resetTemplate}
-              title="Muat ulang teks standar dari data transaksi"
-            >
-              <RotateCcw size={12} />
-              <span>Reset</span>
-            </button>
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <button
+                type="button"
+                className="buyer-ghost-link"
+                onClick={() => setShowExtraHeaders((prev) => !prev)}
+                title="Tampilkan atau sembunyikan kolom Balas ke & CC"
+              >
+                <span>{showExtraHeaders ? "Sembunyikan CC" : "+ CC / Balas ke"}</span>
+              </button>
+              <button
+                type="button"
+                className="buyer-ghost-link"
+                onClick={resetTemplate}
+                title="Muat ulang teks standar dari data transaksi"
+              >
+                <RotateCcw size={12} />
+                <span>Reset</span>
+              </button>
+            </div>
           </div>
 
           <div className="buyer-form-grid">
@@ -1180,26 +1192,6 @@ export function BuyerCorrespondenceModule({
                 value={toEmail}
                 onChange={(e) => setToEmail(e.target.value)}
                 placeholder="email@buyer.com"
-              />
-            </label>
-
-            <label className="buyer-field">
-              <span>Balas ke</span>
-              <input
-                type="email"
-                value={replyToEmail}
-                onChange={(e) => setReplyToEmail(e.target.value)}
-                placeholder="export@perusahaan.com"
-              />
-            </label>
-
-            <label className="buyer-field">
-              <span>CC</span>
-              <input
-                type="text"
-                value={ccEmail}
-                onChange={(e) => setCcEmail(e.target.value)}
-                placeholder="Opsional"
               />
             </label>
 
@@ -1228,42 +1220,59 @@ export function BuyerCorrespondenceModule({
                 </select>
               </div>
             )}
+
+            {showExtraHeaders && (
+              <>
+                <label className="buyer-field">
+                  <span>Balas ke</span>
+                  <input
+                    type="email"
+                    value={replyToEmail}
+                    onChange={(e) => setReplyToEmail(e.target.value)}
+                    placeholder="export@perusahaan.com"
+                  />
+                </label>
+
+                <label className="buyer-field">
+                  <span>CC</span>
+                  <input
+                    type="text"
+                    value={ccEmail}
+                    onChange={(e) => setCcEmail(e.target.value)}
+                    placeholder="Opsional"
+                  />
+                </label>
+              </>
+            )}
           </div>
 
-          {showPaymentSelector && (
+          {showPaymentSelector && paymentMethod === "tt_dp" && (
             <div className="buyer-payment-subbar">
-              {paymentMethod === "tt_dp" ? (
-                <div className="buyer-payment-dp-row">
-                  <span className="buyer-payment-dp-label">Uang Muka (DP):</span>
-                  <div className="buyer-dp-inline">
-                    {[20, 30, 50].map((pct) => (
-                      <button
-                        key={pct}
-                        type="button"
-                        className={`buyer-dp-chip ${dpPercent === pct ? "active" : ""}`}
-                        onClick={() => handleDpPercentChange(pct)}
-                      >
-                        {pct}%
-                      </button>
-                    ))}
-                    <input
-                      type="number"
-                      min={0}
-                      max={100}
-                      value={dpPercent}
-                      onChange={(e) => handleDpPercentChange(Number(e.target.value) || 0)}
-                      className="buyer-dp-num"
-                      aria-label="Persentase DP kustom"
-                    />
-                  </div>
-                  <span className="buyer-payment-safe-hint">{paymentMeta.safeHintId}</span>
+              <div className="buyer-payment-dp-row">
+                <span className="buyer-payment-dp-label">Uang Muka (DP):</span>
+                <div className="buyer-dp-inline">
+                  {[20, 30, 50].map((pct) => (
+                    <button
+                      key={pct}
+                      type="button"
+                      className={`buyer-dp-chip ${dpPercent === pct ? "active" : ""}`}
+                      onClick={() => handleDpPercentChange(pct)}
+                    >
+                      {pct}%
+                    </button>
+                  ))}
+                  <input
+                    type="number"
+                    min={0}
+                    max={100}
+                    value={dpPercent}
+                    onChange={(e) => handleDpPercentChange(Number(e.target.value) || 0)}
+                    className="buyer-dp-num"
+                    aria-label="Persentase DP kustom"
+                  />
                 </div>
-              ) : (
-                <div className="buyer-payment-safe-note">
-                  <ShieldCheck size={13} className="text-emerald-600 shrink-0" />
-                  <span>{paymentMeta.safeHintId}</span>
-                </div>
-              )}
+                <span className="buyer-payment-safe-hint">{paymentMeta.safeHintId}</span>
+              </div>
             </div>
           )}
 
@@ -1529,28 +1538,8 @@ export function BuyerCorrespondenceModule({
                 </dd>
               </div>
               <div className="buyer-summary-row">
-                <dt>Produk</dt>
-                <dd>
-                  {shipment.product || "—"}
-                  <span className="buyer-summary-muted"> · {qtyLabel}</span>
-                </dd>
-              </div>
-              <div className="buyer-summary-row">
-                <dt>Tujuan</dt>
-                <dd>
-                  {incoterm} {destinationPort}
-                </dd>
-              </div>
-              <div className="buyer-summary-row">
                 <dt>Total Nilai</dt>
                 <dd className="buyer-summary-amount">{totalLabel}</dd>
-              </div>
-              <div className="buyer-summary-row">
-                <dt>Pembayaran</dt>
-                <dd>
-                  <span>{paymentMeta.shortLabel}</span>
-                  <span className="buyer-summary-safe-badge"> · {paymentMeta.safetyBadge}</span>
-                </dd>
               </div>
               {showDpControls && (
                 <div className="buyer-summary-split">
@@ -1582,14 +1571,6 @@ export function BuyerCorrespondenceModule({
                   </div>
                 </div>
               )}
-              <div className="buyer-summary-row">
-                <dt>Lampiran</dt>
-                <dd>
-                  {totalAttachmentCount > 0
-                    ? `${totalAttachmentCount} file (${[...selectedDocs.map(getAttachableDocLabel), ...uploadedFiles.map((f) => f.filename)].slice(0, 2).join(", ")}${totalAttachmentCount > 2 ? ` +${totalAttachmentCount - 2}` : ""})`
-                    : "Tanpa lampiran"}
-                </dd>
-              </div>
             </dl>
 
             <div className="buyer-summary-actions">
@@ -1649,10 +1630,13 @@ export function BuyerCorrespondenceModule({
                 <span>Riwayat</span>
                 <span className="buyer-side-tab-count">{outboxLog.length}</span>
               </button>
+              <span style={{ fontSize: 11.5, color: "#64748B", marginLeft: "auto", alignSelf: "center" }}>
+                {rightTab === "preview" ? "Tampilan Inbox Buyer" : "Log Pengiriman"}
+              </span>
             </div>
 
             {rightTab === "preview" ? (
-              <div className="buyer-inbox-preview">
+              <div className="buyer-inbox-preview" style={{ background: "#F8FAFC", border: "1px solid #E2E8F0", borderRadius: 10, padding: 14 }}>
                 <div className="buyer-inbox-meta">
                   <div><b>Kepada:</b> {toEmail.trim() || "—"}</div>
                   <div><b>Subjek:</b> {subject || "—"}</div>
