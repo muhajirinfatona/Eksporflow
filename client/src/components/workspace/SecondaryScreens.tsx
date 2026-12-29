@@ -795,6 +795,51 @@ export function ReadinessView({
 
   return (
     <div className="module-stack">
+      {/* ROW 1: 4 Minimalist Readiness Summary Cards (Matching Dashboard KPI Row) */}
+      <div className="space-home-stats-grid-4">
+        <div className="space-stat-card-simple">
+          <span className="space-stat-simple-label">{isEn ? "Initial Readiness Score" : "Skor Kesiapan Awal"}</span>
+          <div className="space-stat-simple-value" style={{ display: "flex", alignItems: "baseline", gap: 6 }}>
+            <span>{readinessScore}</span>
+            <span style={{ fontSize: 13, fontWeight: 500, color: "#64748B" }}>/ 100</span>
+          </div>
+          <div className="progress-track" style={{ margin: 0 }}>
+            <i style={{ width: `${readinessScore}%` }} />
+          </div>
+        </div>
+
+        <div className="space-stat-card-simple">
+          <span className="space-stat-simple-label">{isEn ? "Product & HS Code" : "Produk & HS Code"}</span>
+          <div className="space-stat-simple-value" style={{ fontSize: 20 }}>
+            {shipment.product && shipment.hsCode ? (isEn ? "Completed" : "Terisi") : (isEn ? "Incomplete" : "Lengkapi")}
+          </div>
+          <span className={`space-stat-simple-meta ${shipment.product && shipment.hsCode ? "positive" : "neutral"}`}>
+            {shipment.hsCode ? `HS ${shipment.hsCode}` : (isEn ? "Needs HS Code" : "Perlu isi HS Code")}
+          </span>
+        </div>
+
+        <div className="space-stat-card-simple">
+          <span className="space-stat-simple-label">{isEn ? "Buyer & Destination" : "Buyer & Negara Tujuan"}</span>
+          <div className="space-stat-simple-value" style={{ fontSize: 20 }}>
+            {shipment.buyerCountry || (isEn ? "Needs input" : "Perlu isi")}
+          </div>
+          <span className="space-stat-simple-meta neutral">
+            {shipment.buyerPicName || (isEn ? "Target export market" : "Pasar tujuan ekspor")}
+          </span>
+        </div>
+
+        <div className="space-stat-card-simple">
+          <span className="space-stat-simple-label">{isEn ? "COO & Certificates" : "Pemetaan COO / Sertifikat"}</span>
+          <div className="space-stat-simple-value" style={{ fontSize: 20 }}>
+            {totalMappedDocs} {isEn ? "Docs" : "Dokumen"}
+          </div>
+          <span className={`space-stat-simple-meta ${totalMappedDocs > 0 ? "positive" : "neutral"}`}>
+            {totalMappedDocs > 0 ? (isEn ? "Mapped for export" : "Terpetakan untuk ekspor") : (isEn ? "Not marked yet" : "Belum ditandai")}
+          </span>
+        </div>
+      </div>
+
+      {/* ROW 2: Full-Width Step-by-Step Readiness Panel */}
       <section className="panel panel-padding">
         <div className="clean-tabs">
           {[
@@ -814,7 +859,7 @@ export function ReadinessView({
           ))}
         </div>
 
-        <div className="content-grid two-thirds" style={{ marginTop: 16, marginBottom: 0 }}>
+        <div style={{ marginTop: 16 }}>
           <div>
             {step === 1 && (
               <div className="form-grid two">
@@ -1124,35 +1169,6 @@ export function ReadinessView({
                 </div>
               </div>
             )}
-          </div>
-
-          <div className="panel panel-padding subtle-subpanel">
-            <span className="eyebrow">{isEn ? "INITIAL READINESS SCORE" : "SKOR KESIAPAN AWAL"}</span>
-            <div className="score-headline">
-              <strong>{readinessScore}</strong>
-              <small>{isEn ? "/ 100 · indicative" : "/ 100 · indikatif"}</small>
-            </div>
-            <div className="progress-track">
-              <i style={{ width: `${readinessScore}%` }} />
-            </div>
-            <div className="clean-kv">
-              <span>{isEn ? "Product & HS Code" : "Produk & HS Code"}</span>
-              <StatusPill tone={shipment.product && shipment.hsCode ? "green" : "amber"}>
-                {shipment.product && shipment.hsCode ? (isEn ? "Completed" : "Terisi") : (isEn ? "Complete" : "Lengkapi")}
-              </StatusPill>
-            </div>
-            <div className="clean-kv">
-              <span>{isEn ? "Buyer & destination" : "Buyer & negara tujuan"}</span>
-              <StatusPill tone={shipment.buyerCountry ? "green" : "amber"}>
-                {shipment.buyerCountry || (isEn ? "Needs input" : "Perlu isi")}
-              </StatusPill>
-            </div>
-            <div className="clean-kv">
-              <span>{isEn ? "COO / certificates mapping" : "Pemetaan COO / sertifikat"}</span>
-              <StatusPill tone={totalMappedDocs > 0 ? "green" : "amber"}>
-                {totalMappedDocs > 0 ? `${totalMappedDocs} ${isEn ? "Docs Mapped" : "Dokumen Terpetakan"}` : (isEn ? "Not marked" : "Belum ditandai")}
-              </StatusPill>
-            </div>
           </div>
         </div>
       </section>
