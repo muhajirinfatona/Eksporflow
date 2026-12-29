@@ -1578,7 +1578,7 @@ export function ExportCalendarModule({
               <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                 <Clock size={18} color="#0F2942" />
                 <h4 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: "#0F172A" }}>
-                  {isEn ? "Operational Action Plan & Schedule" : "Daftar Rencana & Action Plan Operasional"}
+                  {isEn ? "Operational Schedule" : "Rencana Operasional"}
                 </h4>
                 <span
                   style={{
@@ -1901,7 +1901,7 @@ export function ExportCalendarModule({
                         {isEn ? "Category" : "Kategori"}
                       </th>
                       <th style={{ whiteSpace: "nowrap" }}>
-                        {isEn ? "Buyer / Ref" : "Buyer / Ref"}
+                        {isEn ? "Buyer" : "Buyer"}
                       </th>
                       <th style={{ textAlign: "right", whiteSpace: "nowrap" }}>
                         {isEn ? "Action" : "Aksi"}
@@ -1965,86 +1965,57 @@ export function ExportCalendarModule({
                             </button>
                           </td>
 
-                          {/* Col 2: Date & Time */}
+                          {/* Col 2: Clean 1-line Date */}
                           <td>
-                            <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
-                              <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                                <strong
-                                  style={{
-                                    fontSize: 12.5,
-                                    fontWeight: 600,
-                                    color: "#0F172A",
-                                    fontVariantNumeric: "tabular-nums",
-                                    whiteSpace: "nowrap",
-                                  }}
-                                >
-                                  {formatShortDateID(plan.date)}
-                                </strong>
-                                {isTodayPlan && (
-                                  <span
-                                    style={{
-                                      fontSize: 10,
-                                      fontWeight: 700,
-                                      background: "#EFF6FF",
-                                      color: "#1D4ED8",
-                                      border: "1px solid #BFDBFE",
-                                      padding: "0px 5px",
-                                      borderRadius: 4,
-                                      lineHeight: 1.5,
-                                      whiteSpace: "nowrap",
-                                      flexShrink: 0,
-                                    }}
-                                  >
-                                    {isEn ? "Today" : "Hari Ini"}
-                                  </span>
-                                )}
-                              </div>
-                              {plan.time && (
+                            <div style={{ display: "flex", alignItems: "center", gap: 6 }} title={plan.time || undefined}>
+                              <strong
+                                style={{
+                                  fontSize: 12.5,
+                                  fontWeight: 600,
+                                  color: "#0F172A",
+                                  fontVariantNumeric: "tabular-nums",
+                                  whiteSpace: "nowrap",
+                                }}
+                              >
+                                {formatShortDateID(plan.date)}
+                              </strong>
+                              {isTodayPlan && (
                                 <span
                                   style={{
-                                    fontSize: 11.5,
-                                    color: "#64748B",
-                                    fontVariantNumeric: "tabular-nums",
+                                    fontSize: 10,
+                                    fontWeight: 700,
+                                    background: "#EFF6FF",
+                                    color: "#1D4ED8",
+                                    border: "1px solid #BFDBFE",
+                                    padding: "0px 5px",
+                                    borderRadius: 4,
+                                    lineHeight: 1.5,
                                     whiteSpace: "nowrap",
+                                    flexShrink: 0,
                                   }}
                                 >
-                                  {plan.time}
+                                  {isEn ? "Today" : "Hari Ini"}
                                 </span>
                               )}
                             </div>
                           </td>
 
-                          {/* Col 3: Concise 2-line Agenda (Title + Location) */}
+                          {/* Col 3: Clean 1-line Agenda */}
                           <td>
-                            <div style={{ display: "flex", flexDirection: "column", gap: 3, minWidth: 0 }}>
-                              <span
-                                title={plan.title}
-                                style={{
-                                  fontSize: 13,
-                                  fontWeight: 600,
-                                  color: isCompleted ? "#475569" : "#0F172A",
-                                  whiteSpace: "nowrap",
-                                  overflow: "hidden",
-                                  textOverflow: "ellipsis",
-                                }}
-                              >
-                                {plan.title}
-                              </span>
-                              {plan.location && (
-                                <span
-                                  title={plan.notes ? `${plan.location} — ${plan.notes}` : plan.location}
-                                  style={{
-                                    fontSize: 11.5,
-                                    color: "#64748B",
-                                    whiteSpace: "nowrap",
-                                    overflow: "hidden",
-                                    textOverflow: "ellipsis",
-                                  }}
-                                >
-                                  {plan.location}
-                                </span>
-                              )}
-                            </div>
+                            <span
+                              title={plan.location ? `${plan.title} — ${plan.location}` : plan.title}
+                              style={{
+                                display: "block",
+                                fontSize: 13,
+                                fontWeight: 600,
+                                color: isCompleted ? "#475569" : "#0F172A",
+                                whiteSpace: "nowrap",
+                                overflow: "hidden",
+                                textOverflow: "ellipsis",
+                              }}
+                            >
+                              {plan.title}
+                            </span>
                           </td>
 
                           {/* Col 4: Single Clean Category Pill */}
@@ -2077,40 +2048,24 @@ export function ExportCalendarModule({
                             </span>
                           </td>
 
-                          {/* Col 5: Buyer & PO Ref cleanly split on 2 lines */}
+                          {/* Col 5: Clean 1-line Buyer */}
                           <td>
-                            <div style={{ display: "flex", flexDirection: "column", gap: 3, minWidth: 0 }}>
-                              {buyerName && (
-                                <span
-                                  title={buyerName}
-                                  style={{
-                                    fontSize: 12.5,
-                                    fontWeight: 500,
-                                    color: "#0F172A",
-                                    whiteSpace: "nowrap",
-                                    overflow: "hidden",
-                                    textOverflow: "ellipsis",
-                                  }}
-                                >
-                                  {buyerName}
-                                </span>
-                              )}
-                              {buyerRef && (
-                                <span
-                                  title={buyerRef}
-                                  style={{
-                                    fontSize: 11.5,
-                                    color: "#64748B",
-                                    fontVariantNumeric: "tabular-nums",
-                                    whiteSpace: "nowrap",
-                                    overflow: "hidden",
-                                    textOverflow: "ellipsis",
-                                  }}
-                                >
-                                  {buyerRef}
-                                </span>
-                              )}
-                            </div>
+                            {buyerName && (
+                              <span
+                                title={buyerRef ? `${buyerName} (${buyerRef})` : buyerName}
+                                style={{
+                                  display: "block",
+                                  fontSize: 12.5,
+                                  fontWeight: 500,
+                                  color: "#0F172A",
+                                  whiteSpace: "nowrap",
+                                  overflow: "hidden",
+                                  textOverflow: "ellipsis",
+                                }}
+                              >
+                                {buyerName}
+                              </span>
+                            )}
                           </td>
 
                           {/* Col 6: Compact Action Buttons */}
