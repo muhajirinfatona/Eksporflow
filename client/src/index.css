@@ -1068,6 +1068,14 @@ textarea:focus-visible {
 .subtle-subpanel {
   background: #f8fafc;
   box-shadow: none;
+  align-self: start;
+  position: sticky;
+  top: 20px;
+}
+@media (max-width: 960px) {
+  .subtle-subpanel {
+    position: static;
+  }
 }
 
 .panel-head {
@@ -25579,9 +25587,14 @@ table.unlk-items-table th.active-cell {
 
 .special-docs-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
   margin-bottom: 16px;
+}
+@media (max-width: 720px) {
+  .special-docs-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .special-doc-card {
