@@ -1308,7 +1308,8 @@ export function BuyerCorrespondenceModule({
             </div>
             <textarea
               id="buyer-correspondence-body"
-              rows={8}
+              rows={14}
+              style={{ minHeight: 280 }}
               value={bodyText}
               onChange={(e) => setBodyText(e.target.value)}
               placeholder="Tulis pesan manual atau klik Generate AI untuk membuat draf otomatis..."
@@ -1513,8 +1514,8 @@ export function BuyerCorrespondenceModule({
 
         {/* RIGHT COLUMN (40%): Buyer Inbox Preview & History (Distinct Visual Surface, No Duplicate Ringkasan Box) */}
         <div className="buyer-outbox-side">
-          <section className="buyer-outbox-card buyer-preview-card" style={{ background: "#F8FAFC" }}>
-            <div className="buyer-side-tabs" role="tablist" style={{ borderBottom: "1px solid #E2E8F0", paddingBottom: 0, marginBottom: 14 }}>
+          <section className="buyer-outbox-card buyer-preview-card" style={{ background: "#EEF2F8", borderColor: "#CBD5E1" }}>
+            <div className="buyer-side-tabs" role="tablist" style={{ borderBottom: "1px solid #CBD5E1", paddingBottom: 0, marginBottom: 14 }}>
               <button
                 type="button"
                 role="tab"
@@ -1540,11 +1541,12 @@ export function BuyerCorrespondenceModule({
             </div>
 
             {rightTab === "preview" ? (
-              <div className="buyer-inbox-preview" style={{ background: "#FFFFFF", border: "1px solid #E2E8F0", borderRadius: 12, padding: 16 }}>
-                <div className="buyer-inbox-meta" style={{ borderBottom: "1px solid #F1F5F9", paddingBottom: 10, marginBottom: 12 }}>
-                  <div><b>Kepada:</b> {toEmail.trim() || "—"}</div>
-                  <div><b>Subjek:</b> {subject || "—"}</div>
+              <div className="buyer-inbox-preview" style={{ background: "#FFFFFF", border: "1px solid #CBD5E1", borderRadius: 12, overflow: "hidden", boxShadow: "0 4px 12px rgba(15, 23, 42, 0.06)" }}>
+                <div className="buyer-inbox-meta" style={{ background: "#0F172A", color: "#E2E8F0", padding: "12px 16px", margin: 0, borderBottom: "none" }}>
+                  <div><b style={{ color: "#94A3B8" }}>Kepada:</b> <span style={{ color: "#FFFFFF" }}>{toEmail.trim() || "—"}</span></div>
+                  <div><b style={{ color: "#94A3B8" }}>Subjek:</b> <span style={{ color: "#FFFFFF" }}>{subject || "—"}</span></div>
                 </div>
+                <div style={{ padding: "14px 16px", display: "flex", flexDirection: "column", gap: 10 }}>
                 <pre className="buyer-inbox-body">{bodyText}</pre>
                 {totalAttachmentCount > 0 && (
                   <div className="buyer-inbox-atts">
@@ -1571,6 +1573,7 @@ export function BuyerCorrespondenceModule({
                     Salinan digital non-fisik — dokumen asli dikirim via kurir atau Telex Release.
                   </div>
                 )}
+                </div>
               </div>
             ) : outboxLog.length === 0 ? (
               <div className="buyer-outbox-empty-box">
