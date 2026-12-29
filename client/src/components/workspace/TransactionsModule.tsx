@@ -2346,9 +2346,9 @@ export function TransactionsModule({
                               style={{
                                 display: "inline-flex",
                                 alignItems: "center",
-                                gap: 8,
-                                padding: "2px 8px",
-                                marginLeft: -8,
+                                gap: 10,
+                                padding: "2px 6px",
+                                marginLeft: -6,
                                 borderRadius: 8,
                                 border: "1px solid transparent",
                                 background: orderSwitcherOpen ? "#F1F5F9" : "transparent",
@@ -2366,15 +2366,32 @@ export function TransactionsModule({
                               <span className="active-order-buyer-name">
                                 {shipment.buyer || (isEn ? "Buyer Not Assigned" : "Buyer Belum Ditentukan")}
                               </span>
-                              <ChevronDown
-                                size={16}
+                              <span
                                 style={{
-                                  color: "#64748B",
+                                  display: "inline-flex",
+                                  alignItems: "center",
+                                  gap: 4,
+                                  padding: "2px 8px",
+                                  borderRadius: 999,
+                                  fontSize: 11,
+                                  fontWeight: 600,
+                                  color: "#1D4ED8",
+                                  background: orderSwitcherOpen ? "#DBEAFE" : "#EFF6FF",
+                                  border: "1px solid #BFDBFE",
                                   flexShrink: 0,
-                                  transition: "transform 0.15s ease",
-                                  transform: orderSwitcherOpen ? "rotate(180deg)" : "none",
+                                  lineHeight: 1.4,
                                 }}
-                              />
+                              >
+                                {isEn ? "Switch Order" : "Ganti Pesanan"}
+                                <ChevronDown
+                                  size={13}
+                                  style={{
+                                    color: "#1D4ED8",
+                                    transition: "transform 0.15s ease",
+                                    transform: orderSwitcherOpen ? "rotate(180deg)" : "none",
+                                  }}
+                                />
+                              </span>
                             </button>
 
                             {orderSwitcherOpen && (
