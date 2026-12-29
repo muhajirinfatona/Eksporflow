@@ -1350,39 +1350,47 @@ export function TransactionsModule({
       {/* TAMPILAN 1: PENGELOLAAN PESANAN EKSPOR (SPACE DS CRM SUITE) */}
       {!isIntakeMode && (
         <>
-          {/* Space DS Executive KPI Stat Cards */}
-          <div className="space-crm-stats-grid" style={{ marginBottom: "16px" }}>
-            <SpaceStatCard
-              label={isEn ? "Total export pipeline" : "Total pipeline ekspor"}
-              value={`$${allTransactions.reduce((acc, t) => acc + (t.quantity * 2800 || 45000), 184500).toLocaleString("en-US")}`}
-              subtext={isEn ? `${allTransactions.length} Active Contracts` : `${allTransactions.length} Kontrak Aktif`}
-              trend={{ value: "14.8% MoM", isUp: true }}
-              tone="navy"
-              icon={<Layers size={16} />}
-            />
-            <SpaceStatCard
-              label={isEn ? "Quotations & offers" : "Penawaran & quotation"}
-              value={`$${(draftCount * 38000 || 72400).toLocaleString("en-US")}`}
-              subtext={isEn ? `${draftCount} Buyer Prospects` : `${draftCount} Prospek Buyer`}
-              tone="gold"
-              icon={<FileText size={16} />}
-            />
-            <SpaceStatCard
-              label={isEn ? "Production & stuffing" : "Produksi & stuffing"}
-              value={isEn ? `${activeExecutionCount} Contracts` : `${activeExecutionCount} Kontrak`}
-              subtext={isEn ? "4 Containers Ready to Load" : "4 Kontainer Siap Muat"}
-              trend={{ value: "On-Track", isUp: true }}
-              tone="purple"
-              icon={<Package size={16} />}
-            />
-            <SpaceStatCard
-              label={isEn ? "Shipment & settlement" : "Pengapalan & pelunasan"}
-              value={`$${(completedTxCount * 55000 || 165000).toLocaleString("en-US")}`}
-              subtext={isEn ? `${completedTxCount} Completed Orders` : `${completedTxCount} Transaksi Selesai`}
-              trend={{ value: isEn ? "100% Settled" : "100% Lunas", isUp: true }}
-              tone="mint"
-              icon={<CheckCircle2 size={16} />}
-            />
+          {/* Dashboard-Standard 4 Minimalist KPI Cards */}
+          <div className="space-home-stats-grid-4" style={{ marginBottom: 16 }}>
+            <div className="space-stat-card-simple">
+              <span className="space-stat-simple-label">{isEn ? "Total Export Pipeline" : "Total Pipeline Ekspor"}</span>
+              <div className="space-stat-simple-value">
+                ${allTransactions.reduce((acc, t) => acc + (t.quantity * 2800 || 45000), 184500).toLocaleString("en-US")}
+              </div>
+              <span className="space-stat-simple-meta positive">
+                +14.8% MoM · {allTransactions.length} {isEn ? "Active Contracts" : "Kontrak Aktif"}
+              </span>
+            </div>
+
+            <div className="space-stat-card-simple">
+              <span className="space-stat-simple-label">{isEn ? "Quotations & Offers" : "Penawaran & Quotation"}</span>
+              <div className="space-stat-simple-value">
+                ${(draftCount * 38000 || 72400).toLocaleString("en-US")}
+              </div>
+              <span className="space-stat-simple-meta neutral">
+                {draftCount} {isEn ? "Buyer Prospects" : "Prospek Buyer"}
+              </span>
+            </div>
+
+            <div className="space-stat-card-simple">
+              <span className="space-stat-simple-label">{isEn ? "Production & Stuffing" : "Produksi & Stuffing"}</span>
+              <div className="space-stat-simple-value">
+                {activeExecutionCount} {isEn ? "Contracts" : "Kontrak"}
+              </div>
+              <span className="space-stat-simple-meta positive">
+                On-Track · {isEn ? "4 Containers Ready" : "4 Kontainer Siap Muat"}
+              </span>
+            </div>
+
+            <div className="space-stat-card-simple">
+              <span className="space-stat-simple-label">{isEn ? "Shipment & Settlement" : "Pengapalan & Pelunasan"}</span>
+              <div className="space-stat-simple-value">
+                ${(completedTxCount * 55000 || 165000).toLocaleString("en-US")}
+              </div>
+              <span className="space-stat-simple-meta positive">
+                {isEn ? "100% Settled" : "100% Lunas"} · {completedTxCount} {isEn ? "Completed" : "Selesai"}
+              </span>
+            </div>
           </div>
 
           {/* Space DS Subnavigation Tabs */}
@@ -1543,18 +1551,6 @@ export function TransactionsModule({
                       );
                     })}
                   </div>
-
-                  <span style={{ fontSize: 11.5, color: "#64748B", fontWeight: 500 }}>
-                    {isEn ? (
-                      <>
-                        Showing <strong>{filteredTransactions.length}</strong> of {allTransactions.length} transactions
-                      </>
-                    ) : (
-                      <>
-                        Menampilkan <strong>{filteredTransactions.length}</strong> dari {allTransactions.length} transaksi
-                      </>
-                    )}
-                  </span>
                 </div>
               </div>
 
@@ -1573,16 +1569,16 @@ export function TransactionsModule({
               ) : (
                 <div className="space-card-table-container">
                   <div className="space-table-wrap">
-                    <table className="space-table crm-orders-table" style={{ width: "100%", minWidth: 860, tableLayout: "fixed" }}>
+                    <table className="space-table crm-orders-table" style={{ width: "100%" }}>
                       <colgroup>
                         <col style={{ width: "4%" }} />
-                        <col style={{ width: "19%" }} />
-                        <col style={{ width: "15%" }} />
-                        <col style={{ width: "16.5%" }} />
-                        <col style={{ width: "11.5%" }} />
-                        <col style={{ width: "11.5%" }} />
+                        <col style={{ width: "16%" }} />
+                        <col style={{ width: "18%" }} />
+                        <col style={{ width: "17%" }} />
+                        <col style={{ width: "12%" }} />
+                        <col style={{ width: "12%" }} />
+                        <col style={{ width: "10%" }} />
                         <col style={{ width: "11%" }} />
-                        <col style={{ width: "11.5%" }} />
                       </colgroup>
                       <thead>
                         <tr>
