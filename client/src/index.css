@@ -25535,12 +25535,13 @@ table.unlk-items-table th.active-cell {
    ========================================================================== */
 .special-docs-container {
   grid-column: 1 / -1;
-  background: var(--space-white, #FFFFFF);
-  border: 1px solid var(--space-gray-200, #E2E8F0);
-  border-radius: 14px;
-  padding: 18px 20px;
-  margin-top: 10px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+  background: transparent;
+  border: none !important;
+  border-top: 1px solid #F1F5F9 !important;
+  border-radius: 0 !important;
+  padding: 18px 0 0;
+  margin-top: 8px;
+  box-shadow: none !important;
 }
 
 .special-docs-head {
@@ -25599,12 +25600,12 @@ table.unlk-items-table th.active-cell {
 
 .special-doc-card {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 10px;
-  padding: 10px 12px;
+  padding: 12px 14px;
   border: 1px solid var(--space-gray-200, #E2E8F0);
   border-radius: 10px;
-  background: #FAFAFA;
+  background: #FFFFFF;
   cursor: pointer;
   transition: all 0.15s ease;
   user-select: none;
@@ -25622,11 +25623,12 @@ table.unlk-items-table th.active-cell {
 }
 
 .special-doc-card input[type="checkbox"] {
-  margin-top: 3px;
+  margin: 0;
   cursor: pointer;
   accent-color: #0F172A;
   width: 15px;
   height: 15px;
+  flex-shrink: 0;
 }
 
 .special-doc-info {

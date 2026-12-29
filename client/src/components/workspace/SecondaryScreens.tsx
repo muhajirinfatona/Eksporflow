@@ -1001,11 +1001,6 @@ export function ReadinessView({
                       </div>
                       <div>
                         <h4>{isEn ? "Special Documents & Certificates" : "Sertifikasi & Dokumen Khusus"}</h4>
-                        <p>
-                          {isEn
-                            ? "Select required certificates or add custom buyer documents."
-                            : "Tandai dokumen wajib atau tambahkan persyaratan khusus buyer."}
-                        </p>
                       </div>
                     </div>
                     <StatusPill tone={totalMappedDocs > 0 ? "green" : "amber"}>
@@ -1022,6 +1017,7 @@ export function ReadinessView({
                           key={doc.id}
                           className={`special-doc-card ${isChecked ? "active" : ""}`}
                           onClick={() => toggleSpecialDoc(doc.id)}
+                          title={doc.desc}
                         >
                           <input
                             type="checkbox"
@@ -1033,7 +1029,6 @@ export function ReadinessView({
                               <span className="special-doc-name">{doc.label}</span>
                               <span className="special-doc-issuer">{doc.issuer}</span>
                             </div>
-                            <span className="special-doc-desc">{doc.desc}</span>
                           </div>
                         </div>
                       );
