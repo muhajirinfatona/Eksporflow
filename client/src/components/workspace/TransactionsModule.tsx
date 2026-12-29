@@ -2777,8 +2777,8 @@ export function TransactionsModule({
             </div>
           )}
 
-          {/* Form Input Rapi & Bersih */}
-          <div className="profile-grid">
+          {/* Form Input Rapi & Bersih (4 Baris x 2 Kolom Simetris) */}
+          <div className="profile-grid po-intake-grid-2">
             <Field
               label={isEn ? "PO / Transaction Number" : "Nomor PO / Transaksi"}
               value={displayReference}
@@ -2848,7 +2848,18 @@ export function TransactionsModule({
           </div>
 
           {/* Footer Aksi Pendaftaran PO Baru ke Pipeline Ekspor */}
-          <div className="intake-action-footer" style={{ marginTop: "24px" }}>
+          <div
+            className="intake-action-footer"
+            style={{
+              marginTop: 20,
+              padding: "16px 0 0",
+              background: "transparent",
+              border: "none",
+              borderTop: "1px solid #F1F5F9",
+              borderRadius: 0,
+              boxShadow: "none",
+            }}
+          >
             <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
               <span className="status-pill status-pill-info">{shipment.shipmentStatus || "Draft"}</span>
               <small style={{ color: "var(--muted)" }}>

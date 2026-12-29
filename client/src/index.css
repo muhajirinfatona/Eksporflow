@@ -27192,3 +27192,14 @@ select:not(.space-select) {
 .data-table tr:hover td {
   background: #f8fafc !important;
 }
+
+.po-intake-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+@media (max-width: 720px) {
+  .po-intake-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
