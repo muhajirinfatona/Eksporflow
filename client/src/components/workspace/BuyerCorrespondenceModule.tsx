@@ -1624,10 +1624,13 @@ export function BuyerCorrespondenceModule({
           </div>
         </section>
 
-        {/* RIGHT COLUMN (40%): Buyer Inbox Preview & History (Distinct Visual Surface, No Duplicate Ringkasan Box) */}
+        {/* RIGHT COLUMN (40%): Buyer Inbox Preview & History (Distinct Dark Theme Surface) */}
         <div className="buyer-outbox-side">
-          <section className="buyer-outbox-card buyer-preview-card" style={{ background: "#EEF2F8", borderColor: "#CBD5E1" }}>
-            <div className="buyer-side-tabs" role="tablist" style={{ borderBottom: "1px solid #CBD5E1", paddingBottom: 0, marginBottom: 14 }}>
+          <section
+            className="buyer-outbox-card buyer-preview-card buyer-preview-dark"
+            style={{ background: "#0F172A", borderColor: "#1E293B", color: "#E2E8F0" }}
+          >
+            <div className="buyer-side-tabs" role="tablist" style={{ borderBottom: "1px solid #1E293B", paddingBottom: 0, marginBottom: 14 }}>
               <button
                 type="button"
                 role="tab"
@@ -1647,23 +1650,27 @@ export function BuyerCorrespondenceModule({
                 <span>Riwayat</span>
                 <span className="buyer-side-tab-count">{outboxLog.length}</span>
               </button>
-              <span style={{ fontSize: 11, fontWeight: 600, color: "#1D4ED8", background: "#DBEAFE", padding: "2px 8px", borderRadius: 999, marginLeft: "auto", alignSelf: "center" }}>
+              <span style={{ fontSize: 11, fontWeight: 600, color: "#93C5FD", background: "rgba(37, 99, 235, 0.22)", border: "1px solid rgba(96, 165, 250, 0.35)", padding: "2px 8px", borderRadius: 999, marginLeft: "auto", alignSelf: "center" }}>
                 {rightTab === "preview" ? "Tampilan Buyer" : "Log Kirim"}
               </span>
             </div>
 
             {rightTab === "preview" ? (
-              <div className="buyer-inbox-preview" style={{ background: "#FFFFFF", border: "1px solid #CBD5E1", borderRadius: 12, overflow: "hidden", boxShadow: "0 4px 12px rgba(15, 23, 42, 0.06)" }}>
-                <div className="buyer-inbox-meta" style={{ background: "#0F172A", color: "#E2E8F0", padding: "12px 16px", margin: 0, borderBottom: "none" }}>
-                  <div><b style={{ color: "#94A3B8" }}>Kepada:</b> <span style={{ color: "#FFFFFF" }}>{toEmail.trim() || "—"}</span></div>
-                  <div><b style={{ color: "#94A3B8" }}>Subjek:</b> <span style={{ color: "#FFFFFF" }}>{subject || "—"}</span></div>
+              <div className="buyer-inbox-preview" style={{ background: "#1E293B", border: "1px solid #334155", borderRadius: 12, overflow: "hidden" }}>
+                <div className="buyer-inbox-meta" style={{ background: "#0B1220", color: "#CBD5E1", padding: "12px 16px", margin: 0, borderBottom: "1px solid #334155" }}>
+                  <div><b style={{ color: "#94A3B8" }}>Kepada:</b> <span style={{ color: "#F8FAFC" }}>{toEmail.trim() || "—"}</span></div>
+                  <div><b style={{ color: "#94A3B8" }}>Subjek:</b> <span style={{ color: "#F8FAFC" }}>{subject || "—"}</span></div>
                 </div>
                 <div style={{ padding: "14px 16px", display: "flex", flexDirection: "column", gap: 10 }}>
-                <pre className="buyer-inbox-body">{bodyText}</pre>
+                <pre className="buyer-inbox-body" style={{ color: "#E2E8F0" }}>{bodyText}</pre>
                 {totalAttachmentCount > 0 && (
                   <div className="buyer-inbox-atts">
                     {selectedDocs.map((doc) => (
-                      <span key={doc} className="buyer-inbox-att-pill">
+                      <span
+                        key={doc}
+                        className="buyer-inbox-att-pill"
+                        style={{ background: "#0F172A", borderColor: "#334155", color: "#93C5FD" }}
+                      >
                         <Paperclip size={11} />
                         <span>
                           {markAsScannedCopy && doc !== "Quotation" && doc !== "Introduction Letter"
@@ -1673,7 +1680,11 @@ export function BuyerCorrespondenceModule({
                       </span>
                     ))}
                     {uploadedFiles.map((file) => (
-                      <span key={file.id} className="buyer-inbox-att-pill">
+                      <span
+                        key={file.id}
+                        className="buyer-inbox-att-pill"
+                        style={{ background: "#0F172A", borderColor: "#334155", color: "#93C5FD" }}
+                      >
                         <Paperclip size={11} />
                         <span>{file.filename}</span>
                       </span>
@@ -1681,32 +1692,35 @@ export function BuyerCorrespondenceModule({
                   </div>
                 )}
                 {includeNonPhysicalNotice && (
-                  <div className="buyer-inbox-disclaimer">
+                  <div
+                    className="buyer-inbox-disclaimer"
+                    style={{ background: "rgba(15, 23, 42, 0.55)", borderColor: "#334155", color: "#94A3B8" }}
+                  >
                     Salinan digital non-fisik — dokumen asli dikirim via kurir atau Telex Release.
                   </div>
                 )}
                 </div>
               </div>
             ) : outboxLog.length === 0 ? (
-              <div className="buyer-outbox-empty-box">
-                <Clock size={18} className="text-slate-400" />
-                <p className="buyer-outbox-empty">Belum ada pengiriman tercatat.</p>
+              <div className="buyer-outbox-empty-box" style={{ background: "#1E293B", borderColor: "#334155" }}>
+                <Clock size={18} style={{ color: "#94A3B8" }} />
+                <p className="buyer-outbox-empty" style={{ color: "#94A3B8" }}>Belum ada pengiriman tercatat.</p>
               </div>
             ) : (
               <div className="buyer-outbox-history">
                 {outboxLog.slice(0, 8).map((item) => (
-                  <div key={item.id} className="buyer-outbox-log-row">
+                  <div key={item.id} className="buyer-outbox-log-row" style={{ background: "#1E293B", borderColor: "#334155" }}>
                     <div className="buyer-log-top">
-                      <span className="buyer-log-preset">{item.presetLabel}</span>
+                      <span className="buyer-log-preset" style={{ color: "#F8FAFC" }}>{item.presetLabel}</span>
                       <span className={`buyer-log-status ${item.mode}`}>
                         {item.mode === "resend" ? "Terkirim" : "Disiapkan"}
                       </span>
                     </div>
-                    <div className="buyer-log-to">
+                    <div className="buyer-log-to" style={{ color: "#94A3B8" }}>
                       {item.to} · {item.sentAt}
                     </div>
                     {item.attachments.length > 0 && (
-                      <div className="buyer-log-atts">
+                      <div className="buyer-log-atts" style={{ color: "#CBD5E1" }}>
                         {item.attachments.join(", ")}
                       </div>
                     )}
@@ -1715,10 +1729,10 @@ export function BuyerCorrespondenceModule({
               </div>
             )}
 
-            {/* Compact Deal Action Footer inside Right Card */}
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8, paddingTop: 12, marginTop: 14, borderTop: "1px solid #E2E8F0" }}>
-              <div style={{ fontSize: 12, color: "#475569" }}>
-                <strong style={{ color: "#0F172A" }}>{buyerCompany}</strong> · {totalLabel}
+            {/* Compact Deal Action Footer inside Dark Right Card */}
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8, paddingTop: 12, marginTop: 14, borderTop: "1px solid #1E293B" }}>
+              <div style={{ fontSize: 12, color: "#94A3B8" }}>
+                <strong style={{ color: "#F8FAFC" }}>{buyerCompany}</strong> · {totalLabel}
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                 {currentStageIndex < 3 ? (
@@ -1745,6 +1759,7 @@ export function BuyerCorrespondenceModule({
                   type="button"
                   className="buyer-summary-action-btn"
                   onClick={openKanbanBoard}
+                  style={{ background: "#1E293B", borderColor: "#334155", color: "#E2E8F0" }}
                   title="Lihat posisi transaksi di Papan Kanban Pipeline"
                 >
                   <LayoutGrid size={13} />
