@@ -9,6 +9,7 @@ import {
   ArrowRight,
   Check,
   CheckCircle2,
+  ChevronDown,
   Clock,
   Copy,
   Download,
@@ -25,6 +26,7 @@ import {
   Trash2,
   Truck,
   Upload,
+  X,
 } from "lucide-react";
 import { toast } from "sonner";
 import { BANK_DETAILS_PLACEHOLDER } from "@shared/buyerEmailPrompt";
@@ -628,6 +630,19 @@ export function BuyerCorrespondenceModule({
   };
 
   const [showExtraHeaders, setShowExtraHeaders] = useState(false);
+  const [attMenuOpen, setAttMenuOpen] = useState(false);
+  const attDropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!attMenuOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (attDropdownRef.current && !attDropdownRef.current.contains(e.target as Node)) {
+        setAttMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, [attMenuOpen]);
 
   const handleDpPercentChange = (nextDp: number) => {
     const clamped = Math.max(0, Math.min(100, nextDp));
@@ -1316,15 +1331,133 @@ export function BuyerCorrespondenceModule({
             />
           </div>
 
-          {/* Symmetric 3x2 Attachments Box */}
-          <div className="buyer-attachments-box">
-            <div className="buyer-attachments-head">
-              <div className="buyer-attachments-title-wrap">
-                <span className="buyer-attachments-title">Lampiran PDF</span>
-                <span className="buyer-attachments-count">
-                  {totalAttachmentCount > 0 ? `${totalAttachmentCount} dipilih` : "Opsional"}
-                </span>
+          {/* Compact Dropdown Attachments Bar */}
+          <div className="buyer-attachments-box" style={{ padding: "10px 14px" }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 10, flex: 1, minWidth: 220, flexWrap: "wrap" }}>
+                <span className="buyer-attachments-title" style={{ whiteSpace: "nowrap" }}>Lampiran PDF</span>
+
+                <div ref={attDropdownRef} style={{ position: "relative", flex: 1, minWidth: 200 }}>
+                  <button
+                    type="button"
+                    onClick={() => setAttMenuOpen((prev) => !prev)}
+                    style={{
+                      width: "100%",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: 8,
+                      padding: "7px 12px",
+                      background: "#FFFFFF",
+                      border: attMenuOpen ? "1px solid #2563EB" : "1px solid #CBD5E1",
+                      borderRadius: 8,
+                      fontSize: 12.5,
+                      fontWeight: 500,
+                      color: "#0F172A",
+                      cursor: "pointer",
+                      textAlign: "left",
+                    }}
+                  >
+                    <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                      {selectedDocs.length === 0
+                        ? "Pilih dokumen PDF..."
+                        : selectedDocs.length === 1
+                          ? getAttachableDocLabel(selectedDocs[0])
+                          : `${selectedDocs.length} dokumen dipilih (${selectedDocs.map(getAttachableDocLabel).slice(0, 2).join(", ")}${selectedDocs.length > 2 ? "..." : ""})`}
+                    </span>
+                    <ChevronDown
+                      size={14}
+                      style={{
+                        color: "#64748B",
+                        flexShrink: 0,
+                        transform: attMenuOpen ? "rotate(180deg)" : "none",
+                        transition: "transform 0.15s ease",
+                      }}
+                    />
+                  </button>
+
+                  {attMenuOpen && (
+                    <div
+                      style={{
+                        position: "absolute",
+                        top: "calc(100% + 6px)",
+                        left: 0,
+                        right: 0,
+                        minWidth: 290,
+                        background: "#FFFFFF",
+                        border: "1px solid #E2E8F0",
+                        borderRadius: 12,
+                        boxShadow: "0 10px 25px -5px rgba(15, 23, 42, 0.12), 0 4px 10px -4px rgba(15, 23, 42, 0.06)",
+                        padding: 8,
+                        zIndex: 40,
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: 4,
+                      }}
+                    >
+                      {ALL_ATTACHABLE_DOCS.map((doc) => {
+                        const checked = selectedDocs.includes(doc);
+                        const badge = docCanvasBadges[doc];
+                        return (
+                          <div key={doc} className={`buyer-doc-item ${checked ? "selected" : ""}`} style={{ width: "100%" }}>
+                            <label className="buyer-doc-item-check" style={{ flex: 1 }}>
+                              <input
+                                type="checkbox"
+                                checked={checked}
+                                onChange={() => toggleDocAttachment(doc)}
+                              />
+                              <span className="buyer-doc-item-name" title={getAttachableDocLabel(doc)}>
+                                {getAttachableDocLabel(doc)}
+                              </span>
+                              {badge?.hasCustomEdit && (
+                                <span
+                                  className={`buyer-doc-sync-tag ${badge.isLockedSnapshot ? "locked" : ""}`}
+                                  title={
+                                    badge.isLockedSnapshot
+                                      ? `Tersambung dengan Snapshot Rev ${badge.snapshotRev || 1} dari Dokumen Ekspor`
+                                      : "Tersambung dengan hasil Mode Edit dari Dokumen Ekspor"
+                                  }
+                                >
+                                  {badge.isLockedSnapshot ? `Rev ${badge.snapshotRev || 1}` : "Edit"}
+                                </span>
+                              )}
+                            </label>
+                            <button
+                              type="button"
+                              className="buyer-doc-item-dl"
+                              onClick={() => handlePreviewSinglePdf(doc)}
+                              title={`Unduh ${doc}.pdf`}
+                              aria-label={`Unduh ${doc}.pdf`}
+                            >
+                              <Download size={12} />
+                            </button>
+                          </div>
+                        );
+                      })}
+
+                      <div className="buyer-options-row" style={{ marginTop: 6, paddingTop: 8, borderTop: "1px solid #F1F5F9" }}>
+                        <label className="buyer-option-toggle">
+                          <input
+                            type="checkbox"
+                            checked={markAsScannedCopy}
+                            onChange={(e) => setMarkAsScannedCopy(e.target.checked)}
+                          />
+                          <span>Cap SCANNED COPY</span>
+                        </label>
+                        <label className="buyer-option-toggle">
+                          <input
+                            type="checkbox"
+                            checked={includeNonPhysicalNotice}
+                            onChange={(e) => setIncludeNonPhysicalNotice(e.target.checked)}
+                          />
+                          <span>Catatan non-fisik</span>
+                        </label>
+                      </div>
+                    </div>
+                  )}
+                </div>
               </div>
+
               <button
                 type="button"
                 className="buyer-upload-btn"
@@ -1343,50 +1476,48 @@ export function BuyerCorrespondenceModule({
               />
             </div>
 
-            <div className="buyer-doc-grid">
-              {ALL_ATTACHABLE_DOCS.map((doc) => {
-                const checked = selectedDocs.includes(doc);
-                const badge = docCanvasBadges[doc];
-                return (
-                  <div key={doc} className={`buyer-doc-item ${checked ? "selected" : ""}`}>
-                    <label className="buyer-doc-item-check">
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={() => toggleDocAttachment(doc)}
-                      />
-                      <span className="buyer-doc-item-name" title={getAttachableDocLabel(doc)}>
-                        {getAttachableDocLabel(doc)}
-                      </span>
-                      {badge?.hasCustomEdit && (
-                        <span
-                          className={`buyer-doc-sync-tag ${badge.isLockedSnapshot ? "locked" : ""}`}
-                          title={
-                            badge.isLockedSnapshot
-                              ? `Tersambung dengan Snapshot Rev ${badge.snapshotRev || 1} dari Dokumen Ekspor`
-                              : "Tersambung dengan hasil Mode Edit dari Dokumen Ekspor"
-                          }
-                        >
-                          {badge.isLockedSnapshot ? `Rev ${badge.snapshotRev || 1}` : "Edit"}
-                        </span>
-                      )}
-                    </label>
+            {selectedDocs.length > 0 && (
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8 }}>
+                {selectedDocs.map((doc) => (
+                  <span
+                    key={doc}
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 5,
+                      padding: "2px 8px",
+                      borderRadius: 6,
+                      background: "#EFF6FF",
+                      border: "1px solid #BFDBFE",
+                      color: "#1D4ED8",
+                      fontSize: 11.5,
+                      fontWeight: 500,
+                    }}
+                  >
+                    <span>{getAttachableDocLabel(doc)}.pdf</span>
                     <button
                       type="button"
-                      className="buyer-doc-item-dl"
-                      onClick={() => handlePreviewSinglePdf(doc)}
-                      title={`Unduh ${doc}.pdf`}
-                      aria-label={`Unduh ${doc}.pdf`}
+                      onClick={() => toggleDocAttachment(doc)}
+                      aria-label={`Hapus ${getAttachableDocLabel(doc)}`}
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        border: "none",
+                        background: "transparent",
+                        color: "#1D4ED8",
+                        cursor: "pointer",
+                        padding: 0,
+                      }}
                     >
-                      <Download size={12} />
+                      <X size={11} />
                     </button>
-                  </div>
-                );
-              })}
-            </div>
+                  </span>
+                ))}
+              </div>
+            )}
 
             {uploadedFiles.length > 0 && (
-              <div className="buyer-uploaded-list">
+              <div className="buyer-uploaded-list" style={{ marginTop: 8 }}>
                 {uploadedFiles.map((file) => (
                   <div key={file.id} className="buyer-uploaded-item">
                     <span className="buyer-uploaded-name">
@@ -1410,25 +1541,6 @@ export function BuyerCorrespondenceModule({
                 ))}
               </div>
             )}
-
-            <div className="buyer-options-row">
-              <label className="buyer-option-toggle">
-                <input
-                  type="checkbox"
-                  checked={markAsScannedCopy}
-                  onChange={(e) => setMarkAsScannedCopy(e.target.checked)}
-                />
-                <span>Cap SCANNED COPY</span>
-              </label>
-              <label className="buyer-option-toggle">
-                <input
-                  type="checkbox"
-                  checked={includeNonPhysicalNotice}
-                  onChange={(e) => setIncludeNonPhysicalNotice(e.target.checked)}
-                />
-                <span>Catatan salinan non-fisik</span>
-              </label>
-            </div>
           </div>
 
           {/* Send Action Footer directly below Attachments */}
