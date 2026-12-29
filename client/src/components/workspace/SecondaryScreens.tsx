@@ -401,399 +401,78 @@ export function DashboardView({
 
   return (
     <div className="space-home-container">
-      {/* ROW 1: 4 Sleek, Text-Light Executive KPI Cards */}
+      {/* ROW 1: 2 Clean Quick Action Cards */}
+      <div className="space-quick-actions-grid">
+        <button
+          type="button"
+          className="space-quick-action-card accent-blue"
+          onClick={() => navigate("po_intake")}
+        >
+          <div className="space-quick-action-icon blue">
+            <Package size={22} />
+          </div>
+          <div className="space-quick-action-text">
+            <strong>{isEn ? "Create New Export PO" : "Buat Transaksi Ekspor"}</strong>
+            <span>{isEn ? "Input buyer PO or prepare a new export quote" : "Input PO baru atau susun penawaran buyer"}</span>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          className="space-quick-action-card accent-mint"
+          onClick={() => navigate("tracking")}
+        >
+          <div className="space-quick-action-icon mint">
+            <Compass size={22} />
+          </div>
+          <div className="space-quick-action-text">
+            <strong>{isEn ? "Track Vessels & Documents" : "Lacak Kapal & Dokumen"}</strong>
+            <span>{isEn ? "Monitor live container routes & B/L readiness" : "Pantau posisi kontainer & kelengkapan B/L"}</span>
+          </div>
+        </button>
+      </div>
+
+      {/* ROW 2: 4 Minimalist KPI Cards */}
       <div className="space-home-stats-grid-4">
-        {/* Card 1: Nilai Kontrak Ekspor */}
-        <div className="space-stat-card-v2">
-          <div className="space-stat-v2-header">
-            <span className="space-stat-v2-title">{isEn ? "Export Contract Value" : "Nilai Kontrak Ekspor"}</span>
-            <div className="space-stat-v2-icon blue">
-              <Briefcase size={16} />
-            </div>
-          </div>
-          <div className="space-stat-v2-value">
-            {formatMoney(totalContract, shipment.currency || "USD")}
-          </div>
-          <div className="space-stat-v2-foot">
-            <span className="space-kpi-badge positive">
-              <ArrowUpRight size={13} /> +2.9%
-            </span>
-            <span className="space-kpi-meta">{isEn ? "FOB Tanjung Priok Port" : "FOB Tanjung Priok"}</span>
-          </div>
+        <div className="space-stat-card-simple">
+          <span className="space-stat-simple-label">{isEn ? "Export Contract Value" : "Nilai Kontrak Ekspor"}</span>
+          <div className="space-stat-simple-value">{formatMoney(totalContract, shipment.currency || "USD")}</div>
+          <span className="space-stat-simple-meta positive">
+            <ArrowUpRight size={13} /> {isEn ? "+2.9% this month" : "+2.9% bulan ini"}
+          </span>
         </div>
 
-        {/* Card 2: Devisa Ekspor Masuk */}
-        <div className="space-stat-card-v2">
-          <div className="space-stat-v2-header">
-            <span className="space-stat-v2-title">{isEn ? "Export FX Inflow (DHE)" : "Realisasi Devisa (DHE)"}</span>
-            <div className="space-stat-v2-icon purple">
-              <Landmark size={16} />
-            </div>
-          </div>
-          <div className="space-stat-v2-value">
-            {formatMoney(totalReceived, shipment.currency || "USD")}
-          </div>
-          <div className="space-stat-v2-foot">
-            <span className="space-kpi-badge neutral">
-              Mandiri
-            </span>
-            <span className="space-kpi-meta" title={isEn ? "Special DHE Natural Resources Account" : "Rekening Khusus DHE SDA"}>
-              {isEn ? "Special DHE SDA Acct" : "Rek. Khusus DHE SDA"}
-            </span>
-          </div>
+        <div className="space-stat-card-simple">
+          <span className="space-stat-simple-label">{isEn ? "Export FX Inflow (DHE)" : "Realisasi Devisa (DHE)"}</span>
+          <div className="space-stat-simple-value">{formatMoney(totalReceived, shipment.currency || "USD")}</div>
+          <span className="space-stat-simple-meta neutral">
+            {isEn ? "Mandiri · DHE SDA Account" : "Mandiri · Rek. Khusus DHE"}
+          </span>
         </div>
 
-        {/* Card 3: Kepatuhan DHE SDA */}
-        <div className="space-stat-card-v2">
-          <div className="space-stat-v2-header">
-            <span className="space-stat-v2-title">{isEn ? "Export FX Compliance" : "Kepatuhan DHE SDA"}</span>
-            <div className="space-stat-v2-icon mint">
-              <ShieldCheck size={16} />
-            </div>
-          </div>
-          <div className="space-stat-v2-value">
-            {isEn ? "100% Compliant" : "100% Patuh"}
-          </div>
-          <div className="space-stat-v2-foot">
-            <span className="space-kpi-badge positive">
-              <Check size={11} /> PP 36
-            </span>
-            <span className="space-kpi-meta">{isEn ? "30% Retention · 90 Days" : "Retensi 30% · 90 Hari"}</span>
-          </div>
+        <div className="space-stat-card-simple">
+          <span className="space-stat-simple-label">{isEn ? "DHE SDA Compliance" : "Kepatuhan DHE SDA"}</span>
+          <div className="space-stat-simple-value">{isEn ? "100% Compliant" : "100% Patuh"}</div>
+          <span className="space-stat-simple-meta positive">
+            {isEn ? "PP 36 · 30% Retention" : "PP 36 · Retensi 30%"}
+          </span>
         </div>
 
-        {/* Card 4: Volume & Muatan Kontainer */}
-        <div className="space-stat-card-v2">
-          <div className="space-stat-v2-header">
-            <span className="space-stat-v2-title">{isEn ? "Cargo & Container Load" : "Muatan & Kontainer"}</span>
-            <div className="space-stat-v2-icon blue">
-              <Package size={16} />
-            </div>
-          </div>
-          <div className="space-stat-v2-value">
-            19.2 MT · 1x20'
-          </div>
-          <div className="space-stat-v2-foot">
-            <span className="space-kpi-badge info">
-              87.2% CBM
-            </span>
-            <span className="space-kpi-meta">{isEn ? "320 Bags ICO Coffee" : "320 Karung Kopi ICO"}</span>
-          </div>
+        <div className="space-stat-card-simple">
+          <span className="space-stat-simple-label">{isEn ? "Cargo & Container" : "Muatan & Kontainer"}</span>
+          <div className="space-stat-simple-value">19.2 MT · 1×20'</div>
+          <span className="space-stat-simple-meta info">
+            {isEn ? "320 Bags · 87.2% CBM" : "320 Karung · 87.2% CBM"}
+          </span>
         </div>
       </div>
 
-      {/* ROW 2: Ocean Freight Tracking (65%) + Market Share (35%) */}
-      <div className="space-home-middle-grid">
-        {/* Left Card: Ocean Freight Tracking */}
-        <div className="space-vessel-tracker-card">
-          <div className="space-chart-v2-head">
-            <div>
-              <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: "#0F172A" }}>
-                {isEn ? "Ocean Freight Vessel Tracking" : "Pelacakan Pengapalan Samudera"}
-              </h3>
-              <p style={{ margin: "2px 0 0 0", fontSize: 12.5, color: "#64748B" }}>
-                {isEn ? "Real-time maritime cargo tracking & customs clearance status" : "Pemantauan rute kargo maritim aktif & status izin kepabeanan"}
-              </p>
-            </div>
-            <button
-              type="button"
-              className="space-btn-secondary"
-              onClick={() => navigate("tracking")}
-              title={isEn ? "Open Complete Container Tracking" : "Buka Pelacakan Kontainer Lengkap"}
-              style={{ padding: "6px 14px", fontSize: 12 }}
-            >
-              <Ship size={13} />
-              <span>{isEn ? "Vessel Details" : "Detail Kapal"}</span>
-            </button>
-          </div>
-
-          {/* Premium Maritime Navy Ocean Banner (Preserved Layout: Vessel on Top, ETD/ETA Bottom, Tight Spacing) */}
-          <div className="space-vessel-top-banner">
-            <div className="space-vessel-info-left">
-              <div className="space-vessel-badge-icon">
-                <Ship size={20} />
-              </div>
-              <div>
-                <div className="space-vessel-name-title">
-                  <span>MV CMA CGM Dignity</span>
-                  <span className="space-vessel-voyage-badge">
-                    Voyage 024W
-                  </span>
-                </div>
-                <div className="space-vessel-route">
-                  <span>Tanjung Priok (IDTPP)</span>
-                  <span style={{ color: "#FFFFFF", fontWeight: 700 }}>→</span>
-                  <span>Port of Los Angeles (USLAX)</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="space-vessel-etd-eta">
-              <div className="space-vessel-etd-item">
-                <span>ETD (PRIOK)</span>
-                <strong>{isEn ? "Nov 28, 2026" : "28 Nov 2026"}</strong>
-              </div>
-              <div style={{ color: "rgba(255,255,255,0.35)", fontWeight: 300 }}>|</div>
-              <div className="space-vessel-etd-item eta">
-                <span>ETA (LOS ANGELES)</span>
-                <strong>{isEn ? "Dec 18, 2026" : "18 Des 2026"}</strong>
-              </div>
-            </div>
-          </div>
-
-          {/* 6-Stage Export Milestone Stepper (Rata Tengah / Center-Aligned) */}
-          <div className="space-export-stepper">
-            <div className="space-export-step-item">
-              <div className="space-step-head">
-                <div className="space-step-dot done"><Check size={12} strokeWidth={2.8} /></div>
-                <div className="space-step-line done" />
-              </div>
-              <span className="space-step-label">Stuffing</span>
-              <span className="space-step-sub">Karawang</span>
-            </div>
-
-            <div className="space-export-step-item">
-              <div className="space-step-head">
-                <div className="space-step-dot done"><Check size={12} strokeWidth={2.8} /></div>
-                <div className="space-step-line done" />
-              </div>
-              <span className="space-step-label">{isEn ? "Quarantine" : "Karantina"}</span>
-              <span className="space-step-sub">Phyto OK</span>
-            </div>
-
-            <div className="space-export-step-item">
-              <div className="space-step-head">
-                <div className="space-step-dot done"><Check size={12} strokeWidth={2.8} /></div>
-                <div className="space-step-line done" />
-              </div>
-              <span className="space-step-label">{isEn ? "Customs" : "Bea Cukai"}</span>
-              <span className="space-step-sub">{isEn ? "Green Lane" : "Jalur Hijau"}</span>
-            </div>
-
-            <div className="space-export-step-item">
-              <div className="space-step-head">
-                <div className="space-step-dot done"><Check size={12} strokeWidth={2.8} /></div>
-                <div className="space-step-line done" />
-              </div>
-              <span className="space-step-label">Gate-in POL</span>
-              <span className="space-step-sub">JICT Priok</span>
-            </div>
-
-            <div className="space-export-step-item">
-              <div className="space-step-head">
-                <div className="space-step-dot active"><Ship size={12} strokeWidth={2.2} /></div>
-                <div className="space-step-line" />
-              </div>
-              <span className="space-step-label active">{isEn ? "Sailing" : "Pelayaran"}</span>
-              <span className="space-step-sub active">In Transit</span>
-            </div>
-
-            <div className="space-export-step-item">
-              <div className="space-step-head">
-                <div className="space-step-dot pending">6</div>
-              </div>
-              <span className="space-step-label pending">{isEn ? "POD (Dest.)" : "POD (Tujuan)"}</span>
-              <span className="space-step-sub pending">Los Angeles</span>
-            </div>
-          </div>
-
-          {/* Active Contract & B/L Summary Strip (Preserved Layout Gambar 1: 2 Baris Kiri, Tombol Kanan, Spasi Atas-Bawah Rapat) */}
-          <div
-            className="space-vessel-bl-strip"
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              padding: "10px 18px",
-              background: "#F8FAFC",
-              borderRadius: 10,
-              border: "1px solid #E2E8F0",
-              gap: 16,
-              marginTop: "auto",
-            }}
-          >
-            <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
-              <div style={{ fontSize: 12.5, lineHeight: 1.3 }}>
-                <span style={{ color: "#64748B", fontSize: 12 }}>Bill of Lading: </span>
-                <strong style={{ color: "#0F172A", fontFamily: "var(--font-mono, monospace)", fontSize: 12.5, fontWeight: 700 }}>
-                  EKL-US2026-0881
-                </strong>
-              </div>
-              <div style={{ fontSize: 12.5, lineHeight: 1.3 }}>
-                <span style={{ color: "#64748B", fontSize: 12 }}>{isEn ? "Cargo: " : "Muatan: "}</span>
-                <strong style={{ color: "#0F172A", fontSize: 12.5, fontWeight: 600 }}>
-                  {isEn ? "Gayo Arabica Coffee (19.2 MT · 1x20' FCL)" : "Kopi Arabika Gayo (19.2 MT · 1x20' FCL)"}
-                </strong>
-              </div>
-            </div>
-            <button
-              type="button"
-              className="space-btn-secondary"
-              onClick={() => navigate("documents")}
-              title={isEn ? "Open Bill of Lading Document" : "Buka Dokumen Bill of Lading"}
-              style={{ padding: "6px 14px", fontSize: 12, flexShrink: 0 }}
-            >
-              <FileText size={13} />
-              <span>{isEn ? "View B/L Doc" : "Lihat B/L Dokumen"}</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Right Card: Pangsa Pasar Ekspor (Balanced 1:1 Height with Vessel Tracker) */}
-        <div className="space-traffic-card-v2">
-            <div className="space-payment-v2-head" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <div>
-                <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: "#0F172A" }}>
-                  {isEn ? "Export Market Share" : "Pangsa Pasar Ekspor"}
-                </h3>
-                <span style={{ fontSize: 12, color: "#64748B", fontWeight: 500 }}>{isEn ? "Shipment Distribution (FOB & CIF)" : "Distribusi Pengapalan (FOB & CIF)"}</span>
-              </div>
-              <span className="space-kpi-badge neutral">18 TEUs</span>
-            </div>
-
-            {/* Circular Donut Pie Chart with Center Metric */}
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "center", padding: "10px 0 4px 0" }}>
-              <svg viewBox="0 0 170 170" width="150" height="150">
-                <g transform="rotate(-90 85 85)">
-                  {/* Base Track */}
-                  <circle cx="85" cy="85" r="58" fill="none" stroke="#F1F5F9" strokeWidth="18" />
-                  {/* USA 45% (163.99 of 364.42, 2px gap) */}
-                  <circle
-                    cx="85"
-                    cy="85"
-                    r="58"
-                    fill="none"
-                    stroke="#2563EB"
-                    strokeWidth="18"
-                    strokeDasharray="161.99 364.42"
-                    strokeDashoffset="0"
-                  />
-                  {/* Eropa 35% (127.55 of 364.42, 2px gap) */}
-                  <circle
-                    cx="85"
-                    cy="85"
-                    r="58"
-                    fill="none"
-                    stroke="#8B5CF6"
-                    strokeWidth="18"
-                    strokeDasharray="125.55 364.42"
-                    strokeDashoffset="-163.99"
-                  />
-                  {/* Jepang 20% (72.88 of 364.42, 2px gap) */}
-                  <circle
-                    cx="85"
-                    cy="85"
-                    r="58"
-                    fill="none"
-                    stroke="#10B981"
-                    strokeWidth="18"
-                    strokeDasharray="70.88 364.42"
-                    strokeDashoffset="-291.54"
-                  />
-                </g>
-                {/* Center Stat */}
-                <text x="85" y="81" textAnchor="middle" style={{ fontSize: "18px", fontWeight: 700, fill: "#0F172A", fontFamily: "inherit" }}>
-                  18 TEUs
-                </text>
-                <text x="85" y="99" textAnchor="middle" style={{ fontSize: "11px", fontWeight: 500, fill: "#64748B", fontFamily: "inherit" }}>
-                  {isEn ? "Total Export" : "Total Ekspor"}
-                </text>
-              </svg>
-            </div>
-
-            {/* Structured Market Distribution List */}
-            <div style={{ display: "flex", flexDirection: "column", gap: 9, padding: "0 4px" }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 12.5 }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
-                  <span style={{ width: 9, height: 9, borderRadius: "50%", background: "#2563EB" }} />
-                  <span style={{ color: "#334155", fontWeight: 500 }}>USA (Los Angeles)</span>
-                </div>
-                <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                  <span style={{ color: "#64748B", fontSize: 11.5 }}>8 TEUs</span>
-                  <strong style={{ color: "#2563EB", fontWeight: 700 }}>45%</strong>
-                </div>
-              </div>
-
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 12.5 }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
-                  <span style={{ width: 9, height: 9, borderRadius: "50%", background: "#8B5CF6" }} />
-                  <span style={{ color: "#334155", fontWeight: 500 }}>{isEn ? "Europe (Rotterdam)" : "Eropa (Rotterdam)"}</span>
-                </div>
-                <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                  <span style={{ color: "#64748B", fontSize: 11.5 }}>6 TEUs</span>
-                  <strong style={{ color: "#8B5CF6", fontWeight: 700 }}>35%</strong>
-                </div>
-              </div>
-
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 12.5 }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
-                  <span style={{ width: 9, height: 9, borderRadius: "50%", background: "#10B981" }} />
-                  <span style={{ color: "#334155", fontWeight: 500 }}>{isEn ? "Japan (Kobe / Tokyo)" : "Jepang (Kobe / Tokyo)"}</span>
-                </div>
-                <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                  <span style={{ color: "#64748B", fontSize: 11.5 }}>4 TEUs</span>
-                  <strong style={{ color: "#10B981", fontWeight: 700 }}>20%</strong>
-                </div>
-              </div>
-            </div>
-          </div>
-      </div>
-
-      {/* ROW 2B: Mandatory Export Documents (Full-Width 4-Column Horizontal Bar) */}
-      <div className="space-export-matrix-card">
-        <div className="space-matrix-header">
-          <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: "#0F172A" }}>
-            {isEn ? "Mandatory Export Documents" : "Dokumen Wajib Ekspor"}
-          </h3>
-          <span className="status-pill green">{isEn ? "6/6 Valid" : "6/6 Valid"}</span>
-        </div>
-
-        <div className="space-checklist-items">
-          <div className="space-check-row">
-            <span className="space-check-name">
-              <CheckCircle2 size={15} style={{ color: "#10B981", flexShrink: 0 }} />
-              <span>{isEn ? "PEB & NPE (Customs)" : "PEB & NPE (Kepabeanan)"}</span>
-            </span>
-            <span className="space-check-status green">{isEn ? "Green Lane" : "Jalur Hijau"}</span>
-          </div>
-
-          <div className="space-check-row">
-            <span className="space-check-name">
-              <CheckCircle2 size={15} style={{ color: "#10B981", flexShrink: 0 }} />
-              <span>Bill of Lading (B/L)</span>
-            </span>
-            <span className="space-check-status green">On Board</span>
-          </div>
-
-          <div className="space-check-row">
-            <span className="space-check-name">
-              <CheckCircle2 size={15} style={{ color: "#10B981", flexShrink: 0 }} />
-              <span>Certificate of Origin (COO)</span>
-            </span>
-            <span className="space-check-status green">{isEn ? "Ministry of Trade" : "Kemendag"}</span>
-          </div>
-
-          <div className="space-check-row">
-            <span className="space-check-name">
-              <CheckCircle2 size={15} style={{ color: "#10B981", flexShrink: 0 }} />
-              <span>{isEn ? "Quarantine & Fumigation" : "Karantina & Fumigasi"}</span>
-            </span>
-            <span className="space-check-status green">{isEn ? "Passed" : "Lolos"}</span>
-          </div>
-        </div>
-      </div>
-
-      {/* ROW 3: Manifest Pengapalan Ekspor Aktif Table (Full Width) */}
+      {/* ROW 3: Clean Full-Width Active Shipments Table */}
       <div className="space-invoices-card-v2">
         <div className="space-invoices-v2-head">
-          <div>
-            <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: "#0F172A" }}>
-              {isEn ? "Active Export Shipments" : "Pengapalan Ekspor Aktif"}
-            </h3>
-            <p style={{ margin: "2px 0 0 0", fontSize: 12, color: "#64748B" }}>
-              {isEn ? "Active maritime shipment manifests & container customs status" : "Manifest pengapalan maritim aktif & status kepabeanan kontainer"}
-            </p>
-          </div>
+          <h3 style={{ margin: 0, fontSize: 15, fontWeight: 600, color: "#0F172A" }}>
+            {isEn ? "Active Export Shipments" : "Pengapalan Ekspor Aktif"}
+          </h3>
           <div className="space-invoices-v2-actions">
             {/* Single Compact Port Filter Dropdown */}
             <div ref={portDropdownRef} style={{ position: "relative" }}>
@@ -865,107 +544,51 @@ export function DashboardView({
           <table className="space-invoices-table-v2">
             <thead>
               <tr>
-                <th>{isEn ? "B/L No. & Contract" : "No. B/L & Kontrak"}</th>
-                <th>{isEn ? "Buyer & Destination" : "Buyer & Destinasi"}</th>
-                <th>{isEn ? "Commodity & Container" : "Komoditas & Kontainer"}</th>
-                <th>{isEn ? "Route & Schedule" : "Rute & Jadwal"}</th>
-                <th>{isEn ? "Customs Status" : "Status Kepabeanan"}</th>
-                <th style={{ textAlign: "right" }}>{isEn ? "Export Value" : "Nilai Ekspor"}</th>
-                <th style={{ textAlign: "right" }}>{isEn ? "Quick Actions" : "Aksi Cepat"}</th>
+                <th>{isEn ? "B/L No." : "No. B/L"}</th>
+                <th>{isEn ? "Buyer" : "Buyer"}</th>
+                <th>{isEn ? "Commodity" : "Komoditas"}</th>
+                <th>{isEn ? "Route & ETD" : "Rute & ETD"}</th>
+                <th style={{ textAlign: "right" }}>{isEn ? "Value" : "Nilai"}</th>
+                <th style={{ textAlign: "right" }}>{isEn ? "Status" : "Status"}</th>
               </tr>
             </thead>
             <tbody>
               {paginatedShipments.map((s) => (
-                <tr key={s.blNumber}>
+                <tr key={s.blNumber} style={{ cursor: "pointer" }} onClick={() => navigate("tracking")}>
                   <td>
-                    <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-                      <span className="space-invoice-code" onClick={() => navigate("documents")} title={isEn ? "View B/L Document" : "Lihat Dokumen B/L"}>
-                        {s.blNumber}
-                      </span>
-                      <span style={{ color: "#64748B", fontSize: 11.5 }}>
-                        {s.invNumber}
-                      </span>
-                    </div>
+                    <span
+                      className="space-invoice-code"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        navigate("documents");
+                      }}
+                      title={isEn ? "View B/L Document" : "Lihat Dokumen B/L"}
+                    >
+                      {s.blNumber}
+                    </span>
                   </td>
                   <td>
-                    <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-                      <span style={{ fontWeight: 600, color: "#0F172A", fontSize: 13, whiteSpace: "nowrap" }} title={s.buyer}>
-                        {s.buyer}
-                      </span>
-                      <span style={{ color: "#64748B", fontSize: 11.5, whiteSpace: "nowrap" }} title={s.buyerLoc}>
-                        {s.buyerLoc}
-                      </span>
-                    </div>
+                    <span style={{ fontWeight: 600, color: "#0F172A", fontSize: 13 }} title={`${s.buyer} · ${s.buyerLoc}`}>
+                      {s.buyer}
+                    </span>
                   </td>
                   <td>
-                    <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-                      <strong style={{ fontSize: 13, color: "#0F172A", fontWeight: 600, whiteSpace: "nowrap" }} title={s.commodity}>
-                        {s.commodity}
-                      </strong>
-                      <span style={{ fontSize: 11.5, color: "#64748B", whiteSpace: "nowrap" }} title={s.stowage}>
-                        {s.stowage}
-                      </span>
-                    </div>
+                    <span style={{ color: "#334155", fontSize: 13 }} title={`${s.commodity} (${s.stowage})`}>
+                      {s.commodity}
+                    </span>
                   </td>
                   <td>
-                    <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-                      <span style={{ fontSize: 12.5, fontWeight: 600, color: "#0F172A", whiteSpace: "nowrap" }}>
-                        {s.polCode} → {s.podCode}
-                      </span>
-                      <span style={{ fontSize: 11.5, color: "#64748B", whiteSpace: "nowrap" }}>
-                        ETD {s.etd} · ETA {s.eta.replace(" 2026", " '26").replace(" 2027", " '27")}
-                      </span>
-                    </div>
-                  </td>
-                  <td>
-                    <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
-                      <span className={`space-status-badge ${s.statusPill}`}>
-                        <span className="space-status-dot" />
-                        {s.statusLabel}
-                      </span>
-                      <span style={{ fontSize: 11, color: "#64748B", whiteSpace: "nowrap" }}>
-                        {s.paymentLabel}
-                      </span>
-                    </div>
+                    <span style={{ color: "#64748B", fontSize: 12.5, whiteSpace: "nowrap" }}>
+                      {s.polCode} → {s.podCode} · {s.etd}
+                    </span>
                   </td>
                   <td style={{ textAlign: "right" }}>
-                    <div style={{ display: "flex", flexDirection: "column", gap: 2, alignItems: "flex-end" }}>
-                      <span className="space-table-amount">{s.amount}</span>
-                      <span style={{ fontSize: 11, color: "#64748B" }}>{isEn ? "FOB Port" : "FOB Pelabuhan"}</span>
-                    </div>
+                    <span className="space-table-amount">{s.amount}</span>
                   </td>
                   <td style={{ textAlign: "right" }}>
-                    <div style={{ display: "inline-flex", gap: 5, alignItems: "center", justifyContent: "flex-end" }}>
-                      <button
-                        type="button"
-                        className="space-btn-table-ghost"
-                        onClick={() => navigate("documents")}
-                        title={isEn ? "View Export Documents (PEB, B/L, COO)" : "Lihat Dokumen Ekspor (PEB, B/L, COO)"}
-                        aria-label={isEn ? "View Export Documents" : "Lihat Dokumen Ekspor"}
-                        style={{ width: 28, height: 28, padding: 0, justifyContent: "center" }}
-                      >
-                        <FileText size={12.5} />
-                      </button>
-                      <button
-                        type="button"
-                        className="space-btn-table-ghost"
-                        onClick={() => navigate("cargo")}
-                        title={isEn ? "Cargo & Container Plan" : "Rencana Muatan & Kontainer"}
-                        aria-label={isEn ? "Cargo & Container Plan" : "Rencana Muatan & Kontainer"}
-                        style={{ width: 28, height: 28, padding: 0, justifyContent: "center" }}
-                      >
-                        <Package size={12.5} />
-                      </button>
-                      <button
-                        type="button"
-                        className="space-btn-table-primary"
-                        onClick={() => navigate("tracking")}
-                        title={isEn ? "Track Vessel Live Position" : "Lacak Posisi Kapal di Laut"}
-                      >
-                        <Compass size={11.5} />
-                        <span>{isEn ? "Track" : "Lacak"}</span>
-                      </button>
-                    </div>
+                    <span className={`space-status-badge ${s.statusPill}`}>
+                      {s.statusLabel}
+                    </span>
                   </td>
                 </tr>
               ))}
