@@ -593,7 +593,7 @@ export function BuyerCorrespondenceModule({
   const [isSending, setIsSending] = useState<boolean>(false);
   const [isGeneratingAi, setIsGeneratingAi] = useState<boolean>(false);
   const [aiDraftCount, setAiDraftCount] = useState<number>(0);
-  const [rightTab, setRightTab] = useState<"compose" | "preview" | "history">("compose");
+  const [rightTab, setRightTab] = useState<"preview" | "history">("preview");
   const [lastFallbackNotice, setLastFallbackNotice] = useState<string | null>(null);
   const [outboxLog, setOutboxLog] = useState<BuyerOutboxLogItem[]>(() =>
     readOutboxLog(shipment.reference),
@@ -1153,135 +1153,36 @@ export function BuyerCorrespondenceModule({
         </div>
       </div>
 
-      {/* 2. Clean Dashboard-Standard Full-Width Workspace (No Duplicate Side-by-Side Text) */}
-      <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-        {/* Compact Context & Deal Action Strip */}
-        <div
-          className="buyer-outbox-card"
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            flexWrap: "wrap",
-            gap: 12,
-            padding: "14px 20px",
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 18, fontSize: 13 }}>
-            <div>
-              <span style={{ color: "#64748B" }}>Buyer: </span>
-              <strong style={{ color: "#0F172A" }}>{buyerCompany}</strong>
-              {buyerCountry ? <span style={{ color: "#64748B" }}> · {buyerCountry}</span> : null}
-            </div>
-            <div>
-              <span style={{ color: "#64748B" }}>Nilai: </span>
-              <strong style={{ color: "#0F172A" }}>{totalLabel}</strong>
-            </div>
-            <div>
-              <span style={{ color: "#64748B" }}>Tahap: </span>
-              <span className="buyer-summary-stage">
-                {currentStageMeta.step}/7 · {currentStageMeta.shortLabelId}
-              </span>
-            </div>
-            <span className={`buyer-summary-badge ${emailIsValid ? "ready" : "warn"}`}>
-              {emailIsValid ? "Siap Kirim" : "Perlu Email"}
-            </span>
-          </div>
-
-          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            {currentStageIndex < 3 ? (
-              <button
-                type="button"
-                className="buyer-summary-action-btn primary"
-                onClick={handleMarkDeal}
-              >
-                <CheckCircle2 size={13} />
-                <span>Tandai Deal (Kontrak &amp; DP)</span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="buyer-summary-action-btn primary"
-                onClick={handleContinueToLogistics}
-              >
-                <Truck size={13} />
-                <span>
-                  {currentStageIndex === 3 ? "Lanjut ke Logistik" : "Logistik & Pengiriman"}
-                </span>
-                <ArrowRight size={12} />
-              </button>
-            )}
-            <button
-              type="button"
-              className="buyer-summary-action-btn"
-              onClick={openKanbanBoard}
-              title="Lihat posisi transaksi di Papan Kanban Pipeline"
-            >
-              <LayoutGrid size={13} />
-              <span>Kanban</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Single Full-Width Card with 3 Clear Mode Tabs: Tulis Surat | Pratinjau Inbox | Riwayat */}
+      {/* 2. Clean 2-Column Layout: 60% Compose Editor (Left) + 40% Buyer Inbox Preview & History (Right) */}
+      <div className="buyer-outbox-grid">
+        {/* LEFT COLUMN (60%): Tulis Surat Editor */}
         <section className="buyer-outbox-card">
-          <div className="buyer-outbox-card-head" style={{ borderBottom: "1px solid #F1F5F9", paddingBottom: 12, marginBottom: 16 }}>
-            <div className="buyer-side-tabs" role="tablist" style={{ borderBottom: "none", padding: 0, margin: 0 }}>
+          <div className="buyer-outbox-card-head" style={{ borderBottom: "1px solid #F1F5F9", paddingBottom: 12, marginBottom: 14 }}>
+            <div className="buyer-outbox-card-title-wrap">
+              <Mail size={15} className="text-blue-600" />
+              <h4>Tulis Surat</h4>
+              <span className="buyer-stage-pill">{activePreset.stage}</span>
+            </div>
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
               <button
                 type="button"
-                role="tab"
-                aria-selected={rightTab === "compose"}
-                className={`buyer-side-tab ${rightTab === "compose" ? "active" : ""}`}
-                onClick={() => setRightTab("compose")}
+                className="buyer-ghost-link"
+                onClick={() => setShowExtraHeaders((prev) => !prev)}
+                title="Tampilkan atau sembunyikan kolom Balas ke & CC"
               >
-                <span>Tulis Surat</span>
+                <span>{showExtraHeaders ? "Sembunyikan CC" : "+ CC / Balas ke"}</span>
               </button>
               <button
                 type="button"
-                role="tab"
-                aria-selected={rightTab === "preview"}
-                className={`buyer-side-tab ${rightTab === "preview" ? "active" : ""}`}
-                onClick={() => setRightTab("preview")}
+                className="buyer-ghost-link"
+                onClick={resetTemplate}
+                title="Muat ulang teks standar dari data transaksi"
               >
-                <span>Pratinjau Inbox Buyer</span>
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={rightTab === "history"}
-                className={`buyer-side-tab ${rightTab === "history" ? "active" : ""}`}
-                onClick={() => setRightTab("history")}
-              >
-                <span>Riwayat</span>
-                <span className="buyer-side-tab-count">{outboxLog.length}</span>
+                <RotateCcw size={12} />
+                <span>Reset</span>
               </button>
             </div>
-
-            {rightTab === "compose" && (
-              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <button
-                  type="button"
-                  className="buyer-ghost-link"
-                  onClick={() => setShowExtraHeaders((prev) => !prev)}
-                  title="Tampilkan atau sembunyikan kolom Balas ke & CC"
-                >
-                  <span>{showExtraHeaders ? "Sembunyikan CC" : "+ CC / Balas ke"}</span>
-                </button>
-                <button
-                  type="button"
-                  className="buyer-ghost-link"
-                  onClick={resetTemplate}
-                  title="Muat ulang teks standar dari data transaksi"
-                >
-                  <RotateCcw size={12} />
-                  <span>Reset</span>
-                </button>
-              </div>
-            )}
           </div>
-
-          {rightTab === "compose" && (
-            <>
 
           <div className="buyer-form-grid">
             <label className="buyer-field">
@@ -1600,13 +1501,6 @@ export function BuyerCorrespondenceModule({
                 <button
                   type="button"
                   className="buyer-secondary-btn"
-                  onClick={() => setRightTab("preview")}
-                >
-                  <span>Pratinjau</span>
-                </button>
-                <button
-                  type="button"
-                  className="buyer-secondary-btn"
                   onClick={() => navigate("documents")}
                 >
                   <FileText size={12.5} />
@@ -1615,13 +1509,39 @@ export function BuyerCorrespondenceModule({
               </div>
             </div>
           </div>
-            </>
-          )}
+        </section>
 
-          {rightTab === "preview" && (
-            <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-              <div className="buyer-inbox-preview" style={{ background: "#F8FAFC", border: "1px solid #E2E8F0", borderRadius: 12, padding: 20 }}>
-                <div className="buyer-inbox-meta">
+        {/* RIGHT COLUMN (40%): Buyer Inbox Preview & History (Distinct Visual Surface, No Duplicate Ringkasan Box) */}
+        <div className="buyer-outbox-side">
+          <section className="buyer-outbox-card buyer-preview-card" style={{ background: "#F8FAFC" }}>
+            <div className="buyer-side-tabs" role="tablist" style={{ borderBottom: "1px solid #E2E8F0", paddingBottom: 0, marginBottom: 14 }}>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={rightTab === "preview"}
+                className={`buyer-side-tab ${rightTab === "preview" ? "active" : ""}`}
+                onClick={() => setRightTab("preview")}
+              >
+                Pratinjau Inbox
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={rightTab === "history"}
+                className={`buyer-side-tab ${rightTab === "history" ? "active" : ""}`}
+                onClick={() => setRightTab("history")}
+              >
+                <span>Riwayat</span>
+                <span className="buyer-side-tab-count">{outboxLog.length}</span>
+              </button>
+              <span style={{ fontSize: 11, fontWeight: 600, color: "#1D4ED8", background: "#DBEAFE", padding: "2px 8px", borderRadius: 999, marginLeft: "auto", alignSelf: "center" }}>
+                {rightTab === "preview" ? "Tampilan Buyer" : "Log Kirim"}
+              </span>
+            </div>
+
+            {rightTab === "preview" ? (
+              <div className="buyer-inbox-preview" style={{ background: "#FFFFFF", border: "1px solid #E2E8F0", borderRadius: 12, padding: 16 }}>
+                <div className="buyer-inbox-meta" style={{ borderBottom: "1px solid #F1F5F9", paddingBottom: 10, marginBottom: 12 }}>
                   <div><b>Kepada:</b> {toEmail.trim() || "—"}</div>
                   <div><b>Subjek:</b> {subject || "—"}</div>
                 </div>
@@ -1652,25 +1572,7 @@ export function BuyerCorrespondenceModule({
                   </div>
                 )}
               </div>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
-                <button type="button" className="buyer-secondary-btn" onClick={() => setRightTab("compose")}>
-                  ← Kembali Edit Surat
-                </button>
-                <button
-                  type="button"
-                  className="buyer-send-primary-btn"
-                  disabled={isSending || !emailIsValid}
-                  onClick={handleSendEmail}
-                >
-                  <Send size={14} />
-                  <span>{isSending ? "Mengirim..." : "Kirim Email Sekarang"}</span>
-                </button>
-              </div>
-            </div>
-          )}
-
-          {rightTab === "history" && (
-            outboxLog.length === 0 ? (
+            ) : outboxLog.length === 0 ? (
               <div className="buyer-outbox-empty-box">
                 <Clock size={18} className="text-slate-400" />
                 <p className="buyer-outbox-empty">Belum ada pengiriman tercatat.</p>
@@ -1696,9 +1598,47 @@ export function BuyerCorrespondenceModule({
                   </div>
                 ))}
               </div>
-            )
-          )}
-        </section>
+            )}
+
+            {/* Compact Deal Action Footer inside Right Card */}
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8, paddingTop: 12, marginTop: 14, borderTop: "1px solid #E2E8F0" }}>
+              <div style={{ fontSize: 12, color: "#475569" }}>
+                <strong style={{ color: "#0F172A" }}>{buyerCompany}</strong> · {totalLabel}
+              </div>
+              <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                {currentStageIndex < 3 ? (
+                  <button
+                    type="button"
+                    className="buyer-summary-action-btn primary"
+                    onClick={handleMarkDeal}
+                  >
+                    <CheckCircle2 size={13} />
+                    <span>Tandai Deal</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="buyer-summary-action-btn primary"
+                    onClick={handleContinueToLogistics}
+                  >
+                    <Truck size={13} />
+                    <span>Logistik</span>
+                    <ArrowRight size={12} />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="buyer-summary-action-btn"
+                  onClick={openKanbanBoard}
+                  title="Lihat posisi transaksi di Papan Kanban Pipeline"
+                >
+                  <LayoutGrid size={13} />
+                  <span>Kanban</span>
+                </button>
+              </div>
+            </div>
+          </section>
+        </div>
       </div>
     </div>
   );

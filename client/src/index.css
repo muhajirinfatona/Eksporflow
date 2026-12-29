@@ -19935,8 +19935,8 @@ table.unlk-items-table th.active-cell {
 
 .buyer-outbox-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.9fr);
-  gap: 14px;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 16px;
   align-items: start;
 }
 
