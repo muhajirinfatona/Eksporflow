@@ -1008,7 +1008,11 @@ export function WorkspaceShell({
                   }}
                 >
                   <FileCheck2 size={13} />
-                  <span>{t("topbar.save_shipment", "Simpan Transaksi")}</span>
+                  <span>
+                    {screen === "settings"
+                      ? t("common.save", "Simpan")
+                      : t("topbar.save_shipment", "Simpan Transaksi")}
+                  </span>
                 </button>
               )}
             </div>
@@ -1026,7 +1030,7 @@ export function WorkspaceShell({
       />
 
       {/* Restored AI Advisor Floating Widget at Bottom Right */}
-      {screen !== "advisor" && shipment && (
+      {screen !== "advisor" && screen !== "settings" && shipment && (
         <ScreenAIFloatingWidget
           isOpen={isConsultationOpen}
           onToggle={() => setIsConsultationOpen((prev) => !prev)}

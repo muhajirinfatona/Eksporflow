@@ -4598,60 +4598,6 @@ export function SettingsView({
             </div>
           ))}
         </div>
-
-        {/* Footer Pengguna di Kiri Bawah */}
-        <div
-          style={{
-            borderTop: "1px solid #E2E8F0",
-            paddingTop: 12,
-            display: "flex",
-            alignItems: "center",
-            gap: 10,
-          }}
-        >
-          <div
-            style={{
-              width: 30,
-              height: 30,
-              borderRadius: 999,
-              background: "#1D4ED8",
-              color: "#FFFFFF",
-              fontSize: 11.5,
-              fontWeight: 700,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              flexShrink: 0,
-            }}
-          >
-            {(user?.name || "EF").slice(0, 2).toUpperCase()}
-          </div>
-          <div style={{ minWidth: 0 }}>
-            <div
-              style={{
-                fontSize: 12.5,
-                fontWeight: 600,
-                color: "#0F172A",
-                whiteSpace: "nowrap",
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-              }}
-            >
-              {user?.name || "Pengguna Lokal"}
-            </div>
-            <div
-              style={{
-                fontSize: 11,
-                color: "#64748B",
-                whiteSpace: "nowrap",
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-              }}
-            >
-              {user?.email || "Mode lokal"}
-            </div>
-          </div>
-        </div>
       </aside>
 
       {/* PANEL KONTEN KANAN */}

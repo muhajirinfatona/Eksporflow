@@ -189,7 +189,7 @@ const TRANSLATIONS: Record<SupportedLocale, Record<string, string>> = {
 
     "screen.settings.label": "Pengaturan Workspace",
     "screen.settings.title": "Pengaturan Workspace",
-    "screen.settings.desc": "Kelola sesi autentikasi, status koneksi PostgreSQL / Supabase, keamanan RLS, dan ekspor portabilitas data.",
+    "screen.settings.desc": "Kelola akun, identitas perusahaan, paket langganan, hak akses tim, dan keamanan workspace.",
   },
 
   EN: {
@@ -617,7 +617,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
             group: t("nav.group.admin", "Administrasi"),
             phase: t("nav.group.admin", "Administrasi"),
             title: t("screen.settings.title", "Pengaturan Workspace"),
-            description: t("screen.settings.desc", "Kelola sesi autentikasi, status koneksi PostgreSQL / Supabase, keamanan RLS, dan ekspor portabilitas data."),
+            description: t("screen.settings.desc", "Kelola akun, identitas perusahaan, paket langganan, hak akses tim, dan keamanan workspace."),
             icon: <Settings2 size={16} />,
           },
         ],
