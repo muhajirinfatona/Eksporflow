@@ -2325,6 +2325,44 @@ export function TransactionsModule({
                       {completedCount}/{totalCount} {isEn ? "Stages" : "Tahap"} ({percentCompleted}%)
                     </span>
                   </div>
+                  {(() => {
+                    const switchableOrders = allTransactions.filter((t) => t.isCloud || t.shipment);
+                    const currentTxId =
+                      switchableOrders.find(
+                        (t) => (t.reference && t.reference === displayReference) || t.id === activeShipmentId
+                      )?.id ?? "";
+                    if (switchableOrders.length <= 1) return null;
+                    return (
+                      <select
+                        aria-label={isEn ? "Switch active order" : "Pilih pesanan aktif"}
+                        title={isEn ? "Switch order workflow without leaving this tab" : "Ganti alur pesanan tanpa kembali ke tab Pesanan"}
+                        value={currentTxId}
+                        onChange={(e) => {
+                          const target = switchableOrders.find((t) => t.id === e.target.value);
+                          if (target) void handleSwitchTransaction(target);
+                        }}
+                        style={{
+                          height: 32,
+                          maxWidth: 230,
+                          padding: "0 10px",
+                          borderRadius: 6,
+                          fontSize: 12,
+                          fontWeight: 500,
+                          color: "#1E293B",
+                          background: "#FFFFFF",
+                          border: "1px solid #CBD5E1",
+                          cursor: "pointer",
+                          outline: "none",
+                        }}
+                      >
+                        {switchableOrders.map((tx) => (
+                          <option key={tx.id} value={tx.id}>
+                            {(tx.reference || (isEn ? "Draft PO" : "Draft PO"))} · {tx.buyer || "-"}
+                          </option>
+                        ))}
+                      </select>
+                    );
+                  })()}
                   <button
                     type="button"
                     style={{
