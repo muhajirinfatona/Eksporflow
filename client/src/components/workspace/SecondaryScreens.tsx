@@ -4402,6 +4402,7 @@ export function SettingsView({
   onUpgradeFromDemo?: () => void;
   navigate: (screen: ScreenId) => void;
 }) {
+  const [settingsTab, setSettingsTab] = useState<"profile" | "billing" | "rbac" | "security">("profile");
   const [billingCycle, setBillingCycle] = useState<"monthly" | "annual">("monthly");
   const [simDocsPerMonth, setSimDocsPerMonth] = useState<number>(45);
   const [localPlan, setLocalPlan] = useState<SubscriptionPlanSpec["id"]>(
@@ -4414,8 +4415,6 @@ export function SettingsView({
   const selectedPlan = shipment.subscriptionPlan || localPlan;
   const selectedRole = shipment.activeRbacRole || localRole;
   const isDemo = Boolean(user?.isDemo);
-  const demoRemainingMs = isDemo ? getDemoRemainingMs(user as UserSession) : 0;
-  const demoRemainingLabel = isDemo ? formatDemoRemainingLabel(demoRemainingMs) : "";
   const billingPreview = useMemo(
     () => calculatePlanBilling(selectedPlan, billingCycle, simDocsPerMonth),
     [selectedPlan, billingCycle, simDocsPerMonth],
@@ -4425,15 +4424,16 @@ export function SettingsView({
   const handleSelectPlan = (planId: SubscriptionPlanSpec["id"]) => {
     setLocalPlan(planId);
     update?.("subscriptionPlan", planId);
-    toast.success(`Simulasi paket diubah ke ${planId.toUpperCase()}`);
+    toast.success(`Paket diubah ke ${planId.toUpperCase()}`);
   };
 
   const handleSelectRole = (roleId: NonNullable<Shipment["activeRbacRole"]>) => {
     setLocalRole(roleId);
     update?.("activeRbacRole", roleId);
     const label = RBAC_ROLES.find((r) => r.id === roleId)?.label || roleId;
-    toast.info(`Pratinjau hak akses RBAC: ${label}`);
+    toast.info(`Peran aktif: ${label}`);
   };
+
   const exportJson = () => {
     const blob = new Blob(
       [JSON.stringify({ shipment, version, exportedAt: new Date().toISOString() }, null, 2)],
@@ -4448,170 +4448,197 @@ export function SettingsView({
     toast.success("Snapshot JSON berhasil diunduh");
   };
 
+  const settingsTabs: { id: typeof settingsTab; label: string; icon: React.ReactNode }[] = [
+    { id: "profile", label: "Profil & Akun", icon: <Building2 size={14} /> },
+    { id: "billing", label: "Paket & Kuota", icon: <CreditCard size={14} /> },
+    { id: "rbac", label: "Hak Akses Tim", icon: <Briefcase size={14} /> },
+    { id: "security", label: "Keamanan & Data", icon: <ShieldCheck size={14} /> },
+  ];
+
   return (
-    <div className="module-stack">
-      <div className="content-grid two-thirds">
-        <section className="panel panel-padding">
-          <div className="panel-head">
-            <div>
-              <span className="eyebrow">ADMIN &amp; GOVERNANCE</span>
-              <h3>Sesi pengguna &amp; database workspace</h3>
-            </div>
-            <StatusPill tone={user ? "green" : "amber"}>
-              {user ? "Terautentikasi" : "Mode Draft Lokal"}
-            </StatusPill>
-          </div>
+    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+      {/* Baris Tab Pengaturan */}
+      <div className="space-crm-tabs-row" style={{ marginBottom: 0 }}>
+        {settingsTabs.map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            className={`space-crm-tab-btn ${settingsTab === tab.id ? "active" : ""}`}
+            onClick={() => setSettingsTab(tab.id)}
+          >
+            {tab.icon}
+            <span>{tab.label}</span>
+          </button>
+        ))}
+      </div>
 
-          <div className="clean-kv">
-            <span>Organisasi Eksportir</span>
-            <b>{shipment.exporter}</b>
-          </div>
-          <div className="clean-kv">
-            <span>Pengguna Aktif</span>
-            <b>{user ? `${user.name || "Pengguna"} (${user.email || "akun aktif"})` : "Belum masuk akun"}</b>
-          </div>
-          <div className="clean-kv">
-            <span>Mesin Database Server</span>
-            <b>PostgreSQL / Supabase (RLS Diaktifkan)</b>
-          </div>
-          <div className="clean-kv">
-            <span>Status Transaksi Aktif</span>
-            <b>
-              {activeShipmentId
-                ? `Cloud ID terhubung · v${version} (${saveState})`
-                : "Draft browser lokal"}
-            </b>
-          </div>
+      {/* TAB 1: PROFIL & AKUN */}
+      {settingsTab === "profile" && (
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(340px, 1fr))", gap: 16 }}>
+          <section className="panel panel-padding" style={{ borderRadius: 14 }}>
+            <div className="panel-head" style={{ marginBottom: 14 }}>
+              <div>
+                <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: "#0F172A" }}>
+                  Identitas Perusahaan
+                </h3>
+                <p style={{ margin: "2px 0 0", fontSize: 12, color: "#64748B" }}>
+                  Data eksportir yang tampil pada dokumen dan profil workspace.
+                </p>
+              </div>
+            </div>
 
-          <div className="row-actions" style={{ marginTop: 14 }}>
-            {user ? (
-              <button type="button" className="ghost-button" onClick={() => void logout()}>
-                Keluar Sesi Akun
-              </button>
-            ) : (
-              <button type="button" className="save-button" onClick={() => void login()}>
-                Masuk ke Workspace Cloud
-              </button>
-            )}
-            <button type="button" className="ghost-button" onClick={exportJson}>
-              <Download size={14} /> Ekspor JSON Transaksi
-            </button>
-            <button type="button" className="ghost-button" onClick={() => navigate("transactions")}>
-              Kelola Daftar Transaksi →
-            </button>
-          </div>
-        </section>
+            <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+              <label style={{ display: "flex", flexDirection: "column", gap: 5 }}>
+                <span style={{ fontSize: 12, fontWeight: 600, color: "#334155" }}>Nama Perusahaan Eksportir</span>
+                <input
+                  type="text"
+                  value={shipment.exporter}
+                  onChange={(e) => update?.("exporter", e.target.value)}
+                  placeholder="Contoh: PT. INDICO EXPORT INDONESIA"
+                  style={{
+                    height: 36,
+                    padding: "0 12px",
+                    borderRadius: 8,
+                    border: "1px solid #CBD5E1",
+                    fontSize: 13,
+                    color: "#0F172A",
+                    background: "#FFFFFF",
+                  }}
+                />
+              </label>
 
-        <section className="panel panel-padding">
-          <div className="panel-head">
-            <div>
-              <span className="eyebrow">KEAMANAN &amp; HAK AKSES</span>
-              <h3>Perlindungan Workspace</h3>
-            </div>
-            <ShieldCheck size={18} className="panel-spark" />
-          </div>
-          <div className="guardrail-list">
-            <div>
-              <b>Row Level Security (RLS) Aktif</b>
-              <p>Seluruh akses database diverifikasi melalui keanggotaan workspace di server.</p>
-            </div>
-            <div>
-              <b>Transaksi Database Atomik</b>
-              <p>Header pesanan, item barang, dan log audit disimpan secara konsisten dalam satu transaksi.</p>
-            </div>
-            <div>
-              <b>Proteksi Kuota AI Advisor</b>
-              <p>Akses AI Advisor dilindungi autentikasi sesi dan batas kuota per pengguna.</p>
-            </div>
-          </div>
-        </section>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+                <label style={{ display: "flex", flexDirection: "column", gap: 5 }}>
+                  <span style={{ fontSize: 12, fontWeight: 600, color: "#334155" }}>NPWP Perusahaan</span>
+                  <input
+                    type="text"
+                    value={shipment.npwp || ""}
+                    onChange={(e) => update?.("npwp", e.target.value)}
+                    placeholder="00.000.000.0-000.000"
+                    style={{
+                      height: 36,
+                      padding: "0 12px",
+                      borderRadius: 8,
+                      border: "1px solid #CBD5E1",
+                      fontSize: 13,
+                      color: "#0F172A",
+                      background: "#FFFFFF",
+                    }}
+                  />
+                </label>
 
-        {/* Fitur 4.3: Kesiapan Legalitas Entitas (KYC / KYB) */}
-        <section className="panel panel-padding">
-          <div className="panel-head">
-            <div>
-              <span className="eyebrow">LEGALITAS ENTITAS (SIAP LAUNCH VPS)</span>
-              <h3>Identitas Usaha &amp; Kesiapan KYC / KYB</h3>
+                <label style={{ display: "flex", flexDirection: "column", gap: 5 }}>
+                  <span style={{ fontSize: 12, fontWeight: 600, color: "#334155" }}>NIB (Nomor Induk Berusaha)</span>
+                  <input
+                    type="text"
+                    value={shipment.nib || ""}
+                    onChange={(e) => update?.("nib", e.target.value)}
+                    placeholder="1234567890123"
+                    style={{
+                      height: 36,
+                      padding: "0 12px",
+                      borderRadius: 8,
+                      border: "1px solid #CBD5E1",
+                      fontSize: 13,
+                      color: "#0F172A",
+                      background: "#FFFFFF",
+                    }}
+                  />
+                </label>
+              </div>
             </div>
-            <StatusPill tone="blue">KYC/OTP Diaktifkan Saat Rilis VPS</StatusPill>
-          </div>
-          <div className="module-stack" style={{ gap: 10 }}>
-            <div className="clean-kv">
-              <span>Status Verifikasi Lanjutan</span>
-              <b>Draft Identitas Lokal (Verifikasi KTP/NPWP &amp; OTP Email aktif saat migrasi VPS)</b>
-            </div>
-            <div className="clean-kv">
-              <span>NPWP Perusahaan (dari profil transaksi)</span>
-              <b className="mono-code">{shipment.npwp?.trim() || "Belum dicatat"}</b>
-            </div>
-            <div className="clean-kv">
-              <span>NIB (Nomor Induk Berusaha)</span>
-              <b className="mono-code">{shipment.nib?.trim() || "Belum dicatat"}</b>
-            </div>
-            <p className="muted-note" style={{ marginTop: 4 }}>
-              Saat peluncuran penuh di VPS, setiap pengajuan final PEB dan multi-user RBAC terlindungi oleh
-              otentikasi OTP dan verifikasi legalitas KYB perusahaan.
-            </p>
-          </div>
-        </section>
+          </section>
 
-        {/* Fitur 5: Mode Demo 3 Hari Real-Time & Skema Langganan 3 Tingkat */}
-        <section className="panel panel-padding">
-          <div className="panel-head">
-            <div>
-              <span className="eyebrow">STATUS LISENSI &amp; KONTRAK CLOUD</span>
-              <h3>Status Langganan Enterprise &amp; Kuota Dokumen</h3>
+          <section className="panel panel-padding" style={{ borderRadius: 14 }}>
+            <div className="panel-head" style={{ marginBottom: 14 }}>
+              <div>
+                <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: "#0F172A" }}>
+                  Akun &amp; Sesi Aktif
+                </h3>
+                <p style={{ margin: "2px 0 0", fontSize: 12, color: "#64748B" }}>
+                  Informasi pengguna dan sinkronisasi cloud workspace.
+                </p>
+              </div>
+              <StatusPill tone={user ? "green" : "amber"}>
+                {user ? "Terautentikasi" : "Mode Lokal"}
+              </StatusPill>
             </div>
-            <StatusPill tone="green">Akun Cloud Supabase Aktif</StatusPill>
-          </div>
-          <div className="module-stack" style={{ gap: 10 }}>
-            <div className="clean-kv">
-              <span>Status Sesi Saat Ini</span>
-              <b>Akun Perusahaan Terdaftar (Cloud Sync Supabase Aktif)</b>
-            </div>
-            <div className="clean-kv">
-              <span>Simulasi Paket Pilihan</span>
-              <b>
-                {billingPreview.plan.name} · Kuota {billingPreview.plan.monthlyDocQuota} dokumen/bln
-              </b>
+
+            <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+              <div className="clean-kv">
+                <span>Nama Pengguna</span>
+                <b>{user?.name || "Pengguna Lokal"}</b>
+              </div>
+              <div className="clean-kv">
+                <span>Email Akun</span>
+                <b>{user?.email || "Belum masuk akun"}</b>
+              </div>
+              <div className="clean-kv">
+                <span>Paket Aktif</span>
+                <b>
+                  {billingPreview.plan.name} · {billingPreview.plan.monthlyDocQuota} dok/bln
+                </b>
+              </div>
+              <div className="clean-kv">
+                <span>Status Sinkronisasi</span>
+                <b>{activeShipmentId ? `Tersinkron (${saveState})` : "Draft browser lokal"}</b>
+              </div>
             </div>
 
             {isDemo && (
               <div
                 style={{
-                  padding: 12,
+                  marginTop: 12,
+                  padding: "10px 12px",
                   borderRadius: 8,
-                  background: "#fffbeb",
-                  border: "1px solid #fcd34d",
+                  background: "#FFFBEB",
+                  border: "1px solid #FCD34D",
                   display: "flex",
-                  flexWrap: "wrap",
                   alignItems: "center",
                   justifyContent: "space-between",
                   gap: 10,
                 }}
               >
-                <span style={{ fontSize: 12, color: "#78350f" }}>
-                  Mode Demo tidak menyimpan data ke Cloud produksi. Daftarkan akun gratis kapan saja untuk
-                  sinkronisasi cloud permanen.
+                <span style={{ fontSize: 12, color: "#78350F" }}>
+                  Mode Demo tidak menyimpan data permanen ke Cloud.
                 </span>
                 {onUpgradeFromDemo && (
                   <button type="button" className="save-button" onClick={onUpgradeFromDemo}>
-                    Buat Akun / Masuk Permanen →
+                    Buat Akun →
                   </button>
                 )}
               </div>
             )}
-          </div>
-        </section>
-      </div>
 
-      {/* Skema Langganan 3 Tingkat & Kuota Hibrida + Pratinjau RBAC */}
-      <div className="content-grid two-thirds">
-        <section className="panel panel-padding">
-          <div className="panel-head">
+            <div className="row-actions" style={{ marginTop: 16 }}>
+              {user ? (
+                <button type="button" className="ghost-button" onClick={() => void logout()}>
+                  Keluar Sesi
+                </button>
+              ) : (
+                <button type="button" className="save-button" onClick={() => void login()}>
+                  Masuk ke Workspace Cloud
+                </button>
+              )}
+              <button type="button" className="ghost-button" onClick={() => navigate("transactions")}>
+                Kelola Pesanan →
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
+
+      {/* TAB 2: PAKET & KUOTA */}
+      {settingsTab === "billing" && (
+        <section className="panel panel-padding" style={{ borderRadius: 14 }}>
+          <div className="panel-head" style={{ marginBottom: 16 }}>
             <div>
-              <span className="eyebrow">SKEMA LANGGANAN 3 TINGKAT (PERSONAL / GROWTH / ENTERPRISE)</span>
-              <h3>Kalkulator Kuota Bulanan &amp; Ekstra Kuota Hibrida</h3>
+              <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: "#0F172A" }}>
+                Paket Langganan &amp; Kuota Dokumen
+              </h3>
+              <p style={{ margin: "2px 0 0", fontSize: 12, color: "#64748B" }}>
+                Sesuaikan paket dan estimasi kebutuhan dokumen ekspor bulanan perusahaan.
+              </p>
             </div>
             <div className="clean-tabs">
               <button
@@ -4631,10 +4658,18 @@ export function SettingsView({
             </div>
           </div>
 
-          <div style={{ marginBottom: 14 }}>
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, marginBottom: 6 }}>
-              <span>Estimasi Kebutuhan Penerbitan Dokumen:</span>
-              <b>{simDocsPerMonth} dokumen / bulan</b>
+          <div
+            style={{
+              padding: "12px 14px",
+              borderRadius: 10,
+              background: "#F8FAFC",
+              border: "1px solid #E2E8F0",
+              marginBottom: 16,
+            }}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, marginBottom: 8 }}>
+              <span style={{ color: "#475569" }}>Estimasi Penerbitan Dokumen Bulanan</span>
+              <b style={{ color: "#0F172A" }}>{simDocsPerMonth} dokumen / bulan</b>
             </div>
             <input
               type="range"
@@ -4650,8 +4685,8 @@ export function SettingsView({
           <div
             style={{
               display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))",
-              gap: 10,
+              gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+              gap: 14,
             }}
           >
             {SUBSCRIPTION_PLANS.map((plan) => {
@@ -4664,88 +4699,171 @@ export function SettingsView({
                   onClick={() => handleSelectPlan(plan.id)}
                   style={{
                     textAlign: "left",
-                    padding: 12,
-                    borderRadius: 10,
-                    border: active ? "2px solid var(--brand-primary)" : "1px solid #cbd5e1",
-                    background: active ? "#eff6ff" : "#ffffff",
+                    padding: 16,
+                    borderRadius: 12,
+                    border: active ? "2px solid #2563EB" : "1px solid #E2E8F0",
+                    background: active ? "#EFF6FF" : "#FFFFFF",
                     cursor: "pointer",
                   }}
                 >
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    <b style={{ fontSize: 14, color: "#0f172a" }}>{plan.name}</b>
+                    <b style={{ fontSize: 15, color: "#0F172A" }}>{plan.name}</b>
                     {active && <StatusPill tone="green">Dipilih</StatusPill>}
                   </div>
-                  <div style={{ fontSize: 15, fontWeight: 800, color: "var(--brand-primary)", margin: "6px 0 2px" }}>
+                  <div style={{ fontSize: 20, fontWeight: 700, color: "#1D4ED8", margin: "10px 0 4px" }}>
                     Rp {est.effectiveMonthlyIdr.toLocaleString("id-ID")}
-                    <small style={{ fontWeight: 500, fontSize: 11, color: "#64748b" }}>/bln</small>
+                    <small style={{ fontWeight: 500, fontSize: 12, color: "#64748B" }}>/bln</small>
                   </div>
-                  <div style={{ fontSize: 11.5, color: "#475569" }}>
+                  <div style={{ fontSize: 12, color: "#475569" }}>
                     Kuota: <b>{plan.monthlyDocQuota} dok/bln</b> · Maks {plan.maxUsers} user
                   </div>
-                  <div style={{ fontSize: 11.5, color: "#0369a1", marginTop: 4 }}>
+                  <div style={{ fontSize: 12, color: "#0369A1", marginTop: 6 }}>
                     {est.extraDocsCount === 0
                       ? "Cukup dalam kuota dasar"
-                      : `+${est.extraDocsCount} dok ekstra = Rp ${est.overageChargeIdr.toLocaleString("id-ID")}`}
+                      : `+${est.extraDocsCount} dok ekstra (+Rp ${est.overageChargeIdr.toLocaleString("id-ID")})`}
                   </div>
                 </button>
               );
             })}
           </div>
         </section>
+      )}
 
-        {/* RBAC Role Access Control Preview */}
-        <section className="panel panel-padding">
-          <div className="panel-head">
-            <div>
-              <span className="eyebrow">ROLE-BASED ACCESS CONTROL (RBAC)</span>
-              <h3>Simulasi Hak Akses Peran Tim Ekspor</h3>
+      {/* TAB 3: HAK AKSES TIM */}
+      {settingsTab === "rbac" && (
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(340px, 1fr))", gap: 16 }}>
+          <section className="panel panel-padding" style={{ borderRadius: 14 }}>
+            <div className="panel-head" style={{ marginBottom: 14 }}>
+              <div>
+                <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: "#0F172A" }}>
+                  Peran Tim Ekspor
+                </h3>
+                <p style={{ margin: "2px 0 0", fontSize: 12, color: "#64748B" }}>
+                  Pilih peran untuk melihat batasan akses modul di workspace.
+                </p>
+              </div>
             </div>
-            <StatusPill tone="blue">{activeRoleSpec.label.split(" ")[0]}</StatusPill>
-          </div>
 
-          <div className="module-stack" style={{ gap: 8, marginBottom: 12 }}>
-            {RBAC_ROLES.map((roleItem) => {
-              const active = selectedRole === roleItem.id;
-              return (
-                <button
-                  key={roleItem.id}
-                  type="button"
-                  onClick={() => handleSelectRole(roleItem.id)}
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              {RBAC_ROLES.map((roleItem) => {
+                const active = selectedRole === roleItem.id;
+                return (
+                  <button
+                    key={roleItem.id}
+                    type="button"
+                    onClick={() => handleSelectRole(roleItem.id)}
+                    style={{
+                      textAlign: "left",
+                      padding: "10px 14px",
+                      borderRadius: 10,
+                      border: active ? "2px solid #2563EB" : "1px solid #E2E8F0",
+                      background: active ? "#EFF6FF" : "#FFFFFF",
+                      cursor: "pointer",
+                    }}
+                  >
+                    <div style={{ fontSize: 13, fontWeight: 600, color: "#0F172A" }}>{roleItem.label}</div>
+                    <div style={{ fontSize: 12, color: "#64748B", marginTop: 2 }}>{roleItem.scope}</div>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
+          <section className="panel panel-padding" style={{ borderRadius: 14 }}>
+            <div className="panel-head" style={{ marginBottom: 14 }}>
+              <div>
+                <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: "#0F172A" }}>
+                  Matriks Izin Peran Aktif
+                </h3>
+                <p style={{ margin: "2px 0 0", fontSize: 12, color: "#64748B" }}>
+                  {activeRoleSpec.label}
+                </p>
+              </div>
+              <StatusPill tone="blue">{activeRoleSpec.label.split(" ")[0]}</StatusPill>
+            </div>
+
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              {activeRoleSpec.permissions.map((perm) => (
+                <div
+                  key={perm}
                   style={{
-                    textAlign: "left",
-                    padding: "9px 12px",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 10,
+                    padding: "10px 12px",
                     borderRadius: 8,
-                    border: active ? "2px solid var(--brand-primary)" : "1px solid #e2e8f0",
-                    background: active ? "#eff6ff" : "#f8fafc",
-                    cursor: "pointer",
+                    background: "#F8FAFC",
+                    border: "1px solid #E2E8F0",
+                    fontSize: 12.5,
+                    color: "#1E293B",
                   }}
                 >
-                  <div style={{ fontSize: 12.5, fontWeight: 700, color: "#0f172a" }}>{roleItem.label}</div>
-                  <small style={{ color: "#64748b" }}>{roleItem.scope}</small>
-                </button>
-              );
-            })}
-          </div>
-
-          <div
-            style={{
-              padding: 12,
-              borderRadius: 8,
-              background: "#f8fafc",
-              border: "1px solid #cbd5e1",
-            }}
-          >
-            <span className="eyebrow" style={{ display: "block", marginBottom: 6 }}>
-              MATRIKS IZIN PERAN AKTIF
-            </span>
-            <ul style={{ margin: 0, paddingLeft: 18, fontSize: 12, color: "#334155", lineHeight: 1.65 }}>
-              {activeRoleSpec.permissions.map((perm) => (
-                <li key={perm}>{perm}</li>
+                  <Check size={14} style={{ color: "#10B981", flexShrink: 0 }} />
+                  <span>{perm}</span>
+                </div>
               ))}
-            </ul>
-          </div>
-        </section>
-      </div>
+            </div>
+          </section>
+        </div>
+      )}
+
+      {/* TAB 4: KEAMANAN & DATA */}
+      {settingsTab === "security" && (
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(340px, 1fr))", gap: 16 }}>
+          <section className="panel panel-padding" style={{ borderRadius: 14 }}>
+            <div className="panel-head" style={{ marginBottom: 14 }}>
+              <div>
+                <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: "#0F172A" }}>
+                  Perlindungan Keamanan
+                </h3>
+                <p style={{ margin: "2px 0 0", fontSize: 12, color: "#64748B" }}>
+                  Status kontrol akses dan proteksi data workspace.
+                </p>
+              </div>
+              <ShieldCheck size={18} style={{ color: "#10B981" }} />
+            </div>
+
+            <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+              <div className="clean-kv">
+                <span>Isolasi Data Workspace (RLS)</span>
+                <StatusPill tone="green">Aktif</StatusPill>
+              </div>
+              <div className="clean-kv">
+                <span>Transaksi Database Atomik</span>
+                <StatusPill tone="green">Aktif</StatusPill>
+              </div>
+              <div className="clean-kv">
+                <span>Proteksi Kuota AI Advisor</span>
+                <StatusPill tone="green">Aktif</StatusPill>
+              </div>
+            </div>
+          </section>
+
+          <section className="panel panel-padding" style={{ borderRadius: 14 }}>
+            <div className="panel-head" style={{ marginBottom: 14 }}>
+              <div>
+                <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: "#0F172A" }}>
+                  Cadangan &amp; Ekspor Data
+                </h3>
+                <p style={{ margin: "2px 0 0", fontSize: 12, color: "#64748B" }}>
+                  Unduh salinan lengkap data transaksi aktif dalam format JSON.
+                </p>
+              </div>
+            </div>
+
+            <div className="clean-kv">
+              <span>Referensi Transaksi Aktif</span>
+              <b>{shipment.reference || "Draft PO"}</b>
+            </div>
+
+            <div className="row-actions" style={{ marginTop: 16 }}>
+              <button type="button" className="ghost-button" onClick={exportJson}>
+                <Download size={14} /> Unduh Snapshot JSON
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
     </div>
   );
 }
