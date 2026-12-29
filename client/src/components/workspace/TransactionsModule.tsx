@@ -19,6 +19,7 @@ import {
   Calculator,
   Check,
   CheckCircle2,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -50,7 +51,7 @@ import {
   UserPlus,
   Users,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { PoIngestionModal } from "./PoIngestionModal";
 import { ExportCalendarModule } from "./ExportCalendarModule";
@@ -416,6 +417,20 @@ export function TransactionsModule({
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 6;
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [orderSwitcherOpen, setOrderSwitcherOpen] = useState(false);
+  const [orderSwitcherQuery, setOrderSwitcherQuery] = useState("");
+  const orderSwitcherRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!orderSwitcherOpen) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      if (orderSwitcherRef.current && !orderSwitcherRef.current.contains(e.target as Node)) {
+        setOrderSwitcherOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [orderSwitcherOpen]);
   const [countryFilter, setCountryFilter] = useState("ALL");
   const [draggedCardId, setDraggedCardId] = useState<string | null>(null);
 
@@ -2306,9 +2321,200 @@ export function TransactionsModule({
                         {shipment.shipmentStatus}
                       </SpaceBadge>
                     </div>
-                    <span className="active-order-buyer-name">
-                      {shipment.buyer || (isEn ? "Buyer Not Assigned" : "Buyer Belum Ditentukan")}
-                    </span>
+                    <div ref={orderSwitcherRef} style={{ position: "relative", display: "inline-block" }}>
+                      {(() => {
+                        const switchableOrders = allTransactions.filter((t) => t.isCloud || t.shipment);
+                        const currentTxId =
+                          switchableOrders.find(
+                            (t) => (t.reference && t.reference === displayReference) || t.id === activeShipmentId
+                          )?.id ?? "";
+                        const filteredSwitchOrders = switchableOrders.filter((tx) => {
+                          if (!orderSwitcherQuery.trim()) return true;
+                          const q = orderSwitcherQuery.toLowerCase();
+                          return (
+                            (tx.buyer || "").toLowerCase().includes(q) ||
+                            (tx.reference || "").toLowerCase().includes(q) ||
+                            (tx.product || "").toLowerCase().includes(q)
+                          );
+                        });
+                        return (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => setOrderSwitcherOpen((prev) => !prev)}
+                              title={isEn ? "Click to switch active order" : "Klik untuk ganti pesanan aktif"}
+                              style={{
+                                display: "inline-flex",
+                                alignItems: "center",
+                                gap: 8,
+                                padding: "2px 8px",
+                                marginLeft: -8,
+                                borderRadius: 8,
+                                border: "1px solid transparent",
+                                background: orderSwitcherOpen ? "#F1F5F9" : "transparent",
+                                cursor: "pointer",
+                                transition: "background 0.15s ease",
+                                textAlign: "left",
+                              }}
+                              onMouseEnter={(e) => {
+                                if (!orderSwitcherOpen) e.currentTarget.style.background = "#F8FAFC";
+                              }}
+                              onMouseLeave={(e) => {
+                                if (!orderSwitcherOpen) e.currentTarget.style.background = "transparent";
+                              }}
+                            >
+                              <span className="active-order-buyer-name">
+                                {shipment.buyer || (isEn ? "Buyer Not Assigned" : "Buyer Belum Ditentukan")}
+                              </span>
+                              <ChevronDown
+                                size={16}
+                                style={{
+                                  color: "#64748B",
+                                  flexShrink: 0,
+                                  transition: "transform 0.15s ease",
+                                  transform: orderSwitcherOpen ? "rotate(180deg)" : "none",
+                                }}
+                              />
+                            </button>
+
+                            {orderSwitcherOpen && (
+                              <div
+                                style={{
+                                  position: "absolute",
+                                  top: "calc(100% + 6px)",
+                                  left: -8,
+                                  width: 340,
+                                  maxWidth: "calc(100vw - 48px)",
+                                  background: "#FFFFFF",
+                                  border: "1px solid #E2E8F0",
+                                  borderRadius: 12,
+                                  boxShadow: "0 12px 28px -6px rgba(15, 23, 42, 0.14)",
+                                  zIndex: 50,
+                                  overflow: "hidden",
+                                }}
+                              >
+                                <div
+                                  style={{
+                                    padding: "10px 12px",
+                                    borderBottom: "1px solid #F1F5F9",
+                                    display: "flex",
+                                    alignItems: "center",
+                                    justifyContent: "space-between",
+                                    gap: 8,
+                                  }}
+                                >
+                                  <span style={{ fontSize: 12, fontWeight: 600, color: "#0F172A" }}>
+                                    {isEn ? "Switch Order Workflow" : "Pilih Alur Pesanan"}
+                                  </span>
+                                  <span
+                                    style={{
+                                      fontSize: 11,
+                                      fontWeight: 600,
+                                      color: "#475569",
+                                      background: "#F1F5F9",
+                                      padding: "1px 7px",
+                                      borderRadius: 999,
+                                    }}
+                                  >
+                                    {switchableOrders.length}
+                                  </span>
+                                </div>
+
+                                {switchableOrders.length > 4 && (
+                                  <div style={{ padding: "8px 10px", borderBottom: "1px solid #F1F5F9" }}>
+                                    <input
+                                      type="text"
+                                      value={orderSwitcherQuery}
+                                      onChange={(e) => setOrderSwitcherQuery(e.target.value)}
+                                      placeholder={isEn ? "Search buyer or PO..." : "Cari buyer atau No. PO..."}
+                                      style={{
+                                        width: "100%",
+                                        height: 30,
+                                        padding: "0 10px",
+                                        fontSize: 12,
+                                        borderRadius: 6,
+                                        border: "1px solid #E2E8F0",
+                                        outline: "none",
+                                        color: "#0F172A",
+                                      }}
+                                    />
+                                  </div>
+                                )}
+
+                                <div style={{ maxHeight: 260, overflowY: "auto", padding: "6px" }}>
+                                  {filteredSwitchOrders.length === 0 ? (
+                                    <div style={{ padding: "14px 10px", textAlign: "center", fontSize: 12, color: "#94A3B8" }}>
+                                      {isEn ? "No matching orders" : "Pesanan tidak ditemukan"}
+                                    </div>
+                                  ) : (
+                                    filteredSwitchOrders.map((tx) => {
+                                      const isSelected = tx.id === currentTxId;
+                                      return (
+                                        <button
+                                          key={tx.id}
+                                          type="button"
+                                          onClick={() => {
+                                            setOrderSwitcherOpen(false);
+                                            setOrderSwitcherQuery("");
+                                            if (!isSelected) void handleSwitchTransaction(tx);
+                                          }}
+                                          style={{
+                                            width: "100%",
+                                            display: "flex",
+                                            alignItems: "center",
+                                            justifyContent: "space-between",
+                                            gap: 10,
+                                            padding: "8px 10px",
+                                            borderRadius: 8,
+                                            border: "none",
+                                            background: isSelected ? "#EFF6FF" : "transparent",
+                                            cursor: "pointer",
+                                            textAlign: "left",
+                                          }}
+                                          onMouseEnter={(e) => {
+                                            if (!isSelected) e.currentTarget.style.background = "#F8FAFC";
+                                          }}
+                                          onMouseLeave={(e) => {
+                                            if (!isSelected) e.currentTarget.style.background = "transparent";
+                                          }}
+                                        >
+                                          <div style={{ minWidth: 0, flex: 1 }}>
+                                            <div
+                                              style={{
+                                                fontSize: 13,
+                                                fontWeight: 600,
+                                                color: isSelected ? "#1D4ED8" : "#0F172A",
+                                                whiteSpace: "nowrap",
+                                                overflow: "hidden",
+                                                textOverflow: "ellipsis",
+                                              }}
+                                            >
+                                              {tx.buyer || "-"}
+                                            </div>
+                                            <div
+                                              style={{
+                                                fontSize: 11,
+                                                color: "#64748B",
+                                                whiteSpace: "nowrap",
+                                                overflow: "hidden",
+                                                textOverflow: "ellipsis",
+                                              }}
+                                            >
+                                              {tx.reference || "Draft PO"} · {tx.incoterm || "FOB"} · {tx.product || "-"}
+                                            </div>
+                                          </div>
+                                          {isSelected && <Check size={14} style={{ color: "#1D4ED8", flexShrink: 0 }} />}
+                                        </button>
+                                      );
+                                    })
+                                  )}
+                                </div>
+                              </div>
+                            )}
+                          </>
+                        );
+                      })()}
+                    </div>
                     <span className="active-order-buyer-meta">
                       {shipment.buyerCountry || "-"} · {shipment.destination || (isEn ? "Destination Port -" : "Pelabuhan Tujuan -")} · {shipment.product || (isEn ? "Commodity" : "Komoditas")}
                     </span>
@@ -2325,44 +2531,6 @@ export function TransactionsModule({
                       {completedCount}/{totalCount} {isEn ? "Stages" : "Tahap"} ({percentCompleted}%)
                     </span>
                   </div>
-                  {(() => {
-                    const switchableOrders = allTransactions.filter((t) => t.isCloud || t.shipment);
-                    const currentTxId =
-                      switchableOrders.find(
-                        (t) => (t.reference && t.reference === displayReference) || t.id === activeShipmentId
-                      )?.id ?? "";
-                    if (switchableOrders.length === 0) return null;
-                    return (
-                      <select
-                        aria-label={isEn ? "Switch active order" : "Pilih pesanan aktif"}
-                        title={isEn ? "Switch order workflow without leaving this tab" : "Ganti alur pesanan tanpa kembali ke tab Pesanan"}
-                        value={currentTxId}
-                        onChange={(e) => {
-                          const target = switchableOrders.find((t) => t.id === e.target.value);
-                          if (target) void handleSwitchTransaction(target);
-                        }}
-                        style={{
-                          height: 32,
-                          maxWidth: 230,
-                          padding: "0 10px",
-                          borderRadius: 6,
-                          fontSize: 12,
-                          fontWeight: 500,
-                          color: "#1E293B",
-                          background: "#FFFFFF",
-                          border: "1px solid #CBD5E1",
-                          cursor: "pointer",
-                          outline: "none",
-                        }}
-                      >
-                        {switchableOrders.map((tx) => (
-                          <option key={tx.id} value={tx.id}>
-                            {(tx.reference || (isEn ? "Draft PO" : "Draft PO"))} · {tx.buyer || "-"}
-                          </option>
-                        ))}
-                      </select>
-                    );
-                  })()}
                   <button
                     type="button"
                     style={{
