@@ -20703,21 +20703,30 @@ table.unlk-items-table th.active-cell {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 12px 2px 10px;
+  padding: 9px 14px;
   border: none;
   border-bottom: 2px solid transparent;
+  border-radius: 8px 8px 0 0;
   background: transparent;
   box-shadow: none;
   font-size: 12.5px;
   font-weight: 500;
   color: #64748b;
   cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.buyer-side-tab:hover {
+  color: #1d4ed8;
+  background: #eff6ff;
+  border-bottom-color: #93c5fd;
 }
 
 .buyer-side-tab.active {
-  color: #0f172a;
+  color: #1d4ed8;
   font-weight: 600;
-  border-bottom-color: #1d4ed8;
+  background: #eff6ff;
+  border-bottom-color: #2563eb;
 }
 
 .buyer-side-tab-count {
