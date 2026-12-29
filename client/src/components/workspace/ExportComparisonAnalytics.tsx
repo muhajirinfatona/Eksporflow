@@ -1089,6 +1089,40 @@ export function ExportComparisonAnalytics({ isEn = false }: { isEn?: boolean }) 
               </div>
             </div>
           </div>
+
+          <div
+            style={{
+              background: "#FFFFFF",
+              border: "1px solid #E2E8F0",
+              borderRadius: 10,
+              padding: "12px 16px",
+              display: "flex",
+              flexDirection: "column",
+              gap: 8,
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "baseline", gap: 8, fontSize: "12.5px", lineHeight: 1.45 }}>
+              <CheckCircle2 size={14} style={{ color: "#059669", flexShrink: 0, alignSelf: "center" }} />
+              <span>
+                <strong style={{ color: "#059669" }}>{isEn ? currentConfig.insights.target.titleEn : currentConfig.insights.target.title}:</strong>{" "}
+                <span style={{ color: "#475569" }}>{isEn ? currentConfig.insights.target.descEn : currentConfig.insights.target.desc}</span>
+              </span>
+            </div>
+            <div style={{ display: "flex", alignItems: "baseline", gap: 8, fontSize: "12.5px", lineHeight: 1.45 }}>
+              <TrendingUp size={14} style={{ color: "#2563EB", flexShrink: 0, alignSelf: "center" }} />
+              <span>
+                <strong style={{ color: "#2563EB" }}>{isEn ? currentConfig.insights.growth.titleEn : currentConfig.insights.growth.title}:</strong>{" "}
+                <span style={{ color: "#475569" }}>{isEn ? currentConfig.insights.growth.descEn : currentConfig.insights.growth.desc}</span>
+              </span>
+            </div>
+            <div style={{ display: "flex", alignItems: "baseline", gap: 8, fontSize: "12.5px", lineHeight: 1.45 }}>
+              <Package size={14} style={{ color: "#0284C7", flexShrink: 0, alignSelf: "center" }} />
+              <span>
+                <strong style={{ color: "#0284C7" }}>{isEn ? currentConfig.insights.strategy.titleEn : currentConfig.insights.strategy.title}:</strong>{" "}
+                <span style={{ color: "#475569" }}>{isEn ? currentConfig.insights.strategy.descEn : currentConfig.insights.strategy.desc}</span>
+              </span>
+            </div>
+          </div>
         </div>
       </div>
     </div>
