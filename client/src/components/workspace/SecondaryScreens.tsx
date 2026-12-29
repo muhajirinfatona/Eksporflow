@@ -1126,114 +1126,123 @@ export function ReadinessView({
             )}
           </div>
 
-          <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-            <div className="panel panel-padding subtle-subpanel">
-              <span className="eyebrow">{isEn ? "INITIAL READINESS SCORE" : "SKOR KESIAPAN AWAL"}</span>
-              <div className="score-headline">
-                <strong>{readinessScore}</strong>
-                <small>{isEn ? "/ 100 · indicative" : "/ 100 · indikatif"}</small>
-              </div>
-              <div className="progress-track">
-                <i style={{ width: `${readinessScore}%` }} />
-              </div>
-              <div className="clean-kv">
-                <span>{isEn ? "Product & HS Code" : "Produk & HS Code"}</span>
-                <StatusPill tone={shipment.product && shipment.hsCode ? "green" : "amber"}>
-                  {shipment.product && shipment.hsCode ? (isEn ? "Completed" : "Terisi") : (isEn ? "Complete" : "Lengkapi")}
-                </StatusPill>
-              </div>
-              <div className="clean-kv">
-                <span>{isEn ? "Buyer & destination" : "Buyer & negara tujuan"}</span>
-                <StatusPill tone={shipment.buyerCountry ? "green" : "amber"}>
-                  {shipment.buyerCountry || (isEn ? "Needs input" : "Perlu isi")}
-                </StatusPill>
-              </div>
-              <div className="clean-kv">
-                <span>{isEn ? "COO / certificates mapping" : "Pemetaan COO / sertifikat"}</span>
-                <StatusPill tone={totalMappedDocs > 0 ? "green" : "amber"}>
-                  {totalMappedDocs > 0 ? `${totalMappedDocs} ${isEn ? "Docs Mapped" : "Dokumen Terpetakan"}` : (isEn ? "Not marked" : "Belum ditandai")}
-                </StatusPill>
-              </div>
+          <div className="panel panel-padding subtle-subpanel">
+            <span className="eyebrow">{isEn ? "INITIAL READINESS SCORE" : "SKOR KESIAPAN AWAL"}</span>
+            <div className="score-headline">
+              <strong>{readinessScore}</strong>
+              <small>{isEn ? "/ 100 · indicative" : "/ 100 · indikatif"}</small>
             </div>
-
-            <div className="panel panel-padding">
-              <div className="panel-head" style={{ marginBottom: 12 }}>
-                <div>
-                  <span className="eyebrow">{isEn ? "LINKED ACTION PLANS" : "RENCANA KERJA TERHUBUNG"}</span>
-                  <h3 style={{ margin: "2px 0 0", fontSize: 15 }}>{isEn ? "Follow-up by division" : "Tindak lanjut per divisi"}</h3>
-                </div>
-              </div>
-              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                <div style={{ display: "flex", flexDirection: "column", gap: 8, padding: "12px 14px", background: "#F8FAFC", border: "1px solid #E2E8F0", borderRadius: 10 }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8 }}>
-                    <div style={{ fontSize: 13, fontWeight: 600, color: "#0F172A", lineHeight: 1.35 }}>
-                      {isEn ? `Verify package dimensions & ${shipment.containerType} capacity` : `Verifikasi dimensi koli & kapasitas ${shipment.containerType}`}
-                    </div>
-                    <StatusPill tone={shipment.cartonLength > 0 ? "green" : "amber"}>
-                      {shipment.cartonLength > 0 ? (isEn ? "Measured" : "Terukur") : (isEn ? "Needs input" : "Perlu isi")}
-                    </StatusPill>
-                  </div>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-                    <span style={{ fontSize: 12, color: "#64748B" }}>{isEn ? "Division: Operations" : "Divisi: Operasional"}</span>
-                    <button type="button" className="table-inline-btn" onClick={() => navigate("cargo")}>
-                      {isEn ? "Open Cargo →" : "Buka Muatan →"}
-                    </button>
-                  </div>
-                </div>
-
-                <div style={{ display: "flex", flexDirection: "column", gap: 8, padding: "12px 14px", background: "#F8FAFC", border: "1px solid #E2E8F0", borderRadius: 10 }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8 }}>
-                    <div style={{ fontSize: 13, fontWeight: 600, color: "#0F172A", lineHeight: 1.35 }}>
-                      {isEn ? `Confirm HS Code ${shipment.hsCode || "—"} with Customs Broker` : `Konfirmasi HS Code ${shipment.hsCode || "—"} dengan PPJK / bea cukai`}
-                    </div>
-                    <StatusPill tone={flow.legalChecklist.hsCodeReviewed ? "green" : "amber"}>
-                      {flow.legalChecklist.hsCodeReviewed ? (isEn ? "Confirmed" : "Terkonfirmasi") : (isEn ? "Verify" : "Verifikasi ahli")}
-                    </StatusPill>
-                  </div>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-                    <span style={{ fontSize: 12, color: "#64748B" }}>{isEn ? "Division: Compliance" : "Divisi: Compliance"}</span>
-                    <button type="button" className="table-inline-btn" onClick={() => navigate("risk")}>
-                      {isEn ? "Risk Center →" : "Risk Center →"}
-                    </button>
-                  </div>
-                </div>
-
-                <div style={{ display: "flex", flexDirection: "column", gap: 8, padding: "12px 14px", background: "#F8FAFC", border: "1px solid #E2E8F0", borderRadius: 10 }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8 }}>
-                    <div style={{ fontSize: 13, fontWeight: 600, color: "#0F172A", lineHeight: 1.35 }}>
-                      {isEn ? `Calculate ${shipment.incoterm} quotation cost & margin` : `Hitung biaya & margin penawaran ${shipment.incoterm}`}
-                    </div>
-                    <StatusPill tone={flow.effectiveApprovalStatus === "Tercatat direview" ? "green" : "blue"}>
-                      {flow.effectiveApprovalStatus === "Tercatat direview" ? (isEn ? "Reviewed" : "Tercatat direview") : flow.effectiveApprovalStatus}
-                    </StatusPill>
-                  </div>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-                    <span style={{ fontSize: 12, color: "#64748B" }}>{isEn ? "Division: Sales" : "Divisi: Sales"}</span>
-                    <button type="button" className="table-inline-btn" onClick={() => navigate("pricing")}>
-                      {isEn ? "Open Pricing →" : "Buka Harga →"}
-                    </button>
-                  </div>
-                </div>
-
-                <div style={{ display: "flex", flexDirection: "column", gap: 8, padding: "12px 14px", background: "#F8FAFC", border: "1px solid #E2E8F0", borderRadius: 10 }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8 }}>
-                    <div style={{ fontSize: 13, fontWeight: 600, color: "#0F172A", lineHeight: 1.35 }}>
-                      {isEn ? `Issuance of COO & special certificates (${totalMappedDocs} docs)` : `Penerbitan COO & sertifikat khusus buyer (${totalMappedDocs} dokumen)`}
-                    </div>
-                    <StatusPill tone={totalMappedDocs > 0 ? "green" : "amber"}>
-                      {totalMappedDocs > 0 ? (isEn ? "Mapped" : "Terpetakan") : (isEn ? "Needs Mapping" : "Perlu Pemetaan")}
-                    </StatusPill>
-                  </div>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-                    <span style={{ fontSize: 12, color: "#64748B" }}>{isEn ? "Division: Legal & Quality" : "Divisi: Legal & Mutu"}</span>
-                    <button type="button" className="table-inline-btn" onClick={() => navigate("documents")}>
-                      {isEn ? "Export Docs →" : "Dokumen →"}
-                    </button>
-                  </div>
-                </div>
-              </div>
+            <div className="progress-track">
+              <i style={{ width: `${readinessScore}%` }} />
+            </div>
+            <div className="clean-kv">
+              <span>{isEn ? "Product & HS Code" : "Produk & HS Code"}</span>
+              <StatusPill tone={shipment.product && shipment.hsCode ? "green" : "amber"}>
+                {shipment.product && shipment.hsCode ? (isEn ? "Completed" : "Terisi") : (isEn ? "Complete" : "Lengkapi")}
+              </StatusPill>
+            </div>
+            <div className="clean-kv">
+              <span>{isEn ? "Buyer & destination" : "Buyer & negara tujuan"}</span>
+              <StatusPill tone={shipment.buyerCountry ? "green" : "amber"}>
+                {shipment.buyerCountry || (isEn ? "Needs input" : "Perlu isi")}
+              </StatusPill>
+            </div>
+            <div className="clean-kv">
+              <span>{isEn ? "COO / certificates mapping" : "Pemetaan COO / sertifikat"}</span>
+              <StatusPill tone={totalMappedDocs > 0 ? "green" : "amber"}>
+                {totalMappedDocs > 0 ? `${totalMappedDocs} ${isEn ? "Docs Mapped" : "Dokumen Terpetakan"}` : (isEn ? "Not marked" : "Belum ditandai")}
+              </StatusPill>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section className="panel panel-padding">
+        <div className="panel-head">
+          <div>
+            <span className="eyebrow">{isEn ? "LINKED ACTION PLANS" : "RENCANA KERJA TERHUBUNG"}</span>
+            <h3>{isEn ? "Follow-up by division" : "Tindak lanjut per divisi"}</h3>
+          </div>
+        </div>
+        <div className="clean-table-wrap">
+          <table className="clean-table">
+            <thead>
+              <tr>
+                <th>{isEn ? "Preparation Step" : "Langkah Persiapan"}</th>
+                <th>{isEn ? "Division" : "Divisi"}</th>
+                <th>Status</th>
+                <th>{isEn ? "Action" : "Tindakan"}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <b>{isEn ? `Verify package dimensions & ${shipment.containerType} capacity` : `Verifikasi dimensi koli & kapasitas ${shipment.containerType}`}</b>
+                </td>
+                <td>{isEn ? "Operations" : "Operasional"}</td>
+                <td>
+                  <StatusPill tone={shipment.cartonLength > 0 ? "green" : "amber"}>
+                    {shipment.cartonLength > 0 ? (isEn ? "Measured" : "Terukur") : (isEn ? "Needs input" : "Perlu isi")}
+                  </StatusPill>
+                </td>
+                <td>
+                  <button type="button" className="table-inline-btn" onClick={() => navigate("cargo")}>
+                    {isEn ? "Open Cargo →" : "Buka Muatan →"}
+                  </button>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <b>{isEn ? `Confirm HS Code ${shipment.hsCode || "—"} with Customs Broker` : `Konfirmasi HS Code ${shipment.hsCode || "—"} dengan PPJK / bea cukai`}</b>
+                </td>
+                <td>Compliance</td>
+                <td>
+                  <StatusPill tone={flow.legalChecklist.hsCodeReviewed ? "green" : "amber"}>
+                    {flow.legalChecklist.hsCodeReviewed ? (isEn ? "Confirmed" : "Terkonfirmasi") : (isEn ? "Expert verification" : "Verifikasi ahli")}
+                  </StatusPill>
+                </td>
+                <td>
+                  <button type="button" className="table-inline-btn" onClick={() => navigate("risk")}>
+                    {isEn ? "Open Risk Center →" : "Buka Risk Center →"}
+                  </button>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <b>{isEn ? `Calculate ${shipment.incoterm} quotation cost & margin` : `Hitung biaya & margin penawaran ${shipment.incoterm}`}</b>
+                </td>
+                <td>Sales</td>
+                <td>
+                  <StatusPill
+                    tone={flow.effectiveApprovalStatus === "Tercatat direview" ? "green" : "blue"}
+                  >
+                    {flow.effectiveApprovalStatus === "Tercatat direview" ? (isEn ? "Recorded in Review" : "Tercatat direview") : flow.effectiveApprovalStatus}
+                  </StatusPill>
+                </td>
+                <td>
+                  <button type="button" className="table-inline-btn" onClick={() => navigate("pricing")}>
+                    {isEn ? "Open Pricing →" : "Buka Harga →"}
+                  </button>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <b>{isEn ? `Issuance of COO & special certificates (${totalMappedDocs} mapped docs)` : `Penerbitan COO & sertifikat khusus buyer (${totalMappedDocs} dokumen terpetakan)`}</b>
+                </td>
+                <td>{isEn ? "Legal & Quality" : "Legal & Mutu"}</td>
+                <td>
+                  <StatusPill tone={totalMappedDocs > 0 ? "green" : "amber"}>
+                    {totalMappedDocs > 0 ? (isEn ? "Mapped" : "Terpetakan") : (isEn ? "Needs Mapping" : "Perlu Pemetaan")}
+                  </StatusPill>
+                </td>
+                <td>
+                  <button type="button" className="table-inline-btn" onClick={() => navigate("documents")}>
+                    {isEn ? "Open Export Docs →" : "Buka Dokumen Ekspor →"}
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </section>
     </div>
