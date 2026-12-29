@@ -979,8 +979,7 @@ export function ExportComparisonAnalytics({ isEn = false }: { isEn?: boolean }) 
                   />
                 </div>
                 <div style={{ display: "flex", justifyContent: "space-between", fontSize: "12px", color: "#64748B" }}>
-                  <span style={{ fontWeight: 500 }}>{formatFullUsd(item.amountUsd)} USD</span>
-                  <span>{item.sharePercent}% {isEn ? "share" : "kontribusi"}</span>
+                  <span style={{ fontWeight: 500 }}>{formatFullUsd(item.amountUsd)}</span>
                 </div>
               </div>
             ))}
@@ -1088,41 +1087,6 @@ export function ExportComparisonAnalytics({ isEn = false }: { isEn?: boolean }) 
                   {currentConfig.commodityBreakdown[0]?.sharePercent}% · {formatFullUsd(currentConfig.commodityBreakdown[0]?.amountUsd || 0)}
                 </span>
               </div>
-            </div>
-          </div>
-
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 12 }}>
-            {/* Insight 1: Ketercapaian Target */}
-            <div style={{ background: "#FFFFFF", padding: "13px 15px", borderRadius: 10, border: "1px solid #E2E8F0" }}>
-              <span style={{ fontSize: "13px", fontWeight: 700, color: "#059669", display: "flex", alignItems: "center", gap: 6 }}>
-                <CheckCircle2 size={15} />
-                {isEn ? currentConfig.insights.target.titleEn : currentConfig.insights.target.title}
-              </span>
-              <p style={{ margin: "6px 0 0 0", fontSize: "12.5px", color: "#475569", lineHeight: 1.45 }}>
-                {isEn ? currentConfig.insights.target.descEn : currentConfig.insights.target.desc}
-              </p>
-            </div>
-
-            {/* Insight 2: Pertumbuhan YoY */}
-            <div style={{ background: "#FFFFFF", padding: "13px 15px", borderRadius: 10, border: "1px solid #E2E8F0" }}>
-              <span style={{ fontSize: "13px", fontWeight: 700, color: "#2563EB", display: "flex", alignItems: "center", gap: 6 }}>
-                <TrendingUp size={15} />
-                {isEn ? currentConfig.insights.growth.titleEn : currentConfig.insights.growth.title}
-              </span>
-              <p style={{ margin: "6px 0 0 0", fontSize: "12.5px", color: "#475569", lineHeight: 1.45 }}>
-                {isEn ? currentConfig.insights.growth.descEn : currentConfig.insights.growth.desc}
-              </p>
-            </div>
-
-            {/* Insight 3: Rekomendasi Strategis */}
-            <div style={{ background: "#FFFFFF", padding: "13px 15px", borderRadius: 10, border: "1px solid #E2E8F0" }}>
-              <span style={{ fontSize: "13px", fontWeight: 700, color: "#0284C7", display: "flex", alignItems: "center", gap: 6 }}>
-                <Package size={15} />
-                {isEn ? currentConfig.insights.strategy.titleEn : currentConfig.insights.strategy.title}
-              </span>
-              <p style={{ margin: "6px 0 0 0", fontSize: "12.5px", color: "#475569", lineHeight: 1.45 }}>
-                {isEn ? currentConfig.insights.strategy.descEn : currentConfig.insights.strategy.desc}
-              </p>
             </div>
           </div>
         </div>

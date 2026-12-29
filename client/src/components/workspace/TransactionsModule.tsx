@@ -1593,7 +1593,7 @@ export function TransactionsModule({
                           </th>
                           <th style={{ padding: "12px 12px", whiteSpace: "nowrap" }}>{isEn ? "PO No. & Date" : "No. PO & Tanggal"}</th>
                           <th style={{ padding: "12px 12px", whiteSpace: "nowrap" }}>{isEn ? "Buyer & Destination" : "Buyer & Destinasi"}</th>
-                          <th style={{ padding: "12px 12px", whiteSpace: "nowrap" }}>{isEn ? "Commodity & HS Code" : "Komoditas & HS Code"}</th>
+                          <th style={{ padding: "12px 12px", whiteSpace: "nowrap" }}>{isEn ? "Commodity" : "Komoditas"}</th>
                           <th style={{ textAlign: "right", padding: "12px 12px", whiteSpace: "nowrap" }}>{isEn ? "Contract Value" : "Nilai Kontrak"}</th>
                           <th style={{ padding: "12px 12px", whiteSpace: "nowrap" }}>{isEn ? "Workflow Progress" : "Progress Alur"}</th>
                           <th style={{ padding: "12px 10px", whiteSpace: "nowrap" }}>Status</th>
@@ -1770,14 +1770,9 @@ export function TransactionsModule({
                                 </div>
                               </td>
                               <td style={{ textAlign: "right", padding: "12px 12px" }}>
-                                <div style={{ display: "flex", flexDirection: "column", gap: 2, alignItems: "flex-end", minWidth: 0 }}>
-                                  <strong style={{ color: "#0F172A", fontSize: 13, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap", maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis" }}>
-                                    ${((row.quantity || 10) * 2850).toLocaleString("en-US")}
-                                  </strong>
-                                  <small style={{ color: "#64748B", fontSize: "11px", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap", maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis" }}>
-                                    @ $2,850/{row.unit || "MT"}
-                                  </small>
-                                </div>
+                                <strong style={{ color: "#0F172A", fontSize: 13, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>
+                                  ${((row.quantity || 10) * 2850).toLocaleString("en-US")}
+                                </strong>
                               </td>
                               <td style={{ padding: "12px 12px" }}>
                                 <div style={{ display: "flex", flexDirection: "column", gap: 5, minWidth: 0 }}>
@@ -1885,19 +1880,9 @@ export function TransactionsModule({
           {activeTab === "kanban" && (
             <div className="space-crm-container">
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
-                <div>
-                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                    <h3 style={{ margin: 0, fontSize: 16, color: "var(--space-gray-900)" }}>
-                      {isEn ? "Export Pipeline Board (7 Horizontal Stages)" : "Papan Pipeline Ekspor (7 Tahapan Alur Kesamping)"}
-                    </h3>
-                    <SpaceBadge tone="primary">{isEn ? "Scroll Horizontally →" : "Scroll Kesamping →"}</SpaceBadge>
-                  </div>
-                  <small style={{ color: "var(--space-gray-500)", display: "block", marginTop: 2 }}>
-                    {isEn
-                      ? "Use arrow buttons [ ← ] and [ → ] on each card to shift order statuses across stages. On the Vessel Sailing stage, click [ ✓ ] Complete to finish the shipment and save to Partners & Contacts."
-                      : "Gunakan tombol panah [ ← ] Mundur dan [ → ] Maju pada setiap kartu untuk memindahkan status order bolak-balik antar tahapan. Pada tahap Kapal Berlayar, klik tombol checklist [ ✓ ] Selesai untuk menyelesaikan kargo dan menyimpan ke Data Mitra & Kontrak."}
-                  </small>
-                </div>
+                <h3 style={{ margin: 0, fontSize: 16, color: "var(--space-gray-900)" }}>
+                  {isEn ? "Export Pipeline Board" : "Papan Pipeline Ekspor"}
+                </h3>
                 <SpaceButton variant="primary" size="sm" icon={<Plus size={14} />} onClick={handleNewTransactionClick}>
                   {isEn ? "New Deal" : "Deal Baru"}
                 </SpaceButton>
@@ -2540,16 +2525,6 @@ export function TransactionsModule({
                     </div>
                   </div>
                 </div>
-
-                {/* Bar Koordinasi Buyer (Singkat & Elegan) */}
-                {workflow.coordinationTip && (
-                  <div className="clean-buyer-notice">
-                    <MessageSquare size={14} />
-                    <span>
-                      <strong>{isEn ? "Buyer Coordination:" : "Koordinasi Buyer:"}</strong> {workflow.coordinationTip}
-                    </span>
-                  </div>
-                )}
 
                 {/* Daftar Tahapan Rapi, Bersih & Minimalis */}
                 <div className="clean-stage-list">
