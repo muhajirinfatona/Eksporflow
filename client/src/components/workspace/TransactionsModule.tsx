@@ -1358,17 +1358,17 @@ export function TransactionsModule({
                 ${allTransactions.reduce((acc, t) => acc + (t.quantity * 2800 || 45000), 184500).toLocaleString("en-US")}
               </div>
               <span className="space-stat-simple-meta positive">
-                +14.8% MoM · {allTransactions.length} {isEn ? "Active Contracts" : "Kontrak Aktif"}
+                +14.8% · {allTransactions.length} {isEn ? "Contracts" : "Kontrak"}
               </span>
             </div>
 
             <div className="space-stat-card-simple">
-              <span className="space-stat-simple-label">{isEn ? "Quotations & Offers" : "Penawaran & Quotation"}</span>
+              <span className="space-stat-simple-label">{isEn ? "Quotations & Offers" : "Penawaran"}</span>
               <div className="space-stat-simple-value">
                 ${(draftCount * 38000 || 72400).toLocaleString("en-US")}
               </div>
               <span className="space-stat-simple-meta neutral">
-                {draftCount} {isEn ? "Buyer Prospects" : "Prospek Buyer"}
+                {draftCount} {isEn ? "Prospects" : "Prospek"}
               </span>
             </div>
 
@@ -1378,17 +1378,17 @@ export function TransactionsModule({
                 {activeExecutionCount} {isEn ? "Contracts" : "Kontrak"}
               </div>
               <span className="space-stat-simple-meta positive">
-                On-Track · {isEn ? "4 Containers Ready" : "4 Kontainer Siap Muat"}
+                {isEn ? "4 Containers Ready" : "4 Kontainer Siap"}
               </span>
             </div>
 
             <div className="space-stat-card-simple">
-              <span className="space-stat-simple-label">{isEn ? "Shipment & Settlement" : "Pengapalan & Pelunasan"}</span>
+              <span className="space-stat-simple-label">{isEn ? "Shipment & Settlement" : "Pelunasan"}</span>
               <div className="space-stat-simple-value">
                 ${(completedTxCount * 55000 || 165000).toLocaleString("en-US")}
               </div>
               <span className="space-stat-simple-meta positive">
-                {isEn ? "100% Settled" : "100% Lunas"} · {completedTxCount} {isEn ? "Completed" : "Selesai"}
+                {isEn ? "100% Settled" : "100% Lunas"}
               </span>
             </div>
           </div>
@@ -1403,11 +1403,11 @@ export function TransactionsModule({
                 setCurrentPage(1);
               }}
               tabs={[
-                { id: "list", label: isEn ? "Orders Table (CRM)" : "Tabel Pesanan (CRM)", icon: <Layers size={14} />, count: allTransactions.length },
-                { id: "kanban", label: isEn ? "Kanban Pipeline Board" : "Papan Kanban Pipeline", icon: <LayoutGrid size={14} />, count: kanbanStages.reduce((acc, s) => acc + s.items.length, 0) },
-                { id: "calendar", label: isEn ? "Export Calendar" : "Kalender Ekspor", icon: <Calendar size={14} />, count: 6 },
-                { id: "analytics", label: isEn ? "Comparison Chart" : "Grafik Perbandingan", icon: <BarChart3 size={14} /> },
-                { id: "workflow", label: isEn ? `Workflow: ${displayReference || shipment.buyer || "Active Order"}` : `Alur: ${displayReference || shipment.buyer || "Pesanan Aktif"}`, icon: <Activity size={14} /> },
+                { id: "list", label: isEn ? "Orders" : "Pesanan", icon: <Layers size={14} />, count: allTransactions.length },
+                { id: "kanban", label: "Kanban", icon: <LayoutGrid size={14} />, count: kanbanStages.reduce((acc, s) => acc + s.items.length, 0) },
+                { id: "calendar", label: isEn ? "Calendar" : "Kalender", icon: <Calendar size={14} />, count: 6 },
+                { id: "analytics", label: isEn ? "Analytics" : "Analitik", icon: <BarChart3 size={14} /> },
+                { id: "workflow", label: isEn ? "Workflow" : "Alur Aktif", icon: <Activity size={14} /> },
               ]}
             />
           </div>
@@ -1728,7 +1728,7 @@ export function TransactionsModule({
                                       textOverflow: "ellipsis",
                                     }}
                                   >
-                                    {row.contactPerson ? `${row.contactPerson} · ` : ""}{row.buyerCountry}
+                                    {row.buyerCountry}
                                   </span>
                                 </div>
                               </td>
@@ -1760,9 +1760,6 @@ export function TransactionsModule({
                                       }}
                                     >
                                       {row.incoterm || "FOB"}
-                                    </span>
-                                    <span style={{ fontFamily: "ui-monospace, monospace", fontSize: "11.5px", color: "#475569", flexShrink: 0 }}>
-                                      HS {row.hsCode || "0901.11"}
                                     </span>
                                     <span
                                       style={{ fontSize: "12px", color: "#64748B", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}
