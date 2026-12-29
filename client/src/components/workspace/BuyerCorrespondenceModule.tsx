@@ -1628,9 +1628,13 @@ export function BuyerCorrespondenceModule({
         <div className="buyer-outbox-side">
           <section
             className="buyer-outbox-card buyer-preview-card buyer-preview-dark"
-            style={{ background: "#0F172A", borderColor: "#1E293B", color: "#E2E8F0" }}
+            style={{
+              background: "linear-gradient(180deg, #0d223b 0%, #102b4c 55%, #0b1f36 100%)",
+              borderColor: "rgba(147, 197, 253, 0.22)",
+              color: "#E2E8F0",
+            }}
           >
-            <div className="buyer-side-tabs" role="tablist" style={{ borderBottom: "1px solid #1E293B", paddingBottom: 0, marginBottom: 14 }}>
+            <div className="buyer-side-tabs" role="tablist" style={{ borderBottom: "1px solid rgba(147, 197, 253, 0.18)", paddingBottom: 0, marginBottom: 14 }}>
               <button
                 type="button"
                 role="tab"
@@ -1656,10 +1660,10 @@ export function BuyerCorrespondenceModule({
             </div>
 
             {rightTab === "preview" ? (
-              <div className="buyer-inbox-preview" style={{ background: "#1E293B", border: "1px solid #334155", borderRadius: 12, overflow: "hidden" }}>
-                <div className="buyer-inbox-meta" style={{ background: "#0B1220", color: "#CBD5E1", padding: "12px 16px", margin: 0, borderBottom: "1px solid #334155" }}>
-                  <div><b style={{ color: "#94A3B8" }}>Kepada:</b> <span style={{ color: "#F8FAFC" }}>{toEmail.trim() || "—"}</span></div>
-                  <div><b style={{ color: "#94A3B8" }}>Subjek:</b> <span style={{ color: "#F8FAFC" }}>{subject || "—"}</span></div>
+              <div className="buyer-inbox-preview" style={{ background: "#133154", border: "1px solid rgba(147, 197, 253, 0.22)", borderRadius: 12, overflow: "hidden" }}>
+                <div className="buyer-inbox-meta" style={{ background: "#0A1B30", color: "#CBD5E1", padding: "12px 16px", margin: 0, borderBottom: "1px solid rgba(147, 197, 253, 0.18)" }}>
+                  <div><b style={{ color: "#93C5FD" }}>Kepada:</b> <span style={{ color: "#F8FAFC" }}>{toEmail.trim() || "—"}</span></div>
+                  <div><b style={{ color: "#93C5FD" }}>Subjek:</b> <span style={{ color: "#F8FAFC" }}>{subject || "—"}</span></div>
                 </div>
                 <div style={{ padding: "14px 16px", display: "flex", flexDirection: "column", gap: 10 }}>
                 <pre className="buyer-inbox-body" style={{ color: "#E2E8F0" }}>{bodyText}</pre>
@@ -1669,7 +1673,7 @@ export function BuyerCorrespondenceModule({
                       <span
                         key={doc}
                         className="buyer-inbox-att-pill"
-                        style={{ background: "#0F172A", borderColor: "#334155", color: "#93C5FD" }}
+                        style={{ background: "#0D223B", borderColor: "rgba(147, 197, 253, 0.28)", color: "#93C5FD" }}
                       >
                         <Paperclip size={11} />
                         <span>
@@ -1683,7 +1687,7 @@ export function BuyerCorrespondenceModule({
                       <span
                         key={file.id}
                         className="buyer-inbox-att-pill"
-                        style={{ background: "#0F172A", borderColor: "#334155", color: "#93C5FD" }}
+                        style={{ background: "#0D223B", borderColor: "rgba(147, 197, 253, 0.28)", color: "#93C5FD" }}
                       >
                         <Paperclip size={11} />
                         <span>{file.filename}</span>
@@ -1694,7 +1698,7 @@ export function BuyerCorrespondenceModule({
                 {includeNonPhysicalNotice && (
                   <div
                     className="buyer-inbox-disclaimer"
-                    style={{ background: "rgba(15, 23, 42, 0.55)", borderColor: "#334155", color: "#94A3B8" }}
+                    style={{ background: "rgba(10, 27, 48, 0.55)", borderColor: "rgba(147, 197, 253, 0.2)", color: "#93C5FD" }}
                   >
                     Salinan digital non-fisik — dokumen asli dikirim via kurir atau Telex Release.
                   </div>
@@ -1702,25 +1706,25 @@ export function BuyerCorrespondenceModule({
                 </div>
               </div>
             ) : outboxLog.length === 0 ? (
-              <div className="buyer-outbox-empty-box" style={{ background: "#1E293B", borderColor: "#334155" }}>
-                <Clock size={18} style={{ color: "#94A3B8" }} />
-                <p className="buyer-outbox-empty" style={{ color: "#94A3B8" }}>Belum ada pengiriman tercatat.</p>
+              <div className="buyer-outbox-empty-box" style={{ background: "#133154", borderColor: "rgba(147, 197, 253, 0.22)" }}>
+                <Clock size={18} style={{ color: "#93C5FD" }} />
+                <p className="buyer-outbox-empty" style={{ color: "#C3D8EE" }}>Belum ada pengiriman tercatat.</p>
               </div>
             ) : (
               <div className="buyer-outbox-history">
                 {outboxLog.slice(0, 8).map((item) => (
-                  <div key={item.id} className="buyer-outbox-log-row" style={{ background: "#1E293B", borderColor: "#334155" }}>
+                  <div key={item.id} className="buyer-outbox-log-row" style={{ background: "#133154", borderColor: "rgba(147, 197, 253, 0.22)" }}>
                     <div className="buyer-log-top">
                       <span className="buyer-log-preset" style={{ color: "#F8FAFC" }}>{item.presetLabel}</span>
                       <span className={`buyer-log-status ${item.mode}`}>
                         {item.mode === "resend" ? "Terkirim" : "Disiapkan"}
                       </span>
                     </div>
-                    <div className="buyer-log-to" style={{ color: "#94A3B8" }}>
+                    <div className="buyer-log-to" style={{ color: "#93C5FD" }}>
                       {item.to} · {item.sentAt}
                     </div>
                     {item.attachments.length > 0 && (
-                      <div className="buyer-log-atts" style={{ color: "#CBD5E1" }}>
+                      <div className="buyer-log-atts" style={{ color: "#C3D8EE" }}>
                         {item.attachments.join(", ")}
                       </div>
                     )}
@@ -1730,8 +1734,8 @@ export function BuyerCorrespondenceModule({
             )}
 
             {/* Compact Deal Action Footer inside Dark Right Card */}
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8, paddingTop: 12, marginTop: 14, borderTop: "1px solid #1E293B" }}>
-              <div style={{ fontSize: 12, color: "#94A3B8" }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8, paddingTop: 12, marginTop: 14, borderTop: "1px solid rgba(147, 197, 253, 0.18)" }}>
+              <div style={{ fontSize: 12, color: "#93C5FD" }}>
                 <strong style={{ color: "#F8FAFC" }}>{buyerCompany}</strong> · {totalLabel}
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
@@ -1759,7 +1763,7 @@ export function BuyerCorrespondenceModule({
                   type="button"
                   className="buyer-summary-action-btn"
                   onClick={openKanbanBoard}
-                  style={{ background: "#1E293B", borderColor: "#334155", color: "#E2E8F0" }}
+                  style={{ background: "#133154", borderColor: "rgba(147, 197, 253, 0.25)", color: "#E2E8F0" }}
                   title="Lihat posisi transaksi di Papan Kanban Pipeline"
                 >
                   <LayoutGrid size={13} />
