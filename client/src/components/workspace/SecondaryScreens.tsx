@@ -1730,206 +1730,37 @@ export function ApprovalsView({
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      {/* 1. 3 TOP KPI METRIC CARDS (SERASI DENGAN DASHBOARD & PESANAN EKSPOR) */}
+      {/* 1. 3 TOP KPI METRIC CARDS (STANDAR DASHBOARD) */}
       {activeTab === "approvals" && (
         <div
           style={{
             display: "grid",
             gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
-            gap: 14,
+            gap: 16,
           }}
         >
-          <div
-            style={{
-              background: "#ffffff",
-              border: "1px solid #dce6f2",
-              borderRadius: 12,
-              padding: "14px 16px",
-              boxShadow: "inset 0 3px 0 0 #f59e0b, 0 2px 8px -2px rgba(15,41,66,0.06)",
-              overflow: "hidden",
-              display: "flex",
-              flexDirection: "column",
-              gap: 6,
-              cursor: "default",
-            }}
-          >
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-              <span style={{ fontSize: 12.5, color: "#64748b", fontWeight: 500, letterSpacing: "-0.01em" }}>
-                Menunggu Otorisasi Direksi
-              </span>
-              <span
-                style={{
-                  width: 28,
-                  height: 28,
-                  borderRadius: 7,
-                  background: "#fffbeb",
-                  border: "1px solid #fde68a",
-                  color: "#d97706",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  flexShrink: 0,
-                }}
-              >
-                <ClipboardCheck size={14} />
-              </span>
-            </div>
-            <div
-              style={{
-                fontSize: 21,
-                fontWeight: 700,
-                color: "#0f172a",
-                letterSpacing: "-0.025em",
-                fontVariantNumeric: "tabular-nums",
-                lineHeight: 1.2,
-              }}
-            >
-              {pendingCount} Penawaran
-            </div>
-            <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11.5, color: "#64748b" }}>
-              <span
-                style={{
-                  background: "#fffbeb",
-                  color: "#b45309",
-                  border: "1px solid #fde68a",
-                  padding: "1.5px 6px",
-                  borderRadius: 5,
-                  fontWeight: 600,
-                  fontVariantNumeric: "tabular-nums",
-                }}
-              >
-                {formatMoney(totalOfferValue, "USD")}
-              </span>
-              <span>Nilai akumulasi</span>
-            </div>
+          <div className="space-stat-card-simple">
+            <span className="space-stat-simple-label">Menunggu Otorisasi Direksi</span>
+            <div className="space-stat-simple-value">{pendingCount} Penawaran</div>
+            <span className="space-stat-simple-meta neutral">
+              {formatMoney(totalOfferValue, "USD")} · Nilai akumulasi
+            </span>
           </div>
 
-          <div
-            style={{
-              background: "#ffffff",
-              border: "1px solid #dce6f2",
-              borderRadius: 12,
-              padding: "14px 16px",
-              boxShadow: "inset 0 3px 0 0 #10b981, 0 2px 8px -2px rgba(15,41,66,0.06)",
-              overflow: "hidden",
-              display: "flex",
-              flexDirection: "column",
-              gap: 6,
-              cursor: "default",
-            }}
-          >
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-              <span style={{ fontSize: 12.5, color: "#64748b", fontWeight: 500, letterSpacing: "-0.01em" }}>
-                Rata-rata Margin Penawaran
-              </span>
-              <span
-                style={{
-                  width: 28,
-                  height: 28,
-                  borderRadius: 7,
-                  background: "#ecfdf5",
-                  border: "1px solid #a7f3d0",
-                  color: "#059669",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  flexShrink: 0,
-                }}
-              >
-                <TrendingUp size={14} />
-              </span>
-            </div>
-            <div
-              style={{
-                fontSize: 21,
-                fontWeight: 700,
-                color: "#0f172a",
-                letterSpacing: "-0.025em",
-                fontVariantNumeric: "tabular-nums",
-                lineHeight: 1.2,
-              }}
-            >
-              18.3%
-            </div>
-            <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11.5, color: "#64748b" }}>
-              <span
-                style={{
-                  background: "#f1f5f9",
-                  color: "#475569",
-                  border: "1px solid #dce6f2",
-                  padding: "1.5px 6px",
-                  borderRadius: 5,
-                  fontWeight: 600,
-                }}
-              >
-                Min. 20%
-              </span>
-              <span>Target ambang standar</span>
-            </div>
+          <div className="space-stat-card-simple">
+            <span className="space-stat-simple-label">Rata-rata Margin Penawaran</span>
+            <div className="space-stat-simple-value">18.3%</div>
+            <span className="space-stat-simple-meta neutral">
+              Min. 20% · Target ambang standar
+            </span>
           </div>
 
-          <div
-            style={{
-              background: "#ffffff",
-              border: "1px solid #dce6f2",
-              borderRadius: 12,
-              padding: "14px 16px",
-              boxShadow: "inset 0 3px 0 0 #0d9488, 0 2px 8px -2px rgba(15,41,66,0.06)",
-              overflow: "hidden",
-              display: "flex",
-              flexDirection: "column",
-              gap: 6,
-              cursor: "default",
-            }}
-          >
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-              <span style={{ fontSize: 12.5, color: "#64748b", fontWeight: 500, letterSpacing: "-0.01em" }}>
-                Kepatuhan Sanksi Dagang
-              </span>
-              <span
-                style={{
-                  width: 28,
-                  height: 28,
-                  borderRadius: 7,
-                  background: "#f0fdfa",
-                  border: "1px solid #99f6e4",
-                  color: "#0f766e",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  flexShrink: 0,
-                }}
-              >
-                <ShieldCheck size={14} />
-              </span>
-            </div>
-            <div
-              style={{
-                fontSize: 21,
-                fontWeight: 700,
-                color: "#0f172a",
-                letterSpacing: "-0.025em",
-                fontVariantNumeric: "tabular-nums",
-                lineHeight: 1.2,
-              }}
-            >
-              100% Lolos
-            </div>
-            <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11.5, color: "#64748b" }}>
-              <span
-                style={{
-                  background: "#f0fdfa",
-                  color: "#0f766e",
-                  border: "1px solid #99f6e4",
-                  padding: "1.5px 6px",
-                  borderRadius: 5,
-                  fontWeight: 600,
-                }}
-              >
-                Terverifikasi
-              </span>
-              <span>AI Sanctions Screening</span>
-            </div>
+          <div className="space-stat-card-simple">
+            <span className="space-stat-simple-label">Kepatuhan Sanksi Dagang</span>
+            <div className="space-stat-simple-value">100% Lolos</div>
+            <span className="space-stat-simple-meta positive">
+              Terverifikasi · AI Sanctions Screening
+            </span>
           </div>
         </div>
       )}
@@ -1962,7 +1793,7 @@ export function ApprovalsView({
           onClick={() => setActiveTab("team")}
         >
           <Users size={14} />
-          <span>Kelola Tim &amp; Role RBAC</span>
+          <span>Tim &amp; Hak Akses</span>
           <span
             style={{
               fontSize: 11,
@@ -1982,7 +1813,7 @@ export function ApprovalsView({
           onClick={() => setActiveTab("matrix")}
         >
           <ShieldCheck size={14} />
-          <span>Matriks Batas Wewenang (SoD)</span>
+          <span>Batas Wewenang</span>
         </button>
       </div>
 
