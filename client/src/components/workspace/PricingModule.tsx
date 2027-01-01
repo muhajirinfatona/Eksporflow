@@ -634,42 +634,33 @@ export function PricingModule({
   return (
     <div className="tab-pane active pricing-screen" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       {/* 4 Kartu KPI Minimalis (Standar Dashboard) */}
-      <div className="space-crm-stats-row" style={{ marginBottom: 0 }}>
+      <div className="space-home-stats-grid-4" style={{ marginBottom: 0 }}>
         <div className="space-stat-card-simple">
-          <div className="space-stat-simple-head">
-            <span className="space-stat-simple-title">Total HPP Produk</span>
-            <span className="space-stat-simple-icon blue"><Package size={16} /></span>
-          </div>
+          <span className="space-stat-simple-label">Total HPP Produk</span>
           <div className="space-stat-simple-value">
             {formatCurrencyAmount(exportCalcResult.totalHppOrder, shipment.currency)}
           </div>
-          <span className="space-stat-simple-meta">
+          <span className="space-stat-simple-meta neutral">
             {formatCurrencyAmount(exportCalcResult.totalHppPerMt, shipment.currency)} / MT
           </span>
         </div>
 
         <div className="space-stat-card-simple">
-          <div className="space-stat-simple-head">
-            <span className="space-stat-simple-title">Biaya Kirim &amp; Dok.</span>
-            <span className="space-stat-simple-icon amber"><Truck size={16} /></span>
-          </div>
+          <span className="space-stat-simple-label">Biaya Kirim &amp; Dok.</span>
           <div className="space-stat-simple-value">
             {formatCurrencyAmount(activeChainRow.cumulativeCostPerMt * quantityInMt, shipment.currency)}
           </div>
-          <span className="space-stat-simple-meta">
+          <span className="space-stat-simple-meta neutral">
             Incoterm {shipment.incoterm || "CIF"}
           </span>
         </div>
 
         <div className="space-stat-card-simple">
-          <div className="space-stat-simple-head">
-            <span className="space-stat-simple-title">Total Penawaran</span>
-            <span className="space-stat-simple-icon blue"><Calculator size={16} /></span>
-          </div>
+          <span className="space-stat-simple-label">Total Penawaran</span>
           <div className="space-stat-simple-value">
             {formatCurrencyAmount(activeChainRow.totalTargetOrder, shipment.currency)}
           </div>
-          <span className="space-stat-simple-meta">
+          <span className="space-stat-simple-meta neutral">
             {formatCurrencyAmount(
               isKg ? activeChainRow.targetPricePerMt / 1000 : activeChainRow.targetPricePerMt,
               shipment.currency
@@ -678,10 +669,7 @@ export function PricingModule({
         </div>
 
         <div className="space-stat-card-simple">
-          <div className="space-stat-simple-head">
-            <span className="space-stat-simple-title">Estimasi Margin</span>
-            <span className="space-stat-simple-icon green"><Check size={16} /></span>
-          </div>
+          <span className="space-stat-simple-label">Estimasi Margin</span>
           <div className="space-stat-simple-value">
             +{formatCurrencyAmount(activeChainRow.totalTargetProfitOrder, shipment.currency)}
           </div>
@@ -691,8 +679,16 @@ export function PricingModule({
         </div>
       </div>
 
-      <div className="pricing-layout">
-        <section className="pricing-main" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+      <div
+        className="pricing-layout"
+        style={{
+          display: "grid",
+          gridTemplateColumns: "minmax(0, 1fr) 340px",
+          gap: 16,
+          alignItems: "start",
+        }}
+      >
+        <section className="pricing-main" style={{ display: "flex", flexDirection: "column", gap: 16, minWidth: 0 }}>
           <SpaceTabs
             variant="pills"
             activeTab={pricingTab}
