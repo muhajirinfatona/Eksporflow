@@ -1,10 +1,11 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertCircle,
   AlertTriangle,
   ArrowRight,
   CheckCircle2,
   ChevronDown,
+  FileUp,
   Info,
   RefreshCw,
   Wrench,
@@ -65,6 +66,28 @@ function replaceTypoInPaperDom(patternSource: string, replacement: string): numb
   return replacedCount;
 }
 
+const AUDIT_DOC_OPTIONS: {
+  id: string;
+  label: string;
+  group: "exporter" | "third_party";
+  docType: DocumentType;
+}[] = [
+  { id: "Proforma Invoice", label: "Proforma Invoice", group: "exporter", docType: "Proforma Invoice" },
+  { id: "Sales Contract", label: "Sales Contract", group: "exporter", docType: "Sales Contract" },
+  { id: "Commercial Invoice", label: "Commercial Invoice", group: "exporter", docType: "Commercial Invoice" },
+  { id: "Packing List", label: "Packing List", group: "exporter", docType: "Packing List" },
+  { id: "Shipping Instruction", label: "Shipping Instruction (SI)", group: "exporter", docType: "Shipping Instruction" },
+  { id: "Quotation", label: "Quotation / Penawaran", group: "exporter", docType: "Quotation" },
+  { id: "Introduction Letter", label: "Introduction Letter", group: "exporter", docType: "Introduction Letter" },
+  { id: "Bill of Lading", label: "Bill of Lading (B/L) — Pelayaran", group: "third_party", docType: "Bill of Lading" },
+  { id: "Certificate of Origin", label: "e-SKA / Certificate of Origin (COO)", group: "third_party", docType: "Certificate of Origin" },
+  { id: "PEB", label: "PEB (Pemberitahuan Ekspor Barang) — DJBC", group: "third_party", docType: "Shipping Instruction" },
+  { id: "Phytosanitary", label: "Sertifikat Karantina / Phytosanitary", group: "third_party", docType: "Certificate of Origin" },
+  { id: "Fumigasi", label: "Sertifikat Fumigasi (ISPM-15)", group: "third_party", docType: "Certificate of Origin" },
+  { id: "COA", label: "Certificate of Analysis (COA) — Lab", group: "third_party", docType: "Commercial Invoice" },
+  { id: "Asuransi", label: "Polis Asuransi Kargo Laut", group: "third_party", docType: "Commercial Invoice" },
+];
+
 export function DocumentAiScreeningModal({
   isOpen,
   onClose,
@@ -75,20 +98,43 @@ export function DocumentAiScreeningModal({
   onOpenMasterData,
   onEnableEditMode,
 }: DocumentAiScreeningModalProps) {
+  const [auditDocId, setAuditDocId] = useState<string>(selectedDocument);
+  const [customDocText, setCustomDocText] = useState<string>("");
+  const [uploadedFileName, setUploadedFileName] = useState<string>("");
+  const [showPasteBox, setShowPasteBox] = useState<boolean>(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const activeAuditOption =
+    AUDIT_DOC_OPTIONS.find((opt) => opt.id === auditDocId) ?? AUDIT_DOC_OPTIONS[0];
+  const effectiveAuditText = customDocText.trim() || readCurrentPaperText();
+
   const [filterSeverity, setFilterSeverity] = useState<"all" | "error" | "warning" | "pass">("all");
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [report, setReport] = useState<DocumentScreeningReport>(() =>
-    screenExportDocument(shipment, selectedDocument, readCurrentPaperText(), isId),
+    screenExportDocument(shipment, activeAuditOption.docType, effectiveAuditText, isId),
   );
   const [isRescreening, setIsRescreening] = useState(false);
 
-  // Segarkan hasil audit setiap kali modal dibuka atau dokumen berubah
+  // Sinkronkan pilihan dokumen saat modal dibuka
+  useEffect(() => {
+    if (!isOpen) return;
+    setAuditDocId(selectedDocument);
+  }, [isOpen, selectedDocument]);
+
+  // Segarkan hasil audit setiap kali modal dibuka, dokumen diganti, atau teks unggahan berubah
   useEffect(() => {
     if (!isOpen) return;
     setFilterSeverity("all");
     setExpandedId(null);
-    setReport(screenExportDocument(shipment, selectedDocument, readCurrentPaperText(), isId));
-  }, [isOpen, shipment, selectedDocument, isId]);
+    setReport(
+      screenExportDocument(
+        shipment,
+        activeAuditOption.docType,
+        customDocText.trim() || readCurrentPaperText(),
+        isId,
+      ),
+    );
+  }, [isOpen, shipment, activeAuditOption.docType, customDocText, isId]);
 
   // Tutup modal dengan tombol Escape
   useEffect(() => {
@@ -125,14 +171,36 @@ export function DocumentAiScreeningModal({
   const handleRescreen = () => {
     setIsRescreening(true);
     setTimeout(() => {
-      const newReport = screenExportDocument(shipment, selectedDocument, readCurrentPaperText(), isId);
+      const newReport = screenExportDocument(
+        shipment,
+        activeAuditOption.docType,
+        customDocText.trim() || readCurrentPaperText(),
+        isId,
+      );
       setReport(newReport);
       setExpandedId(null);
       setIsRescreening(false);
       toast.success("Pemindaian selesai", {
-        description: `Skor kepatuhan dokumen: ${newReport.score}/100.`,
+        description: `Skor kepatuhan ${activeAuditOption.label}: ${newReport.score}/100.`,
       });
     }, 350);
+  };
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadedFileName(file.name);
+    if (file.type.startsWith("text/") || /\.(txt|csv|md|json|html)$/i.test(file.name)) {
+      const text = await file.text();
+      setCustomDocText(text);
+      toast.success(`File "${file.name}" dimuat untuk diaudit`);
+    } else {
+      setShowPasteBox(true);
+      toast.info(`File "${file.name}" dipilih`, {
+        description: "Silakan tempel isi teks dokumen di kolom bawah jika ingin pemeriksaan isi naskah secara menyeluruh.",
+      });
+    }
+    e.target.value = "";
   };
 
   const handleExecuteFix = (action: ScreeningFixAction) => {
@@ -339,10 +407,15 @@ export function DocumentAiScreeningModal({
               <h3 id="doc-audit-modal-title" className="screening-modal-title">
                 Audit Dokumen
               </h3>
-              <span className="doc-audit-doc-chip">{selectedDocument}</span>
+              <span className="doc-audit-doc-chip">{activeAuditOption.label}</span>
             </div>
             <span className="screening-timestamp">
-              Dipindai {report.screenedAt} · {report.isEditedManual ? "Naskah hasil edit" : "Data transaksi asli"}
+              Dipindai {report.screenedAt} ·{" "}
+              {customDocText.trim()
+                ? `Dokumen unggahan (${uploadedFileName || "teks sendiri"})`
+                : report.isEditedManual
+                  ? "Naskah hasil edit"
+                  : "Data transaksi asli"}
             </span>
           </div>
 
@@ -367,6 +440,124 @@ export function DocumentAiScreeningModal({
               <X size={16} />
             </button>
           </div>
+        </div>
+
+        {/* 1B. Pemilih Semua Dokumen Ekspor + Unggah Format Sendiri */}
+        <div
+          style={{
+            padding: "12px 24px",
+            borderBottom: "1px solid #e2e8f0",
+            background: "#f8fafc",
+            display: "flex",
+            flexDirection: "column",
+            gap: 10,
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, flex: 1, minWidth: 240 }}>
+              <label htmlFor="audit-doc-select" style={{ fontSize: 12, fontWeight: 600, color: "#475569", whiteSpace: "nowrap" }}>
+                Jenis Dokumen:
+              </label>
+              <select
+                id="audit-doc-select"
+                value={auditDocId}
+                onChange={(e) => setAuditDocId(e.target.value)}
+                style={{
+                  flex: 1,
+                  height: 34,
+                  padding: "0 10px",
+                  borderRadius: 8,
+                  border: "1px solid #cbd5e1",
+                  background: "#ffffff",
+                  fontSize: 12.5,
+                  fontWeight: 500,
+                  color: "#0f172a",
+                }}
+              >
+                <optgroup label="Dokumen Eksportir">
+                  {AUDIT_DOC_OPTIONS.filter((o) => o.group === "exporter").map((opt) => (
+                    <option key={opt.id} value={opt.id}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </optgroup>
+                <optgroup label="Dokumen Pihak Ketiga / Instansi (B/L, PEB, COO, dll.)">
+                  {AUDIT_DOC_OPTIONS.filter((o) => o.group === "third_party").map((opt) => (
+                    <option key={opt.id} value={opt.id}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </optgroup>
+              </select>
+            </div>
+
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".txt,.csv,.md,.json,.html,.pdf,.docx"
+                onChange={handleFileUpload}
+                style={{ display: "none" }}
+              />
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                style={{
+                  height: 34,
+                  padding: "0 12px",
+                  borderRadius: 8,
+                  border: "1px solid #cbd5e1",
+                  background: "#ffffff",
+                  color: "#0f172a",
+                  fontSize: 12,
+                  fontWeight: 600,
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 6,
+                  cursor: "pointer",
+                }}
+              >
+                <FileUp size={14} />
+                <span>{uploadedFileName ? `Ganti File` : "Unggah Dokumen"}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowPasteBox((v) => !v)}
+                style={{
+                  height: 34,
+                  padding: "0 12px",
+                  borderRadius: 8,
+                  border: "1px solid #cbd5e1",
+                  background: showPasteBox ? "#eff6ff" : "#ffffff",
+                  color: showPasteBox ? "#1d4ed8" : "#475569",
+                  fontSize: 12,
+                  fontWeight: 600,
+                  cursor: "pointer",
+                }}
+              >
+                {showPasteBox ? "Tutup Teks" : "Tempel Teks"}
+              </button>
+            </div>
+          </div>
+
+          {showPasteBox && (
+            <textarea
+              rows={3}
+              value={customDocText}
+              onChange={(e) => setCustomDocText(e.target.value)}
+              placeholder={`Tempel isi teks ${activeAuditOption.label} format perusahaan Anda di sini untuk diaudit otomatis...`}
+              style={{
+                width: "100%",
+                padding: "8px 10px",
+                borderRadius: 8,
+                border: "1px solid #cbd5e1",
+                background: "#ffffff",
+                fontSize: 12,
+                color: "#0f172a",
+                resize: "vertical",
+              }}
+            />
+          )}
         </div>
 
         {/* 2. Executive Inset Scorecard (Aligned to 24px Axis) */}

@@ -1650,7 +1650,7 @@ export function DocumentsModule({
                   Audit Dokumen
                 </h3>
                 <p style={{ margin: 0, fontSize: 13, color: "#64748b", lineHeight: 1.55 }}>
-                  Sudah pernah ekspor dan memakai format dokumen sendiri? Unggah dan periksa kesesuaian dokumen Anda.
+                  Sudah pernah ekspor? Unggah dan audit semua dokumen ekspor Anda — termasuk B/L, PEB, e-SKA/COO, dan dokumen pihak ketiga.
                 </p>
               </div>
               <button
