@@ -3789,6 +3789,7 @@ export function DocumentsModule({
             update={update}
             selectedDocument={selectedDocument}
             isId={isId}
+            requireUploadFirst={viewMode === "empty"}
             onOpenMasterData={() => {
               setIsAiScreeningOpen(false);
               setIsMasterModalOpen(true);

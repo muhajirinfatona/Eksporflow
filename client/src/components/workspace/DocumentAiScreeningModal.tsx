@@ -28,6 +28,7 @@ interface DocumentAiScreeningModalProps {
   update: <K extends keyof Shipment>(key: K, value: Shipment[K]) => void;
   selectedDocument: DocumentType;
   isId?: boolean;
+  requireUploadFirst?: boolean;
   onOpenMasterData?: () => void;
   onEnableEditMode?: () => void;
 }
@@ -95,6 +96,7 @@ export function DocumentAiScreeningModal({
   update,
   selectedDocument,
   isId = false,
+  requireUploadFirst = false,
   onOpenMasterData,
   onEnableEditMode,
 }: DocumentAiScreeningModalProps) {
@@ -102,6 +104,7 @@ export function DocumentAiScreeningModal({
   const [customDocText, setCustomDocText] = useState<string>("");
   const [uploadedFileName, setUploadedFileName] = useState<string>("");
   const [showPasteBox, setShowPasteBox] = useState<boolean>(false);
+  const [auditReady, setAuditReady] = useState<boolean>(!requireUploadFirst);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const activeAuditOption =
@@ -119,7 +122,11 @@ export function DocumentAiScreeningModal({
   useEffect(() => {
     if (!isOpen) return;
     setAuditDocId(selectedDocument);
-  }, [isOpen, selectedDocument]);
+    setUploadedFileName("");
+    setCustomDocText("");
+    setShowPasteBox(false);
+    setAuditReady(!requireUploadFirst);
+  }, [isOpen, selectedDocument, requireUploadFirst]);
 
   // Segarkan hasil audit setiap kali modal dibuka, dokumen diganti, atau teks unggahan berubah
   useEffect(() => {
@@ -186,20 +193,27 @@ export function DocumentAiScreeningModal({
     }, 350);
   };
 
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const processUploadedFile = async (file: File) => {
     setUploadedFileName(file.name);
     if (file.type.startsWith("text/") || /\.(txt|csv|md|json|html)$/i.test(file.name)) {
       const text = await file.text();
       setCustomDocText(text);
-      toast.success(`File "${file.name}" dimuat untuk diaudit`);
+      setAuditReady(true);
+      toast.success(`File "${file.name}" dimuat & diaudit`);
     } else {
+      setCustomDocText(`Dokumen: ${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB)`);
+      setAuditReady(true);
       setShowPasteBox(true);
-      toast.info(`File "${file.name}" dipilih`, {
-        description: "Silakan tempel isi teks dokumen di kolom bawah jika ingin pemeriksaan isi naskah secara menyeluruh.",
+      toast.info(`File "${file.name}" diterima`, {
+        description: "Audit awal dijalankan. Tempel teks dokumen jika ingin pemeriksaan detail isi naskah.",
       });
     }
+  };
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    await processUploadedFile(file);
     e.target.value = "";
   };
 
@@ -410,26 +424,33 @@ export function DocumentAiScreeningModal({
               <span className="doc-audit-doc-chip">{activeAuditOption.label}</span>
             </div>
             <span className="screening-timestamp">
-              Dipindai {report.screenedAt} ·{" "}
-              {customDocText.trim()
-                ? `Dokumen unggahan (${uploadedFileName || "teks sendiri"})`
-                : report.isEditedManual
-                  ? "Naskah hasil edit"
-                  : "Data transaksi asli"}
+              {!auditReady
+                ? "Unggah dokumen ekspor perusahaan Anda untuk memulai audit"
+                : `Dipindai ${report.screenedAt} · ${
+                    uploadedFileName
+                      ? `File: ${uploadedFileName}`
+                      : customDocText.trim()
+                        ? "Teks dokumen sendiri"
+                        : report.isEditedManual
+                          ? "Naskah hasil edit"
+                          : "Data transaksi aktif"
+                  }`}
             </span>
           </div>
 
           <div className="header-actions">
-            <button
-              type="button"
-              className="btn-rescreen"
-              onClick={handleRescreen}
-              disabled={isRescreening}
-              title="Pindai ulang dokumen sekarang"
-            >
-              <RefreshCw size={13} className={isRescreening ? "animate-spin" : ""} />
-              <span>Pindai Ulang</span>
-            </button>
+            {auditReady && (
+              <button
+                type="button"
+                className="btn-rescreen"
+                onClick={handleRescreen}
+                disabled={isRescreening}
+                title="Pindai ulang dokumen sekarang"
+              >
+                <RefreshCw size={13} className={isRescreening ? "animate-spin" : ""} />
+                <span>Pindai Ulang</span>
+              </button>
+            )}
             <button
               type="button"
               className="btn-close-screening"
@@ -442,6 +463,196 @@ export function DocumentAiScreeningModal({
           </div>
         </div>
 
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".txt,.csv,.md,.json,.html,.pdf,.docx,.doc,.xlsx,.xls,.png,.jpg,.jpeg"
+          onChange={handleFileUpload}
+          style={{ display: "none" }}
+        />
+
+        {/* JIKA BELUM UNGGAH DOKUMEN (MODE AWAL PERUSAHAAN SUDAH EKSPOR) */}
+        {!auditReady ? (
+          <div style={{ padding: "24px", display: "flex", flexDirection: "column", gap: 16 }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+              <label htmlFor="audit-doc-select-init" style={{ fontSize: 12.5, fontWeight: 600, color: "#334155" }}>
+                Pilih Jenis Dokumen yang Ingin Diaudit
+              </label>
+              <select
+                id="audit-doc-select-init"
+                value={auditDocId}
+                onChange={(e) => setAuditDocId(e.target.value)}
+                style={{
+                  width: "100%",
+                  height: 38,
+                  padding: "0 12px",
+                  borderRadius: 8,
+                  border: "1px solid #cbd5e1",
+                  background: "#ffffff",
+                  fontSize: 13,
+                  fontWeight: 500,
+                  color: "#0f172a",
+                }}
+              >
+                <optgroup label="Dokumen Eksportir">
+                  {AUDIT_DOC_OPTIONS.filter((o) => o.group === "exporter").map((opt) => (
+                    <option key={opt.id} value={opt.id}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </optgroup>
+                <optgroup label="Dokumen Pihak Ketiga / Instansi (B/L, PEB, COO, dll.)">
+                  {AUDIT_DOC_OPTIONS.filter((o) => o.group === "third_party").map((opt) => (
+                    <option key={opt.id} value={opt.id}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </optgroup>
+              </select>
+            </div>
+
+            <div
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={(e) => {
+                e.preventDefault();
+                const dropped = e.dataTransfer.files?.[0];
+                if (dropped) void processUploadedFile(dropped);
+              }}
+              style={{
+                border: "2px dashed #cbd5e1",
+                borderRadius: 12,
+                background: "#f8fafc",
+                padding: "32px 20px",
+                textAlign: "center",
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                gap: 10,
+              }}
+            >
+              <div
+                style={{
+                  width: 48,
+                  height: 48,
+                  borderRadius: 12,
+                  background: "#eff6ff",
+                  border: "1px solid #bfdbfe",
+                  color: "#1d4ed8",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <FileUp size={22} />
+              </div>
+              <div style={{ fontSize: 14.5, fontWeight: 700, color: "#0f172a" }}>
+                Seret &amp; lepas file {activeAuditOption.label} di sini
+              </div>
+              <div style={{ fontSize: 12.5, color: "#64748b", maxWidth: 420, lineHeight: 1.5 }}>
+                Mendukung format perusahaan Anda sendiri (PDF, Word, Excel, Gambar, atau Teks) termasuk B/L, PEB, dan e-SKA/COO.
+              </div>
+              <div style={{ display: "flex", gap: 10, marginTop: 6, flexWrap: "wrap", justifyContent: "center" }}>
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  style={{
+                    height: 36,
+                    padding: "0 16px",
+                    borderRadius: 8,
+                    border: "none",
+                    background: "#1d4ed8",
+                    color: "#ffffff",
+                    fontSize: 13,
+                    fontWeight: 600,
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 6,
+                    cursor: "pointer",
+                  }}
+                >
+                  <FileUp size={15} />
+                  <span>Pilih File Dokumen</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowPasteBox((v) => !v)}
+                  style={{
+                    height: 36,
+                    padding: "0 14px",
+                    borderRadius: 8,
+                    border: "1px solid #cbd5e1",
+                    background: "#ffffff",
+                    color: "#334155",
+                    fontSize: 13,
+                    fontWeight: 600,
+                    cursor: "pointer",
+                  }}
+                >
+                  {showPasteBox ? "Tutup Kolom Teks" : "Tempel Teks Manual"}
+                </button>
+              </div>
+            </div>
+
+            {showPasteBox && (
+              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                <textarea
+                  rows={4}
+                  value={customDocText}
+                  onChange={(e) => setCustomDocText(e.target.value)}
+                  placeholder={`Tempel isi teks ${activeAuditOption.label} di sini...`}
+                  style={{
+                    width: "100%",
+                    padding: "10px 12px",
+                    borderRadius: 8,
+                    border: "1px solid #cbd5e1",
+                    background: "#ffffff",
+                    fontSize: 12.5,
+                    color: "#0f172a",
+                    resize: "vertical",
+                  }}
+                />
+                <div style={{ display: "flex", justifyContent: "flex-end" }}>
+                  <button
+                    type="button"
+                    disabled={!customDocText.trim()}
+                    onClick={() => setAuditReady(true)}
+                    style={{
+                      height: 34,
+                      padding: "0 14px",
+                      borderRadius: 8,
+                      border: "none",
+                      background: customDocText.trim() ? "#1d4ed8" : "#cbd5e1",
+                      color: "#ffffff",
+                      fontSize: 12.5,
+                      fontWeight: 600,
+                      cursor: customDocText.trim() ? "pointer" : "not-allowed",
+                    }}
+                  >
+                    Mulai Audit Teks →
+                  </button>
+                </div>
+              </div>
+            )}
+
+            <div style={{ textAlign: "center" }}>
+              <button
+                type="button"
+                onClick={() => setAuditReady(true)}
+                style={{
+                  background: "none",
+                  border: "none",
+                  color: "#2563eb",
+                  fontSize: 12.5,
+                  fontWeight: 600,
+                  cursor: "pointer",
+                }}
+              >
+                Atau audit data transaksi aktif tanpa unggah file →
+              </button>
+            </div>
+          </div>
+        ) : (
+          <>
         {/* 1B. Pemilih Semua Dokumen Ekspor + Unggah Format Sendiri */}
         <div
           style={{
@@ -454,7 +665,7 @@ export function DocumentAiScreeningModal({
           }}
         >
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, flex: 1, minWidth: 240 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, flex: 1, minWidth: 220 }}>
               <label htmlFor="audit-doc-select" style={{ fontSize: 12, fontWeight: 600, color: "#475569", whiteSpace: "nowrap" }}>
                 Jenis Dokumen:
               </label>
@@ -464,6 +675,7 @@ export function DocumentAiScreeningModal({
                 onChange={(e) => setAuditDocId(e.target.value)}
                 style={{
                   flex: 1,
+                  minWidth: 0,
                   height: 34,
                   padding: "0 10px",
                   borderRadius: 8,
@@ -491,14 +703,7 @@ export function DocumentAiScreeningModal({
               </select>
             </div>
 
-            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept=".txt,.csv,.md,.json,.html,.pdf,.docx"
-                onChange={handleFileUpload}
-                style={{ display: "none" }}
-              />
+            <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
@@ -515,10 +720,11 @@ export function DocumentAiScreeningModal({
                   alignItems: "center",
                   gap: 6,
                   cursor: "pointer",
+                  whiteSpace: "nowrap",
                 }}
               >
                 <FileUp size={14} />
-                <span>{uploadedFileName ? `Ganti File` : "Unggah Dokumen"}</span>
+                <span>{uploadedFileName ? "Ganti File" : "Unggah Dokumen"}</span>
               </button>
               <button
                 type="button"
@@ -533,6 +739,7 @@ export function DocumentAiScreeningModal({
                   fontSize: 12,
                   fontWeight: 600,
                   cursor: "pointer",
+                  whiteSpace: "nowrap",
                 }}
               >
                 {showPasteBox ? "Tutup Teks" : "Tempel Teks"}
@@ -678,6 +885,8 @@ export function DocumentAiScreeningModal({
             </div>
           )}
         </div>
+          </>
+        )}
 
         {/* 5. Aligned Single-Row Footer */}
         <div className="doc-screening-modal-footer">
