@@ -1747,7 +1747,28 @@ export function DocumentsModule({
               gap: 12,
             }}
           >
-            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+              <button
+                type="button"
+                onClick={() => setViewMode("empty")}
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 5,
+                  padding: "5px 10px",
+                  borderRadius: 7,
+                  border: "1px solid #cbd5e1",
+                  background: "#ffffff",
+                  color: "#334155",
+                  fontSize: 12.5,
+                  fontWeight: 600,
+                  cursor: "pointer",
+                }}
+                title="Kembali ke pilihan Audit Dokumen & Buat Dokumen"
+              >
+                <ArrowLeft size={14} />
+                <span>Kembali</span>
+              </button>
               <span style={{ fontSize: 15, fontWeight: 600, color: "#64748b" }}>Dokumen Ekspor</span>
               <ChevronRight size={15} style={{ color: "#94a3b8" }} />
               <span style={{ fontSize: 16, fontWeight: 700, color: "#0f172a" }}>
