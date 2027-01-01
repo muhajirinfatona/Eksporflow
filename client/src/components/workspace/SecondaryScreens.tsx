@@ -1907,26 +1907,17 @@ export function ApprovalsView({
           <div className="space-table-wrap">
             <table
               className="space-table crm-orders-table"
-              style={{ width: "100%", minWidth: 820, tableLayout: "fixed" }}
+              style={{ width: "100%", minWidth: 820 }}
             >
-              <colgroup>
-                <col style={{ width: "15%" }} />
-                <col style={{ width: "24%" }} />
-                <col style={{ width: "21%" }} />
-                <col style={{ width: "14%" }} />
-                <col style={{ width: "8%" }} />
-                <col style={{ width: "10%" }} />
-                <col style={{ width: "8%" }} />
-              </colgroup>
               <thead>
                 <tr>
-                  <th style={{ textAlign: "left", padding: "12px 16px" }}>No. PO</th>
-                  <th style={{ textAlign: "left", padding: "12px 16px" }}>Buyer</th>
-                  <th style={{ textAlign: "left", padding: "12px 16px" }}>Komoditas</th>
-                  <th style={{ textAlign: "left", padding: "12px 16px" }}>Nilai</th>
-                  <th style={{ textAlign: "center", padding: "12px 12px" }}>Margin</th>
-                  <th style={{ textAlign: "left", padding: "12px 16px" }}>Status</th>
-                  <th style={{ textAlign: "right", padding: "12px 16px" }}>Aksi</th>
+                  <th style={{ textAlign: "left", padding: "12px 18px", whiteSpace: "nowrap" }}>No. PO</th>
+                  <th style={{ textAlign: "left", padding: "12px 18px", whiteSpace: "nowrap" }}>Buyer</th>
+                  <th style={{ textAlign: "left", padding: "12px 18px", whiteSpace: "nowrap" }}>Komoditas</th>
+                  <th style={{ textAlign: "left", padding: "12px 18px", whiteSpace: "nowrap" }}>Nilai</th>
+                  <th style={{ textAlign: "center", padding: "12px 18px", whiteSpace: "nowrap" }}>Margin</th>
+                  <th style={{ textAlign: "left", padding: "12px 18px", whiteSpace: "nowrap" }}>Status</th>
+                  <th style={{ textAlign: "right", padding: "12px 18px", whiteSpace: "nowrap" }}>Aksi</th>
                 </tr>
               </thead>
               <tbody>
@@ -1939,35 +1930,45 @@ export function ApprovalsView({
                         background: item.isCurrent ? "rgba(37, 99, 235, 0.025)" : undefined,
                       }}
                     >
-                      <td style={{ whiteSpace: "nowrap", padding: "12px 16px" }}>
+                      <td style={{ whiteSpace: "nowrap", padding: "12px 18px" }}>
                         <strong style={{ fontSize: 13, color: "#0f172a" }}>
                           {item.reference}
                         </strong>
                       </td>
 
-                      <td style={{ padding: "12px 16px" }}>
+                      <td style={{ padding: "12px 18px", maxWidth: 230 }}>
                         <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-                          <strong style={{ fontSize: 13, color: "#0f172a", fontWeight: 600 }}>
+                          <strong
+                            title={item.buyer}
+                            style={{
+                              fontSize: 13,
+                              color: "#0f172a",
+                              fontWeight: 600,
+                              whiteSpace: "nowrap",
+                              overflow: "hidden",
+                              textOverflow: "ellipsis",
+                            }}
+                          >
                             {item.buyer}
                           </strong>
-                          <span style={{ fontSize: 12, color: "#64748b" }}>
+                          <span style={{ fontSize: 12, color: "#64748b", whiteSpace: "nowrap" }}>
                             {item.buyerCountry}
                           </span>
                         </div>
                       </td>
 
-                      <td style={{ padding: "12px 16px" }}>
+                      <td style={{ padding: "12px 18px" }}>
                         <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-                          <span style={{ fontSize: 13, color: "#0f172a", fontWeight: 500 }}>
+                          <span style={{ fontSize: 13, color: "#0f172a", fontWeight: 500, whiteSpace: "nowrap" }}>
                             {item.product}
                           </span>
-                          <span style={{ fontSize: 12, color: "#64748b", fontVariantNumeric: "tabular-nums" }}>
+                          <span style={{ fontSize: 12, color: "#64748b", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>
                             {formatNumber(item.quantity)} {item.unit}
                           </span>
                         </div>
                       </td>
 
-                      <td style={{ textAlign: "left", whiteSpace: "nowrap", padding: "12px 16px" }}>
+                      <td style={{ textAlign: "left", whiteSpace: "nowrap", padding: "12px 18px" }}>
                         <strong style={{ fontSize: 13, color: "#0f172a", fontVariantNumeric: "tabular-nums" }}>
                           {formatMoney(item.offerValue, item.currency)}
                         </strong>
@@ -1976,7 +1977,7 @@ export function ApprovalsView({
                         </span>
                       </td>
 
-                      <td style={{ textAlign: "center", whiteSpace: "nowrap", padding: "12px 12px" }}>
+                      <td style={{ textAlign: "center", whiteSpace: "nowrap", padding: "12px 18px" }}>
                         <span
                           style={{
                             display: "inline-block",
@@ -1993,13 +1994,13 @@ export function ApprovalsView({
                         </span>
                       </td>
 
-                      <td style={{ whiteSpace: "nowrap", padding: "12px 16px" }}>
+                      <td style={{ whiteSpace: "nowrap", padding: "12px 18px" }}>
                         <StatusPill tone={isApproved ? "green" : "amber"}>
                           {isApproved ? "Disetujui" : "Menunggu"}
                         </StatusPill>
                       </td>
 
-                      <td style={{ textAlign: "right", whiteSpace: "nowrap", padding: "12px 16px" }}>
+                      <td style={{ textAlign: "right", whiteSpace: "nowrap", padding: "12px 18px" }}>
                         <button
                           type="button"
                           onClick={() => handleOpenReviewModal(item)}
