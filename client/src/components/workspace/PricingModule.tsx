@@ -1459,13 +1459,6 @@ export function PricingModule({
               </button>
             </div>
           </div>
-
-          <div className="quote-metadata">
-            <span>Standar: Incoterms® 2020</span>
-            <span>
-              Kurs: {shipment.exchangeRateSource || "Bank Indonesia"} · {shipment.exchangeRateDate || "Realtime"}
-            </span>
-          </div>
         </aside>
       </div>
 
