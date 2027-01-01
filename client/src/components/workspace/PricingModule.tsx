@@ -1236,21 +1236,20 @@ export function PricingModule({
               </div>
             </div>
 
-            <div className="calc-sheet-table-wrapper">
+            <div className="calc-sheet-table-wrapper" style={{ overflowX: "auto" }}>
               <table className="calc-table">
                 <thead>
                   <tr>
-                    <th style={{ width: 84 }}>Incoterm</th>
-                    <th style={{ width: 100 }}>Lokasi</th>
-                    <th style={{ textAlign: "right" }}>Kirim</th>
-                    <th style={{ textAlign: "right" }}>Impas</th>
-                    <th style={{ textAlign: "right" }}>
+                    <th style={{ whiteSpace: "nowrap" }}>Incoterm</th>
+                    <th style={{ textAlign: "right", whiteSpace: "nowrap" }}>Kirim</th>
+                    <th style={{ textAlign: "right", whiteSpace: "nowrap" }}>Impas</th>
+                    <th style={{ textAlign: "right", whiteSpace: "nowrap" }}>
                       Harga ({displayUnit === "kg" ? "/kg" : "/MT"})
                     </th>
-                    <th style={{ textAlign: "right" }}>Total Order</th>
-                    <th style={{ textAlign: "right" }}>Margin</th>
-                    <th style={{ textAlign: "center", width: 112 }}>Status</th>
-                    <th style={{ textAlign: "center", width: 68 }}>Aksi</th>
+                    <th style={{ textAlign: "right", whiteSpace: "nowrap" }}>Total Order</th>
+                    <th style={{ textAlign: "right", whiteSpace: "nowrap" }}>Margin</th>
+                    <th style={{ textAlign: "center", whiteSpace: "nowrap" }}>Status</th>
+                    <th style={{ textAlign: "center", whiteSpace: "nowrap" }}>Aksi</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1279,7 +1278,7 @@ export function PricingModule({
 
                     return (
                       <tr key={row.term} className={isActive ? "active-term-row" : ""}>
-                        <td>
+                        <td style={{ whiteSpace: "nowrap" }}>
                           <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
                             <strong style={{ fontSize: 13, color: isActive ? "#0f766e" : "var(--ink)" }}>
                               {row.term}
@@ -1287,20 +1286,19 @@ export function PricingModule({
                             {isActive && <span className="cell-active-tag">Aktif</span>}
                           </div>
                         </td>
-                        <td style={{ fontSize: 11.5, color: "#64748b" }}>{row.group}</td>
-                        <td style={{ textAlign: "right" }}>
+                        <td style={{ textAlign: "right", whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>
                           {formatCurrencyAmount(cumCost, shipment.currency)}
                         </td>
-                        <td style={{ textAlign: "right", fontWeight: 600 }}>
+                        <td style={{ textAlign: "right", fontWeight: 600, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>
                           {formatCurrencyAmount(breakEvenVal, shipment.currency)}
                         </td>
-                        <td style={{ textAlign: "right", fontWeight: 700, color: "#0f172a" }}>
+                        <td style={{ textAlign: "right", fontWeight: 700, color: "#0f172a", whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>
                           {formatCurrencyAmount(targetPriceVal, shipment.currency)}
                         </td>
-                        <td style={{ textAlign: "right", fontWeight: 700 }}>
+                        <td style={{ textAlign: "right", fontWeight: 700, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>
                           {formatCurrencyAmount(row.totalTargetOrder, shipment.currency)}
                         </td>
-                        <td style={{ textAlign: "right", color: "#059669", fontWeight: 600 }}>
+                        <td style={{ textAlign: "right", color: "#059669", fontWeight: 600, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>
                           +{formatCurrencyAmount(profitVal, shipment.currency)}
                         </td>
                         <td style={{ textAlign: "center" }}>
