@@ -111,9 +111,9 @@ const TRANSLATIONS: Record<SupportedLocale, Record<string, string>> = {
     "screen.po_intake.title": "Input Purchase Order",
     "screen.po_intake.desc": "Catat pesanan baru atau pindai dokumen PO/LOI buyer.",
 
-    "screen.pricing.label": "Harga & Order",
-    "screen.pricing.title": "Harga & Order",
-    "screen.pricing.desc": "Kalkulasi struktur HPP, freight forwarder, dan penetapan harga per Incoterm (FOB, CIF).",
+    "screen.pricing.label": "Kalkulator Ekspor",
+    "screen.pricing.title": "Kalkulator Ekspor",
+    "screen.pricing.desc": "Kalkulasi HPP, biaya pengiriman, dan penawaran harga per Incoterm.",
 
     "screen.approvals.label": "Persetujuan",
     "screen.approvals.title": "Persetujuan",
@@ -247,8 +247,8 @@ const TRANSLATIONS: Record<SupportedLocale, Record<string, string>> = {
     "screen.po_intake.title": "Purchase Order Intake",
     "screen.po_intake.desc": "Record new purchase orders or scan buyer PO/LOI documents.",
 
-    "screen.pricing.label": "Pricing & Costing",
-    "screen.pricing.title": "Export Pricing & Costing",
+    "screen.pricing.label": "Export Calculator",
+    "screen.pricing.title": "Export Calculator",
     "screen.pricing.desc": "COGS structure calculation, ocean freight forwarding, and Incoterm pricing (FOB, CIF).",
 
     "screen.approvals.label": "Approvals",
@@ -426,11 +426,11 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
           },
           {
             id: "pricing",
-            label: t("screen.pricing.label", "Harga & Order"),
+            label: t("screen.pricing.label", "Kalkulator Ekspor"),
             group: t("nav.group.sales", "Penjualan"),
             phase: t("nav.group.sales", "Penjualan"),
-            title: t("screen.pricing.title", "Harga & Order"),
-            description: t("screen.pricing.desc", "Kalkulasi struktur HPP, freight forwarder, dan penetapan harga per Incoterm (FOB, CIF)."),
+            title: t("screen.pricing.title", "Kalkulator Ekspor"),
+            description: t("screen.pricing.desc", "Kalkulasi HPP, biaya pengiriman, dan penawaran harga per Incoterm."),
             icon: <Calculator size={16} />,
           },
           {

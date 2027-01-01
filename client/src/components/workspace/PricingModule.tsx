@@ -24,21 +24,21 @@ import type { Incoterm, LineItem, Shipment } from "@shared/shipment";
 import {
   ArrowRightLeft,
   ArrowUpRight,
-  BookOpen,
+  Calculator,
   Check,
-  ChevronDown,
-  ChevronUp,
   ClipboardCheck,
   Layers,
+  Package,
   Plus,
   RefreshCw,
   RotateCcw,
   Trash2,
+  Truck,
   Zap,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Field, SectionTitle, SelectField, StatusPill } from "./Primitives";
+import { Field, SectionTitle, SelectField, SpaceTabs, StatusPill } from "./Primitives";
 
 export type DynamicLogisticRow = {
   id: string;
@@ -71,7 +71,7 @@ export function PricingModule({
 }) {
   const [showConvertModal, setShowConvertModal] = useState(false);
   const [targetConvertCurrency, setTargetConvertCurrency] = useState<string>("USD");
-  const [showGuide, setShowGuide] = useState(false);
+  const [pricingTab, setPricingTab] = useState<"params" | "hpp" | "logistics" | "incoterms">("params");
 
   // Satuan aktif transaksi (kg atau ton/MT)
   const isKg = shipment.unit?.toLowerCase() === "kg";
@@ -632,14 +632,84 @@ export function PricingModule({
   };
 
   return (
-    <div className="tab-pane active pricing-screen">
+    <div className="tab-pane active pricing-screen" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+      {/* 4 Kartu KPI Minimalis (Standar Dashboard) */}
+      <div className="space-crm-stats-row" style={{ marginBottom: 0 }}>
+        <div className="space-stat-card-simple">
+          <div className="space-stat-simple-head">
+            <span className="space-stat-simple-title">Total HPP Produk</span>
+            <span className="space-stat-simple-icon blue"><Package size={16} /></span>
+          </div>
+          <div className="space-stat-simple-value">
+            {formatCurrencyAmount(exportCalcResult.totalHppOrder, shipment.currency)}
+          </div>
+          <span className="space-stat-simple-meta">
+            {formatCurrencyAmount(exportCalcResult.totalHppPerMt, shipment.currency)} / MT
+          </span>
+        </div>
+
+        <div className="space-stat-card-simple">
+          <div className="space-stat-simple-head">
+            <span className="space-stat-simple-title">Biaya Kirim &amp; Dok.</span>
+            <span className="space-stat-simple-icon amber"><Truck size={16} /></span>
+          </div>
+          <div className="space-stat-simple-value">
+            {formatCurrencyAmount(activeChainRow.cumulativeCostPerMt * quantityInMt, shipment.currency)}
+          </div>
+          <span className="space-stat-simple-meta">
+            Incoterm {shipment.incoterm || "CIF"}
+          </span>
+        </div>
+
+        <div className="space-stat-card-simple">
+          <div className="space-stat-simple-head">
+            <span className="space-stat-simple-title">Total Penawaran</span>
+            <span className="space-stat-simple-icon blue"><Calculator size={16} /></span>
+          </div>
+          <div className="space-stat-simple-value">
+            {formatCurrencyAmount(activeChainRow.totalTargetOrder, shipment.currency)}
+          </div>
+          <span className="space-stat-simple-meta">
+            {formatCurrencyAmount(
+              isKg ? activeChainRow.targetPricePerMt / 1000 : activeChainRow.targetPricePerMt,
+              shipment.currency
+            )} / {shipment.unit || "ton"}
+          </span>
+        </div>
+
+        <div className="space-stat-card-simple">
+          <div className="space-stat-simple-head">
+            <span className="space-stat-simple-title">Estimasi Margin</span>
+            <span className="space-stat-simple-icon green"><Check size={16} /></span>
+          </div>
+          <div className="space-stat-simple-value">
+            +{formatCurrencyAmount(activeChainRow.totalTargetProfitOrder, shipment.currency)}
+          </div>
+          <span className="space-stat-simple-meta positive">
+            Target {markupPercent}% · {effectiveApprovalStatus}
+          </span>
+        </div>
+      </div>
+
       <div className="pricing-layout">
-        <section className="pricing-main">
-          {/* PARAMETER PESANAN & KURS BI (SATU KARTU RAPI) */}
+        <section className="pricing-main" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          <SpaceTabs
+            variant="pills"
+            activeTab={pricingTab}
+            onChange={(t) => setPricingTab(t as "params" | "hpp" | "logistics" | "incoterms")}
+            tabs={[
+              { id: "params", label: "Parameter & Kurs", icon: <Calculator size={14} /> },
+              { id: "hpp", label: "Modal Produk (HPP)", icon: <Package size={14} />, count: hppItems.length },
+              { id: "logistics", label: "Biaya Kirim & Dok.", icon: <Truck size={14} />, count: logisticItems.length },
+              { id: "incoterms", label: "Incoterms", icon: <Layers size={14} />, count: exportCalcResult.chain.length },
+            ]}
+          />
+
+          {/* TAB 1: PARAMETER PESANAN & KURS BI */}
+          {pricingTab === "params" && (
           <div className="calc-sheet-card pricing-params-card">
             <div className="calc-sheet-header">
               <div className="calc-sheet-title-group">
-                <span className="calc-sheet-badge">01</span>
                 <div className="calc-sheet-titles">
                   <h3>Parameter Pesanan</h3>
                 </div>
@@ -853,12 +923,13 @@ export function PricingModule({
               </div>
             </div>
           </div>
+          )}
 
-          {/* BAGIAN A: MODAL PRODUK (HPP) */}
+          {/* TAB 2: MODAL PRODUK (HPP) */}
+          {pricingTab === "hpp" && (
           <div className="calc-sheet-card">
             <div className="calc-sheet-header">
               <div className="calc-sheet-title-group">
-                <span className="calc-sheet-badge">A</span>
                 <div className="calc-sheet-titles">
                   <h3>Modal Produk (HPP)</h3>
                 </div>
@@ -1017,12 +1088,13 @@ export function PricingModule({
               </table>
             </div>
           </div>
+          )}
 
-          {/* BAGIAN B: BIAYA PENGIRIMAN & DOKUMEN */}
+          {/* TAB 3: BIAYA PENGIRIMAN & DOKUMEN */}
+          {pricingTab === "logistics" && (
           <div className="calc-sheet-card">
             <div className="calc-sheet-header">
               <div className="calc-sheet-title-group">
-                <span className="calc-sheet-badge accent">B</span>
                 <div className="calc-sheet-titles">
                   <h3>Biaya Kirim &amp; Dokumen</h3>
                 </div>
@@ -1151,12 +1223,13 @@ export function PricingModule({
               </table>
             </div>
           </div>
+          )}
 
-          {/* BAGIAN C: PERBANDINGAN INCOTERMS */}
+          {/* TAB 4: PERBANDINGAN INCOTERMS */}
+          {pricingTab === "incoterms" && (
           <div className="calc-sheet-card">
             <div className="calc-sheet-header">
               <div className="calc-sheet-title-group">
-                <span className="calc-sheet-badge">C</span>
                 <div className="calc-sheet-titles">
                   <h3>Perbandingan Incoterms</h3>
                 </div>
@@ -1279,55 +1352,7 @@ export function PricingModule({
               </table>
             </div>
           </div>
-
-          {/* PANDUAN RINGKAS RUMUS HARGA (OPSIONAL - COLLAPSIBLE) */}
-          <div className="calc-guide-box">
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                cursor: "pointer",
-              }}
-              onClick={() => setShowGuide(!showGuide)}
-            >
-              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <BookOpen size={15} color="var(--brand-primary)" />
-                <span style={{ fontSize: 12.5, fontWeight: 700, color: "var(--ink)" }}>
-                  Panduan Singkat Alur Harga Ekspor
-                </span>
-              </div>
-              <button type="button" className="ghost-button" style={{ padding: "2px 8px", fontSize: 11 }}>
-                {showGuide ? <ChevronUp size={13} /> : <ChevronDown size={13} />} {showGuide ? "Tutup" : "Buka"}
-              </button>
-            </div>
-
-            {showGuide && (
-              <div className="calc-guide-grid">
-                <div style={{ background: "#ffffff", padding: 10, borderRadius: 6, border: "1px solid #e2e8f0" }}>
-                  <b style={{ color: "var(--brand-primary)", fontSize: 12 }}>Alur Penentuan Harga:</b>
-                  <p style={{ fontSize: 11.5, color: "#475569", margin: "4px 0 0" }}>
-                    • <b>HPP</b>: Modal beli bahan mentah + susut olah + upah + kemasan + uji mutu.<br />
-                    • <b>EXW</b>: Modal HPP + Target Keuntungan (Harga ambil di gudang Anda).<br />
-                    • <b>FOB</b>: EXW + Truk ke pelabuhan + Izin Bea Cukai (Barang naik ke atas kapal).<br />
-                    • <b>CFR</b>: FOB + Ongkos kapal laut ke pelabuhan negara pembeli.<br />
-                    • <b>CIF</b>: CFR + Asuransi perlindungan barang di laut.<br />
-                    • <b>DAP/DDP</b>: Diantar sampai ke pintu gudang pembeli.
-                  </p>
-                </div>
-
-                <div style={{ background: "#ffffff", padding: 10, borderRadius: 6, border: "1px solid #e2e8f0" }}>
-                  <b style={{ color: "#059669", fontSize: 12 }}>Hasil Jadi &amp; Modal Impas:</b>
-                  <p style={{ fontSize: 11.5, color: "#475569", margin: "4px 0 0" }}>
-                    • <b>Hasil Jadi (Yield {yieldPercent}%)</b>: 1 MT produk siap kirim butuh{" "}
-                    <b>{(1 / (Math.max(1, yieldPercent) / 100)).toFixed(2)} MT</b> bahan mentah awal.<br />
-                    • <b>Harga Modal Impas</b>: Titik impas di mana modal dan seluruh biaya kirim tertutupi.<br />
-                    • <b>Harga Target</b>: Harga impas ditambah target keuntungan {markupPercent}%.
-                  </p>
-                </div>
-              </div>
-            )}
-          </div>
+          )}
         </section>
 
         {/* ASIDE OFFER PREVIEW */}
