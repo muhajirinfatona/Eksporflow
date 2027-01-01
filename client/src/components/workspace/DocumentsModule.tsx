@@ -1571,71 +1571,164 @@ export function DocumentsModule({
         <section
           className="panel no-print"
           style={{
-            minHeight: 480,
+            minHeight: 460,
             display: "flex",
             flexDirection: "column",
             alignItems: "center",
             justifyContent: "center",
             textAlign: "center",
-            padding: "48px 24px",
+            padding: "40px 24px",
             borderRadius: 14,
-            border: "1px solid #dce6f2",
+            border: "1px solid #e2e8f0",
             background: "#ffffff",
           }}
         >
-          <div
-            style={{
-              width: 76,
-              height: 76,
-              borderRadius: "50%",
-              background: "#ffffff",
-              border: "1px solid #e2ebf5",
-              boxShadow: "0 10px 28px -8px rgba(15, 41, 66, 0.14)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              marginBottom: 22,
-              color: "#2563eb",
-            }}
-          >
-            <FileText size={32} strokeWidth={1.9} />
-          </div>
           <h2
             style={{
               margin: "0 0 8px",
-              fontSize: 21,
+              fontSize: 20,
               fontWeight: 700,
               color: "#0f172a",
               letterSpacing: "-0.02em",
             }}
           >
-            Buat Dokumen Ekspor dalam Sekejap
+            Pilih Alur Dokumen Ekspor
           </h2>
           <p
             style={{
-              margin: "0 0 24px",
-              maxWidth: 420,
+              margin: "0 0 28px",
+              maxWidth: 480,
               fontSize: 13.5,
               color: "#64748b",
               lineHeight: 1.55,
             }}
           >
-            Kelola dan terbitkan 5 dokumen ekspor resmi (PI, SC, CI, PL, SI) secara cepat di sini.
+            Gunakan audit untuk memeriksa format dokumen Anda sendiri, atau buat set dokumen ekspor resmi dari awal.
           </p>
-          <button
-            type="button"
-            className="btn-primary"
-            onClick={openDocumentPicker}
+
+          <div
             style={{
-              padding: "10px 20px",
-              fontSize: 13.5,
-              fontWeight: 600,
-              borderRadius: 9,
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
+              gap: 16,
+              width: "100%",
+              maxWidth: 660,
+              textAlign: "left",
             }}
           >
-            <Plus size={16} />
-            <span>Buat Set Dokumen Baru</span>
-          </button>
+            {/* Opsi 1: Audit Dokumen (Sudah Pernah Ekspor) */}
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "space-between",
+                gap: 16,
+                padding: 24,
+                borderRadius: 14,
+                border: "1px solid #e2e8f0",
+                background: "#f8fafc",
+              }}
+            >
+              <div>
+                <div
+                  style={{
+                    width: 40,
+                    height: 40,
+                    borderRadius: 10,
+                    background: "#ffffff",
+                    border: "1px solid #e2e8f0",
+                    color: "#0f172a",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    marginBottom: 14,
+                  }}
+                >
+                  <FileCheck2 size={20} />
+                </div>
+                <h3 style={{ margin: "0 0 6px", fontSize: 16, fontWeight: 700, color: "#0f172a" }}>
+                  Audit Dokumen
+                </h3>
+                <p style={{ margin: 0, fontSize: 13, color: "#64748b", lineHeight: 1.55 }}>
+                  Sudah pernah ekspor dan memakai format dokumen sendiri? Unggah dan periksa kesesuaian dokumen Anda.
+                </p>
+              </div>
+              <button
+                type="button"
+                className="ghost-button"
+                onClick={() => setIsAiScreeningOpen(true)}
+                style={{
+                  width: "100%",
+                  justifyContent: "center",
+                  padding: "10px 16px",
+                  fontSize: 13,
+                  fontWeight: 600,
+                  borderRadius: 8,
+                  background: "#ffffff",
+                  border: "1px solid #cbd5e1",
+                  color: "#0f172a",
+                }}
+              >
+                <FileCheck2 size={15} />
+                <span>Mulai Audit Dokumen</span>
+              </button>
+            </div>
+
+            {/* Opsi 2: Buat Dokumen (Belum Pernah Ekspor) */}
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "space-between",
+                gap: 16,
+                padding: 24,
+                borderRadius: 14,
+                border: "1px solid #bfdbfe",
+                background: "#eff6ff",
+              }}
+            >
+              <div>
+                <div
+                  style={{
+                    width: 40,
+                    height: 40,
+                    borderRadius: 10,
+                    background: "#ffffff",
+                    border: "1px solid #bfdbfe",
+                    color: "#1d4ed8",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    marginBottom: 14,
+                  }}
+                >
+                  <FileText size={20} />
+                </div>
+                <h3 style={{ margin: "0 0 6px", fontSize: 16, fontWeight: 700, color: "#0f172a" }}>
+                  Buat Dokumen
+                </h3>
+                <p style={{ margin: 0, fontSize: 13, color: "#475569", lineHeight: 1.55 }}>
+                  Belum pernah ekspor? Buat set dokumen resmi (PI, SC, CI, PL, SI) siap pakai secara otomatis di sini.
+                </p>
+              </div>
+              <button
+                type="button"
+                className="btn-primary"
+                onClick={openDocumentPicker}
+                style={{
+                  width: "100%",
+                  justifyContent: "center",
+                  padding: "10px 16px",
+                  fontSize: 13,
+                  fontWeight: 600,
+                  borderRadius: 8,
+                }}
+              >
+                <Plus size={15} />
+                <span>Buat Dokumen Baru</span>
+              </button>
+            </div>
+          </div>
         </section>
       )}
 
