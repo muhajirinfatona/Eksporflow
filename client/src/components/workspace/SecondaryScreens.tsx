@@ -1740,32 +1740,32 @@ export function ApprovalsView({
           }}
         >
           <div className="space-stat-card-simple">
-            <span className="space-stat-simple-label">Menunggu Otorisasi Direksi</span>
+            <span className="space-stat-simple-label">Menunggu Otorisasi</span>
             <div className="space-stat-simple-value">{pendingCount} Penawaran</div>
             <span className="space-stat-simple-meta neutral">
-              {formatMoney(totalOfferValue, "USD")} · Nilai akumulasi
+              {formatMoney(totalOfferValue, "USD")} total nilai
             </span>
           </div>
 
           <div className="space-stat-card-simple">
-            <span className="space-stat-simple-label">Rata-rata Margin Penawaran</span>
+            <span className="space-stat-simple-label">Rata-rata Margin</span>
             <div className="space-stat-simple-value">18.3%</div>
             <span className="space-stat-simple-meta neutral">
-              Min. 20% · Target ambang standar
+              Target minimal 20%
             </span>
           </div>
 
           <div className="space-stat-card-simple">
-            <span className="space-stat-simple-label">Kepatuhan Sanksi Dagang</span>
+            <span className="space-stat-simple-label">Kepatuhan Sanksi</span>
             <div className="space-stat-simple-value">100% Lolos</div>
             <span className="space-stat-simple-meta positive">
-              Terverifikasi · AI Sanctions Screening
+              Terverifikasi otomatis
             </span>
           </div>
         </div>
       )}
 
-      {/* 2. CLEAN SUBNAVIGATION TABS BAR (IDENTIK DENGAN PESANAN EKSPOR) */}
+      {/* 2. CLEAN SUBNAVIGATION TABS BAR */}
       <div className="space-tabs-pills">
         <button
           type="button"
@@ -1774,18 +1774,6 @@ export function ApprovalsView({
         >
           <ClipboardCheck size={14} />
           <span>Antrian Otorisasi</span>
-          <span
-            style={{
-              fontSize: 11,
-              fontWeight: 700,
-              padding: "1px 6px",
-              borderRadius: 99,
-              background: activeTab === "approvals" ? "rgba(255,255,255,0.22)" : "#dce6f2",
-              color: activeTab === "approvals" ? "#ffffff" : "#475569",
-            }}
-          >
-            {queueItems.length}
-          </span>
         </button>
         <button
           type="button"
@@ -1819,7 +1807,7 @@ export function ApprovalsView({
 
       {/* TAB 1: ANTRIAN PERSETUJUAN PENAWARAN (1 KARTU TERPADU: FILTER + TABEL + FOOTER) */}
       {activeTab === "approvals" && (
-        <div className="space-card-table-container" style={{ marginBottom: 48 }}>
+        <div className="space-card-table-container" style={{ marginBottom: 48, borderRadius: 14 }}>
           {/* Integrated Filter & Search Header inside Table Card */}
           <div
             style={{
@@ -1827,18 +1815,26 @@ export function ApprovalsView({
               justifyContent: "space-between",
               alignItems: "center",
               flexWrap: "wrap",
-              gap: 10,
-              padding: "12px 14px",
+              gap: 12,
+              padding: "14px 18px",
               background: "#ffffff",
-              borderBottom: "1px solid #dce6f2",
+              borderBottom: "1px solid #e2e8f0",
             }}
           >
-            {/* Filter Chips */}
-            <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+            {/* Segmented Filter Bar (Hierarchy jelas di bawah tab utama) */}
+            <div
+              style={{
+                display: "inline-flex",
+                gap: 2,
+                padding: 3,
+                borderRadius: 8,
+                background: "#f1f5f9",
+              }}
+            >
               {[
                 { key: "ALL" as const, label: "Semua", count: queueItems.length },
-                { key: "PENDING" as const, label: "Menunggu Otorisasi", count: pendingCount },
-                { key: "APPROVED" as const, label: "Telah Disetujui", count: approvedCount },
+                { key: "PENDING" as const, label: "Menunggu", count: pendingCount },
+                { key: "APPROVED" as const, label: "Disetujui", count: approvedCount },
               ].map((flt) => {
                 const active = statusFilter === flt.key;
                 return (
@@ -1847,29 +1843,27 @@ export function ApprovalsView({
                     type="button"
                     onClick={() => setStatusFilter(flt.key)}
                     style={{
-                      padding: "5px 11px",
+                      padding: "5px 12px",
                       borderRadius: 6,
-                      fontSize: 12,
+                      fontSize: 12.5,
                       fontWeight: active ? 600 : 500,
                       cursor: "pointer",
                       display: "inline-flex",
                       alignItems: "center",
                       gap: 6,
-                      border: active ? "1px solid #1d4ed8" : "1px solid #dce6f2",
-                      background: active ? "#1d4ed8" : "#f5f8fd",
-                      color: active ? "#ffffff" : "#475569",
+                      border: "none",
+                      background: active ? "#ffffff" : "transparent",
+                      color: active ? "#0f172a" : "#64748b",
+                      boxShadow: active ? "0 1px 2px rgba(15, 23, 42, 0.08)" : "none",
                       transition: "all 0.15s ease",
                     }}
                   >
                     <span>{flt.label}</span>
                     <span
                       style={{
-                        padding: "1px 5px",
-                        borderRadius: 99,
-                        fontSize: 10.5,
+                        fontSize: 11,
                         fontWeight: 600,
-                        background: active ? "rgba(255,255,255,0.22)" : "#e2e8f0",
-                        color: active ? "#ffffff" : "#475569",
+                        color: active ? "#2563eb" : "#94a3b8",
                       }}
                     >
                       {flt.count}
@@ -1880,7 +1874,7 @@ export function ApprovalsView({
             </div>
 
             {/* Input Cari */}
-            <div style={{ position: "relative", width: 250 }}>
+            <div style={{ position: "relative", width: 260 }}>
               <Search
                 size={14}
                 style={{
@@ -1898,9 +1892,10 @@ export function ApprovalsView({
                 placeholder="Cari PO, buyer, negara..."
                 style={{
                   width: "100%",
-                  padding: "6px 10px 6px 32px",
+                  height: 34,
+                  padding: "0 12px 0 32px",
                   borderRadius: 8,
-                  border: "1px solid #d4dfee",
+                  border: "1px solid #e2e8f0",
                   fontSize: 12.5,
                   color: "#0f172a",
                   outline: "none",
@@ -1912,229 +1907,87 @@ export function ApprovalsView({
           <div className="space-table-wrap">
             <table
               className="space-table crm-orders-table"
-              style={{ width: "100%", minWidth: 840, tableLayout: "fixed" }}
+              style={{ width: "100%", minWidth: 820 }}
             >
-              <colgroup>
-                <col style={{ width: "16%" }} />
-                <col style={{ width: "22%" }} />
-                <col style={{ width: "14%" }} />
-                <col style={{ width: "17%" }} />
-                <col style={{ width: "13%" }} />
-                <col style={{ width: "8%" }} />
-                <col style={{ width: "10%" }} />
-              </colgroup>
               <thead>
                 <tr>
                   <th style={{ textAlign: "left" }}>No. PO</th>
-                  <th style={{ textAlign: "left" }}>Buyer &amp; Tujuan</th>
-                  <th style={{ textAlign: "left" }}>Pemohon</th>
+                  <th style={{ textAlign: "left" }}>Buyer</th>
                   <th style={{ textAlign: "left" }}>Komoditas</th>
-                  <th style={{ textAlign: "left" }}>Nilai</th>
+                  <th style={{ textAlign: "right" }}>Nilai</th>
                   <th style={{ textAlign: "center" }}>Margin</th>
+                  <th style={{ textAlign: "left" }}>Status</th>
                   <th style={{ textAlign: "right" }}>Aksi</th>
                 </tr>
               </thead>
               <tbody>
                 {filteredQueue.map((item) => {
-                  const cleanSalesPic = item.salesPic.replace(/\s*\(Sales\)\s*/i, "").trim();
+                  const isApproved = item.approvalStatus === "Tercatat direview";
                   return (
                     <tr
                       key={item.id}
                       style={{
-                        background: item.isCurrent ? "rgba(13, 148, 136, 0.03)" : undefined,
+                        background: item.isCurrent ? "rgba(37, 99, 235, 0.025)" : undefined,
                       }}
                     >
-                      <td>
-                        <div style={{ display: "flex", flexDirection: "column", gap: 3, minWidth: 0 }}>
-                          <div style={{ display: "flex", alignItems: "center", gap: 5, minWidth: 0 }}>
-                            <strong
-                              title={item.reference}
-                              style={{
-                                fontSize: 12.5,
-                                color: "#0f172a",
-                                whiteSpace: "nowrap",
-                                overflow: "hidden",
-                                textOverflow: "ellipsis",
-                                minWidth: 0,
-                              }}
-                            >
-                              {item.reference}
-                            </strong>
-                            <span
-                              style={{
-                                fontSize: 10,
-                                color: "#475569",
-                                background: "#f1f5f9",
-                                border: "1px solid #dce6f2",
-                                padding: "1px 5px",
-                                borderRadius: 4,
-                                fontWeight: 600,
-                                flexShrink: 0,
-                                cursor: "default",
-                              }}
-                            >
-                              R{item.revision}
-                            </span>
-                          </div>
-                          {item.isCurrent ? (
-                            <span
-                              style={{
-                                display: "inline-flex",
-                                alignItems: "center",
-                                gap: 4,
-                                width: "fit-content",
-                                fontSize: 10.5,
-                                fontWeight: 600,
-                                color: "#0f766e",
-                                background: "#f0fdfa",
-                                border: "1px solid #99f6e4",
-                                padding: "1px 6px",
-                                borderRadius: 4,
-                                lineHeight: 1.25,
-                                cursor: "default",
-                              }}
-                            >
-                              <span style={{ width: 5, height: 5, borderRadius: "50%", background: "#0d9488" }} />
-                              Aktif
-                            </span>
-                          ) : (
-                            <span style={{ fontSize: 11, color: "#64748b", whiteSpace: "nowrap" }}>
-                              {item.approvalStatus === "Tercatat direview" ? "Disetujui" : "Menunggu"}
-                            </span>
-                          )}
-                        </div>
+                      <td style={{ whiteSpace: "nowrap" }}>
+                        <strong style={{ fontSize: 13, color: "#0f172a" }}>
+                          {item.reference}
+                        </strong>
                       </td>
 
                       <td>
-                        <div style={{ display: "flex", flexDirection: "column", gap: 3, minWidth: 0 }}>
-                          <strong
-                            title={item.buyer}
-                            style={{
-                              fontSize: 13,
-                              color: "#0f172a",
-                              fontWeight: 600,
-                              whiteSpace: "nowrap",
-                              overflow: "hidden",
-                              textOverflow: "ellipsis",
-                            }}
-                          >
+                        <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+                          <strong style={{ fontSize: 13, color: "#0f172a", fontWeight: 600 }}>
                             {item.buyer}
                           </strong>
-                          <span
-                            title={`${item.buyerCountry} · ${item.destination}`}
-                            style={{
-                              fontSize: 11.5,
-                              color: "#64748b",
-                              whiteSpace: "nowrap",
-                              overflow: "hidden",
-                              textOverflow: "ellipsis",
-                            }}
-                          >
-                            {item.buyerCountry} · {item.destination}
+                          <span style={{ fontSize: 12, color: "#64748b" }}>
+                            {item.buyerCountry}
                           </span>
                         </div>
                       </td>
 
                       <td>
-                        <div style={{ display: "flex", flexDirection: "column", gap: 3, minWidth: 0 }}>
-                          <span
-                            title={cleanSalesPic}
-                            style={{
-                              fontSize: 12.5,
-                              fontWeight: 600,
-                              color: "#1e293b",
-                              whiteSpace: "nowrap",
-                              overflow: "hidden",
-                              textOverflow: "ellipsis",
-                            }}
-                          >
-                            {cleanSalesPic}
-                          </span>
-                          <span style={{ fontSize: 11, color: "#64748b", whiteSpace: "nowrap" }}>
-                            Sales PIC
-                          </span>
-                        </div>
-                      </td>
-
-                      <td>
-                        <div style={{ display: "flex", flexDirection: "column", gap: 3, minWidth: 0 }}>
-                          <span
-                            title={item.product}
-                            style={{
-                              fontSize: 12.5,
-                              color: "#0f172a",
-                              fontWeight: 500,
-                              whiteSpace: "nowrap",
-                              overflow: "hidden",
-                              textOverflow: "ellipsis",
-                            }}
-                          >
+                        <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+                          <span style={{ fontSize: 13, color: "#0f172a", fontWeight: 500 }}>
                             {item.product}
                           </span>
-                          <span
-                            style={{
-                              fontSize: 11.5,
-                              color: "#64748b",
-                              fontVariantNumeric: "tabular-nums",
-                              whiteSpace: "nowrap",
-                              overflow: "hidden",
-                              textOverflow: "ellipsis",
-                            }}
-                          >
+                          <span style={{ fontSize: 12, color: "#64748b", fontVariantNumeric: "tabular-nums" }}>
                             {formatNumber(item.quantity)} {item.unit}
                           </span>
                         </div>
                       </td>
 
-                      <td>
-                        <div style={{ display: "flex", flexDirection: "column", gap: 3, alignItems: "flex-start", minWidth: 0 }}>
-                          <strong
-                            style={{
-                              fontSize: 13,
-                              color: "#0f172a",
-                              fontVariantNumeric: "tabular-nums",
-                              whiteSpace: "nowrap",
-                              maxWidth: "100%",
-                              overflow: "hidden",
-                              textOverflow: "ellipsis",
-                            }}
-                          >
-                            {formatMoney(item.offerValue, item.currency)}
-                          </strong>
-                          <span
-                            style={{
-                              fontSize: 10.5,
-                              color: "#475569",
-                              background: "#f1f5f9",
-                              border: "1px solid #dce6f2",
-                              padding: "0.5px 6px",
-                              borderRadius: 4,
-                              fontWeight: 600,
-                              cursor: "default",
-                            }}
-                          >
-                            {item.incoterm}
-                          </span>
-                        </div>
+                      <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>
+                        <strong style={{ fontSize: 13, color: "#0f172a", fontVariantNumeric: "tabular-nums" }}>
+                          {formatMoney(item.offerValue, item.currency)}
+                        </strong>
+                        <span style={{ fontSize: 11.5, color: "#64748b", marginLeft: 6 }}>
+                          {item.incoterm}
+                        </span>
                       </td>
 
-                      <td style={{ textAlign: "center" }}>
+                      <td style={{ textAlign: "center", whiteSpace: "nowrap" }}>
                         <span
                           style={{
                             display: "inline-block",
-                            padding: "2px 7px",
-                            borderRadius: 5,
-                            fontSize: 11.5,
+                            padding: "2px 8px",
+                            borderRadius: 6,
+                            fontSize: 12,
                             fontWeight: 600,
                             fontVariantNumeric: "tabular-nums",
                             background: item.margin < 20 ? "#fffbeb" : "#ecfdf5",
-                            border: item.margin < 20 ? "1px solid #fde68a" : "1px solid #a7f3d0",
                             color: item.margin < 20 ? "#b45309" : "#047857",
-                            cursor: "default",
                           }}
                         >
                           {item.margin}%
                         </span>
+                      </td>
+
+                      <td style={{ whiteSpace: "nowrap" }}>
+                        <StatusPill tone={isApproved ? "green" : "amber"}>
+                          {isApproved ? "Disetujui" : "Menunggu"}
+                        </StatusPill>
                       </td>
 
                       <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>
@@ -2145,24 +1998,18 @@ export function ApprovalsView({
                             display: "inline-flex",
                             alignItems: "center",
                             gap: 4,
-                            background:
-                              item.approvalStatus === "Tercatat direview" ? "#eff6ff" : "#1d4ed8",
-                            border:
-                              item.approvalStatus === "Tercatat direview"
-                                ? "1px solid #93c5fd"
-                                : "1px solid #1d4ed8",
-                            color:
-                              item.approvalStatus === "Tercatat direview" ? "#1d4ed8" : "#ffffff",
-                            padding: "5px 10px",
-                            borderRadius: 6,
+                            background: isApproved ? "#ffffff" : "#1d4ed8",
+                            border: isApproved ? "1px solid #cbd5e1" : "1px solid #1d4ed8",
+                            color: isApproved ? "#1e293b" : "#ffffff",
+                            padding: "6px 12px",
+                            borderRadius: 8,
                             fontSize: 12,
                             fontWeight: 600,
                             cursor: "pointer",
-                            transition: "all 0.15s ease",
                           }}
                         >
-                          <span>{item.approvalStatus === "Tercatat direview" ? "Detail" : "Tinjau"}</span>
-                          <ArrowRight size={11} />
+                          <span>{isApproved ? "Detail" : "Tinjau"}</span>
+                          <ArrowRight size={12} />
                         </button>
                       </td>
                     </tr>
