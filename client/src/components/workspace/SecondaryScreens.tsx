@@ -2100,16 +2100,14 @@ export function ApprovalsView({
                 key={role.title}
                 style={{
                   background: "#ffffff",
-                  border: "1px solid #dce6f2",
-                  borderRadius: 12,
-                  padding: "13px 14px",
-                  boxShadow: `inset 0 3px 0 0 ${role.accent}, 0 2px 8px -2px rgba(15,41,66,0.06)`,
+                  border: "1px solid #e2e8f0",
+                  borderRadius: 14,
+                  padding: "14px 16px",
                   display: "flex",
                   flexDirection: "column",
                   justifyContent: "space-between",
                   gap: 10,
                   cursor: "default",
-                  overflow: "hidden",
                 }}
               >
                 <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>

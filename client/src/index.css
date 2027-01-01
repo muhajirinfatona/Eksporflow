@@ -27192,3 +27192,44 @@ select:not(.space-select) {
 .data-table tr:hover td {
   background: #f8fafc !important;
 }
+
+/* Global Micro-Interactions (#8) & Focus Accessibility */
+.space-btn-primary,
+.save-button,
+.full-button,
+.ghost-button,
+.space-tab-pill,
+.space-crm-tab-btn,
+.clean-nav-item {
+  transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+
+.space-btn-primary:hover:not(:disabled),
+.save-button:hover:not(:disabled),
+.full-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.space-btn-primary:active:not(:disabled),
+.save-button:active:not(:disabled),
+.full-button:active:not(:disabled),
+.ghost-button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

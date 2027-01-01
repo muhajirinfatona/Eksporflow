@@ -222,205 +222,36 @@ export function ComplianceLartasModule({
           gap: 14,
         }}
       >
-        {/* KPI 1: Status HS & Lartas (Mint Emerald / Amber) */}
-        <div
-          style={{
-            background: hsVerification.lartasRequired
-              ? "linear-gradient(180deg, rgba(245, 158, 11, 0.055) 0%, #ffffff 50%)"
-              : "linear-gradient(180deg, rgba(16, 185, 129, 0.055) 0%, #ffffff 50%)",
-            border: "1px solid #dce6f2",
-            borderRadius: 12,
-            padding: "14px 16px",
-            boxShadow: `inset 0 3px 0 0 ${hsVerification.lartasRequired ? "#f59e0b" : "#10b981"}, 0 2px 8px -2px rgba(15,41,66,0.06)`,
-            overflow: "hidden",
-            display: "flex",
-            flexDirection: "column",
-            gap: 6,
-            cursor: "default",
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-            <span style={{ fontSize: 12.5, color: "#64748b", fontWeight: 500 }}>
-              Status HS &amp; Lartas
-            </span>
-            <span
-              style={{
-                width: 28,
-                height: 28,
-                borderRadius: 8,
-                background: hsVerification.lartasRequired ? "#fffbeb" : "#ecfdf5",
-                border: hsVerification.lartasRequired ? "1px solid #fde68a" : "1px solid #a7f3d0",
-                color: hsVerification.lartasRequired ? "#d97706" : "#059669",
-                display: "inline-flex",
-                alignItems: "center",
-                justifyContent: "center",
-                flexShrink: 0,
-              }}
-            >
-              <Scale size={14} />
-            </span>
-          </div>
-          <div
-            style={{
-              fontSize: 20,
-              fontWeight: 700,
-              color: "#0f172a",
-              letterSpacing: "-0.02em",
-              lineHeight: 1.25,
-            }}
-          >
-            {lartasShortLabel}
-          </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11.5, color: "#64748b" }}>
-            <span
-              style={{
-                background: hsVerification.lartasRequired ? "#fffbeb" : "#ecfdf5",
-                color: hsVerification.lartasRequired ? "#b45309" : "#047857",
-                border: hsVerification.lartasRequired ? "1px solid #fde68a" : "1px solid #a7f3d0",
-                padding: "1.5px 6px",
-                borderRadius: 5,
-                fontWeight: 600,
-                fontVariantNumeric: "tabular-nums",
-              }}
-            >
-              HS {shipment.hsCode || "-"}
-            </span>
-            <span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-              {hsVerification.alignmentStatus}
-            </span>
-          </div>
+        {/* KPI 1: Status HS & Lartas */}
+        <div className="space-stat-card-simple">
+          <span className="space-stat-simple-label">Status HS &amp; Lartas</span>
+          <div className="space-stat-simple-value">{lartasShortLabel}</div>
+          <span className={`space-stat-simple-meta ${hsVerification.lartasRequired ? "neutral" : "positive"}`}>
+            HS {shipment.hsCode || "-"} · {hsVerification.alignmentStatus}
+          </span>
         </div>
 
-        {/* KPI 2: Pasar Tujuan Ekspor (Soft Indigo) */}
-        <div
-          style={{
-            background: "linear-gradient(180deg, rgba(99, 102, 241, 0.055) 0%, #ffffff 50%)",
-            border: "1px solid #dce6f2",
-            borderRadius: 12,
-            padding: "14px 16px",
-            boxShadow: "inset 0 3px 0 0 #6366f1, 0 2px 8px -2px rgba(15,41,66,0.06)",
-            overflow: "hidden",
-            display: "flex",
-            flexDirection: "column",
-            gap: 6,
-            cursor: "default",
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-            <span style={{ fontSize: 12.5, color: "#64748b", fontWeight: 500 }}>
-              Pasar Tujuan Ekspor
-            </span>
-            <span
-              style={{
-                width: 28,
-                height: 28,
-                borderRadius: 8,
-                background: "#eef2ff",
-                border: "1px solid #c7d2fe",
-                color: "#4f46e5",
-                display: "inline-flex",
-                alignItems: "center",
-                justifyContent: "center",
-                flexShrink: 0,
-              }}
-            >
-              <Globe size={14} />
-            </span>
-          </div>
+        {/* KPI 2: Pasar Tujuan Ekspor */}
+        <div className="space-stat-card-simple">
+          <span className="space-stat-simple-label">Pasar Tujuan Ekspor</span>
           <div
-            style={{
-              fontSize: 20,
-              fontWeight: 700,
-              color: "#0f172a",
-              letterSpacing: "-0.02em",
-              lineHeight: 1.25,
-              whiteSpace: "nowrap",
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-            }}
+            className="space-stat-simple-value"
+            style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}
           >
             {shipment.buyerCountry || "Belum diatur"}
           </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11.5, color: "#64748b" }}>
-            <span
-              style={{
-                background: "#eef2ff",
-                color: "#4338ca",
-                border: "1px solid #c7d2fe",
-                padding: "1.5px 6px",
-                borderRadius: 5,
-                fontWeight: 600,
-              }}
-            >
-              e-SKA / FTA
-            </span>
-            <span>{hsVerification.requiredPermits.length} dokumen wajib</span>
-          </div>
+          <span className="space-stat-simple-meta neutral">
+            e-SKA / FTA · {hsVerification.requiredPermits.length} dokumen wajib
+          </span>
         </div>
 
-        {/* KPI 3: Peringatan Izin (Amber untuk Perhatian/Kosong, Coastal Teal untuk Aktif) */}
-        <div
-          style={{
-            background: permitCardTheme.tint,
-            border: "1px solid #dce6f2",
-            borderRadius: 12,
-            padding: "14px 16px",
-            boxShadow: `inset 0 3px 0 0 ${permitCardTheme.accent}, 0 2px 8px -2px rgba(15,41,66,0.06)`,
-            overflow: "hidden",
-            display: "flex",
-            flexDirection: "column",
-            gap: 6,
-            cursor: "default",
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-            <span style={{ fontSize: 12.5, color: "#64748b", fontWeight: 500 }}>
-              Peringatan Izin (≤ 30 Hari)
-            </span>
-            <span
-              style={{
-                width: 28,
-                height: 28,
-                borderRadius: 8,
-                background: permitCardTheme.iconBg,
-                border: `1px solid ${permitCardTheme.iconBorder}`,
-                color: permitCardTheme.iconColor,
-                display: "inline-flex",
-                alignItems: "center",
-                justifyContent: "center",
-                flexShrink: 0,
-              }}
-            >
-              <ShieldCheck size={14} />
-            </span>
-          </div>
-          <div
-            style={{
-              fontSize: 20,
-              fontWeight: 700,
-              color: "#0f172a",
-              letterSpacing: "-0.02em",
-              fontVariantNumeric: "tabular-nums",
-              lineHeight: 1.25,
-            }}
-          >
-            {criticalAlerts.length} Item
-          </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11.5, color: "#64748b" }}>
-            <span
-              style={{
-                background: permitSummaryBadge.bg,
-                color: permitSummaryBadge.color,
-                border: `1px solid ${permitSummaryBadge.border}`,
-                padding: "1.5px 6px",
-                borderRadius: 5,
-                fontWeight: 600,
-              }}
-            >
-              {permitSummaryBadge.text}
-            </span>
-            <span>{permitCardTheme.helper}</span>
-          </div>
+        {/* KPI 3: Peringatan Izin */}
+        <div className="space-stat-card-simple">
+          <span className="space-stat-simple-label">Peringatan Izin (≤ 30 Hari)</span>
+          <div className="space-stat-simple-value">{criticalAlerts.length} Item</div>
+          <span className="space-stat-simple-meta neutral">
+            {permitSummaryBadge.text} · {permitCardTheme.helper}
+          </span>
         </div>
       </div>
 
